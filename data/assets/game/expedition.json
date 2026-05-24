@@ -1,6 +1,9 @@
 {
   "version": 1,
   "weeklyRunsPerCampaign": 2,
+  "tokenItem": "zhengfaling",
+  "tokenExtraWeeklyRun": 1,
+  "tokenRewardBonusPercent": 15,
   "bossesPerRun": 5,
   "restHealPercent": 20,
   "campaigns": [

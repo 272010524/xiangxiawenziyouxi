@@ -4,6 +4,7 @@ using Xiuxian.Game.Abstractions.Expedition;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Team;
 using Xiuxian.Infrastructure.Data;
 
@@ -23,7 +24,8 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         {
             var used = state.WeeklyRuns.GetValueOrDefault(c.Key);
             return $"【{c.Name}】战力≥{c.MinCombatPower} 本周{used}/{config.Expedition.WeeklyRunsPerCampaign}次";
-        });
+        }).ToList();
+        lines.Add($"征伐令额外次数：{state.TokenBonusRemaining}（【使用征伐令】）");
         var active = state.ActiveCampaign is null
             ? "无进行中的征伐"
             : $"进行中：{state.ActiveCampaign} 第{state.BossIndex + 1}/{config.Expedition.BossesPerRun}关";
@@ -34,7 +36,7 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
             =================
             【创建队伍】【我的队伍】组队后战力加成
             【东征】【诸神黄昏】开启征伐
-            【征伐挑战】【领取征伐】
+            【征伐挑战】【领取征伐】【使用征伐令】
             """;
     }
 
@@ -51,7 +53,11 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         if (state.ActiveCampaign is not null) return (false, "已有进行中的征伐，请先完成或放弃（通关领取）");
         var used = state.WeeklyRuns.GetValueOrDefault(camp.Key);
         if (used >= config.Expedition.WeeklyRunsPerCampaign)
-            return (false, $"本周【{camp.Name}】次数已用完");
+        {
+            if (state.TokenBonusRemaining <= 0)
+                return (false, $"本周【{camp.Name}】次数已用完，可使用【使用征伐令】");
+            state.TokenBonusRemaining--;
+        }
         var power = await GetEffectivePowerAsync(p, cancellationToken);
         if (power < camp.MinCombatPower)
             return (false, $"战力不足 {power}/{camp.MinCombatPower}");
@@ -109,15 +115,56 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         var state = Load(p);
         if (!state.PendingClaim || state.ActiveCampaign is null) return (false, "无可领取的征伐奖励");
         var camp = config.Expedition.Campaigns.First(c => c.Key == state.ActiveCampaign);
-        p.Cultivation += camp.RewardCultivation;
-        p.SpiritStones += camp.RewardStones;
+        var bonus = state.ClaimBonusPercent;
+        var mul = 1.0 + bonus / 100.0;
+        var cult = (long)(camp.RewardCultivation * mul);
+        var stones = (long)(camp.RewardStones * mul);
+        p.Cultivation += cult;
+        p.SpiritStones += stones;
         state.ActiveCampaign = null;
         state.PendingClaim = false;
         state.BossIndex = 0;
+        state.ClaimBonusPercent = 0;
         Save(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"🎁【{camp.Name}】奖励：修为+{camp.RewardCultivation} 灵石+{camp.RewardStones}");
+        var bonusText = bonus > 0 ? $"（征伐令+{bonus}%）" : "";
+        return (true, $"🎁【{camp.Name}】奖励：修为+{cult} 灵石+{stones}{bonusText}");
+    }
+
+    public async Task<(bool Ok, string Reply)> UseExpeditionTokenAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, "请先【注册】");
+        var inv = InventoryHelper.Parse(p.InventoryJson);
+        var tokenKey = config.Expedition.TokenItem;
+        if (InventoryHelper.Get(inv, tokenKey) < 1)
+            return (false, $"需要{config.GetItemName(tokenKey)}×1");
+        inv[tokenKey] = InventoryHelper.Get(inv, tokenKey) - 1;
+        if (inv[tokenKey] <= 0) inv.Remove(tokenKey);
+        InventoryHelper.Save(p, inv);
+        var state = Load(p);
+        if (state.PendingClaim && state.ActiveCampaign is not null)
+        {
+            state.ClaimBonusPercent = config.Expedition.TokenRewardBonusPercent;
+            Save(p, state);
+            p.UpdatedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(cancellationToken);
+            return (true, $"📜征伐令生效：领取奖励+{state.ClaimBonusPercent}%");
+        }
+        if (state.ActiveCampaign is not null)
+        {
+            state.HpPercent = Math.Min(100, state.HpPercent + 30);
+            Save(p, state);
+            p.UpdatedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(cancellationToken);
+            return (true, $"📜征伐中恢复状态至 {state.HpPercent}%");
+        }
+        state.TokenBonusRemaining += config.Expedition.TokenExtraWeeklyRun;
+        Save(p, state);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"📜获得额外征伐次数，当前储备 {state.TokenBonusRemaining} 次");
     }
 
     private static ExpeditionBoss GetBoss(ExpeditionCampaign camp, int index) =>
@@ -164,5 +211,7 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         public int BossIndex { get; set; }
         public int HpPercent { get; set; } = 100;
         public bool PendingClaim { get; set; }
+        public int TokenBonusRemaining { get; set; }
+        public int ClaimBonusPercent { get; set; }
     }
 }

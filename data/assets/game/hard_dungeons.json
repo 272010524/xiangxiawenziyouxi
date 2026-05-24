@@ -4,9 +4,41 @@
   "minPartySize": 1,
   "maxPartySize": 3,
   "dungeons": [
-    { "id": 1, "name": "幽冥鬼城", "bossPower": 15000, "minLevel": 61, "rewards": { "cultivation": 80000, "spiritStones": 40000, "xuantie": 80 } },
-    { "id": 2, "name": "黄泉渡口岸", "bossPower": 22000, "minLevel": 71, "rewards": { "cultivation": 120000, "spiritStones": 60000 } },
-    { "id": 3, "name": "修罗血狱", "bossPower": 30000, "minLevel": 81, "rewards": { "cultivation": 160000, "spiritStones": 80000, "huayingdan": 5 } },
-    { "id": 4, "name": "天魔降临", "bossPower": 45000, "minLevel": 91, "rewards": { "cultivation": 250000, "spiritStones": 120000, "weijianding_xianyuan": 2 } }
+    {
+      "id": 1,
+      "name": "幽冥鬼城",
+      "bossPower": 15000,
+      "minLevel": 61,
+      "skills": ["鬼雾迷踪：闪避提升", "冥火灼烧：持续掉血"],
+      "skillPowerBonus": 1.08,
+      "rewards": { "cultivation": 80000, "spiritStones": 40000, "xuantie": 80 }
+    },
+    {
+      "id": 2,
+      "name": "黄泉渡口岸",
+      "bossPower": 22000,
+      "minLevel": 71,
+      "skills": ["黄泉浪潮：防御穿透", "亡灵召唤：战力+5%"],
+      "skillPowerBonus": 1.1,
+      "rewards": { "cultivation": 120000, "spiritStones": 60000 }
+    },
+    {
+      "id": 3,
+      "name": "修罗血狱",
+      "bossPower": 30000,
+      "minLevel": 81,
+      "skills": ["修罗怒斩：暴击强化", "血狱领域：全属性+8%"],
+      "skillPowerBonus": 1.12,
+      "rewards": { "cultivation": 160000, "spiritStones": 80000, "huayingdan": 5 }
+    },
+    {
+      "id": 4,
+      "name": "天魔降临",
+      "bossPower": 45000,
+      "minLevel": 91,
+      "skills": ["天魔解体：终极一击", "虚空禁锢：降低敌方命中"],
+      "skillPowerBonus": 1.15,
+      "rewards": { "cultivation": 250000, "spiritStones": 120000, "weijianding_xianyuan": 2 }
+    }
   ]
 }

@@ -5,6 +5,9 @@ public sealed class ExpeditionConfigFile
     public int WeeklyRunsPerCampaign { get; set; } = 2;
     public int BossesPerRun { get; set; } = 5;
     public int RestHealPercent { get; set; } = 20;
+    public string TokenItem { get; set; } = "zhengfaling";
+    public int TokenExtraWeeklyRun { get; set; } = 1;
+    public int TokenRewardBonusPercent { get; set; } = 15;
     public List<ExpeditionCampaign> Campaigns { get; set; } = [];
 }
 

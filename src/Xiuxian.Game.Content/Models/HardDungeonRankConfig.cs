@@ -14,6 +14,8 @@ public sealed class HardDungeonDef
     public string Name { get; set; } = "";
     public long BossPower { get; set; }
     public int MinLevel { get; set; }
+    public List<string> Skills { get; set; } = [];
+    public double SkillPowerBonus { get; set; } = 1.0;
     public Dictionary<string, long> Rewards { get; set; } = new();
 }
 

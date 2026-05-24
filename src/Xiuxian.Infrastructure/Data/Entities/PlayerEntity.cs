@@ -78,6 +78,8 @@ public sealed class PlayerEntity
     public string Rank3v3Json { get; set; } = "";
     public string HardDungeonJson { get; set; } = "";
     public int? PendingHardDungeonId { get; set; }
+    public long Insight { get; set; }
+    public string HeartMethodsJson { get; set; } = "{}";
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

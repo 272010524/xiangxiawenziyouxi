@@ -28,7 +28,11 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
             power = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config).CombatPower;
         var state = LoadWeekly(p);
         var lines = config.HardDungeons.Dungeons.Select(d =>
-            $"{d.Id}.【{d.Name}】BOSS{d.BossPower} Lv.{d.MinLevel}");
+        {
+            var eff = (long)(d.BossPower * d.SkillPowerBonus);
+            var skills = d.Skills.Count > 0 ? $" 技能:{string.Join("/", d.Skills)}" : "";
+            return $"{d.Id}.【{d.Name}】战力{eff} Lv.{d.MinLevel}{skills}";
+        });
         return $"""
             =====🧙困难副本🧙=====
             本周：{state.RunsUsed}/{config.HardDungeons.WeeklyLimit}（需组队1-3人）
@@ -56,14 +60,16 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
         var d = config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == dungeonId);
         if (d is null) return (false, "副本不存在");
         if (p.Level < d.MinLevel) return (false, $"需要 Lv.{d.MinLevel}");
+        var effectiveBoss = (long)(d.BossPower * d.SkillPowerBonus);
         var power = await TeamHelper.GetTeamCombatPowerAsync(db, config, party, cancellationToken);
-        if (power < d.BossPower) return (false, $"组队战力不足 {power}/{d.BossPower}");
+        if (power < effectiveBoss) return (false, $"组队战力不足 {power}/{effectiveBoss}");
         state.RunsUsed++;
         SaveWeekly(p, state);
         p.PendingHardDungeonId = dungeonId;
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"⚔队伍通关【{d.Name}】！发送【领取困难副本】分配奖励（队员均可领取）");
+        var skillText = d.Skills.Count > 0 ? $"\nBOSS发动：{string.Join("、", d.Skills)}" : "";
+        return (true, $"⚔队伍击退【{d.Name}】BOSS！{skillText}\n发送【领取困难副本】领取奖励");
     }
 
     public async Task<(bool Ok, string Reply)> ClaimHardDungeonAsync(string wxId, CancellationToken cancellationToken = default)

@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Xiuxian.Game.Abstractions.Arena;
 using Xiuxian.Game.Abstractions.Daily;
 using Xiuxian.Game.Abstractions.Expedition;
+using Xiuxian.Game.Abstractions.HeartMethods;
 using Xiuxian.Game.Abstractions.HardDungeons;
 using Xiuxian.Game.Abstractions.Partner;
 using Xiuxian.Game.Abstractions.Rank;
@@ -28,6 +29,7 @@ using Xiuxian.Game.Core.LifeSkills;
 using Xiuxian.Game.Core.Arena;
 using Xiuxian.Game.Core.Expedition;
 using Xiuxian.Game.Core.Fishing;
+using Xiuxian.Game.Core.HeartMethods;
 using Xiuxian.Game.Core.HardDungeons;
 using Xiuxian.Game.Core.Partner;
 using Xiuxian.Game.Core.Rank;
@@ -72,6 +74,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITeamService, TeamService>();
         services.AddScoped<IHardDungeonService, HardDungeonService>();
         services.AddScoped<IRank3v3Service, Rank3v3Service>();
+        services.AddScoped<IHeartMethodService, HeartMethodService>();
         return services;
     }
 }

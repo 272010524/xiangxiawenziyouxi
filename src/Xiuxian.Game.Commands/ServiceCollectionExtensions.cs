@@ -121,6 +121,10 @@ public static class ServiceCollectionExtensions
         RegisterHandler<Rank3v3Handler>(services);
         RegisterHandler<MatchRankHandler>(services);
         RegisterHandler<RankLeaderboardHandler>(services);
+        RegisterHandler<HeartMethodMenuHandler>(services);
+        RegisterHandler<UpgradeHeartMethodHandler>(services);
+        RegisterHandler<ConvertInsightHandler>(services);
+        RegisterHandler<UseExpeditionTokenHandler>(services);
 
         return services;
     }

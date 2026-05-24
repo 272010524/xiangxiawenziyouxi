@@ -2,6 +2,19 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.1.0] - 2026-05-24
+
+### 新增
+- 心法：四种心法升级（感悟+心法残卷），打坐累积感悟，修为转化感悟
+- 征伐令：额外周次数、征伐中回血、通关领取奖励加成
+- 困难副本：BOSS 技能展示与技能战力加成判定
+- 配置：`heart_methods.json`；`expedition.json` / `hard_dungeons.json` 扩展
+
+### 指令
+- 【心法】【升级心法#key】【感悟转化#数量】【使用征伐令】
+
+---
+
 ## [1.0.0] - 2026-05-24
 
 ### 新增（里程碑）

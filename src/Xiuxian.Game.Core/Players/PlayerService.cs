@@ -3,6 +3,7 @@ using Xiuxian.Game.Abstractions.Daily;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Core.HeartMethods;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
 
@@ -140,7 +141,13 @@ public sealed class PlayerService(XiuxianDbContext db, GameConfigStore config, I
         var mapMul = 1.0 + (p.AfkMapId ?? 1) * 0.05;
         long cultGain = (long)(baseCult * hours * mapMul);
         long stoneGain = (long)(baseStone * hours * mapMul);
-        long insightGain = type == "打坐" ? (long)(baseInsight * hours * (1 + p.CaveLevel * 0.1)) : 0;
+        long insightGain = 0;
+        if (type == "打坐")
+        {
+            var (_, _, _, cultMul) = HeartMethodStateHelper.SumBonuses(p, config);
+            insightGain = (long)(baseInsight * hours * (1 + p.CaveLevel * 0.1) * (1 + cultMul));
+            p.Insight += insightGain;
+        }
 
         p.Cultivation += cultGain;
         p.SpiritStones += stoneGain;

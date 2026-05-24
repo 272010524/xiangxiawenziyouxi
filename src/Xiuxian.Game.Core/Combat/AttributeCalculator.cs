@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Core.HeartMethods;
 using Xiuxian.Game.Core.Pets;
 using Xiuxian.Game.Core.Treasures;
 using Xiuxian.Infrastructure.Data.Entities;
@@ -101,6 +102,14 @@ public static class AttributeCalculator
                 atk += (long)(pet.Atk * lv);
                 def += (long)(pet.Def * lv);
             }
+        }
+
+        if (config is not null)
+        {
+            var (hmHp, hmAtk, hmDef, _) = HeartMethodStateHelper.SumBonuses(p, config);
+            hp += hmHp;
+            atk += hmAtk;
+            def += hmDef;
         }
 
         return (hp, atk, def, hit, dodge, crit, res);
