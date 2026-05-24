@@ -30,6 +30,15 @@
     { "key": "seed_cult_big", "name": "修为种子·大", "type": "seed" },
     { "key": "dao_guo", "name": "道果", "type": "consumable" },
     { "key": "dao_guo_fragment", "name": "大道碎片", "type": "material" },
-    { "key": "delay_token", "name": "延时令", "type": "consumable" }
+    { "key": "delay_token", "name": "延时令", "type": "consumable" },
+    { "key": "fubenlingpai", "name": "副本令牌", "type": "material" },
+    { "key": "xilian_shi", "name": "洗练石", "type": "material" },
+    { "key": "qiankun_box", "name": "乾坤宝盒", "type": "chest" },
+    { "key": "hongmeng_box", "name": "鸿蒙宝盒", "type": "chest" },
+    { "key": "hongmeng_ziqi", "name": "鸿蒙紫气", "type": "material" },
+    { "key": "tiandao_fragment", "name": "天道碎片", "type": "material" },
+    { "key": "modao_fragment", "name": "魔道碎片", "type": "material" },
+    { "key": "shenge", "name": "神格", "type": "material" },
+    { "key": "bound_tianjing_pack", "name": "绑定天晶袋", "type": "consumable" }
   ]
 }

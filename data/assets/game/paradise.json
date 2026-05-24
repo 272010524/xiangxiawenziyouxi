@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "dailyBetLimit": 50,
+  "minBetSpiritStones": 100,
+  "maxBetSpiritStones": 100000,
+  "winMultiplier": 1.9,
+  "games": [
+    {
+      "key": "dice",
+      "name": "骰子大小",
+      "choices": [
+        { "key": "big", "label": "大", "aliases": ["大"] },
+        { "key": "small", "label": "小", "aliases": ["小"] }
+      ]
+    },
+    {
+      "key": "redpacket",
+      "name": "灵脉红包猜单双",
+      "choices": [
+        { "key": "odd", "label": "单", "aliases": ["单"] },
+        { "key": "even", "label": "双", "aliases": ["双"] }
+      ]
+    }
+  ]
+}

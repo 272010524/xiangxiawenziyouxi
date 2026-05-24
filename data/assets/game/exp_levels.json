@@ -12,7 +12,11 @@
     { "level": 140, "expToNext": 3894613 },
     { "level": 180, "expToNext": 19707830 },
     { "level": 200, "expToNext": 57533033 },
-    { "level": 211, "expToNext": 150000000 }
+    { "level": 211, "expToNext": 150000000 },
+    { "level": 281, "expToNext": 300000000 },
+    { "level": 311, "expToNext": 500000000 },
+    { "level": 321, "expToNext": 800000000 },
+    { "level": 360, "expToNext": 1200000000 }
   ],
   "afkBasePerHour": {
     "cultivation": 500,

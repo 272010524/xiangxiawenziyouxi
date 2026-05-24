@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Daily;
 using Xiuxian.Game.Abstractions.Dungeons;
+using Xiuxian.Game.Abstractions.RunRing;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Combat;
@@ -10,7 +11,7 @@ using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Core.Dungeons;
 
-public sealed class DungeonService(XiuxianDbContext db, GameConfigStore config, IDailyService daily) : IDungeonService
+public sealed class DungeonService(XiuxianDbContext db, GameConfigStore config, IDailyService daily, IRunRingService runRing) : IDungeonService
 {
     public async Task<string> ListDungeonsAsync(string wxId, CancellationToken cancellationToken = default)
     {
@@ -76,6 +77,7 @@ public sealed class DungeonService(XiuxianDbContext db, GameConfigStore config, 
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         await daily.RecordTaskAsync(wxId, "dungeon", 1, cancellationToken);
+        await runRing.RecordDungeonClearAsync(wxId, cancellationToken);
         return (true, $"🎁领取【{d.Name}】奖励：修为+{d.Rewards.GetValueOrDefault("cultivation")} 灵石+{d.Rewards.GetValueOrDefault("spiritStones")}");
     }
 

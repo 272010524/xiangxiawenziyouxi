@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Daily;
 using Xiuxian.Game.Abstractions.LifeSkills;
+using Xiuxian.Game.Abstractions.RunRing;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Inventory;
@@ -10,7 +11,7 @@ using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.LifeSkills;
 
-public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config, IDailyService daily) : ILifeSkillService
+public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config, IDailyService daily, IRunRingService runRing) : ILifeSkillService
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
@@ -219,6 +220,7 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         await daily.RecordTaskAsync(wxId, "alchemy", 1, cancellationToken);
+        await runRing.RecordAlchemyAsync(wxId, cancellationToken);
         return (true, $"⚗炼成【{recipe.Name}】×{recipe.Count}");
     }
 
@@ -240,6 +242,7 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
             InventoryHelper.Save(p, inv);
             await db.SaveChangesAsync(cancellationToken);
             await daily.RecordTaskAsync(wxId, "forge", 1, cancellationToken);
+            await runRing.RecordForgeAsync(wxId, cancellationToken);
             return (true, "🔨锻造失败，获得废铁×1");
         }
         var equip = new { name = recipe.Name, attack = recipe.BonusAttack, defense = recipe.BonusDefense, realm = recipe.Realm };
@@ -251,6 +254,7 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         await daily.RecordTaskAsync(wxId, "forge", 1, cancellationToken);
+        await runRing.RecordForgeAsync(wxId, cancellationToken);
         return (true, $"🆗锻造成功【{recipe.Name}】已装备");
     }
 

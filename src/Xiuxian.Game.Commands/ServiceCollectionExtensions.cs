@@ -165,6 +165,15 @@ public static class ServiceCollectionExtensions
         RegisterHandler<NobilityListHandler>(services);
         RegisterHandler<BuyNobilityHandler>(services);
         RegisterHandler<MarryHandler>(services);
+        RegisterHandler<ParadiseMenuHandler>(services);
+        RegisterHandler<ParadiseDiceHandler>(services);
+        RegisterHandler<ParadiseRedPacketHandler>(services);
+        RegisterHandler<AscensionMenuHandler>(services);
+        RegisterHandler<ChaosBreakthroughHandler>(services);
+        RegisterHandler<LordAscensionHandler>(services);
+        RegisterHandler<ChooseDaoPathHandler>(services);
+        RegisterHandler<FinalAscensionHandler>(services);
+        RegisterHandler<SkipRunRingHandler>(services);
 
         return services;
     }

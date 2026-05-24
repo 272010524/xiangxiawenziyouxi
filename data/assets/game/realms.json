@@ -22,6 +22,10 @@
     { "minLevel": 241, "maxLevel": 250, "name": "道祖境" },
     { "minLevel": 251, "maxLevel": 260, "name": "鸿蒙境" },
     { "minLevel": 261, "maxLevel": 270, "name": "混沌境" },
-    { "minLevel": 271, "maxLevel": 280, "name": "宇宙境" }
+    { "minLevel": 271, "maxLevel": 280, "name": "宇宙境" },
+    { "minLevel": 281, "maxLevel": 310, "name": "混沌境" },
+    { "minLevel": 311, "maxLevel": 320, "name": "宙主境" },
+    { "minLevel": 321, "maxLevel": 340, "name": "祖神/祖魔境" },
+    { "minLevel": 341, "maxLevel": 360, "name": "终局境" }
   ]
 }

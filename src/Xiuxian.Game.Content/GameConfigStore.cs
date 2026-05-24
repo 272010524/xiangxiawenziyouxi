@@ -48,6 +48,8 @@ public sealed class GameConfigStore
     public EquipmentRefineConfigFile EquipmentRefine { get; private set; } = new();
     public CooldownsConfigFile Cooldowns { get; private set; } = new();
     public NobilityConfigFile Nobility { get; private set; } = new();
+    public ParadiseConfigFile Paradise { get; private set; } = new();
+    public EndgameConfigFile Endgame { get; private set; } = new();
 
     public GameConfigStore(DataPaths paths) => _paths = paths;
 
@@ -92,6 +94,8 @@ public sealed class GameConfigStore
         EquipmentRefine = await LoadFileAsync<EquipmentRefineConfigFile>("equipment_refine.json", cancellationToken) ?? new();
         Cooldowns = await LoadFileAsync<CooldownsConfigFile>("cooldowns.json", cancellationToken) ?? new();
         Nobility = await LoadFileAsync<NobilityConfigFile>("nobility.json", cancellationToken) ?? new();
+        Paradise = await LoadFileAsync<ParadiseConfigFile>("paradise.json", cancellationToken) ?? new();
+        Endgame = await LoadFileAsync<EndgameConfigFile>("endgame.json", cancellationToken) ?? new();
     }
 
     public ItemDef? GetItem(string key) => Items.Items.FirstOrDefault(i => i.Key == key);

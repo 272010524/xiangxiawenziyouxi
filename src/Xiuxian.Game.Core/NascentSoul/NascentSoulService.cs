@@ -1,13 +1,14 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.NascentSoul;
+using Xiuxian.Game.Abstractions.RunRing;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Core.NascentSoul;
 
-public sealed class NascentSoulService(XiuxianDbContext db, GameConfigStore config) : INascentSoulService
+public sealed class NascentSoulService(XiuxianDbContext db, GameConfigStore config, IRunRingService runRing) : INascentSoulService
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
@@ -104,6 +105,7 @@ public sealed class NascentSoulService(XiuxianDbContext db, GameConfigStore conf
         Save(p.player, s);
         p.player.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
+        await runRing.RecordExploreAsync(wxId, cancellationToken);
         return (true, $"🔍元婴在【{map.Name}】探索\n💬{extra}\n🥗修为+{cult} 神力-{config.NascentSoul.ExploreCostDivinePower}");
     }
 

@@ -1,13 +1,51 @@
 {
-  "version": 1,
+  "version": 2,
   "weeklyMaxRuns": 3,
-  "ringsPerRun": 20,
+  "ringsPerRun": 100,
   "rewardDecay": [1.0, 0.5, 0.2],
+  "freeSkipsPerRun": 1,
+  "paidSkipTianJing": 50,
+  "ringRewardSamples": [
+    { "ring": 1, "cultivation": 2182, "spiritStones": 1538 },
+    { "ring": 10, "cultivation": 7280, "spiritStones": 14480 },
+    { "ring": 20, "cultivation": 12944, "spiritStones": 28860 },
+    { "ring": 30, "cultivation": 18609, "spiritStones": 43240 },
+    { "ring": 40, "cultivation": 24273, "spiritStones": 57620 },
+    { "ring": 50, "cultivation": 29938, "spiritStones": 72000 },
+    { "ring": 60, "cultivation": 35602, "spiritStones": 86380 },
+    { "ring": 70, "cultivation": 41266, "spiritStones": 100760 },
+    { "ring": 80, "cultivation": 47497, "spiritStones": 116578 },
+    { "ring": 90, "cultivation": 52595, "spiritStones": 129520 },
+    { "ring": 100, "cultivation": 58260, "spiritStones": 143900 }
+  ],
+  "milestones": [
+    { "ring": 50, "item": "qiankun_box", "count": 1 },
+    { "ring": 100, "item": "hongmeng_box", "count": 1 }
+  ],
   "taskPool": [
+    { "type": "submit_item", "item": "lingcao", "count": 3, "desc": "上交3个灵草救孩童" },
     { "type": "submit_item", "item": "lingcao", "count": 5, "desc": "上交5个灵草" },
+    { "type": "submit_item", "item": "lingcao", "count": 10, "desc": "上交10个灵草" },
+    { "type": "submit_item", "item": "xiancao", "count": 3, "desc": "上交3个仙草" },
+    { "type": "submit_item", "item": "xuantie", "count": 5, "desc": "上交5个玄铁" },
     { "type": "submit_item", "item": "xuantie", "count": 10, "desc": "上交10个玄铁" },
-    { "type": "alchemy", "count": 1, "desc": "炼丹1次" },
-    { "type": "forge", "count": 1, "desc": "锻造1次" },
-    { "type": "afk_lilian", "minutes": 30, "desc": "历练30分钟(累计)" }
+    { "type": "submit_item", "item": "xuantie", "count": 20, "desc": "上交20个玄铁" },
+    { "type": "submit_item", "item": "zhuxueguo", "count": 2, "desc": "上交2个朱血果" },
+    { "type": "submit_item", "item": "dixinshen", "count": 2, "desc": "上交2个地心参" },
+    { "type": "submit_item", "item": "weijianding_xianyuan", "count": 1, "desc": "上交1件未鉴定的仙缘" },
+    { "type": "submit_item", "item": "xinfa_canjuan", "count": 3, "desc": "上交3本心法残卷" },
+    { "type": "submit_item", "item": "xinfa_canjuan", "count": 5, "desc": "上交5本心法残卷" },
+    { "type": "submit_item", "item": "pill_chupin_julong", "count": 2, "desc": "上交2个初品龙虎丹" },
+    { "type": "submit_item", "item": "pill_zhongpin_julong", "count": 1, "desc": "上交1个中品龙虎丹" },
+    { "type": "submit_spirit_stones", "count": 5000, "desc": "捐献5000灵石" },
+    { "type": "submit_spirit_stones", "count": 10000, "desc": "捐献10000灵石" },
+    { "type": "submit_spirit_stones", "count": 20000, "desc": "捐献20000灵石" },
+    { "type": "afk_lilian", "minutes": 30, "desc": "累计历练30分钟" },
+    { "type": "afk_lilian", "minutes": 60, "desc": "累计历练60分钟" },
+    { "type": "explore_once", "count": 1, "desc": "元婴探索任意地图1次" },
+    { "type": "alchemy_once", "count": 1, "desc": "完成炼丹1次" },
+    { "type": "forge_once", "count": 1, "desc": "完成锻造1次" },
+    { "type": "dungeon_once", "count": 1, "desc": "通关副本1次" },
+    { "type": "free", "count": 1, "desc": "拜访委托人听取嘱托" }
   ]
 }

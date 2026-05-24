@@ -4,5 +4,11 @@ public interface IRunRingService
 {
     Task<string> ShowRunRingAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> SubmitRunRingAsync(string wxId, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> SkipRunRingAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> ResetRunRingAsync(string wxId, CancellationToken cancellationToken = default);
+    Task RecordLilianMinutesAsync(string wxId, int minutes, CancellationToken cancellationToken = default);
+    Task RecordExploreAsync(string wxId, CancellationToken cancellationToken = default);
+    Task RecordAlchemyAsync(string wxId, CancellationToken cancellationToken = default);
+    Task RecordForgeAsync(string wxId, CancellationToken cancellationToken = default);
+    Task RecordDungeonClearAsync(string wxId, CancellationToken cancellationToken = default);
 }

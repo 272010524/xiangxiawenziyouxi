@@ -32,6 +32,8 @@ using Xiuxian.Game.Abstractions.NascentSoul;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Abstractions.Potential;
 using Xiuxian.Game.Abstractions.Pvp;
+using Xiuxian.Game.Abstractions.Endgame;
+using Xiuxian.Game.Abstractions.Paradise;
 using Xiuxian.Game.Abstractions.RunRing;
 using Xiuxian.Game.Core.Cave;
 using Xiuxian.Game.Core.DaoFruit;
@@ -66,6 +68,8 @@ using Xiuxian.Game.Core.NascentSoul;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Game.Core.Potential;
 using Xiuxian.Game.Core.Pvp;
+using Xiuxian.Game.Core.Endgame;
+using Xiuxian.Game.Core.Paradise;
 using Xiuxian.Game.Core.RunRing;
 
 namespace Xiuxian.Game.Core;
@@ -108,6 +112,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEquipmentRefineService, EquipmentRefineService>();
         services.AddScoped<IXianqiService, XianqiService>();
         services.AddScoped<ISocialExtendService, SocialExtendService>();
+        services.AddScoped<IParadiseService, ParadiseService>();
+        services.AddScoped<IEndgameService, EndgameService>();
         return services;
     }
 }

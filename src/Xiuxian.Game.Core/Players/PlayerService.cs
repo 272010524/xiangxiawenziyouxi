@@ -3,6 +3,8 @@ using Xiuxian.Game.Abstractions.Daily;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Abstractions.Endgame;
+using Xiuxian.Game.Abstractions.RunRing;
 using Xiuxian.Game.Abstractions.SpiritVein;
 using Xiuxian.Game.Core.Cave;
 using Xiuxian.Game.Core.HeartMethods;
@@ -15,7 +17,9 @@ public sealed class PlayerService(
     XiuxianDbContext db,
     GameConfigStore config,
     IDailyService daily,
-    ISpiritVeinService spiritVein) : IPlayerService
+    ISpiritVeinService spiritVein,
+    IEndgameService endgame,
+    IRunRingService runRing) : IPlayerService
 {
     public async Task<PlayerSnapshot?> GetByWxIdAsync(string wxId, CancellationToken cancellationToken = default)
     {
@@ -56,6 +60,13 @@ public sealed class PlayerService(
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先发送【注册】");
+
+        var maxLevel = await endgame.GetMaxLevelAsync(wxId, cancellationToken);
+        if (p.Level >= maxLevel)
+        {
+            var cap = await endgame.GetLevelCapMessageAsync(wxId, cancellationToken);
+            return (false, cap ?? "已达当前境界等级上限，请【飞升境界】查看突破。");
+        }
 
         var need = config.GetExpToNext(p.Level);
         if (p.Cultivation < need)
@@ -171,7 +182,10 @@ public sealed class PlayerService(
         await db.SaveChangesAsync(cancellationToken);
         var hourUnits = Math.Max(1, (int)Math.Floor(hours));
         if (type == "历练")
+        {
             await daily.RecordTaskAsync(wxId, "lianli", hourUnits, cancellationToken);
+            await runRing.RecordLilianMinutesAsync(wxId, (int)Math.Floor(elapsed.TotalMinutes), cancellationToken);
+        }
         else if (type == "打坐")
             await daily.RecordTaskAsync(wxId, "dazuo", hourUnits, cancellationToken);
 

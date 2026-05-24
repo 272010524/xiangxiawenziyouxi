@@ -21,7 +21,25 @@ public sealed class RunRingConfigFile
     public int WeeklyMaxRuns { get; set; } = 3;
     public int RingsPerRun { get; set; } = 100;
     public List<double> RewardDecay { get; set; } = [1, 0.5, 0.2];
+    public int FreeSkipsPerRun { get; set; } = 1;
+    public long PaidSkipTianJing { get; set; } = 50;
+    public List<RunRingRewardSample> RingRewardSamples { get; set; } = [];
+    public List<RunRingMilestone> Milestones { get; set; } = [];
     public List<RunRingTaskDef> TaskPool { get; set; } = [];
+}
+
+public sealed class RunRingRewardSample
+{
+    public int Ring { get; set; }
+    public long Cultivation { get; set; }
+    public long SpiritStones { get; set; }
+}
+
+public sealed class RunRingMilestone
+{
+    public int Ring { get; set; }
+    public string Item { get; set; } = "";
+    public int Count { get; set; }
 }
 
 public sealed class RunRingTaskDef
@@ -29,5 +47,6 @@ public sealed class RunRingTaskDef
     public string Type { get; set; } = "";
     public string? Item { get; set; }
     public int Count { get; set; }
+    public int Minutes { get; set; }
     public string Desc { get; set; } = "";
 }

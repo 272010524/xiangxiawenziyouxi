@@ -95,6 +95,8 @@ public sealed class PlayerEntity
     public string XianqiJson { get; set; } = "{}";
     public string? NobilityKey { get; set; }
     public string? SpouseWxId { get; set; }
+    public string ParadiseJson { get; set; } = "{}";
+    public string EndgameJson { get; set; } = "{}";
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

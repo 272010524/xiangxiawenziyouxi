@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "maxLevel": 360,
+  "stages": [
+    {
+      "key": "chaos",
+      "title": "混沌飞升",
+      "gateLevel": 280,
+      "targetLevel": 281,
+      "cultivationCost": 300000000,
+      "items": [{ "key": "dao_guo_fragment", "count": 20 }],
+      "realmName": "混沌境"
+    },
+    {
+      "key": "lord",
+      "title": "宙主飞升",
+      "gateLevel": 310,
+      "targetLevel": 311,
+      "cultivationCost": 500000000,
+      "xianqiInsightCost": 50000,
+      "realmName": "宙主境"
+    },
+    {
+      "key": "path",
+      "title": "道途抉择",
+      "gateLevel": 320,
+      "targetLevel": 321,
+      "paths": [
+        {
+          "key": "creator",
+          "label": "创世",
+          "aliases": ["创世", "创世祖神"],
+          "fragmentItem": "tiandao_fragment",
+          "fragmentCount": 50,
+          "realmPrefix": "创世祖神"
+        },
+        {
+          "key": "destroyer",
+          "label": "灭世",
+          "aliases": ["灭世", "灭世祖魔"],
+          "fragmentItem": "modao_fragment",
+          "fragmentCount": 50,
+          "realmPrefix": "灭世祖魔"
+        }
+      ]
+    },
+    {
+      "key": "final",
+      "title": "终局证道",
+      "gateLevel": 359,
+      "targetLevel": 360,
+      "cultivationCost": 1000000000,
+      "shengeItem": "shenge",
+      "shengeCount": 100,
+      "fragmentCount": 500,
+      "realmSuffix": "·圆满"
+    }
+  ]
+}
