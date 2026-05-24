@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Xiuxian.Game.Abstractions.Farm;
+using Xiuxian.Game.Abstractions.Specialization;
 using Xiuxian.Game.Abstractions.Cave;
 using Xiuxian.Game.Abstractions.SpiritVein;
 using Xiuxian.Game.Abstractions.Arena;
@@ -25,6 +27,8 @@ using Xiuxian.Game.Abstractions.Potential;
 using Xiuxian.Game.Abstractions.Pvp;
 using Xiuxian.Game.Abstractions.RunRing;
 using Xiuxian.Game.Core.Cave;
+using Xiuxian.Game.Core.Farm;
+using Xiuxian.Game.Core.Specialization;
 using Xiuxian.Game.Core.SpiritVein;
 using Xiuxian.Game.Core.Daily;
 using Xiuxian.Game.Core.Dungeons;
@@ -81,6 +85,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IHeartMethodService, HeartMethodService>();
         services.AddScoped<ISpiritVeinService, SpiritVeinService>();
         services.AddScoped<ICaveService, CaveService>();
+        services.AddScoped<IFarmService, FarmService>();
+        services.AddScoped<ISpecializationService, SpecializationService>();
         return services;
     }
 }

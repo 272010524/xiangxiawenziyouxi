@@ -81,6 +81,10 @@ public sealed class PlayerEntity
     public long Insight { get; set; }
     public string HeartMethodsJson { get; set; } = "{}";
     public string SpiritVeinJson { get; set; } = "{}";
+    public int FarmLevel { get; set; } = 1;
+    public string FarmJson { get; set; } = "{}";
+    public string? SpecializationKey { get; set; }
+    public string SkillsJson { get; set; } = "{}";
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

@@ -2,6 +2,7 @@ using System.Text.Json;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.HeartMethods;
+using Xiuxian.Game.Core.Specialization;
 using Xiuxian.Game.Core.Pets;
 using Xiuxian.Game.Core.Treasures;
 using Xiuxian.Infrastructure.Data.Entities;
@@ -61,10 +62,10 @@ public static class AttributeCalculator
         var hp = c * 8L + s * 2 + e * 2 + a * 4;
         var atk = s * 3L + a;
         var def = e * 3L + a;
-        var hit = s + a + c;
-        var dodge = a + e;
-        var crit = s + c;
-        var res = c + e;
+        long hit = s + a + c;
+        long dodge = a + e;
+        long crit = s + c;
+        long res = c + e;
 
         var levelBonus = p.Level * 10L;
         hp += levelBonus;
@@ -110,6 +111,14 @@ public static class AttributeCalculator
             hp += hmHp;
             atk += hmAtk;
             def += hmDef;
+            var (skHp, skAtk, skDef, skHit, skDodge, skCrit, skRes) = SkillStateHelper.SumBonuses(p, config);
+            hp += skHp;
+            atk += skAtk;
+            def += skDef;
+            hit += skHit;
+            dodge += skDodge;
+            crit += skCrit;
+            res += skRes;
         }
 
         return (hp, atk, def, hit, dodge, crit, res);

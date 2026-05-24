@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "maxPlots": 10,
+  "plotsPerFarmLevel": 2,
+  "baseGrowHours": 48,
+  "hoursReducedPerFarmLevel": 2,
+  "minGrowHours": 12,
+  "dailyFreeSeeds": 3,
+  "seeds": [
+    { "key": "seed_stone", "name": "灵石种子", "growHours": 24, "rewards": { "spiritStones": 8000 } },
+    { "key": "seed_cult", "name": "修为种子", "growHours": 24, "rewards": { "cultivation": 15000 } },
+    { "key": "seed_insight", "name": "感悟种子", "growHours": 24, "rewards": { "insight": 5000 } },
+    { "key": "seed_stone_big", "name": "灵石种子·大", "growHours": 48, "rewards": { "spiritStones": 25000 } },
+    { "key": "seed_cult_big", "name": "修为种子·大", "growHours": 48, "rewards": { "cultivation": 50000 } }
+  ]
+}

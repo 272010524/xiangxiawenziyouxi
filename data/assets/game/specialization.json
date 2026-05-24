@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "minLevel": 11,
+  "specs": [
+    { "key": "sword", "name": "剑专精", "desc": "剑修，偏攻击与暴击" },
+    { "key": "blade", "name": "刀专精", "desc": "刀修，均衡输出" },
+    { "key": "spear", "name": "枪专精", "desc": "枪修，穿透与命中" },
+    { "key": "orb", "name": "珠专精", "desc": "珠修，法术与感悟" },
+    { "key": "ring", "name": "环专精", "desc": "环修，范围与闪避" },
+    { "key": "staff", "name": "杖专精", "desc": "杖修，防御与续航" }
+  ],
+  "skills": [
+    { "key": "jianqi", "name": "剑气纵横", "spec": "sword", "maxLevel": 10, "atkPerLevel": 8, "learnInsight": 3000, "learnCultivation": 20000 },
+    { "key": "yujian", "name": "御剑术", "spec": "sword", "maxLevel": 10, "hitPerLevel": 3, "learnInsight": 2500, "learnCultivation": 15000 },
+    { "key": "pozhan", "name": "破斩", "spec": "blade", "maxLevel": 10, "atkPerLevel": 7, "learnInsight": 2800, "learnCultivation": 18000 },
+    { "key": "xueyue", "name": "血月刀", "spec": "blade", "maxLevel": 10, "critPerLevel": 2, "learnInsight": 3000, "learnCultivation": 20000 },
+    { "key": "qiangpo", "name": "枪破万法", "spec": "spear", "maxLevel": 10, "atkPerLevel": 6, "hitPerLevel": 4, "learnInsight": 3200, "learnCultivation": 22000 },
+    { "key": "longyin", "name": "龙吟枪", "spec": "spear", "maxLevel": 10, "defPerLevel": 5, "learnInsight": 2600, "learnCultivation": 16000 },
+    { "key": "leizhu", "name": "雷珠诀", "spec": "orb", "maxLevel": 10, "atkPerLevel": 5, "insightPerLevel": 200, "learnInsight": 3500, "learnCultivation": 25000 },
+    { "key": "huanzhu", "name": "幻珠界", "spec": "orb", "maxLevel": 10, "dodgePerLevel": 3, "learnInsight": 2800, "learnCultivation": 18000 },
+    { "key": "xuanhuan", "name": "玄环斩", "spec": "ring", "maxLevel": 10, "atkPerLevel": 6, "dodgePerLevel": 2, "learnInsight": 3000, "learnCultivation": 20000 },
+    { "key": "tianhuan", "name": "天环护体", "spec": "ring", "maxLevel": 10, "defPerLevel": 6, "learnInsight": 2600, "learnCultivation": 16000 },
+    { "key": "xingshi", "name": "星杖术", "spec": "staff", "maxLevel": 10, "hpPerLevel": 15, "learnInsight": 2800, "learnCultivation": 18000 },
+    { "key": "huichun", "name": "回春杖", "spec": "staff", "maxLevel": 10, "resPerLevel": 3, "learnInsight": 2500, "learnCultivation": 15000 }
+  ]
+}

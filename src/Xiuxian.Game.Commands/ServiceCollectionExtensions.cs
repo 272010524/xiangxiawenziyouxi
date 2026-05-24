@@ -134,6 +134,13 @@ public static class ServiceCollectionExtensions
         RegisterHandler<SpiritVeinMenuHandler>(services);
         RegisterHandler<ContendSpiritVeinHandler>(services);
         RegisterHandler<SpiritVeinLeaderboardHandler>(services);
+        RegisterHandler<FarmMenuHandler>(services);
+        RegisterHandler<HarvestFarmHandler>(services);
+        RegisterHandler<ClaimSeedsHandler>(services);
+        RegisterHandler<ViewSpecializationHandler>(services);
+        RegisterHandler<ChooseSpecializationHandler>(services);
+        RegisterHandler<SkillsMenuHandler>(services);
+        RegisterHandler<LearnSkillHandler>(services);
 
         return services;
     }

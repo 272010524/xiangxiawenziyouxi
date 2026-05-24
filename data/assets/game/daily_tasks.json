@@ -14,6 +14,7 @@
     { "key": "dungeon", "name": "副本领取1次", "maxCount": 2, "pointsEach": 10 },
     { "key": "lundao", "name": "论道1次", "maxCount": 3, "pointsEach": 10 },
     { "key": "signin", "name": "签到1次", "maxCount": 1, "pointsEach": 10 },
-    { "key": "fishing", "name": "钓鱼1次", "maxCount": 1, "pointsEach": 10 }
+    { "key": "fishing", "name": "钓鱼1次", "maxCount": 1, "pointsEach": 10 },
+    { "key": "plant", "name": "种植1次", "maxCount": 1, "pointsEach": 10 }
   ]
 }

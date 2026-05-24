@@ -22,6 +22,11 @@
     { "key": "xinfa_zhenjie", "name": "昆仑山心法真解", "type": "material" },
     { "key": "xinfa_canjuan", "name": "心法残卷", "type": "material" },
     { "key": "zhengfaling", "name": "征伐令", "type": "consumable" },
-    { "key": "zhenpan_fragment", "name": "阵盘碎片", "type": "material" }
+    { "key": "zhenpan_fragment", "name": "阵盘碎片", "type": "material" },
+    { "key": "seed_stone", "name": "灵石种子", "type": "seed" },
+    { "key": "seed_cult", "name": "修为种子", "type": "seed" },
+    { "key": "seed_insight", "name": "感悟种子", "type": "seed" },
+    { "key": "seed_stone_big", "name": "灵石种子·大", "type": "seed" },
+    { "key": "seed_cult_big", "name": "修为种子·大", "type": "seed" }
   ]
 }
