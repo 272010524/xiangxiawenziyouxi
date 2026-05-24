@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "maxCaveLevel": 20,
+  "maxSpiritArrayLevel": 20,
+  "caveInsightBonusPerLevel": 0.02,
+  "caveCultBonusPerLevel": 0.01,
+  "arrayInsightBonusPerLevel": 0.015,
+  "arrayCultBonusPerLevel": 0.01,
+  "upgradeCaveBaseStones": 8000,
+  "upgradeCaveCrystalPerLevel": 2,
+  "upgradeArrayBaseStones": 5000,
+  "upgradeArrayCrystalPerLevel": 3
+}

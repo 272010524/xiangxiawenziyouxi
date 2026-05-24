@@ -3,13 +3,19 @@ using Xiuxian.Game.Abstractions.Daily;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Abstractions.SpiritVein;
+using Xiuxian.Game.Core.Cave;
 using Xiuxian.Game.Core.HeartMethods;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.Players;
 
-public sealed class PlayerService(XiuxianDbContext db, GameConfigStore config, IDailyService daily) : IPlayerService
+public sealed class PlayerService(
+    XiuxianDbContext db,
+    GameConfigStore config,
+    IDailyService daily,
+    ISpiritVeinService spiritVein) : IPlayerService
 {
     public async Task<PlayerSnapshot?> GetByWxIdAsync(string wxId, CancellationToken cancellationToken = default)
     {
@@ -139,13 +145,15 @@ public sealed class PlayerService(XiuxianDbContext db, GameConfigStore config, I
         var baseInsight = config.ExpLevels.AfkBasePerHour.Insight * p.Level;
 
         var mapMul = 1.0 + (p.AfkMapId ?? 1) * 0.05;
-        long cultGain = (long)(baseCult * hours * mapMul);
+        var veinBonus = await spiritVein.GetPlayerAfkBonusPercentAsync(wxId, cancellationToken);
+        var (cultMul, insightMul) = CaveBonusHelper.GetDazuoMultipliers(p, config, veinBonus);
+        long cultGain = (long)(baseCult * hours * mapMul * cultMul);
         long stoneGain = (long)(baseStone * hours * mapMul);
         long insightGain = 0;
         if (type == "打坐")
         {
-            var (_, _, _, cultMul) = HeartMethodStateHelper.SumBonuses(p, config);
-            insightGain = (long)(baseInsight * hours * (1 + p.CaveLevel * 0.1) * (1 + cultMul));
+            var (_, _, _, heartMul) = HeartMethodStateHelper.SumBonuses(p, config);
+            insightGain = (long)(baseInsight * hours * insightMul * (1 + heartMul));
             p.Insight += insightGain;
         }
 
@@ -173,7 +181,7 @@ public sealed class PlayerService(XiuxianDbContext db, GameConfigStore config, I
 
         return (true, $"""
             ⏹结束打坐，打坐{timeText}
-            🧘🏻‍♂获得感悟：{insightGain}（洞府Lv.{p.CaveLevel}）
+            🧘🏻‍♂获得感悟：{insightGain}（洞府+灵阵+灵脉加成）
             🟨获得灵石：{stoneGain}
             """);
     }
@@ -273,21 +281,6 @@ public sealed class PlayerService(XiuxianDbContext db, GameConfigStore config, I
             上限：{config.ExpLevels.MaxAfkHours}小时
             ===============
             发送【结束{snap.AfkType}】结算收益
-            """;
-    }
-
-    public async Task<string> FormatCaveAsync(string wxId, CancellationToken cancellationToken = default)
-    {
-        var snap = await GetByWxIdAsync(wxId, cancellationToken);
-        if (snap is null) return "请先【注册】。";
-
-        return $"""
-            ====🏠我的洞府🏠====
-            🏠洞府等级：{snap.CaveLevel}
-            🌀灵阵等级：{snap.SpiritArrayLevel}（配置待扩展）
-            =================
-            【打坐】洞府修炼
-            【升级洞府】（待开放）
             """;
     }
 

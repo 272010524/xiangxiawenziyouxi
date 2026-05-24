@@ -129,6 +129,11 @@ public static class ServiceCollectionExtensions
         RegisterHandler<ExchangeHeartScrollHandler>(services);
         RegisterHandler<ExpeditionPartyHandler>(services);
         RegisterHandler<HardDungeonFightHandler>(services);
+        RegisterHandler<UpgradeCaveHandler>(services);
+        RegisterHandler<UpgradeSpiritArrayHandler>(services);
+        RegisterHandler<SpiritVeinMenuHandler>(services);
+        RegisterHandler<ContendSpiritVeinHandler>(services);
+        RegisterHandler<SpiritVeinLeaderboardHandler>(services);
 
         return services;
     }

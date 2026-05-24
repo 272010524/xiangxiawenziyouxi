@@ -37,6 +37,8 @@ public sealed class GameConfigStore
     public HardDungeonsConfigFile HardDungeons { get; private set; } = new();
     public Rank3v3ConfigFile Rank3v3 { get; private set; } = new();
     public HeartMethodsConfigFile HeartMethods { get; private set; } = new();
+    public CaveConfigFile Cave { get; private set; } = new();
+    public SpiritVeinsConfigFile SpiritVeins { get; private set; } = new();
 
     public GameConfigStore(DataPaths paths) => _paths = paths;
 
@@ -70,6 +72,8 @@ public sealed class GameConfigStore
         HardDungeons = await LoadFileAsync<HardDungeonsConfigFile>("hard_dungeons.json", cancellationToken) ?? new();
         Rank3v3 = await LoadFileAsync<Rank3v3ConfigFile>("rank_3v3.json", cancellationToken) ?? new();
         HeartMethods = await LoadFileAsync<HeartMethodsConfigFile>("heart_methods.json", cancellationToken) ?? new();
+        Cave = await LoadFileAsync<CaveConfigFile>("cave_config.json", cancellationToken) ?? new();
+        SpiritVeins = await LoadFileAsync<SpiritVeinsConfigFile>("spirit_veins.json", cancellationToken) ?? new();
     }
 
     public ItemDef? GetItem(string key) => Items.Items.FirstOrDefault(i => i.Key == key);

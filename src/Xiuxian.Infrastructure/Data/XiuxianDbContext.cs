@@ -9,6 +9,7 @@ public sealed class XiuxianDbContext(DbContextOptions<XiuxianDbContext> options)
     public DbSet<GuildEntity> Guilds => Set<GuildEntity>();
     public DbSet<PartyEntity> Parties => Set<PartyEntity>();
     public DbSet<MessageDedupEntity> MessageDedups => Set<MessageDedupEntity>();
+    public DbSet<SpiritVeinSlotEntity> SpiritVeinSlots => Set<SpiritVeinSlotEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,6 +42,15 @@ public sealed class XiuxianDbContext(DbContextOptions<XiuxianDbContext> options)
         {
             e.HasKey(x => x.MessageId);
             e.Property(x => x.MessageId).HasMaxLength(128);
+        });
+
+        modelBuilder.Entity<SpiritVeinSlotEntity>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.TierKey, x.SlotIndex }).IsUnique();
+            e.Property(x => x.TierKey).HasMaxLength(16);
+            e.Property(x => x.HolderWxId).HasMaxLength(128);
+            e.Property(x => x.HolderNickName).HasMaxLength(128);
         });
     }
 }

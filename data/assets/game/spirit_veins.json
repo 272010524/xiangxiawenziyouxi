@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "minLevel": 91,
+  "dailyAttempts": 4,
+  "contestHourStart": 10,
+  "contestHourEnd": 22,
+  "tiers": [
+    { "key": "huang", "name": "黄阶灵脉", "minLevel": 91, "maxLevel": 120, "afkBonusPercent": 2, "slots": 6, "crystalPerMinute": 1, "defenderPower": 80000 },
+    { "key": "xuan", "name": "玄阶灵脉", "minLevel": 121, "maxLevel": 150, "afkBonusPercent": 5, "slots": 6, "crystalPerMinute": 2, "defenderPower": 150000 },
+    { "key": "di", "name": "地阶灵脉", "minLevel": 151, "maxLevel": 180, "afkBonusPercent": 9, "slots": 4, "crystalPerMinute": 3, "defenderPower": 280000 },
+    { "key": "tian", "name": "天阶灵脉", "minLevel": 181, "maxLevel": 999, "afkBonusPercent": 15, "slots": 1, "crystalPerMinute": 5, "defenderPower": 500000 }
+  ]
+}

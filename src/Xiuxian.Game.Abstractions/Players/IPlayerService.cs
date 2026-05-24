@@ -12,5 +12,4 @@ public interface IPlayerService
     Task<string> FormatBackpackAsync(string wxId, CancellationToken cancellationToken = default);
     Task<string> FormatMapListAsync(string wxId, int page, CancellationToken cancellationToken = default);
     Task<string> FormatStatusAsync(string wxId, CancellationToken cancellationToken = default);
-    Task<string> FormatCaveAsync(string wxId, CancellationToken cancellationToken = default);
 }

@@ -80,6 +80,7 @@ public sealed class PlayerEntity
     public int? PendingHardDungeonId { get; set; }
     public long Insight { get; set; }
     public string HeartMethodsJson { get; set; } = "{}";
+    public string SpiritVeinJson { get; set; } = "{}";
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
