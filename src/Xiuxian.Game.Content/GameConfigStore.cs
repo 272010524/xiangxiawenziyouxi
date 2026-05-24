@@ -44,6 +44,10 @@ public sealed class GameConfigStore
     public ConstitutionConfigFile Constitution { get; private set; } = new();
     public SpiritRootsConfigFile SpiritRoots { get; private set; } = new();
     public DaoFruitsConfigFile DaoFruits { get; private set; } = new();
+    public MentorshipConfigFile Mentorship { get; private set; } = new();
+    public EquipmentRefineConfigFile EquipmentRefine { get; private set; } = new();
+    public CooldownsConfigFile Cooldowns { get; private set; } = new();
+    public NobilityConfigFile Nobility { get; private set; } = new();
 
     public GameConfigStore(DataPaths paths) => _paths = paths;
 
@@ -84,6 +88,10 @@ public sealed class GameConfigStore
         Constitution = await LoadFileAsync<ConstitutionConfigFile>("constitution.json", cancellationToken) ?? new();
         SpiritRoots = await LoadFileAsync<SpiritRootsConfigFile>("spirit_roots.json", cancellationToken) ?? new();
         DaoFruits = await LoadFileAsync<DaoFruitsConfigFile>("dao_fruits.json", cancellationToken) ?? new();
+        Mentorship = await LoadFileAsync<MentorshipConfigFile>("mentorship.json", cancellationToken) ?? new();
+        EquipmentRefine = await LoadFileAsync<EquipmentRefineConfigFile>("equipment_refine.json", cancellationToken) ?? new();
+        Cooldowns = await LoadFileAsync<CooldownsConfigFile>("cooldowns.json", cancellationToken) ?? new();
+        Nobility = await LoadFileAsync<NobilityConfigFile>("nobility.json", cancellationToken) ?? new();
     }
 
     public ItemDef? GetItem(string key) => Items.Items.FirstOrDefault(i => i.Key == key);

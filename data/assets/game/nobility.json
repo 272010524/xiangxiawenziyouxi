@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "tiers": [
+    { "key": "baron", "name": "男爵", "costBoundTianJing": 100, "afkBonusPercent": 2 },
+    { "key": "marquis", "name": "侯爵", "costBoundTianJing": 500, "afkBonusPercent": 5 },
+    { "key": "king", "name": "王爵", "costBoundTianJing": 2000, "afkBonusPercent": 10 }
+  ]
+}

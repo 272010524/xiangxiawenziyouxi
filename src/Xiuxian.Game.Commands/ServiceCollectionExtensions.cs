@@ -154,6 +154,17 @@ public static class ServiceCollectionExtensions
         RegisterHandler<ChooseVariantRootHandler>(services);
         RegisterHandler<DaoFruitMenuHandler>(services);
         RegisterHandler<OpenDaoFruitHandler>(services);
+        RegisterHandler<MentorshipMenuHandler>(services);
+        RegisterHandler<RequestMasterHandler>(services);
+        RegisterHandler<AcceptDiscipleHandler>(services);
+        RegisterHandler<GraduateHandler>(services);
+        RegisterHandler<UseDelayTokenHandler>(services);
+        RegisterHandler<RefineWeaponHandler>(services);
+        RegisterHandler<AffixArmorHandler>(services);
+        RegisterHandler<ClaimXianqiHandler>(services);
+        RegisterHandler<NobilityListHandler>(services);
+        RegisterHandler<BuyNobilityHandler>(services);
+        RegisterHandler<MarryHandler>(services);
 
         return services;
     }

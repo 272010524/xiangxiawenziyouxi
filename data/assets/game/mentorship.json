@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "maxDisciples": 3,
+  "graduateContribution": 500,
+  "graduateRewards": { "cultivation": 100000, "spiritStones": 50000 },
+  "masterBonusPercent": 5
+}

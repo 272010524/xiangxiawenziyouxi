@@ -110,10 +110,11 @@ public sealed class PlayerService(
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
 
+        var maxH = PlayerFlagsHelper.GetMaxAfkHours(p, config.ExpLevels.MaxAfkHours, config.ExpLevels.MaxAfkHoursWithDelayToken);
         var mapName = config.Maps.Maps.FirstOrDefault(m => m.Id == p.AfkMapId)?.Name ?? "洞府";
         return (true, afkType == "历练"
-            ? $"⏱已开始【历练】地图【{mapName}】，上限{config.ExpLevels.MaxAfkHours}小时。发送【结束历练】结算。"
-            : $"⏱已开始【打坐】，上限{config.ExpLevels.MaxAfkHours}小时。发送【结束打坐】结算。");
+            ? $"⏱已开始【历练】地图【{mapName}】，上限{maxH}小时。发送【结束历练】结算。"
+            : $"⏱已开始【打坐】，上限{maxH}小时。发送【结束打坐】结算。");
     }
 
     public async Task<(bool Success, string? Reply)> EndAfkAsync(string wxId, CancellationToken cancellationToken = default)
@@ -125,7 +126,7 @@ public sealed class PlayerService(
 
         var type = p.AfkType;
         var elapsed = DateTimeOffset.UtcNow - p.AfkStartedAt.Value;
-        var maxHours = config.ExpLevels.MaxAfkHours;
+        var maxHours = PlayerFlagsHelper.GetMaxAfkHours(p, config.ExpLevels.MaxAfkHours, config.ExpLevels.MaxAfkHoursWithDelayToken);
         var capped = TimeSpan.FromHours(maxHours);
         if (elapsed > capped) elapsed = capped;
 
@@ -147,7 +148,13 @@ public sealed class PlayerService(
         var mapMul = 1.0 + (p.AfkMapId ?? 1) * 0.05;
         var veinBonus = await spiritVein.GetPlayerAfkBonusPercentAsync(wxId, cancellationToken);
         var (cultMul, insightMul) = CaveBonusHelper.GetDazuoMultipliers(p, config, veinBonus);
-        long cultGain = (long)(baseCult * hours * mapMul * cultMul);
+        var nobleBonus = 1.0;
+        if (!string.IsNullOrEmpty(p.NobilityKey))
+        {
+            var tier = config.Nobility.Tiers.FirstOrDefault(t => t.Key == p.NobilityKey);
+            if (tier is not null) nobleBonus += tier.AfkBonusPercent / 100.0;
+        }
+        long cultGain = (long)(baseCult * hours * mapMul * cultMul * nobleBonus);
         long stoneGain = (long)(baseStone * hours * mapMul);
         long insightGain = 0;
         if (type == "打坐")
@@ -190,6 +197,8 @@ public sealed class PlayerService(
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return false;
+        var (cdOk, _) = Cooldown.CooldownHelper.TryUse(p, "moveMap", config.Cooldowns.MoveMapSeconds);
+        if (!cdOk) return false;
         var map = config.Maps.Maps.FirstOrDefault(m => m.Id == mapId);
         if (map is null || p.Level < map.UnlockLevel || map.Id > p.MaxMapUnlocked) return false;
         p.CurrentMapId = mapId;
@@ -289,5 +298,8 @@ public sealed class PlayerService(
         p.AfkType = null;
         p.AfkMapId = null;
         p.AfkStartedAt = null;
+        var flags = PlayerFlagsHelper.Load(p);
+        flags.AfkExtendedHours = false;
+        PlayerFlagsHelper.Save(p, flags);
     }
 }

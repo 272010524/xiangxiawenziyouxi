@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "moveMapSeconds": 120,
+  "exploreSeconds": 300,
+  "xianqiMinLevel": 1,
+  "xianqiDisabledAfterLevel": 210,
+  "xianqiDailyCultivationPerLevel": 5000,
+  "xianqiDailyInsightPerLevel": 500
+}

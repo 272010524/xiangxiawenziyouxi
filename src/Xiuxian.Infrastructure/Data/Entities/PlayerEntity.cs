@@ -89,6 +89,12 @@ public sealed class PlayerEntity
     public string ConstitutionJson { get; set; } = "{}";
     public string SpiritRootJson { get; set; } = "{}";
     public string DaoFruitJson { get; set; } = "{}";
+    public string MentorshipJson { get; set; } = "{}";
+    public string PlayerFlagsJson { get; set; } = "{}";
+    public string CooldownsJson { get; set; } = "{}";
+    public string XianqiJson { get; set; } = "{}";
+    public string? NobilityKey { get; set; }
+    public string? SpouseWxId { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

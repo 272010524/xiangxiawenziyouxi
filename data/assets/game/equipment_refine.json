@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "refineStoneCost": 5000,
+  "refineCrystalCost": 5,
+  "affixStoneCost": 8000,
+  "affixCrystalCost": 8,
+  "maxAffixLevel": 10,
+  "affixStatPercentPerLevel": 3
+}
