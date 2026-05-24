@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.DaoFruit;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
@@ -62,7 +63,7 @@ public sealed class DaoFruitService(XiuxianDbContext db, GameConfigStore config)
         return config.DaoFruits.Drops[0];
     }
 
-    private string ApplyDrop(PlayerEntity p, Dictionary<string, int> inv, Content.Models.DaoFruitDropDef drop)
+    private string ApplyDrop(PlayerEntity p, Dictionary<string, int> inv, DaoFruitDropDef drop)
     {
         var amount = drop.Max > drop.Min ? Random.Shared.NextInt64(drop.Min, drop.Max + 1) : drop.Min;
         switch (drop.Type)
