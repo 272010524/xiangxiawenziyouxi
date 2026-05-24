@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Xiuxian.Game.Abstractions.DaoFruit;
+using Xiuxian.Game.Abstractions.SpiritRoot;
 using Xiuxian.Game.Abstractions.Constitution;
 using Xiuxian.Game.Abstractions.Farm;
 using Xiuxian.Game.Abstractions.Specialization;
@@ -28,6 +30,8 @@ using Xiuxian.Game.Abstractions.Potential;
 using Xiuxian.Game.Abstractions.Pvp;
 using Xiuxian.Game.Abstractions.RunRing;
 using Xiuxian.Game.Core.Cave;
+using Xiuxian.Game.Core.DaoFruit;
+using Xiuxian.Game.Core.SpiritRoot;
 using Xiuxian.Game.Core.Constitution;
 using Xiuxian.Game.Core.Farm;
 using Xiuxian.Game.Core.Specialization;
@@ -90,6 +94,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IFarmService, FarmService>();
         services.AddScoped<ISpecializationService, SpecializationService>();
         services.AddScoped<IConstitutionService, ConstitutionService>();
+        services.AddScoped<ISpiritRootService, SpiritRootService>();
+        services.AddScoped<IDaoFruitService, DaoFruitService>();
         return services;
     }
 }

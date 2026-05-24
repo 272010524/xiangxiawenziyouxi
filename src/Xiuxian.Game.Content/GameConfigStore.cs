@@ -42,6 +42,8 @@ public sealed class GameConfigStore
     public CaveGardenConfigFile CaveGarden { get; private set; } = new();
     public SpecializationConfigFile Specialization { get; private set; } = new();
     public ConstitutionConfigFile Constitution { get; private set; } = new();
+    public SpiritRootsConfigFile SpiritRoots { get; private set; } = new();
+    public DaoFruitsConfigFile DaoFruits { get; private set; } = new();
 
     public GameConfigStore(DataPaths paths) => _paths = paths;
 
@@ -80,6 +82,8 @@ public sealed class GameConfigStore
         CaveGarden = await LoadFileAsync<CaveGardenConfigFile>("cave_garden.json", cancellationToken) ?? new();
         Specialization = await LoadFileAsync<SpecializationConfigFile>("specialization.json", cancellationToken) ?? new();
         Constitution = await LoadFileAsync<ConstitutionConfigFile>("constitution.json", cancellationToken) ?? new();
+        SpiritRoots = await LoadFileAsync<SpiritRootsConfigFile>("spirit_roots.json", cancellationToken) ?? new();
+        DaoFruits = await LoadFileAsync<DaoFruitsConfigFile>("dao_fruits.json", cancellationToken) ?? new();
     }
 
     public ItemDef? GetItem(string key) => Items.Items.FirstOrDefault(i => i.Key == key);

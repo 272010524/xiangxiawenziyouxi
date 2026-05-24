@@ -148,6 +148,12 @@ public static class ServiceCollectionExtensions
         RegisterHandler<DomainOffHandler>(services);
         RegisterHandler<UpgradeDomainHandler>(services);
         RegisterHandler<LearnDivineSkillHandler>(services);
+        RegisterHandler<SpiritRootMenuHandler>(services);
+        RegisterHandler<ChooseSpiritRootHandler>(services);
+        RegisterHandler<LearnSpiritRootSkillHandler>(services);
+        RegisterHandler<ChooseVariantRootHandler>(services);
+        RegisterHandler<DaoFruitMenuHandler>(services);
+        RegisterHandler<OpenDaoFruitHandler>(services);
 
         return services;
     }

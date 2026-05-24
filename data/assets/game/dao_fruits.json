@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "fruitItem": "dao_guo",
+  "dailyOpenLimit": 10,
+  "drops": [
+    { "weight": 30, "type": "cultivation", "min": 10000, "max": 50000 },
+    { "weight": 25, "type": "spiritStones", "min": 5000, "max": 20000 },
+    { "weight": 20, "type": "insight", "min": 2000, "max": 8000 },
+    { "weight": 15, "type": "item", "itemKey": "xinfa_canjuan", "count": 3 },
+    { "weight": 7, "type": "item", "itemKey": "dao_guo_fragment", "count": 1 },
+    { "weight": 3, "type": "boundTianJing", "min": 10, "max": 50 }
+  ]
+}

@@ -87,6 +87,8 @@ public sealed class PlayerEntity
     public string SkillsJson { get; set; } = "{}";
     public string ConstitutionKey { get; set; } = "innate";
     public string ConstitutionJson { get; set; } = "{}";
+    public string SpiritRootJson { get; set; } = "{}";
+    public string DaoFruitJson { get; set; } = "{}";
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

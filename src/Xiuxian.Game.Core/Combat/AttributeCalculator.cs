@@ -3,6 +3,7 @@ using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.HeartMethods;
 using Xiuxian.Game.Core.Specialization;
+using Xiuxian.Game.Core.SpiritRoot;
 using Xiuxian.Game.Core.Pets;
 using Xiuxian.Game.Core.Treasures;
 using Xiuxian.Infrastructure.Data.Entities;
@@ -119,6 +120,11 @@ public static class AttributeCalculator
             dodge += skDodge;
             crit += skCrit;
             res += skRes;
+            var (srHp, srAtk, srDef, srHit) = SpiritRootStateHelper.SumBonuses(p, config);
+            hp += srHp;
+            atk += srAtk;
+            def += srDef;
+            hit += srHit;
         }
 
         return (hp, atk, def, hit, dodge, crit, res);

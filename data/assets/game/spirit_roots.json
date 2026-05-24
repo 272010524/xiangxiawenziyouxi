@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "wuxingMinLevel": 31,
+  "variantMinLevel": 91,
+  "elements": [
+    { "key": "jin", "name": "金", "counter": "mu", "counteredBy": "huo" },
+    { "key": "mu", "name": "木", "counter": "tu", "counteredBy": "jin" },
+    { "key": "shui", "name": "水", "counter": "huo", "counteredBy": "tu" },
+    { "key": "huo", "name": "火", "counter": "jin", "counteredBy": "shui" },
+    { "key": "tu", "name": "土", "counter": "shui", "counteredBy": "mu" }
+  ],
+  "wuxingSkills": [
+    { "key": "xukong", "name": "虚空切割", "element": "jin", "maxLevel": 10, "atkPerLevel": 6, "learnCultivation": 30000, "learnInsight": 2000 },
+    { "key": "jingji", "name": "荆棘缠绕", "element": "mu", "maxLevel": 10, "atkPerLevel": 5, "defPerLevel": 3, "learnCultivation": 28000, "learnInsight": 1800 },
+    { "key": "fanyun", "name": "翻云覆雨", "element": "shui", "maxLevel": 10, "hitPerLevel": 4, "learnCultivation": 28000, "learnInsight": 1800 },
+    { "key": "lieyan", "name": "烈焰冲击", "element": "huo", "maxLevel": 10, "atkPerLevel": 7, "learnCultivation": 32000, "learnInsight": 2200 },
+    { "key": "tuliu", "name": "土流大河", "element": "tu", "maxLevel": 10, "defPerLevel": 5, "hpPerLevel": 10, "learnCultivation": 30000, "learnInsight": 2000 }
+  ],
+  "variants": [
+    { "key": "lei", "name": "雷", "counter": "an", "skillKey": "qilin", "skillName": "麒麟·递归抹除", "atkPerLevel": 8 },
+    { "key": "an", "name": "暗", "counter": "yang", "skillKey": "yingsha2", "skillName": "影杀", "atkPerLevel": 8 },
+    { "key": "yang", "name": "阳", "counter": "bing", "skillKey": "shenhui", "skillName": "神辉", "atkPerLevel": 8 },
+    { "key": "bing", "name": "冰", "counter": "feng", "skillKey": "xiubaixue", "skillName": "袖白雪", "atkPerLevel": 8 },
+    { "key": "feng", "name": "风", "counter": "lei", "skillKey": "luoxuan", "skillName": "螺旋丸", "atkPerLevel": 8 }
+  ],
+  "variantBaseLevel": 5,
+  "variantLearnCultivation": 80000,
+  "variantLearnInsight": 5000
+}
