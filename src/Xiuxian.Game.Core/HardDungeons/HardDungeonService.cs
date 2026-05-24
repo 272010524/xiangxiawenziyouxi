@@ -6,6 +6,7 @@ using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Team;
 using Xiuxian.Infrastructure.Data;
+using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.HardDungeons;
 
@@ -18,15 +19,11 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
         var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return "请先【注册】";
         ResetWeek(p);
-        long power;
-        if (p.PartyId is not null)
-        {
-            var party = await db.Parties.AsNoTracking().FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
-            power = party is null ? 0 : await TeamHelper.GetTeamCombatPowerAsync(db, config, party, cancellationToken);
-        }
-        else
-            power = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config).CombatPower;
-        var state = LoadWeekly(p);
+        long power = await GetDisplayPowerAsync(p, cancellationToken);
+        var state = LoadState(p);
+        var battle = state.Active is null
+            ? "无进行中战斗"
+            : $"⚔战斗中【{GetDungeonName(state.Active.DungeonId)}】第{state.Active.Round}/{config.HardDungeons.RoundsPerFight}回合 队伍{state.Active.TeamHpPercent}%";
         var lines = config.HardDungeons.Dungeons.Select(d =>
         {
             var eff = (long)(d.BossPower * d.SkillPowerBonus);
@@ -36,9 +33,9 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
         return $"""
             =====🧙困难副本🧙=====
             本周：{state.RunsUsed}/{config.HardDungeons.WeeklyLimit}（需组队1-3人）
-            战力：{power}
+            战力：{power}  {battle}
             {string.Join("\n", lines)}
-            【进入困难副本#编号】【领取困难副本】
+            【进入困难副本#编号】【困难副本挑战】【领取困难副本】
             """;
     }
 
@@ -54,7 +51,8 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
         if (members.Count < config.HardDungeons.MinPartySize)
             return (false, $"至少{config.HardDungeons.MinPartySize}人组队");
         ResetWeek(p);
-        var state = LoadWeekly(p);
+        var state = LoadState(p);
+        if (state.Active is not null) return (false, "已有进行中的困难副本，请【困难副本挑战】");
         if (state.RunsUsed >= config.HardDungeons.WeeklyLimit)
             return (false, "本周困难副本次数已用完");
         var d = config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == dungeonId);
@@ -63,13 +61,56 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
         var effectiveBoss = (long)(d.BossPower * d.SkillPowerBonus);
         var power = await TeamHelper.GetTeamCombatPowerAsync(db, config, party, cancellationToken);
         if (power < effectiveBoss) return (false, $"组队战力不足 {power}/{effectiveBoss}");
-        state.RunsUsed++;
-        SaveWeekly(p, state);
-        p.PendingHardDungeonId = dungeonId;
+        party.Purpose = "hard_dungeon";
+        state.Active = new ActiveBattle { DungeonId = dungeonId, Round = 0, TeamHpPercent = 100 };
+        SaveState(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        var skillText = d.Skills.Count > 0 ? $"\nBOSS发动：{string.Join("、", d.Skills)}" : "";
-        return (true, $"⚔队伍击退【{d.Name}】BOSS！{skillText}\n发送【领取困难副本】领取奖励");
+        var skillText = d.Skills.Count > 0 ? $"\nBOSS技能：{string.Join("、", d.Skills)}" : "";
+        return (true, $"⚔进入【{d.Name}】！共{config.HardDungeons.RoundsPerFight}回合，发送【困难副本挑战】推进{skillText}");
+    }
+
+    public async Task<(bool Ok, string Reply)> FightRoundAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, "请先【注册】");
+        if (p.PartyId is null) return (false, "需组队");
+        var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+        if (party is null || party.LeaderWxId != wxId) return (false, "仅队长可推进回合");
+        var state = LoadState(p);
+        if (state.Active is null) return (false, "未进入困难副本");
+        var d = config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == state.Active.DungeonId);
+        if (d is null) return (false, "副本数据异常");
+        state.Active.Round++;
+        var dmg = config.HardDungeons.BossDamagePerRound;
+        state.Active.TeamHpPercent = Math.Max(0, state.Active.TeamHpPercent - dmg);
+        var round = state.Active.Round;
+        var maxRounds = config.HardDungeons.RoundsPerFight;
+        if (state.Active.TeamHpPercent <= 0)
+        {
+            state.Active = null;
+            party.Purpose = "general";
+            SaveState(p, state);
+            p.UpdatedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(cancellationToken);
+            return (false, $"💀第{round}回合队伍溃败！副本失败");
+        }
+        if (round < maxRounds)
+        {
+            SaveState(p, state);
+            p.UpdatedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(cancellationToken);
+            return (true, $"⚔第{round}/{maxRounds}回合！BOSS反扑-{dmg}% 队伍剩余{state.Active.TeamHpPercent}%");
+        }
+        state.RunsUsed++;
+        var dungeonId = state.Active.DungeonId;
+        state.Active = null;
+        SaveState(p, state);
+        await GrantPendingRewardToPartyAsync(party, dungeonId, cancellationToken);
+        party.Purpose = "general";
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"🏆通关【{d.Name}】！队员可【领取困难副本】");
     }
 
     public async Task<(bool Ok, string Reply)> ClaimHardDungeonAsync(string wxId, CancellationToken cancellationToken = default)
@@ -94,31 +135,76 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
         return (true, $"🎁领取困难副本【{d.Name}】奖励");
     }
 
+    private async Task GrantPendingRewardToPartyAsync(PartyEntity party, int dungeonId, CancellationToken ct)
+    {
+        foreach (var wx in TeamHelper.ParseMembers(party))
+        {
+            var member = await db.Players.FirstOrDefaultAsync(x => x.WxId == wx, ct);
+            if (member is null) continue;
+            member.PendingHardDungeonId = dungeonId;
+            member.UpdatedAt = DateTimeOffset.UtcNow;
+        }
+    }
+
+    private string GetDungeonName(int id) =>
+        config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == id)?.Name ?? id.ToString();
+
+    private async Task<long> GetDisplayPowerAsync(PlayerEntity p, CancellationToken ct)
+    {
+        if (p.PartyId is null)
+            return AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config).CombatPower;
+        var party = await db.Parties.AsNoTracking().FirstOrDefaultAsync(x => x.Id == p.PartyId, ct);
+        return party is null ? 0 : await TeamHelper.GetTeamCombatPowerAsync(db, config, party, ct);
+    }
+
     private static string WeekKey() =>
         $"{DateTime.UtcNow:yyyy}-W{System.Globalization.ISOWeek.GetWeekOfYear(DateTime.UtcNow):D2}";
 
-    private void ResetWeek(Infrastructure.Data.Entities.PlayerEntity p)
+    private void ResetWeek(PlayerEntity p)
     {
-        var state = LoadWeekly(p);
+        var state = LoadState(p);
         if (state.Week != WeekKey())
         {
             state.Week = WeekKey();
             state.RunsUsed = 0;
-            SaveWeekly(p, state);
+            state.Active = null;
+            SaveState(p, state);
         }
     }
 
-    private static WeeklyState LoadWeekly(Infrastructure.Data.Entities.PlayerEntity p)
+    private static HardDungeonPlayerState LoadState(PlayerEntity p)
     {
-        if (string.IsNullOrWhiteSpace(p.HardDungeonJson)) return new WeeklyState();
-        try { return JsonSerializer.Deserialize<WeeklyState>(p.HardDungeonJson, JsonOpts) ?? new(); }
-        catch { return new WeeklyState(); }
+        if (string.IsNullOrWhiteSpace(p.HardDungeonJson)) return new HardDungeonPlayerState();
+        try
+        {
+            var state = JsonSerializer.Deserialize<HardDungeonPlayerState>(p.HardDungeonJson, JsonOpts);
+            if (state is not null) return state;
+            var legacy = JsonSerializer.Deserialize<LegacyWeekly>(p.HardDungeonJson, JsonOpts);
+            if (legacy is not null)
+                return new HardDungeonPlayerState { Week = legacy.Week, RunsUsed = legacy.RunsUsed };
+        }
+        catch { /* ignore */ }
+        return new HardDungeonPlayerState();
     }
 
-    private static void SaveWeekly(Infrastructure.Data.Entities.PlayerEntity p, WeeklyState s) =>
+    private static void SaveState(PlayerEntity p, HardDungeonPlayerState s) =>
         p.HardDungeonJson = JsonSerializer.Serialize(s, JsonOpts);
 
-    private sealed class WeeklyState
+    private sealed class HardDungeonPlayerState
+    {
+        public string Week { get; set; } = "";
+        public int RunsUsed { get; set; }
+        public ActiveBattle? Active { get; set; }
+    }
+
+    private sealed class ActiveBattle
+    {
+        public int DungeonId { get; set; }
+        public int Round { get; set; }
+        public int TeamHpPercent { get; set; } = 100;
+    }
+
+    private sealed class LegacyWeekly
     {
         public string Week { get; set; } = "";
         public int RunsUsed { get; set; }

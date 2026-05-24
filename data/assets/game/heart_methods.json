@@ -1,10 +1,16 @@
 {
-  "version": 1,
+  "version": 2,
   "convertCrystalCost": 10,
   "convertMin": 10000,
   "convertMax": 1000000,
   "scrollItem": "xinfa_canjuan",
+  "breakthroughItem": "xinfa_zhenjie",
+  "breakthroughCapGain": 10,
+  "absoluteMaxLevel": 100,
+  "exchangeScrollCost": 10,
+  "exchangeScrollYield": 1,
   "methods": [
+    { "key": "changsheng", "name": "长生经", "maxLevel": 50, "hpPerLevel": 25, "atkPerLevel": 2, "defPerLevel": 8, "afkCultBonusPerLevel": 0.004, "baseInsightCost": 6000, "scrollsPerLevel": 6 },
     { "key": "kaichuan", "name": "混沌开天经", "maxLevel": 50, "hpPerLevel": 10, "atkPerLevel": 5, "defPerLevel": 5, "afkCultBonusPerLevel": 0.002, "baseInsightCost": 5000, "scrollsPerLevel": 5 },
     { "key": "ziyou", "name": "逍遥自在法", "maxLevel": 50, "hpPerLevel": 20, "atkPerLevel": 10, "defPerLevel": 10, "afkCultBonusPerLevel": 0.003, "baseInsightCost": 8000, "scrollsPerLevel": 10 },
     { "key": "wushang", "name": "源初无上经", "maxLevel": 50, "hpPerLevel": 5, "atkPerLevel": 0, "defPerLevel": 10, "afkCultBonusPerLevel": 0.001, "baseInsightCost": 3000, "scrollsPerLevel": 4 },

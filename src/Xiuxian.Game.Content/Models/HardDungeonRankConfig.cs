@@ -5,6 +5,8 @@ public sealed class HardDungeonsConfigFile
     public int WeeklyLimit { get; set; } = 2;
     public int MinPartySize { get; set; } = 1;
     public int MaxPartySize { get; set; } = 3;
+    public int RoundsPerFight { get; set; } = 3;
+    public int BossDamagePerRound { get; set; } = 12;
     public List<HardDungeonDef> Dungeons { get; set; } = [];
 }
 

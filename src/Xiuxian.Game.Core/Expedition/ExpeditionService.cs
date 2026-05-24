@@ -28,15 +28,54 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         lines.Add($"征伐令额外次数：{state.TokenBonusRemaining}（【使用征伐令】）");
         var active = state.ActiveCampaign is null
             ? "无进行中的征伐"
-            : $"进行中：{state.ActiveCampaign} 第{state.BossIndex + 1}/{config.Expedition.BossesPerRun}关";
+            : $"进行中：{state.ActiveCampaign} 第{state.BossIndex + 1}/{config.Expedition.BossesPerRun}关 状态{state.HpPercent}%";
+        var partyHint = p.PartyId is null ? "未组队" : $"已组队 ID{p.PartyId}";
         return $"""
             =====🧙征伐🧙=====
             {string.Join("\n", lines)}
             状态：{active}
+            队伍：{partyHint}（详情【征伐队伍】）
             =================
-            【创建队伍】【我的队伍】组队后战力加成
-            【东征】【诸神黄昏】开启征伐
+            【创建队伍】【征伐队伍】【东征】【诸神黄昏】
             【征伐挑战】【领取征伐】【使用征伐令】
+            """;
+    }
+
+    public async Task<string> ShowExpeditionPartyAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return "请先【注册】";
+        if (p.PartyId is null) return "未组队。【创建队伍】【邀请组队#UID】";
+        var party = await db.Parties.AsNoTracking().FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+        if (party is null) return "队伍数据异常";
+        var state = Load(p);
+        var members = TeamHelper.ParseMembers(party);
+        var lines = new List<string>();
+        foreach (var m in members)
+        {
+            var pl = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == m, cancellationToken);
+            var power = pl is null ? 0 : AttributeCalculator.ToSnapshot(pl, config.GetExpToNext(pl.Level), config).CombatPower;
+            var role = m == party.LeaderWxId ? "👑队长" : "队员";
+            lines.Add($"{role} {pl?.NickName ?? m} UID{pl?.Id} 战力{power}");
+        }
+        var teamPower = await TeamHelper.GetTeamCombatPowerAsync(db, config, party, cancellationToken);
+        var purpose = party.Purpose switch
+        {
+            "expedition" => "征伐中",
+            "hard_dungeon" => "困难副本",
+            _ => "空闲"
+        };
+        var expStatus = state.ActiveCampaign is null
+            ? "无征伐"
+            : $"{state.ActiveCampaign} 第{state.BossIndex + 1}关 状态{state.HpPercent}%";
+        return $"""
+            =====🧙征伐队伍🧙=====
+            队伍ID：{party.Id}  {members.Count}人  用途：{purpose}
+            组队战力：{teamPower}（征伐取个人与组队较高者）
+            征伐进度：{expStatus}
+            {string.Join("\n", lines)}
+            =================
+            队长可【东征】【诸神黄昏】【征伐挑战】
             """;
     }
 
@@ -66,10 +105,16 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         state.HpPercent = 100;
         state.PendingClaim = false;
         Save(p, state);
+        if (p.PartyId is not null)
+        {
+            var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+            if (party is not null) party.Purpose = "expedition";
+        }
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         var boss = GetBoss(camp, 0);
-        return (true, $"⚔开启【{camp.Name}】！首个BOSS【{boss.Name}】战力{boss.Power}");
+        var teamNote = p.PartyId is null ? "" : "\n已标记队伍为征伐模式，详见【征伐队伍】";
+        return (true, $"⚔开启【{camp.Name}】！首个BOSS【{boss.Name}】战力{boss.Power}{teamNote}");
     }
 
     public async Task<(bool Ok, string Reply)> FightBossAsync(string wxId, CancellationToken cancellationToken = default)
@@ -89,6 +134,11 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         {
             state.ActiveCampaign = null;
             Save(p, state);
+            if (p.PartyId is not null)
+            {
+                var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+                if (party is not null && party.LeaderWxId == wxId) party.Purpose = "general";
+            }
             await db.SaveChangesAsync(cancellationToken);
             return (false, $"⚰不敌【{boss.Name}】，征伐结束（战力{effectivePower}/{boss.Power}）");
         }
@@ -126,6 +176,11 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         state.BossIndex = 0;
         state.ClaimBonusPercent = 0;
         Save(p, state);
+        if (p.PartyId is not null)
+        {
+            var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+            if (party is not null && party.LeaderWxId == wxId) party.Purpose = "general";
+        }
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         var bonusText = bonus > 0 ? $"（征伐令+{bonus}%）" : "";

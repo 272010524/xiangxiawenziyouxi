@@ -3,6 +3,8 @@
   "weeklyLimit": 2,
   "minPartySize": 1,
   "maxPartySize": 3,
+  "roundsPerFight": 3,
+  "bossDamagePerRound": 12,
   "dungeons": [
     {
       "id": 1,

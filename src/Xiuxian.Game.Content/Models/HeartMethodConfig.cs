@@ -6,6 +6,11 @@ public sealed class HeartMethodsConfigFile
     public long ConvertMin { get; set; } = 10000;
     public long ConvertMax { get; set; } = 1000000;
     public string ScrollItem { get; set; } = "xinfa_canjuan";
+    public string BreakthroughItem { get; set; } = "xinfa_zhenjie";
+    public int BreakthroughCapGain { get; set; } = 10;
+    public int AbsoluteMaxLevel { get; set; } = 100;
+    public int ExchangeScrollCost { get; set; } = 10;
+    public int ExchangeScrollYield { get; set; } = 1;
     public List<HeartMethodDef> Methods { get; set; } = [];
 }
 

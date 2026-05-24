@@ -125,6 +125,10 @@ public static class ServiceCollectionExtensions
         RegisterHandler<UpgradeHeartMethodHandler>(services);
         RegisterHandler<ConvertInsightHandler>(services);
         RegisterHandler<UseExpeditionTokenHandler>(services);
+        RegisterHandler<BreakthroughHeartMethodHandler>(services);
+        RegisterHandler<ExchangeHeartScrollHandler>(services);
+        RegisterHandler<ExpeditionPartyHandler>(services);
+        RegisterHandler<HardDungeonFightHandler>(services);
 
         return services;
     }

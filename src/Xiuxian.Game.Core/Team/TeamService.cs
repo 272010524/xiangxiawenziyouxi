@@ -68,14 +68,20 @@ public sealed class TeamService(XiuxianDbContext db, GameConfigStore config) : I
             lines.Add($"{role} {pl?.NickName ?? m} UID{pl?.Id} 战力{power}");
         }
         var teamPower = await TeamHelper.GetTeamCombatPowerAsync(db, config, party, cancellationToken);
+        var purpose = party.Purpose switch
+        {
+            "expedition" => "征伐",
+            "hard_dungeon" => "困难副本",
+            _ => "常规"
+        };
         return $"""
             =====🧙我的队伍🧙=====
-            队伍ID：{party.Id} 人数{members.Count}/{MaxMembers}
+            队伍ID：{party.Id} 人数{members.Count}/{MaxMembers} 用途：{purpose}
             组队战力：{teamPower}
             {string.Join("\n", lines)}
             =================
-            【邀请组队#UID】【退出队伍】
-            队长可【东征】征伐享受组队战力加成
+            【邀请组队#UID】【退出队伍】【征伐队伍】
+            队长可【东征】或【进入困难副本#编号】
             """;
     }
 
