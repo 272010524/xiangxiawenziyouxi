@@ -111,6 +111,16 @@ public static class ServiceCollectionExtensions
         RegisterHandler<EnterArenaHandler>(services);
         RegisterHandler<LeaveArenaHandler>(services);
         RegisterHandler<ArenaChallengeHandler>(services);
+        RegisterHandler<CreatePartyHandler>(services);
+        RegisterHandler<InvitePartyHandler>(services);
+        RegisterHandler<MyPartyHandler>(services);
+        RegisterHandler<LeavePartyHandler>(services);
+        RegisterHandler<HardDungeonListHandler>(services);
+        RegisterHandler<EnterHardDungeonHandler>(services);
+        RegisterHandler<ClaimHardDungeonHandler>(services);
+        RegisterHandler<Rank3v3Handler>(services);
+        RegisterHandler<MatchRankHandler>(services);
+        RegisterHandler<RankLeaderboardHandler>(services);
 
         return services;
     }

@@ -73,6 +73,11 @@ public sealed class PlayerEntity
     public string? PendingPartnerFromWxId { get; set; }
     public string ExpeditionJson { get; set; } = "";
     public bool InArena { get; set; }
+    public long? PartyId { get; set; }
+    public int Rank3v3Score { get; set; } = 1000;
+    public string Rank3v3Json { get; set; } = "";
+    public string HardDungeonJson { get; set; } = "";
+    public int? PendingHardDungeonId { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

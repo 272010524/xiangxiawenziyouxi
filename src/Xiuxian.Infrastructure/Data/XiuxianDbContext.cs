@@ -7,6 +7,7 @@ public sealed class XiuxianDbContext(DbContextOptions<XiuxianDbContext> options)
 {
     public DbSet<PlayerEntity> Players => Set<PlayerEntity>();
     public DbSet<GuildEntity> Guilds => Set<GuildEntity>();
+    public DbSet<PartyEntity> Parties => Set<PartyEntity>();
     public DbSet<MessageDedupEntity> MessageDedups => Set<MessageDedupEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -19,6 +20,13 @@ public sealed class XiuxianDbContext(DbContextOptions<XiuxianDbContext> options)
             e.Property(x => x.NickName).HasMaxLength(128);
             e.Property(x => x.RealmName).HasMaxLength(64);
             e.Property(x => x.AfkType).HasMaxLength(32);
+        });
+
+        modelBuilder.Entity<PartyEntity>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.LeaderWxId).HasMaxLength(128);
+            e.Property(x => x.Purpose).HasMaxLength(32);
         });
 
         modelBuilder.Entity<GuildEntity>(e =>

@@ -34,6 +34,8 @@ public sealed class GameConfigStore
     public ExpeditionConfigFile Expedition { get; private set; } = new();
     public ArenaConfigFile Arena { get; private set; } = new();
     public PartnerConfigFile Partner { get; private set; } = new();
+    public HardDungeonsConfigFile HardDungeons { get; private set; } = new();
+    public Rank3v3ConfigFile Rank3v3 { get; private set; } = new();
 
     public GameConfigStore(DataPaths paths) => _paths = paths;
 
@@ -64,6 +66,8 @@ public sealed class GameConfigStore
         Expedition = await LoadFileAsync<ExpeditionConfigFile>("expedition.json", cancellationToken) ?? new();
         Arena = await LoadFileAsync<ArenaConfigFile>("arena.json", cancellationToken) ?? new();
         Partner = await LoadFileAsync<PartnerConfigFile>("partner.json", cancellationToken) ?? new();
+        HardDungeons = await LoadFileAsync<HardDungeonsConfigFile>("hard_dungeons.json", cancellationToken) ?? new();
+        Rank3v3 = await LoadFileAsync<Rank3v3ConfigFile>("rank_3v3.json", cancellationToken) ?? new();
     }
 
     public ItemDef? GetItem(string key) => Items.Items.FirstOrDefault(i => i.Key == key);

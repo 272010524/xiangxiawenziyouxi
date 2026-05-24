@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "minCombatPower": 5000,
+  "dailyMatches": 10,
+  "initialScore": 1000,
+  "winScore": 25,
+  "loseScore": 10,
+  "protectedScore": 1200,
+  "winCultivation": 3000,
+  "winStones": 2000,
+  "tiers": [
+    { "name": "抗倭先锋", "minScore": 1000 },
+    { "name": "抗倭勇士", "minScore": 1300 },
+    { "name": "抗倭霸王", "minScore": 1600 },
+    { "name": "抗倭战神", "minScore": 2000 }
+  ]
+}

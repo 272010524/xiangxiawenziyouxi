@@ -2,7 +2,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Xiuxian.Game.Abstractions.Arena;
 using Xiuxian.Game.Abstractions.Daily;
 using Xiuxian.Game.Abstractions.Expedition;
+using Xiuxian.Game.Abstractions.HardDungeons;
 using Xiuxian.Game.Abstractions.Partner;
+using Xiuxian.Game.Abstractions.Rank;
+using Xiuxian.Game.Abstractions.Team;
 using Xiuxian.Game.Abstractions.Dungeons;
 using Xiuxian.Game.Abstractions.Guild;
 using Xiuxian.Game.Abstractions.Fishing;
@@ -25,7 +28,10 @@ using Xiuxian.Game.Core.LifeSkills;
 using Xiuxian.Game.Core.Arena;
 using Xiuxian.Game.Core.Expedition;
 using Xiuxian.Game.Core.Fishing;
+using Xiuxian.Game.Core.HardDungeons;
 using Xiuxian.Game.Core.Partner;
+using Xiuxian.Game.Core.Rank;
+using Xiuxian.Game.Core.Team;
 using Xiuxian.Game.Core.Kunlun;
 using Xiuxian.Game.Core.MapBoss;
 using Xiuxian.Game.Core.Pets;
@@ -63,6 +69,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IExpeditionService, ExpeditionService>();
         services.AddScoped<IPartnerService, PartnerService>();
         services.AddScoped<IArenaService, ArenaService>();
+        services.AddScoped<ITeamService, TeamService>();
+        services.AddScoped<IHardDungeonService, HardDungeonService>();
+        services.AddScoped<IRank3v3Service, Rank3v3Service>();
         return services;
     }
 }

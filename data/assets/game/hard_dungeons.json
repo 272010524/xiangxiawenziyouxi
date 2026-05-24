@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "weeklyLimit": 2,
+  "minPartySize": 1,
+  "maxPartySize": 3,
+  "dungeons": [
+    { "id": 1, "name": "幽冥鬼城", "bossPower": 15000, "minLevel": 61, "rewards": { "cultivation": 80000, "spiritStones": 40000, "xuantie": 80 } },
+    { "id": 2, "name": "黄泉渡口岸", "bossPower": 22000, "minLevel": 71, "rewards": { "cultivation": 120000, "spiritStones": 60000 } },
+    { "id": 3, "name": "修罗血狱", "bossPower": 30000, "minLevel": 81, "rewards": { "cultivation": 160000, "spiritStones": 80000, "huayingdan": 5 } },
+    { "id": 4, "name": "天魔降临", "bossPower": 45000, "minLevel": 91, "rewards": { "cultivation": 250000, "spiritStones": 120000, "weijianding_xianyuan": 2 } }
+  ]
+}

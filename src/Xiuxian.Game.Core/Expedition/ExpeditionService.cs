@@ -4,6 +4,7 @@ using Xiuxian.Game.Abstractions.Expedition;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Core.Team;
 using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Core.Expedition;
@@ -31,9 +32,9 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
             {string.Join("\n", lines)}
             状态：{active}
             =================
+            【创建队伍】【我的队伍】组队后战力加成
             【东征】【诸神黄昏】开启征伐
-            【征伐挑战】挑战当前BOSS
-            【领取征伐】通关后领取
+            【征伐挑战】【领取征伐】
             """;
     }
 
@@ -51,9 +52,9 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         var used = state.WeeklyRuns.GetValueOrDefault(camp.Key);
         if (used >= config.Expedition.WeeklyRunsPerCampaign)
             return (false, $"本周【{camp.Name}】次数已用完");
-        var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
-        if (snap.CombatPower < camp.MinCombatPower)
-            return (false, $"战力不足 {snap.CombatPower}/{camp.MinCombatPower}");
+        var power = await GetEffectivePowerAsync(p, cancellationToken);
+        if (power < camp.MinCombatPower)
+            return (false, $"战力不足 {power}/{camp.MinCombatPower}");
         state.ActiveCampaign = camp.Key;
         state.BossIndex = 0;
         state.HpPercent = 100;
@@ -76,8 +77,8 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         if (state.BossIndex >= camp.Bosses.Count)
             return (false, "已通关，请【领取征伐】");
         var boss = GetBoss(camp, state.BossIndex);
-        var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
-        var effectivePower = (long)(snap.CombatPower * (state.HpPercent / 100.0));
+        var basePower = await GetEffectivePowerAsync(p, cancellationToken);
+        var effectivePower = (long)(basePower * (state.HpPercent / 100.0));
         if (effectivePower < boss.Power)
         {
             state.ActiveCampaign = null;
@@ -133,6 +134,16 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
             state.Week = wk;
             state.WeeklyRuns.Clear();
         }
+    }
+
+    private async Task<long> GetEffectivePowerAsync(Infrastructure.Data.Entities.PlayerEntity p, CancellationToken ct)
+    {
+        var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
+        if (p.PartyId is null) return snap.CombatPower;
+        var party = await db.Parties.AsNoTracking().FirstOrDefaultAsync(x => x.Id == p.PartyId, ct);
+        if (party is null) return snap.CombatPower;
+        var team = await TeamHelper.GetTeamCombatPowerAsync(db, config, party, ct);
+        return Math.Max(snap.CombatPower, team);
     }
 
     private static ExpeditionState Load(Infrastructure.Data.Entities.PlayerEntity p)
