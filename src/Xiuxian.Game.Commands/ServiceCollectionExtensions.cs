@@ -141,6 +141,13 @@ public static class ServiceCollectionExtensions
         RegisterHandler<ChooseSpecializationHandler>(services);
         RegisterHandler<SkillsMenuHandler>(services);
         RegisterHandler<LearnSkillHandler>(services);
+        RegisterHandler<ViewConstitutionHandler>(services);
+        RegisterHandler<AwakenConstitutionHandler>(services);
+        RegisterHandler<SwitchConstitutionHandler>(services);
+        RegisterHandler<DomainOnHandler>(services);
+        RegisterHandler<DomainOffHandler>(services);
+        RegisterHandler<UpgradeDomainHandler>(services);
+        RegisterHandler<LearnDivineSkillHandler>(services);
 
         return services;
     }

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Arena;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Core.Constitution;
 using Xiuxian.Game.Core.Pvp;
 using Xiuxian.Infrastructure.Data;
 
@@ -15,6 +16,7 @@ public sealed class ArenaService(XiuxianDbContext db, GameConfigStore config) : 
             入场费{config.Arena.EntryCostStones}灵石，场内可【挑战#UID】
             胜+修为，败掉{config.Arena.LoseStoneLossPercent}%灵石
             场内PK不计红名
+            领域/神技在比武场生效（【领域开】【查看体质】）
             【进入比武场】【退出比武场】
             """);
 
@@ -53,9 +55,11 @@ public sealed class ArenaService(XiuxianDbContext db, GameConfigStore config) : 
         if (target is null) return (false, "对手不存在");
         if (target.WxId == wxId) return (false, "不能挑战自己");
         if (!target.InArena) return (false, "对方不在比武场");
-        var atk = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
-        var def = AttributeCalculator.ToSnapshot(target, config.GetExpToNext(target.Level), config);
-        var win = atk.CombatPower >= def.CombatPower * Random.Shared.NextDouble() * 0.15 + def.CombatPower * 0.92;
+        var atkPower = (long)(AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config).CombatPower
+            * ConstitutionStateHelper.GetCombatPowerMultiplier(p, config));
+        var defPower = (long)(AttributeCalculator.ToSnapshot(target, config.GetExpToNext(target.Level), config).CombatPower
+            * ConstitutionStateHelper.GetCombatPowerMultiplier(target, config));
+        var win = atkPower >= defPower * Random.Shared.NextDouble() * 0.15 + defPower * 0.92;
         if (win)
         {
             p.Cultivation += config.Arena.WinCultivation;

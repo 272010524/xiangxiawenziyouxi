@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Xiuxian.Game.Abstractions.Constitution;
 using Xiuxian.Game.Abstractions.Farm;
 using Xiuxian.Game.Abstractions.Specialization;
 using Xiuxian.Game.Abstractions.Cave;
@@ -27,6 +28,7 @@ using Xiuxian.Game.Abstractions.Potential;
 using Xiuxian.Game.Abstractions.Pvp;
 using Xiuxian.Game.Abstractions.RunRing;
 using Xiuxian.Game.Core.Cave;
+using Xiuxian.Game.Core.Constitution;
 using Xiuxian.Game.Core.Farm;
 using Xiuxian.Game.Core.Specialization;
 using Xiuxian.Game.Core.SpiritVein;
@@ -87,6 +89,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICaveService, CaveService>();
         services.AddScoped<IFarmService, FarmService>();
         services.AddScoped<ISpecializationService, SpecializationService>();
+        services.AddScoped<IConstitutionService, ConstitutionService>();
         return services;
     }
 }

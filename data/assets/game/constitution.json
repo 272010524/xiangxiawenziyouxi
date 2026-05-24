@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "minLevel": 91,
+  "awakenBoundTianJing": 500,
+  "switchBoundTianJing": 3000,
+  "defaultKey": "innate",
+  "constitutions": [
+    {
+      "key": "innate",
+      "name": "先天灵体",
+      "desc": "默认体质，均衡",
+      "domainName": "灵域",
+      "domainLevel1BonusPercent": 5,
+      "domainLevel2BonusPercent": 10,
+      "divineSkills": [
+        { "key": "lingfeng", "name": "灵风斩", "minDomainLevel": 1, "powerBonusPercent": 5, "learnCultivation": 80000, "learnInsight": 5000 }
+      ]
+    },
+    {
+      "key": "huanggu",
+      "name": "荒古圣体",
+      "desc": "战意愈战愈强",
+      "domainName": "六道轮回",
+      "domainLevel1BonusPercent": 8,
+      "domainLevel2BonusPercent": 15,
+      "divineSkills": [
+        { "key": "wuwoyidao", "name": "无我一刀", "minDomainLevel": 2, "powerBonusPercent": 12, "learnCultivation": 200000, "learnInsight": 12000 },
+        { "key": "qianshou", "name": "千手浮屠", "minDomainLevel": 1, "powerBonusPercent": 8, "learnCultivation": 120000, "learnInsight": 8000 }
+      ]
+    },
+    {
+      "key": "wuxing",
+      "name": "五行灵体",
+      "desc": "万法皆鸣",
+      "domainName": "万法皆鸣",
+      "domainLevel1BonusPercent": 7,
+      "domainLevel2BonusPercent": 12,
+      "divineSkills": [
+        { "key": "shenle", "name": "神乐火之舞", "minDomainLevel": 2, "powerBonusPercent": 10, "learnCultivation": 180000, "learnInsight": 10000 },
+        { "key": "juhua", "name": "菊花残", "minDomainLevel": 1, "powerBonusPercent": 7, "learnCultivation": 100000, "learnInsight": 6000 }
+      ]
+    },
+    {
+      "key": "yuanling",
+      "name": "元灵仙体",
+      "desc": "鹿灵辅战",
+      "domainName": "鹿灵形态",
+      "domainLevel1BonusPercent": 6,
+      "domainLevel2BonusPercent": 11,
+      "divineSkills": [
+        { "key": "fushou", "name": "附身护盾", "minDomainLevel": 1, "powerBonusPercent": 4, "learnCultivation": 90000, "learnInsight": 5000 },
+        { "key": "huichunshu", "name": "回春术", "minDomainLevel": 2, "powerBonusPercent": 6, "learnCultivation": 150000, "learnInsight": 9000 }
+      ]
+    },
+    {
+      "key": "foxian",
+      "name": "转世佛体",
+      "desc": "佛光普照",
+      "domainName": "佛光界",
+      "domainLevel1BonusPercent": 7,
+      "domainLevel2BonusPercent": 13,
+      "divineSkills": [
+        { "key": "zhenqian", "name": "真数千手", "minDomainLevel": 2, "powerBonusPercent": 11, "learnCultivation": 190000, "learnInsight": 11000 },
+        { "key": "taiyang", "name": "太阳圣剑", "minDomainLevel": 1, "powerBonusPercent": 8, "learnCultivation": 110000, "learnInsight": 7000 }
+      ]
+    },
+    {
+      "key": "zhouling",
+      "name": "咒灵体",
+      "desc": "魂力咒杀",
+      "domainName": "咒灵领域",
+      "domainLevel1BonusPercent": 8,
+      "domainLevel2BonusPercent": 14,
+      "divineSkills": [
+        { "key": "molong", "name": "魔龙邪杀", "minDomainLevel": 2, "powerBonusPercent": 12, "learnCultivation": 200000, "learnInsight": 12000 },
+        { "key": "yingsha", "name": "影杀", "minDomainLevel": 1, "powerBonusPercent": 9, "learnCultivation": 130000, "learnInsight": 8000 }
+      ]
+    }
+  ]
+}

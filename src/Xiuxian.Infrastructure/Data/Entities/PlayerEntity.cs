@@ -85,6 +85,8 @@ public sealed class PlayerEntity
     public string FarmJson { get; set; } = "{}";
     public string? SpecializationKey { get; set; }
     public string SkillsJson { get; set; } = "{}";
+    public string ConstitutionKey { get; set; } = "innate";
+    public string ConstitutionJson { get; set; } = "{}";
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
