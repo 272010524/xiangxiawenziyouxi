@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.9.0] - 2026-05-24
+
+### 新增
+- 征伐：东征 / 诸神黄昏，每周 2 次，5 关 BOSS 链，状态恢复与通关奖励
+- 道侣：请求/同意结缘、双修、结缘等级加成战力
+- 比武场：入场费 PK，场内不计红名，胜败灵石结算
+- 属性面板显示 UID
+- 配置：`expedition.json`、`partner.json`、`arena.json`
+
+---
+
 ## [0.8.0] - 2026-05-24
 
 ### 新增

@@ -190,6 +190,7 @@ public sealed class PlayerService(XiuxianDbContext db, GameConfigStore config, I
 
         return $"""
             =====🧙人物属性🧙=====
+            🆔UID：{snap.Id}
             🍓昵称：{snap.NickName ?? "无名"}
             🧚‍♂境界：{snap.RealmName} Lv.{snap.Level}
             🥗修为：{snap.Cultivation}/{snap.ExpToNext}

@@ -1,0 +1,157 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Xiuxian.Game.Abstractions.Expedition;
+using Xiuxian.Game.Content;
+using Xiuxian.Game.Content.Models;
+using Xiuxian.Game.Core.Combat;
+using Xiuxian.Infrastructure.Data;
+
+namespace Xiuxian.Game.Core.Expedition;
+
+public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore config) : IExpeditionService
+{
+    private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
+
+    public async Task<string> ShowExpeditionAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return "请先【注册】";
+        var state = Load(p);
+        ResetWeek(state);
+        var lines = config.Expedition.Campaigns.Select(c =>
+        {
+            var used = state.WeeklyRuns.GetValueOrDefault(c.Key);
+            return $"【{c.Name}】战力≥{c.MinCombatPower} 本周{used}/{config.Expedition.WeeklyRunsPerCampaign}次";
+        });
+        var active = state.ActiveCampaign is null
+            ? "无进行中的征伐"
+            : $"进行中：{state.ActiveCampaign} 第{state.BossIndex + 1}/{config.Expedition.BossesPerRun}关";
+        return $"""
+            =====🧙征伐🧙=====
+            {string.Join("\n", lines)}
+            状态：{active}
+            =================
+            【东征】【诸神黄昏】开启征伐
+            【征伐挑战】挑战当前BOSS
+            【领取征伐】通关后领取
+            """;
+    }
+
+    public async Task<(bool Ok, string Reply)> StartCampaignAsync(string wxId, string campaignKey, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, "请先【注册】");
+        var camp = config.Expedition.Campaigns.FirstOrDefault(c =>
+            c.Key.Equals(campaignKey, StringComparison.OrdinalIgnoreCase) ||
+            c.Name == campaignKey);
+        if (camp is null) return (false, "征伐不存在，可用：东征、诸神黄昏");
+        var state = Load(p);
+        ResetWeek(state);
+        if (state.ActiveCampaign is not null) return (false, "已有进行中的征伐，请先完成或放弃（通关领取）");
+        var used = state.WeeklyRuns.GetValueOrDefault(camp.Key);
+        if (used >= config.Expedition.WeeklyRunsPerCampaign)
+            return (false, $"本周【{camp.Name}】次数已用完");
+        var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
+        if (snap.CombatPower < camp.MinCombatPower)
+            return (false, $"战力不足 {snap.CombatPower}/{camp.MinCombatPower}");
+        state.ActiveCampaign = camp.Key;
+        state.BossIndex = 0;
+        state.HpPercent = 100;
+        state.PendingClaim = false;
+        Save(p, state);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        var boss = GetBoss(camp, 0);
+        return (true, $"⚔开启【{camp.Name}】！首个BOSS【{boss.Name}】战力{boss.Power}");
+    }
+
+    public async Task<(bool Ok, string Reply)> FightBossAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, "请先【注册】");
+        var state = Load(p);
+        if (state.ActiveCampaign is null) return (false, "未开启征伐");
+        var camp = config.Expedition.Campaigns.FirstOrDefault(c => c.Key == state.ActiveCampaign);
+        if (camp is null) return (false, "征伐数据异常");
+        if (state.BossIndex >= camp.Bosses.Count)
+            return (false, "已通关，请【领取征伐】");
+        var boss = GetBoss(camp, state.BossIndex);
+        var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
+        var effectivePower = (long)(snap.CombatPower * (state.HpPercent / 100.0));
+        if (effectivePower < boss.Power)
+        {
+            state.ActiveCampaign = null;
+            Save(p, state);
+            await db.SaveChangesAsync(cancellationToken);
+            return (false, $"⚰不敌【{boss.Name}】，征伐结束（战力{effectivePower}/{boss.Power}）");
+        }
+        state.BossIndex++;
+        if (state.BossIndex < camp.Bosses.Count)
+        {
+            state.HpPercent = Math.Min(100, state.HpPercent + config.Expedition.RestHealPercent);
+            Save(p, state);
+            await db.SaveChangesAsync(cancellationToken);
+            var next = GetBoss(camp, state.BossIndex);
+            return (true, $"✅击败【{boss.Name}】！恢复{config.Expedition.RestHealPercent}%状态\n下一关【{next.Name}】战力{next.Power}");
+        }
+        state.PendingClaim = true;
+        state.WeeklyRuns[camp.Key] = state.WeeklyRuns.GetValueOrDefault(camp.Key) + 1;
+        Save(p, state);
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"🏆通关【{camp.Name}】！发送【领取征伐】领取奖励");
+    }
+
+    public async Task<(bool Ok, string Reply)> ClaimExpeditionAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, "请先【注册】");
+        var state = Load(p);
+        if (!state.PendingClaim || state.ActiveCampaign is null) return (false, "无可领取的征伐奖励");
+        var camp = config.Expedition.Campaigns.First(c => c.Key == state.ActiveCampaign);
+        p.Cultivation += camp.RewardCultivation;
+        p.SpiritStones += camp.RewardStones;
+        state.ActiveCampaign = null;
+        state.PendingClaim = false;
+        state.BossIndex = 0;
+        Save(p, state);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"🎁【{camp.Name}】奖励：修为+{camp.RewardCultivation} 灵石+{camp.RewardStones}");
+    }
+
+    private static ExpeditionBoss GetBoss(ExpeditionCampaign camp, int index) =>
+        camp.Bosses[Math.Min(index, camp.Bosses.Count - 1)];
+
+    private static string WeekKey() =>
+        $"{DateTime.UtcNow:yyyy}-W{System.Globalization.ISOWeek.GetWeekOfYear(DateTime.UtcNow):D2}";
+
+    private void ResetWeek(ExpeditionState state)
+    {
+        var wk = WeekKey();
+        if (state.Week != wk)
+        {
+            state.Week = wk;
+            state.WeeklyRuns.Clear();
+        }
+    }
+
+    private static ExpeditionState Load(Infrastructure.Data.Entities.PlayerEntity p)
+    {
+        if (string.IsNullOrWhiteSpace(p.ExpeditionJson)) return new ExpeditionState();
+        try { return JsonSerializer.Deserialize<ExpeditionState>(p.ExpeditionJson, JsonOpts) ?? new(); }
+        catch { return new ExpeditionState(); }
+    }
+
+    private static void Save(Infrastructure.Data.Entities.PlayerEntity p, ExpeditionState s) =>
+        p.ExpeditionJson = JsonSerializer.Serialize(s, JsonOpts);
+
+    private sealed class ExpeditionState
+    {
+        public string Week { get; set; } = "";
+        public Dictionary<string, int> WeeklyRuns { get; set; } = new();
+        public string? ActiveCampaign { get; set; }
+        public int BossIndex { get; set; }
+        public int HpPercent { get; set; } = 100;
+        public bool PendingClaim { get; set; }
+    }
+}

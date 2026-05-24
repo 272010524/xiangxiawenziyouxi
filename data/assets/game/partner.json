@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "dualCultivateBondExp": 10,
+  "dualCultivateCultivation": 5000,
+  "bondExpPerLevel": 100,
+  "maxBondLevel": 50,
+  "statBonusPerLevel": { "hp": 10, "atk": 5, "def": 5 }
+}

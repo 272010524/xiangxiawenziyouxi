@@ -82,6 +82,14 @@ public static class AttributeCalculator
             def += tDef;
         }
 
+        if (!string.IsNullOrEmpty(p.PartnerWxId))
+        {
+            var lv = Math.Max(1, p.PartnerBondLevel);
+            hp += lv * 10;
+            atk += lv * 5;
+            def += lv * 5;
+        }
+
         if (!string.IsNullOrEmpty(p.PetsJson))
         {
             var petState = PetStateHelper.Load(p);

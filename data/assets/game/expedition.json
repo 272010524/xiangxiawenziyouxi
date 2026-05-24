@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "weeklyRunsPerCampaign": 2,
+  "bossesPerRun": 5,
+  "restHealPercent": 20,
+  "campaigns": [
+    {
+      "key": "dongzheng",
+      "name": "东征",
+      "minCombatPower": 3000,
+      "rewardCultivation": 80000,
+      "rewardStones": 30000,
+      "bosses": [
+        { "name": "董天王", "power": 2500 },
+        { "name": "法老王", "power": 3500 },
+        { "name": "魔人布欧", "power": 4500 },
+        { "name": "毗湿奴", "power": 5500 },
+        { "name": "八岐大蛇", "power": 8000 }
+      ]
+    },
+    {
+      "key": "twilight",
+      "name": "诸神黄昏",
+      "minCombatPower": 8000,
+      "rewardCultivation": 150000,
+      "rewardStones": 60000,
+      "bosses": [
+        { "name": "阿瑞斯", "power": 7000 },
+        { "name": "波塞冬", "power": 9000 },
+        { "name": "哈迪斯", "power": 11000 },
+        { "name": "宙斯", "power": 14000 },
+        { "name": "源初宇宙", "power": 20000 }
+      ]
+    }
+  ]
+}

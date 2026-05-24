@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "entryCostStones": 1000,
+  "winCultivation": 2000,
+  "winStonesLootPercent": 1,
+  "loseStoneLossPercent": 1,
+  "dropEquipChancePercent": 5,
+  "noRedNamePenalty": true
+}

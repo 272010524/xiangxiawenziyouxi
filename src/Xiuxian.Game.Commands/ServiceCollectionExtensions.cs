@@ -97,6 +97,20 @@ public static class ServiceCollectionExtensions
         RegisterHandler<MergePetHandler>(services);
         RegisterHandler<FishingHandler>(services);
         RegisterHandler<CastFishingHandler>(services);
+        RegisterHandler<ExpeditionMenuHandler>(services);
+        RegisterHandler<StartDongzhengHandler>(services);
+        RegisterHandler<StartTwilightHandler>(services);
+        RegisterHandler<ExpeditionFightHandler>(services);
+        RegisterHandler<ClaimExpeditionHandler>(services);
+        RegisterHandler<PartnerHandler>(services);
+        RegisterHandler<RequestPartnerHandler>(services);
+        RegisterHandler<AcceptPartnerHandler>(services);
+        RegisterHandler<DualCultivateHandler>(services);
+        RegisterHandler<BreakPartnerHandler>(services);
+        RegisterHandler<ArenaHelpHandler>(services);
+        RegisterHandler<EnterArenaHandler>(services);
+        RegisterHandler<LeaveArenaHandler>(services);
+        RegisterHandler<ArenaChallengeHandler>(services);
 
         return services;
     }

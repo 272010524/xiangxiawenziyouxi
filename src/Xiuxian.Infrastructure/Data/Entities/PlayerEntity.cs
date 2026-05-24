@@ -66,6 +66,13 @@ public sealed class PlayerEntity
     public string PetsJson { get; set; } = "";
     public string? FishingDailyDate { get; set; }
     public int FishingCountToday { get; set; }
+    public string? PartnerWxId { get; set; }
+    public int PartnerBondLevel { get; set; } = 1;
+    public int PartnerBondExp { get; set; }
+    public string? PartnerSinceDate { get; set; }
+    public string? PendingPartnerFromWxId { get; set; }
+    public string ExpeditionJson { get; set; } = "";
+    public bool InArena { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

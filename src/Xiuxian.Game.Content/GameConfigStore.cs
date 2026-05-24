@@ -31,6 +31,9 @@ public sealed class GameConfigStore
     public CodexConfigFile Codex { get; private set; } = new();
     public PetsConfigFile Pets { get; private set; } = new();
     public FishingConfigFile Fishing { get; private set; } = new();
+    public ExpeditionConfigFile Expedition { get; private set; } = new();
+    public ArenaConfigFile Arena { get; private set; } = new();
+    public PartnerConfigFile Partner { get; private set; } = new();
 
     public GameConfigStore(DataPaths paths) => _paths = paths;
 
@@ -58,6 +61,9 @@ public sealed class GameConfigStore
         Codex = await LoadFileAsync<CodexConfigFile>("codex.json", cancellationToken) ?? new();
         Pets = await LoadFileAsync<PetsConfigFile>("pets.json", cancellationToken) ?? new();
         Fishing = await LoadFileAsync<FishingConfigFile>("fishing.json", cancellationToken) ?? new();
+        Expedition = await LoadFileAsync<ExpeditionConfigFile>("expedition.json", cancellationToken) ?? new();
+        Arena = await LoadFileAsync<ArenaConfigFile>("arena.json", cancellationToken) ?? new();
+        Partner = await LoadFileAsync<PartnerConfigFile>("partner.json", cancellationToken) ?? new();
     }
 
     public ItemDef? GetItem(string key) => Items.Items.FirstOrDefault(i => i.Key == key);

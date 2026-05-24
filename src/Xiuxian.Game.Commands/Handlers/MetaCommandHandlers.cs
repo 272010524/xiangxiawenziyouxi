@@ -34,10 +34,13 @@ public sealed class HelpCommandHandler : ICommandHandler
             【挑战BOSS】【图鉴】【激活图鉴#编号】
             【灵宠】【领取灵宠#编号】【切换灵宠#编号】【合成灵宠】
             【钓鱼】【抛竿#水域】
+            【征伐】【东征】【诸神黄昏】【征伐挑战】【领取征伐】
+            【道侣】【请求结缘#UID】【同意结缘】【双修】
+            【比武场】【进入比武场】【挑战#UID】【退出比武场】
             【查红名】【红名】【使用赦免令】
             【公告】【ping】
             ==================
-            下一版：征伐、道侣、排位3V3…
+            属性面板显示UID供结缘/比武挑战
             """;
         return Task.FromResult(CommandResult.Reply($"v{ver}\n{text}"));
     }
