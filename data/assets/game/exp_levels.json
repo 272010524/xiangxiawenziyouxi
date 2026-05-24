@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "note": "关键等级所需修为；中间等级线性插值",
+  "anchors": [
+    { "level": 1, "expToNext": 110 },
+    { "level": 21, "expToNext": 46040 },
+    { "level": 50, "expToNext": 82856 },
+    { "level": 60, "expToNext": 156544 },
+    { "level": 90, "expToNext": 692234 },
+    { "level": 100, "expToNext": 1034491 },
+    { "level": 119, "expToNext": 2035664 },
+    { "level": 140, "expToNext": 3894613 },
+    { "level": 180, "expToNext": 19707830 },
+    { "level": 200, "expToNext": 57533033 },
+    { "level": 211, "expToNext": 150000000 }
+  ],
+  "afkBasePerHour": {
+    "cultivation": 500,
+    "spiritStones": 200,
+    "insight": 300
+  },
+  "maxAfkHours": 12,
+  "maxAfkHoursWithDelayToken": 24
+}

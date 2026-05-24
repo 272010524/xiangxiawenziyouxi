@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "weeklyMaxRuns": 3,
+  "ringsPerRun": 20,
+  "rewardDecay": [1.0, 0.5, 0.2],
+  "taskPool": [
+    { "type": "submit_item", "item": "lingcao", "count": 5, "desc": "上交5个灵草" },
+    { "type": "submit_item", "item": "xuantie", "count": 10, "desc": "上交10个玄铁" },
+    { "type": "alchemy", "count": 1, "desc": "炼丹1次" },
+    { "type": "forge", "count": 1, "desc": "锻造1次" },
+    { "type": "afk_lilian", "minutes": 30, "desc": "历练30分钟(累计)" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "minPlayerLevel": 91,
+  "dailyExploreLimit": 20,
+  "exploreCostDivinePower": 5,
+  "maxDivinePower": 100,
+  "levelUpCostCultivation": 50000,
+  "realmTiers": [
+    { "tier": 1, "name": "一重·凝形", "pills": 3 },
+    { "tier": 2, "name": "二重·化虚", "pills": 10 },
+    { "tier": 3, "name": "三重·通神", "pills": 30 },
+    { "tier": 4, "name": "四重·法相", "pills": 60 },
+    { "tier": 5, "name": "五重·合道", "pills": 100 },
+    { "tier": 6, "name": "六重·渡劫", "pills": 150 },
+    { "tier": 7, "name": "七重·大乘", "pills": 220 }
+  ]
+}

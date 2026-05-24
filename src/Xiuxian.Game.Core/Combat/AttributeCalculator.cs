@@ -1,0 +1,133 @@
+using System.Text.Json;
+using Xiuxian.Game.Abstractions.Players;
+using Xiuxian.Game.Content;
+using Xiuxian.Game.Core.Pets;
+using Xiuxian.Game.Core.Treasures;
+using Xiuxian.Infrastructure.Data.Entities;
+
+namespace Xiuxian.Game.Core.Combat;
+
+public static class AttributeCalculator
+{
+    public static PlayerSnapshot ToSnapshot(PlayerEntity p, long expToNext, GameConfigStore? config = null)
+    {
+        var (hp, atk, def, hit, dodge, crit, res) = CalcCombatStats(p, config);
+        var power = CalcCombatPower(hp, atk, def, hit, dodge, crit, res);
+
+        return new PlayerSnapshot
+        {
+            Id = p.Id,
+            WxId = p.WxId,
+            NickName = p.NickName,
+            Level = p.Level,
+            RealmName = p.RealmName,
+            Cultivation = p.Cultivation,
+            ExpToNext = expToNext,
+            SpiritStones = p.SpiritStones,
+            SpiritCrystals = p.SpiritCrystals,
+            BoundTianJing = p.BoundTianJing,
+            TianJing = p.TianJing,
+            PotConstitution = p.PotConstitution,
+            PotStrength = p.PotStrength,
+            PotEndurance = p.PotEndurance,
+            PotAgility = p.PotAgility,
+            UnallocatedPotential = p.UnallocatedPotential,
+            AfkType = p.AfkType,
+            AfkMapId = p.AfkMapId,
+            AfkStartedAt = p.AfkStartedAt,
+            CurrentMapId = p.CurrentMapId,
+            CaveLevel = p.CaveLevel,
+            SpiritArrayLevel = p.SpiritArrayLevel,
+            CombatPower = power,
+            MaxHp = hp,
+            Attack = atk,
+            Defense = def,
+            Hit = hit,
+            Dodge = dodge,
+            Crit = crit,
+            Resilience = res
+        };
+    }
+
+    public static (long Hp, long Atk, long Def, long Hit, long Dodge, long Crit, long Res) CalcCombatStats(
+        PlayerEntity p, GameConfigStore? config = null)
+    {
+        var c = p.PotConstitution;
+        var s = p.PotStrength;
+        var e = p.PotEndurance;
+        var a = p.PotAgility;
+
+        var hp = c * 8L + s * 2 + e * 2 + a * 4;
+        var atk = s * 3L + a;
+        var def = e * 3L + a;
+        var hit = s + a + c;
+        var dodge = a + e;
+        var crit = s + c;
+        var res = c + e;
+
+        var levelBonus = p.Level * 10L;
+        hp += levelBonus;
+        atk += levelBonus / 2;
+        def += levelBonus / 2;
+
+        var (eqAtk, eqDef) = ParseEquipment(p);
+        atk += eqAtk;
+        def += eqDef;
+
+        if (config is not null && !string.IsNullOrEmpty(p.TreasuresJson))
+        {
+            var (tHp, tAtk, tDef) = TreasureStateHelper.SumEquipped(p, config);
+            hp += tHp;
+            atk += tAtk;
+            def += tDef;
+        }
+
+        if (!string.IsNullOrEmpty(p.PetsJson))
+        {
+            var petState = PetStateHelper.Load(p);
+            if (petState.MainIndex >= 0 && petState.MainIndex < petState.Pets.Count)
+            {
+                var pet = petState.Pets[petState.MainIndex];
+                var lv = 1.0 + (pet.Level - 1) * 0.08;
+                hp += (long)(pet.Hp * lv);
+                atk += (long)(pet.Atk * lv);
+                def += (long)(pet.Def * lv);
+            }
+        }
+
+        return (hp, atk, def, hit, dodge, crit, res);
+    }
+
+    private static (long Atk, long Def) ParseEquipment(PlayerEntity p)
+    {
+        long atk = 0, def = 0;
+        try
+        {
+            if (!string.IsNullOrEmpty(p.EquippedWeaponJson))
+            {
+                var w = JsonSerializer.Deserialize<EquipDto>(p.EquippedWeaponJson);
+                if (w is not null) atk += w.Attack;
+            }
+            if (!string.IsNullOrEmpty(p.EquippedArmorJson))
+            {
+                var a = JsonSerializer.Deserialize<EquipDto>(p.EquippedArmorJson);
+                if (a is not null) def += a.Defense;
+            }
+        }
+        catch { /* ignore */ }
+        return (atk, def);
+    }
+
+    private sealed class EquipDto
+    {
+        public int Attack { get; set; }
+        public int Defense { get; set; }
+    }
+
+    public static long CalcCombatPower(long hp, long atk, long def, long hit, long dodge, long crit, long res)
+    {
+        var fromMain = (long)((hp / 2.0 + atk + def) * 1.956);
+        var fromSecondary = (long)((hit + dodge + crit + res) * 2.0 * 1.956);
+        return fromMain + fromSecondary;
+    }
+}

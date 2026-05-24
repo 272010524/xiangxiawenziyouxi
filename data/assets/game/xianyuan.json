@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "unidentifiedItem": "weijianding_xianyuan",
+  "entries": [
+    { "id": "xy_lingyun", "name": "凌云仙缘", "bonus": "攻击+1%" },
+    { "id": "xy_huti", "name": "护体仙缘", "bonus": "防御+1%" },
+    { "id": "xy_changsheng", "name": "长生仙缘", "bonus": "生命+2%" },
+    { "id": "xy_pozhan", "name": "破斩仙缘", "bonus": "暴击+1%" }
+  ]
+}

@@ -1,0 +1,61 @@
+using Xiuxian.Game.Abstractions.Commands;
+using System.Reflection;
+
+namespace Xiuxian.Game.Commands.Handlers;
+
+public sealed class HelpCommandHandler : ICommandHandler
+{
+    public string Name => "菜单";
+    public IEnumerable<string> Aliases => ["帮助", "help", "指令", "玩法提示", "征伐"];
+
+    public Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
+    {
+        var ver = Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.2.0";
+        const string text = """
+            =====🧙仙途菜单🧙=====
+            【注册】【属性】【升级】【背包】
+            【地图】【移动地图#编号】【历练】【结束历练】
+            【洞府】【打坐】【结束打坐】【状态】
+            【生活技能】【挖矿区域】【采药区域】
+            【移动挖矿#编号】【挖矿】【结束挖矿】
+            【移动采药#编号】【采药】【结束采药】
+            【炼丹背包】【炼丹#编号】【丹药#编号】
+            【锻造背包】【锻造#编号】
+            【潜能】【分配力量#n】…【潜能洗点】
+            【副本】【进入副本#编号】【领取副本】
+            【跑环】【提交跑环】
+            【元婴】【探索#地图】【仙缘】【鉴定仙缘】
+            【仙盟】【仙盟列表】【创建仙盟#名】【仙盟捐献#倍数】
+            【论道】【论道#编号】【重新匹配】
+            【日常】【领取日常】【签到】
+            【镇倭塔】【挑战镇倭塔】【扫荡镇倭塔】
+            【法宝】【法宝背包】【装备法宝#槽#序号】
+            【昆仑山】【昆仑山捐献】【昆仑山兑换】【修炼#时】
+            【挑战BOSS】【图鉴】【激活图鉴#编号】
+            【灵宠】【领取灵宠#编号】【切换灵宠#编号】【合成灵宠】
+            【钓鱼】【抛竿#水域】
+            【查红名】【红名】【使用赦免令】
+            【公告】【ping】
+            ==================
+            下一版：征伐、道侣、排位3V3…
+            """;
+        return Task.FromResult(CommandResult.Reply($"v{ver}\n{text}"));
+    }
+}
+
+public sealed class AnnouncementCommandHandler : ICommandHandler
+{
+    public string Name => "公告";
+
+    public Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
+    {
+        var ver = Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.2.0";
+        return Task.FromResult(CommandResult.Reply($"""
+            =====📢公告📢=====
+            仙途修真文字版 v{ver}
+            当前已开放：注册、属性、升级、地图历练、洞府打坐
+            数据自动保存至本地数据库
+            ==================
+            """));
+    }
+}

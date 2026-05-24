@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "areas": [
+    { "id": 1, "name": "灵草仙居", "minLevel": 51, "minHerbLevel": 1, "drops": [
+      { "item": "lingcao", "min": 10, "max": 30, "perHour": true },
+      { "item": "zhuxueguo", "min": 0, "max": 3, "perHour": false }
+    ]},
+    { "id": 2, "name": "木兰草原", "minLevel": 81, "minHerbLevel": 11, "drops": [
+      { "item": "lingcao", "min": 15, "max": 40, "perHour": true },
+      { "item": "dixinshen", "min": 0, "max": 2, "perHour": false }
+    ]},
+    { "id": 3, "name": "万灵谷", "minLevel": 101, "minHerbLevel": 21, "drops": [
+      { "item": "xiancao", "min": 8, "max": 25, "perHour": true },
+      { "item": "bingjingxuelian", "min": 0, "max": 2, "perHour": false }
+    ]}
+  ]
+}

@@ -1,0 +1,28 @@
+# Build
+**/bin/
+**/obj/
+*.user
+*.suo
+.vs/
+
+# Local DB & logs (runtime under data/)
+data/assets/db/*.db
+data/assets/db/*.db-*
+data/assets/logs/
+
+# IDE / Cursor
+.idea/
+.cursor/
+.specstory/
+.cursorindexingignore
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Publish output (binaries large; tag releases separately)
+releases/v*/
+
+# Keep release index
+!releases/README.md
+!releases/v*/RELEASE_NOTES.md

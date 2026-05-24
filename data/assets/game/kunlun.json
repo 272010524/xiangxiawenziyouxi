@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "minPlayerLevel": 91,
+  "donateCrystalsPer100": 100,
+  "feathersPer100Crystals": 10,
+  "cultivateEntryCost": 30,
+  "cultivateCrystalPerHour": 30,
+  "cultivateCultivationPerHour": 100000,
+  "exchange": [
+    { "id": 1, "name": "昆仑山声望宝箱", "cost": 1500, "item": "kunlun_box", "count": 1 },
+    { "id": 2, "name": "昆仑山心法真解", "cost": 3000, "item": "xinfa_zhenjie", "count": 1 },
+    { "id": 3, "name": "化婴丹", "cost": 5000, "item": "huayingdan", "count": 3 }
+  ]
+}

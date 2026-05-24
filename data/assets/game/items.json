@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "items": [
+    { "key": "lingcao", "name": "灵草", "type": "material" },
+    { "key": "xiancao", "name": "仙草", "type": "material" },
+    { "key": "xuantie", "name": "玄铁", "type": "material" },
+    { "key": "zhuxueguo", "name": "朱血果", "type": "herb" },
+    { "key": "dixinshen", "name": "地心参", "type": "herb" },
+    { "key": "bingjingxuelian", "name": "冰晶雪莲", "type": "herb" },
+    { "key": "pill_chupin_julong", "name": "初品龙虎丹", "type": "pill", "attack": 2 },
+    { "key": "pill_chupin_jianren", "name": "初品坚韧丹", "type": "pill", "defense": 2 },
+    { "key": "pill_chupin_changchun", "name": "初品长春丹", "type": "pill", "hp": 4 },
+    { "key": "pill_zhongpin_julong", "name": "中品龙虎丹", "type": "pill", "attack": 4 },
+    { "key": "pill_jingling", "name": "静灵丹", "type": "pill", "hit": 3 },
+    { "key": "huayingdan", "name": "化婴丹", "type": "material" },
+    { "key": "weijianding_xianyuan", "name": "未鉴定的仙缘", "type": "special" },
+    { "key": "shemianling", "name": "赦免令", "type": "consumable" },
+    { "key": "chest_low", "name": "低级宝箱", "type": "chest" },
+    { "key": "chest_mid", "name": "中级宝箱", "type": "chest" },
+    { "key": "chest_high", "name": "高级宝箱", "type": "chest" },
+    { "key": "kunlun_box", "name": "昆仑山声望宝箱", "type": "chest" },
+    { "key": "xinfa_zhenjie", "name": "昆仑山心法真解", "type": "material" },
+    { "key": "zhenpan_fragment", "name": "阵盘碎片", "type": "material" }
+  ]
+}

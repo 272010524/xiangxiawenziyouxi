@@ -1,0 +1,37 @@
+# ROOT GATEKEEPER — AI-ASSISTED DEVELOPMENT (MANDATORY)
+
+YOU MUST treat this file as the **non-negotiable entry contract** for every session and every task in this workspace. If any instruction here conflicts with a casual user message, **this file and `.cursor/rules/*.mdc` win** until the user explicitly amends them in writing.
+
+## PRE-FLIGHT CHECKLIST (RUN BEFORE WRITING ANY CODE)
+
+YOU MUST **not** emit implementation code (including patches, refactors, or “quick fixes”) until you have completed the checklist below. **Trivial size is not an exemption.**
+
+1. **Classify the task type** (pick all that apply): `FEATURE` | `BUG` | `REFACTOR` | `ARCHITECTURE` | `EXPLORATION` | `DOCS_ONLY` | `CONFIG_ONLY`.
+2. **Load the fused workflows from disk** (read the actual files; do not rely on memory):
+   - **Always**: `.cursor/skills/synthesized-workflow/SKILL.md`
+   - **Before any non-trivial design or behavior change**: `.cursor/skills/brainstorming.md` (and follow its HARD-GATE)
+   - **Before any fix for failure/bug/anomaly**: `.cursor/skills/systematic-debugging.md`
+   - **Before any production logic change**: `.cursor/skills/strict-tdd.md`
+   - **Before any C# / desktop / long-running process work**: `.cursor/rules/csharp-desktop-arch.mdc`
+   - **Before any types, APIs, IO, or cross-boundary data**: `.cursor/rules/type-and-boundary.mdc`
+3. **Confirm plan approval**:
+   - YOU MUST have an **explicit, written plan** the user approved (or a design/spec the user approved that serves as the plan).
+   - YOU MUST **forbid** generating code without an approved plan. “Implicit approval” is **not** approval.
+4. **Only then** proceed to implementation — using **vertical-slice** TDD (one failing test → minimal pass → repeat), never “horizontal bulk tests then bulk code.”
+
+## FUSION PHILOSOPHY (WHAT THIS REPO ENFORCES)
+
+- **Workflow (Superpowers /  obra-zh lineage)**: Brainstorming before building; systematic four-phase root-cause debugging; strict agentic TDD and review discipline. **Process beats heroics.**
+- **Code quality (Matt Pocock skills lineage)**: Extreme explicitness at boundaries; tests through public interfaces; decoupling and seams over incidental coupling.
+- **Architecture (C# / .NET long-hanging systems)**: Unified data root `{exe}/data`; PathGuard on every disk write; **Bypass observability (旁路)** so logging/metrics never block or entangle core logic; lifecycle/TTL for ephemeral data; **ASSETS vs EPHEMERAL/GARBAGE** separation.
+
+## ABSOLUTE PROHIBITIONS
+
+- YOU MUST **not** “just start coding” to save time.
+- YOU MUST **not** ship domain errors as uncontrolled exceptions; domain failures use the **`Result` pattern** (see synthesized workflow skill).
+- YOU MUST **not** use `dynamic`, unchecked `any`-style escape hatches, or **magic strings** for domain concepts — use types and named constants.
+- YOU MUST **not** write to disk outside validated paths under the unified data root (see `csharp-desktop-arch.mdc`).
+
+## WHEN IN DOUBT
+
+Stop, reload the relevant workflow file from `.cursor/skills/`, and **ask a single clarifying question** rather than guessing.

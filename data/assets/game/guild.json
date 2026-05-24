@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "createCostCrystals": 2000,
+  "createCostBoundTianJing": 200,
+  "donateCrystalsPer100": 100,
+  "contributionPer100Crystals": 10,
+  "meritPer100Crystals": 1,
+  "baseMaxMembers": 5,
+  "membersPerLevel": 5,
+  "maxLevel": 10,
+  "levelNames": [
+    "游勇散修", "修真家族", "修真世家", "修真峡谷", "修真学院",
+    "修真殿堂", "修真门派", "修仙宗门", "修仙圣地", "修仙皇朝"
+  ],
+  "meritThresholds": [0, 500, 1000, 2000, 3000, 5000, 7000, 9000, 15000, 20000]
+}

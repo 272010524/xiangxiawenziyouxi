@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "maxSlots": 4,
+  "maxLevel": 20,
+  "benmingBoundTianJing": 1000,
+  "upgradeCrystalPerLevel": 50,
+  "templates": [
+    { "key": "fantingyin", "name": "番天印", "tier": "凡品", "hp": 23, "atk": 11, "def": 9 },
+    { "key": "dashenbian", "name": "打神鞭", "tier": "中品", "hp": 53, "atk": 21, "def": 25 },
+    { "key": "hupo", "name": "虎魄", "tier": "上品", "hp": 75, "atk": 30, "def": 30 },
+    { "key": "xiuluo", "name": "修罗", "tier": "仙品", "hp": 150, "atk": 50, "def": 50 }
+  ]
+}

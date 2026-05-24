@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "maxAttemptsPerDay": 6,
+  "opponentsPerMatch": 4,
+  "winCultivationBase": 3000,
+  "winStonesBase": 1500,
+  "loseCultivationBase": 500
+}

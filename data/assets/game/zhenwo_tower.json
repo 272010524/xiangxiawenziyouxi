@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "maxFloor": 1000,
+  "dailySweepLimit": 3,
+  "baseBossPower": 500,
+  "powerPerFloor": 120,
+  "rewardCultivationPerFloor": 800,
+  "rewardStonesPerFloor": 300,
+  "sweepRewardRatio": 0.6,
+  "bossNames": ["河童", "雪女", "大天狗", "酒吞童子", "八岐小蛇", "妖刀姬", "九尾狐", "鬼王"]
+}

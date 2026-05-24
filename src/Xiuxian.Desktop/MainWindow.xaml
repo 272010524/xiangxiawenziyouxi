@@ -1,0 +1,54 @@
+<Window x:Class="Xiuxian.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="仙途修真 · 游戏后台" Height="720" Width="1100" x:Name="RootWindow"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Padding="10" Background="#1a1f2e" CornerRadius="6" Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock x:Name="StatusText" Foreground="#7ee787" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock Margin="0,6,0,0" Foreground="#8b949e" FontSize="12">
+                        <Run Text="回调地址："/><Run x:Name="CallbackUrlText"/>
+                    </TextBlock>
+                    <TextBlock Margin="0,2,0,0" Foreground="#8b949e" FontSize="12">
+                        <Run Text="Hook API："/><Run x:Name="HookApiText"/>
+                        <Run Text="  |  最近回调："/><Run x:Name="LastCallbackText"/>
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="复制 Inject 命令" Padding="12,6" Margin="0,0,8,0" Click="OnCopyInject"/>
+                    <Button Content="清空日志" Padding="12,6" Click="OnClearLogs"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="1" Foreground="#c9d1d9" Margin="0,0,0,6" TextWrapping="Wrap"
+                   Text="实时日志（Hook 收/发、游戏逻辑）· 文件日志见 data/ephemeral/logs/ 每文件最大 50MB"/>
+
+        <DataGrid Grid.Row="2" x:Name="LogGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                  Background="#0d1117" Foreground="#c9d1d9" GridLinesVisibility="Horizontal"
+                  HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="时间" Binding="{Binding Time}" Width="100"/>
+                <DataGridTextColumn Header="分类" Binding="{Binding Category}" Width="80"/>
+                <DataGridTextColumn Header="级别" Binding="{Binding Level}" Width="60"/>
+                <DataGridTextColumn Header="消息" Binding="{Binding Message}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="3" Margin="0,8,0,0" Foreground="#6e7681" FontSize="11"
+                   Text="部署：请复制整个输出目录（含 data 文件夹）。微信需先通过 inject 登录，回调指向本机 5000 端口。"/>
+    </Grid>
+</Window>

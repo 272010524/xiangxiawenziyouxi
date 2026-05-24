@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "realms": [
+    { "minLevel": 1, "maxLevel": 30, "name": "觉醒境" },
+    { "minLevel": 31, "maxLevel": 60, "name": "通灵境" },
+    { "minLevel": 61, "maxLevel": 90, "name": "超凡境" },
+    { "minLevel": 91, "maxLevel": 100, "name": "元婴境" },
+    { "minLevel": 101, "maxLevel": 110, "name": "化神境" },
+    { "minLevel": 111, "maxLevel": 120, "name": "渡劫境" },
+    { "minLevel": 121, "maxLevel": 130, "name": "通神境" },
+    { "minLevel": 131, "maxLevel": 140, "name": "大乘境" },
+    { "minLevel": 141, "maxLevel": 150, "name": "天道境" },
+    { "minLevel": 151, "maxLevel": 160, "name": "玄仙境" },
+    { "minLevel": 161, "maxLevel": 170, "name": "天仙境" },
+    { "minLevel": 171, "maxLevel": 180, "name": "金仙境" },
+    { "minLevel": 181, "maxLevel": 190, "name": "洞玄境" },
+    { "minLevel": 191, "maxLevel": 200, "name": "天尊境" },
+    { "minLevel": 201, "maxLevel": 210, "name": "神王境" },
+    { "minLevel": 211, "maxLevel": 220, "name": "仙帝境" },
+    { "minLevel": 221, "maxLevel": 230, "name": "圣人境" },
+    { "minLevel": 231, "maxLevel": 240, "name": "圣祖境" },
+    { "minLevel": 241, "maxLevel": 250, "name": "道祖境" },
+    { "minLevel": 251, "maxLevel": 260, "name": "鸿蒙境" },
+    { "minLevel": 261, "maxLevel": 270, "name": "混沌境" },
+    { "minLevel": 271, "maxLevel": 280, "name": "宇宙境" }
+  ]
+}

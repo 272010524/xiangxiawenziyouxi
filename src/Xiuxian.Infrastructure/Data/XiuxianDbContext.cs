@@ -1,0 +1,38 @@
+using Microsoft.EntityFrameworkCore;
+using Xiuxian.Infrastructure.Data.Entities;
+
+namespace Xiuxian.Infrastructure.Data;
+
+public sealed class XiuxianDbContext(DbContextOptions<XiuxianDbContext> options) : DbContext(options)
+{
+    public DbSet<PlayerEntity> Players => Set<PlayerEntity>();
+    public DbSet<GuildEntity> Guilds => Set<GuildEntity>();
+    public DbSet<MessageDedupEntity> MessageDedups => Set<MessageDedupEntity>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<PlayerEntity>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.WxId).IsUnique();
+            e.Property(x => x.WxId).HasMaxLength(128);
+            e.Property(x => x.NickName).HasMaxLength(128);
+            e.Property(x => x.RealmName).HasMaxLength(64);
+            e.Property(x => x.AfkType).HasMaxLength(32);
+        });
+
+        modelBuilder.Entity<GuildEntity>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.Name).IsUnique();
+            e.Property(x => x.Name).HasMaxLength(64);
+            e.Property(x => x.LeaderWxId).HasMaxLength(128);
+        });
+
+        modelBuilder.Entity<MessageDedupEntity>(e =>
+        {
+            e.HasKey(x => x.MessageId);
+            e.Property(x => x.MessageId).HasMaxLength(128);
+        });
+    }
+}

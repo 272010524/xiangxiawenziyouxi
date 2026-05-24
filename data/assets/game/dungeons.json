@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "dailyLimit": 2,
+  "tokenItem": "fubenlingpai",
+  "dungeons": [
+    { "id": 1, "name": "倭国灵龟", "bossPower": 800, "minLevel": 11, "rewards": { "cultivation": 5000, "spiritStones": 2000, "fubenlingpai": 0 } },
+    { "id": 2, "name": "河童", "bossPower": 1500, "minLevel": 21, "rewards": { "cultivation": 8000, "spiritStones": 3000 } },
+    { "id": 3, "name": "兰花螳螂", "bossPower": 2200, "minLevel": 31, "rewards": { "cultivation": 12000, "spiritStones": 4000 } },
+    { "id": 4, "name": "雪女", "bossPower": 3000, "minLevel": 41, "rewards": { "cultivation": 15000, "spiritStones": 5000 } },
+    { "id": 5, "name": "大天狗", "bossPower": 4000, "minLevel": 51, "rewards": { "cultivation": 20000, "spiritStones": 6000 } },
+    { "id": 6, "name": "酒吞童子", "bossPower": 5500, "minLevel": 61, "rewards": { "cultivation": 28000, "spiritStones": 8000 } },
+    { "id": 7, "name": "鳄龙战神", "bossPower": 7000, "minLevel": 71, "rewards": { "cultivation": 35000, "spiritStones": 10000 } },
+    { "id": 8, "name": "八岐大蛇", "bossPower": 12000, "minLevel": 91, "rewards": { "cultivation": 50000, "spiritStones": 20000, "xuantie": 50 } }
+  ]
+}

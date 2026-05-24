@@ -1,0 +1,71 @@
+namespace Xiuxian.Infrastructure.Data.Entities;
+
+public sealed class PlayerEntity
+{
+    public long Id { get; set; }
+    public required string WxId { get; set; }
+    public string? NickName { get; set; }
+    public int Level { get; set; } = 1;
+    public string RealmName { get; set; } = "觉醒境";
+    public long Cultivation { get; set; }
+    public long SpiritStones { get; set; }
+    public long SpiritCrystals { get; set; }
+    public long BoundTianJing { get; set; }
+    public long TianJing { get; set; }
+    public int PotConstitution { get; set; }
+    public int PotStrength { get; set; }
+    public int PotEndurance { get; set; }
+    public int PotAgility { get; set; }
+    public int UnallocatedPotential { get; set; }
+    public string? AfkType { get; set; }
+    public int? AfkMapId { get; set; }
+    public DateTimeOffset? AfkStartedAt { get; set; }
+    public int CurrentMapId { get; set; } = 1;
+    public int CaveLevel { get; set; } = 1;
+    public int SpiritArrayLevel { get; set; } = 1;
+    public int MineLevel { get; set; } = 1;
+    public int MineExp { get; set; }
+    public int HerbLevel { get; set; } = 1;
+    public int HerbExp { get; set; }
+    public int ForgeLevel { get; set; } = 1;
+    public int ForgeExp { get; set; }
+    public int AlchemyLevel { get; set; } = 1;
+    public int AlchemyExp { get; set; }
+    public int Energy { get; set; } = 100;
+    public int CurrentMineAreaId { get; set; } = 1;
+    public int CurrentHerbAreaId { get; set; } = 1;
+    /// <summary>JSON: itemKey -> count</summary>
+    public string InventoryJson { get; set; } = "{}";
+    /// <summary>JSON: pillKey -> usedToday count</summary>
+    public string PillDailyJson { get; set; } = "{}";
+    public string? EquippedWeaponJson { get; set; }
+    public string? EquippedArmorJson { get; set; }
+    public int DungeonRunsToday { get; set; }
+    public string? DungeonDailyDate { get; set; }
+    public int? PendingDungeonId { get; set; }
+    public string RunRingJson { get; set; } = "";
+    public int RedName { get; set; }
+    public int PotentialResets { get; set; } = 1;
+    public string NascentSoulJson { get; set; } = "";
+    public string XianYuanJson { get; set; } = "{}";
+    public string? ExploreDailyDate { get; set; }
+    public int ExploreCountToday { get; set; }
+    public long? GuildId { get; set; }
+    public string? GuildRole { get; set; }
+    public int GuildContribution { get; set; }
+    public string DailyJson { get; set; } = "";
+    public string LundaoJson { get; set; } = "";
+    public int LundaoScore { get; set; }
+    public int TowerFloor { get; set; }
+    public int TowerSweepToday { get; set; }
+    public string? TowerDailyDate { get; set; }
+    public string TreasuresJson { get; set; } = "";
+    public int KunlunFeathers { get; set; }
+    public int MaxMapUnlocked { get; set; } = 1;
+    public string CodexJson { get; set; } = "{}";
+    public string PetsJson { get; set; } = "";
+    public string? FishingDailyDate { get; set; }
+    public int FishingCountToday { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}

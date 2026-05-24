@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "areas": [
+    { "id": 1, "name": "毒蛇山脉", "minLevel": 61, "minMineLevel": 1, "drops": [
+      { "item": "xuantie", "min": 2, "max": 5, "perHour": true },
+      { "item": "xuanbingtie", "min": 0, "max": 2, "perHour": false }
+    ]},
+    { "id": 2, "name": "珍源山", "minLevel": 91, "minMineLevel": 11, "drops": [
+      { "item": "xuantie", "min": 3, "max": 6, "perHour": true },
+      { "item": "bingjingtie", "min": 0, "max": 1, "perHour": false }
+    ]},
+    { "id": 3, "name": "不周山", "minLevel": 131, "minMineLevel": 31, "drops": [
+      { "item": "xuantie", "min": 4, "max": 8, "perHour": true },
+      { "item": "lieyangxuanjing", "min": 0, "max": 1, "perHour": false }
+    ]}
+  ]
+}

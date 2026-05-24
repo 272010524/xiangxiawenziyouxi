@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "potentialPerSet": 2,
+  "entries": [
+    { "id": 1, "mapId": 2, "name": "废墟残卷", "shardItem": "codex_shard_2a" },
+    { "id": 2, "mapId": 2, "name": "森林古符", "shardItem": "codex_shard_2b" },
+    { "id": 3, "mapId": 2, "name": "野狼图鉴", "shardItem": "codex_shard_2c" },
+    { "id": 4, "mapId": 3, "name": "道州石碑", "shardItem": "codex_shard_3a" },
+    { "id": 5, "mapId": 3, "name": "灵泉图鉴", "shardItem": "codex_shard_3b" },
+    { "id": 6, "mapId": 3, "name": "东胜风物", "shardItem": "codex_shard_3c" }
+  ]
+}

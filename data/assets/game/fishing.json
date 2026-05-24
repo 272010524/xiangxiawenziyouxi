@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "dailyLimit": 5,
+  "zones": [
+    { "id": 1, "name": "城外浅溪", "minLevel": 1 },
+    { "id": 2, "name": "迷雾湖泊", "minLevel": 20 },
+    { "id": 3, "name": "忘川钓台", "minLevel": 60 }
+  ],
+  "rewards": [
+    { "item": "lingcao", "min": 1, "max": 5, "weight": 40 },
+    { "item": "spirit_stone_pack", "min": 100, "max": 500, "weight": 30, "isStones": true },
+    { "item": "weijianding_xianyuan", "min": 1, "max": 1, "weight": 5 }
+  ]
+}

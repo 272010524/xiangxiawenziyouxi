@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "energyBase": 100,
+  "energyPerLevelAfter180": 1,
+  "energyCap": 200,
+  "energyCostMinePerAction": 5,
+  "energyCostHerbPerAction": 5,
+  "energyCostForge": 10,
+  "energyCostAlchemy": 10,
+  "maxAfkHours": 12,
+  "mineExpPerHour": 10,
+  "herbExpPerHour": 10,
+  "forgeExpPerCraft": 8,
+  "alchemyExpPerCraft": 8
+}

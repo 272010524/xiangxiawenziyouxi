@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "templates": [
+    { "key": "baihu", "name": "幼年白虎", "tier": 1, "atk": 5, "def": 3, "hp": 20 },
+    { "key": "jiuweihu", "name": "幼年九尾", "tier": 2, "atk": 8, "def": 5, "hp": 35 },
+    { "key": "pixiu", "name": "幼年貔貅", "tier": 2, "atk": 6, "def": 8, "hp": 40 },
+    { "key": "bifang", "name": "毕方幼鸟", "tier": 3, "atk": 12, "def": 6, "hp": 50 }
+  ],
+  "mergeSameTierCost": 2
+}

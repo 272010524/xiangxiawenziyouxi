@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "recipes": [
+    { "id": 7, "name": "初品长春丹", "output": "pill_chupin_changchun", "count": 1, "minAlchemyLevel": 1, "cost": { "lingcao": 40, "zhuxueguo": 3 }, "dailyLimit": 117 },
+    { "id": 8, "name": "初品龙虎丹", "output": "pill_chupin_julong", "count": 1, "minAlchemyLevel": 1, "cost": { "lingcao": 40, "zhuxueguo": 3 }, "dailyLimit": 117 },
+    { "id": 9, "name": "初品坚韧丹", "output": "pill_chupin_jianren", "count": 1, "minAlchemyLevel": 1, "cost": { "lingcao": 40, "zhuxueguo": 3 }, "dailyLimit": 117 },
+    { "id": 11, "name": "静灵丹", "output": "pill_jingling", "count": 1, "minAlchemyLevel": 20, "cost": { "lingcao": 100, "dixinshen": 2 }, "dailyLimit": 72 },
+    { "id": 16, "name": "中品龙虎丹", "output": "pill_zhongpin_julong", "count": 1, "minAlchemyLevel": 30, "cost": { "lingcao": 150, "bingjingxuelian": 2 }, "dailyLimit": 72 }
+  ]
+}

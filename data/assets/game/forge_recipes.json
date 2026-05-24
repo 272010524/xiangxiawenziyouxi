@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "recipes": [
+    { "id": 1, "name": "觉醒境长剑", "slot": "weapon", "realm": "觉醒境", "minForgeLevel": 1, "cost": { "xuantie": 20, "lingcao": 10 }, "bonusAttack": 15, "successRate": 0.85 },
+    { "id": 2, "name": "觉醒境布衣", "slot": "armor", "realm": "觉醒境", "minForgeLevel": 1, "cost": { "xuantie": 15, "lingcao": 10 }, "bonusDefense": 12, "successRate": 0.85 },
+    { "id": 3, "name": "通灵境长剑", "slot": "weapon", "realm": "通灵境", "minForgeLevel": 11, "cost": { "xuantie": 40, "lingcao": 30 }, "bonusAttack": 35, "successRate": 0.75 }
+  ]
+}
