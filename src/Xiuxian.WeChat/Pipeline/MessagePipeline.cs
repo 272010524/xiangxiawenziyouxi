@@ -73,6 +73,9 @@ public sealed class MessagePipeline(
 
     private async Task ProcessOneAsync(InboundMessage message, CancellationToken cancellationToken)
     {
+        if (HookSelfMessageFilter.IsSelfSender(message, hookOptions.Value))
+            return;
+
         using var scope = scopeFactory.CreateScope();
         if (!string.IsNullOrEmpty(message.MessageId))
         {

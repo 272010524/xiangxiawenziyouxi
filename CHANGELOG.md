@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.9] - 2026-05-26
+
+### 安全加固
+- **FilterSelfMessages**：入口与 MessagePipeline 双重拦截自身消息；支持 `SelfWxId`、`account_wxid`、「个人发送」回调路径
+- **Kestrel**：强制 `CallbackListenUrl` 绑定 `127.0.0.1`（封杀 `0.0.0.0`/`*`/`+`）；全局 HTTP Body 上限 5MB
+- **玩法配置 Fail-Fast**：必需 JSON 缺失或损坏时 Error 日志并拒绝启动，不再静默空配置
+
+---
+
 ## [2.17.8] - 2026-05-28
 
 ### 修复

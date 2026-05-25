@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Infrastructure.Paths;
 
@@ -7,6 +8,7 @@ namespace Xiuxian.Game.Content;
 public sealed class GameConfigStore
 {
     private readonly DataPaths _paths;
+    private readonly ILogger<GameConfigStore> _logger;
     private readonly JsonSerializerOptions _json = new() { PropertyNameCaseInsensitive = true };
 
     public RealmsConfigFile Realms { get; private set; } = new();
@@ -67,70 +69,83 @@ public sealed class GameConfigStore
     public CommandsConfigFile Commands { get; private set; } = new();
     public ActivityScheduleConfigFile ActivitySchedule { get; private set; } = new();
 
-    public GameConfigStore(DataPaths paths) => _paths = paths;
+    public GameConfigStore(DataPaths paths, ILogger<GameConfigStore> logger)
+    {
+        _paths = paths;
+        _logger = logger;
+    }
 
     public async Task ReloadAsync(CancellationToken cancellationToken = default) =>
         await LoadAsync(cancellationToken);
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
-        Realms = await LoadFileAsync<RealmsConfigFile>("realms.json", cancellationToken) ?? new();
-        Maps = await LoadFileAsync<MapsConfigFile>("maps.json", cancellationToken) ?? new();
-        ExpLevels = await LoadFileAsync<ExpLevelsConfigFile>("exp_levels.json", cancellationToken) ?? new();
-        LifeSkills = await LoadFileAsync<LifeSkillsConfigFile>("life_skills.json", cancellationToken) ?? new();
-        Mining = await LoadFileAsync<GatheringAreasFile>("mining_areas.json", cancellationToken) ?? new();
-        Herbs = await LoadFileAsync<GatheringAreasFile>("herb_areas.json", cancellationToken) ?? new();
-        Items = await LoadFileAsync<ItemsConfigFile>("items.json", cancellationToken) ?? new();
-        Alchemy = await LoadFileAsync<AlchemyRecipesFile>("alchemy_recipes.json", cancellationToken) ?? new();
-        Forge = await LoadFileAsync<ForgeRecipesFile>("forge_recipes.json", cancellationToken) ?? new();
-        ForgeTiers = await LoadFileAsync<ForgeTiersConfigFile>("forge_tiers.json", cancellationToken) ?? new();
-        OreShop = await LoadFileAsync<OreShopConfigFile>("ore_shop.json", cancellationToken) ?? new();
-        WorldBoss = await LoadFileAsync<WorldBossConfigFile>("world_boss.json", cancellationToken) ?? new();
-        Dungeons = await LoadFileAsync<DungeonsConfigFile>("dungeons.json", cancellationToken) ?? new();
-        RunRing = await LoadFileAsync<RunRingConfigFile>("run_ring.json", cancellationToken) ?? new();
-        NascentSoul = await LoadFileAsync<NascentSoulConfigFile>("nascent_soul.json", cancellationToken) ?? new();
-        XianYuan = await LoadFileAsync<XianYuanConfigFile>("xianyuan.json", cancellationToken) ?? new();
-        Guild = await LoadFileAsync<GuildConfigFile>("guild.json", cancellationToken) ?? new();
-        DailyTasks = await LoadFileAsync<DailyTasksConfigFile>("daily_tasks.json", cancellationToken) ?? new();
-        Lundao = await LoadFileAsync<LundaoConfigFile>("lundao.json", cancellationToken) ?? new();
-        ZhenwoTower = await LoadFileAsync<ZhenwoTowerConfigFile>("zhenwo_tower.json", cancellationToken) ?? new();
-        Treasures = await LoadFileAsync<TreasuresConfigFile>("treasures.json", cancellationToken) ?? new();
-        Kunlun = await LoadFileAsync<KunlunConfigFile>("kunlun.json", cancellationToken) ?? new();
-        Codex = await LoadFileAsync<CodexConfigFile>("codex.json", cancellationToken) ?? new();
-        Pets = await LoadFileAsync<PetsConfigFile>("pets.json", cancellationToken) ?? new();
-        Fishing = await LoadFileAsync<FishingConfigFile>("fishing.json", cancellationToken) ?? new();
-        Expedition = await LoadFileAsync<ExpeditionConfigFile>("expedition.json", cancellationToken) ?? new();
-        Arena = await LoadFileAsync<ArenaConfigFile>("arena.json", cancellationToken) ?? new();
-        Partner = await LoadFileAsync<PartnerConfigFile>("partner.json", cancellationToken) ?? new();
-        HardDungeons = await LoadFileAsync<HardDungeonsConfigFile>("hard_dungeons.json", cancellationToken) ?? new();
-        Rank3v3 = await LoadFileAsync<Rank3v3ConfigFile>("rank_3v3.json", cancellationToken) ?? new();
-        HeartMethods = await LoadFileAsync<HeartMethodsConfigFile>("heart_methods.json", cancellationToken) ?? new();
-        Cave = await LoadFileAsync<CaveConfigFile>("cave_config.json", cancellationToken) ?? new();
-        SpiritVeins = await LoadFileAsync<SpiritVeinsConfigFile>("spirit_veins.json", cancellationToken) ?? new();
-        CaveGarden = await LoadFileAsync<CaveGardenConfigFile>("cave_garden.json", cancellationToken) ?? new();
-        Specialization = await LoadFileAsync<SpecializationConfigFile>("specialization.json", cancellationToken) ?? new();
-        Constitution = await LoadFileAsync<ConstitutionConfigFile>("constitution.json", cancellationToken) ?? new();
-        SpiritRoots = await LoadFileAsync<SpiritRootsConfigFile>("spirit_roots.json", cancellationToken) ?? new();
-        DaoFruits = await LoadFileAsync<DaoFruitsConfigFile>("dao_fruits.json", cancellationToken) ?? new();
-        Mentorship = await LoadFileAsync<MentorshipConfigFile>("mentorship.json", cancellationToken) ?? new();
-        EquipmentRefine = await LoadFileAsync<EquipmentRefineConfigFile>("equipment_refine.json", cancellationToken) ?? new();
-        Cooldowns = await LoadFileAsync<CooldownsConfigFile>("cooldowns.json", cancellationToken) ?? new();
-        Nobility = await LoadFileAsync<NobilityConfigFile>("nobility.json", cancellationToken) ?? new();
-        Paradise = await LoadFileAsync<ParadiseConfigFile>("paradise.json", cancellationToken) ?? new();
-        Endgame = await LoadFileAsync<EndgameConfigFile>("endgame.json", cancellationToken) ?? new();
-        Shop = await LoadFileAsync<ShopConfigFile>("shop.json", cancellationToken) ?? new();
-        Charm = await LoadFileAsync<CharmConfigFile>("charm.json", cancellationToken) ?? new();
-        XianNu = await LoadFileAsync<XianNuConfigFile>("xiannu.json", cancellationToken) ?? new();
-        GuildWar = await LoadFileAsync<GuildWarConfigFile>("guild_war.json", cancellationToken) ?? new();
-        HardMaps = await LoadFileAsync<HardMapsConfigFile>("hard_maps.json", cancellationToken) ?? new();
-        EquipmentSets = await LoadFileAsync<EquipmentSetsConfigFile>("equipment_sets.json", cancellationToken) ?? new();
-        DivineWeapons = await LoadFileAsync<DivineWeaponsConfigFile>("divine_weapons.json", cancellationToken) ?? new();
-        Zodiac = await LoadFileAsync<ZodiacConfigFile>("zodiac.json", cancellationToken) ?? new();
-        Economy = await LoadFileAsync<EconomyConfigFile>("economy.json", cancellationToken) ?? new();
-        HeavenlyCourt = await LoadFileAsync<HeavenlyCourtConfigFile>("heavenly_court.json", cancellationToken) ?? new();
-        TradeMarket = await LoadFileAsync<TradeMarketConfigFile>("trade_market.json", cancellationToken) ?? new();
-        Commands = await LoadFileAsync<CommandsConfigFile>("commands.json", cancellationToken) ?? new();
-        ActivitySchedule = await LoadFileAsync<ActivityScheduleConfigFile>("activity_schedule.json", cancellationToken) ?? new();
+        try
+        {
+            Realms = await LoadRequiredAsync<RealmsConfigFile>("realms.json", cancellationToken);
+            Maps = await LoadRequiredAsync<MapsConfigFile>("maps.json", cancellationToken);
+            ExpLevels = await LoadRequiredAsync<ExpLevelsConfigFile>("exp_levels.json", cancellationToken);
+            LifeSkills = await LoadRequiredAsync<LifeSkillsConfigFile>("life_skills.json", cancellationToken);
+            Mining = await LoadRequiredAsync<GatheringAreasFile>("mining_areas.json", cancellationToken);
+            Herbs = await LoadRequiredAsync<GatheringAreasFile>("herb_areas.json", cancellationToken);
+            Items = await LoadRequiredAsync<ItemsConfigFile>("items.json", cancellationToken);
+            Alchemy = await LoadRequiredAsync<AlchemyRecipesFile>("alchemy_recipes.json", cancellationToken);
+            Forge = await LoadRequiredAsync<ForgeRecipesFile>("forge_recipes.json", cancellationToken);
+            ForgeTiers = await LoadRequiredAsync<ForgeTiersConfigFile>("forge_tiers.json", cancellationToken);
+            OreShop = await LoadRequiredAsync<OreShopConfigFile>("ore_shop.json", cancellationToken);
+            WorldBoss = await LoadRequiredAsync<WorldBossConfigFile>("world_boss.json", cancellationToken);
+            Dungeons = await LoadRequiredAsync<DungeonsConfigFile>("dungeons.json", cancellationToken);
+            RunRing = await LoadRequiredAsync<RunRingConfigFile>("run_ring.json", cancellationToken);
+            NascentSoul = await LoadRequiredAsync<NascentSoulConfigFile>("nascent_soul.json", cancellationToken);
+            XianYuan = await LoadRequiredAsync<XianYuanConfigFile>("xianyuan.json", cancellationToken);
+            Guild = await LoadRequiredAsync<GuildConfigFile>("guild.json", cancellationToken);
+            DailyTasks = await LoadRequiredAsync<DailyTasksConfigFile>("daily_tasks.json", cancellationToken);
+            Lundao = await LoadRequiredAsync<LundaoConfigFile>("lundao.json", cancellationToken);
+            ZhenwoTower = await LoadRequiredAsync<ZhenwoTowerConfigFile>("zhenwo_tower.json", cancellationToken);
+            Treasures = await LoadRequiredAsync<TreasuresConfigFile>("treasures.json", cancellationToken);
+            Kunlun = await LoadRequiredAsync<KunlunConfigFile>("kunlun.json", cancellationToken);
+            Codex = await LoadRequiredAsync<CodexConfigFile>("codex.json", cancellationToken);
+            Pets = await LoadRequiredAsync<PetsConfigFile>("pets.json", cancellationToken);
+            Fishing = await LoadRequiredAsync<FishingConfigFile>("fishing.json", cancellationToken);
+            Expedition = await LoadRequiredAsync<ExpeditionConfigFile>("expedition.json", cancellationToken);
+            Arena = await LoadRequiredAsync<ArenaConfigFile>("arena.json", cancellationToken);
+            Partner = await LoadRequiredAsync<PartnerConfigFile>("partner.json", cancellationToken);
+            HardDungeons = await LoadRequiredAsync<HardDungeonsConfigFile>("hard_dungeons.json", cancellationToken);
+            Rank3v3 = await LoadRequiredAsync<Rank3v3ConfigFile>("rank_3v3.json", cancellationToken);
+            HeartMethods = await LoadRequiredAsync<HeartMethodsConfigFile>("heart_methods.json", cancellationToken);
+            Cave = await LoadRequiredAsync<CaveConfigFile>("cave_config.json", cancellationToken);
+            SpiritVeins = await LoadRequiredAsync<SpiritVeinsConfigFile>("spirit_veins.json", cancellationToken);
+            CaveGarden = await LoadRequiredAsync<CaveGardenConfigFile>("cave_garden.json", cancellationToken);
+            Specialization = await LoadRequiredAsync<SpecializationConfigFile>("specialization.json", cancellationToken);
+            Constitution = await LoadRequiredAsync<ConstitutionConfigFile>("constitution.json", cancellationToken);
+            SpiritRoots = await LoadRequiredAsync<SpiritRootsConfigFile>("spirit_roots.json", cancellationToken);
+            DaoFruits = await LoadRequiredAsync<DaoFruitsConfigFile>("dao_fruits.json", cancellationToken);
+            Mentorship = await LoadRequiredAsync<MentorshipConfigFile>("mentorship.json", cancellationToken);
+            EquipmentRefine = await LoadRequiredAsync<EquipmentRefineConfigFile>("equipment_refine.json", cancellationToken);
+            Cooldowns = await LoadRequiredAsync<CooldownsConfigFile>("cooldowns.json", cancellationToken);
+            Nobility = await LoadRequiredAsync<NobilityConfigFile>("nobility.json", cancellationToken);
+            Paradise = await LoadRequiredAsync<ParadiseConfigFile>("paradise.json", cancellationToken);
+            Endgame = await LoadRequiredAsync<EndgameConfigFile>("endgame.json", cancellationToken);
+            Shop = await LoadRequiredAsync<ShopConfigFile>("shop.json", cancellationToken);
+            Charm = await LoadRequiredAsync<CharmConfigFile>("charm.json", cancellationToken);
+            XianNu = await LoadRequiredAsync<XianNuConfigFile>("xiannu.json", cancellationToken);
+            GuildWar = await LoadRequiredAsync<GuildWarConfigFile>("guild_war.json", cancellationToken);
+            HardMaps = await LoadRequiredAsync<HardMapsConfigFile>("hard_maps.json", cancellationToken);
+            EquipmentSets = await LoadRequiredAsync<EquipmentSetsConfigFile>("equipment_sets.json", cancellationToken);
+            DivineWeapons = await LoadRequiredAsync<DivineWeaponsConfigFile>("divine_weapons.json", cancellationToken);
+            Zodiac = await LoadRequiredAsync<ZodiacConfigFile>("zodiac.json", cancellationToken);
+            Economy = await LoadRequiredAsync<EconomyConfigFile>("economy.json", cancellationToken);
+            HeavenlyCourt = await LoadRequiredAsync<HeavenlyCourtConfigFile>("heavenly_court.json", cancellationToken);
+            TradeMarket = await LoadRequiredAsync<TradeMarketConfigFile>("trade_market.json", cancellationToken);
+            Commands = await LoadRequiredAsync<CommandsConfigFile>("commands.json", cancellationToken);
+            ActivitySchedule = await LoadRequiredAsync<ActivityScheduleConfigFile>("activity_schedule.json", cancellationToken);
+            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 57);
+        }
+        catch (GameConfigLoadException ex)
+        {
+            _logger.LogError(ex, "玩法配置加载失败，服务将拒绝启动：{File}", ex.FileName);
+            throw;
+        }
     }
 
     public ItemDef? GetItem(string key) => Items.Items.FirstOrDefault(i => i.Key == key);
@@ -169,11 +184,35 @@ public sealed class GameConfigStore
         return anchors[^1].ExpToNext;
     }
 
-    private async Task<T?> LoadFileAsync<T>(string fileName, CancellationToken cancellationToken)
+    private async Task<T> LoadRequiredAsync<T>(string fileName, CancellationToken cancellationToken) where T : class
     {
         var path = Path.Combine(_paths.GameConfigDir, fileName);
-        if (!File.Exists(path)) return default;
-        await using var fs = File.OpenRead(path);
-        return await JsonSerializer.DeserializeAsync<T>(fs, _json, cancellationToken);
+        if (!File.Exists(path))
+        {
+            throw new GameConfigLoadException(
+                fileName,
+                $"必需玩法配置缺失: {fileName}，路径: {path}");
+        }
+
+        try
+        {
+            await using var fs = File.OpenRead(path);
+            var model = await JsonSerializer.DeserializeAsync<T>(fs, _json, cancellationToken);
+            if (model is null)
+            {
+                throw new GameConfigLoadException(
+                    fileName,
+                    $"玩法配置反序列化为 null: {fileName}，路径: {path}");
+            }
+
+            return model;
+        }
+        catch (JsonException ex)
+        {
+            throw new GameConfigLoadException(
+                fileName,
+                $"玩法配置 JSON 格式损坏: {fileName}，路径: {path} — {ex.Message}",
+                ex);
+        }
     }
 }

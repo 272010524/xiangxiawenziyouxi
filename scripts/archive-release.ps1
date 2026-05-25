@@ -66,12 +66,15 @@ if ($FullBaseline) {
         "releases/README.md",
         "releases/README-RUN.txt"
     )
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
     foreach ($p in $stagePaths) {
         $full = Join-Path $Root $p
         if (Test-Path $full) {
-            git add -A -- $p 2>$null
+            git add -A -- $p 2>&1 | Out-Null
         }
     }
+    $ErrorActionPreference = $prevEap
 }
 
 $status = git status --porcelain 2>$null

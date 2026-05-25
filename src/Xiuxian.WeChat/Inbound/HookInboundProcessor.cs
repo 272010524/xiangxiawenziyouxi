@@ -36,7 +36,12 @@ public sealed class HookInboundProcessor(
             trafficLogger.LogInbound(frame, channel, detailPath);
             NoteSeenChatRoom(frame);
 
-            var inbound = HookMessageParser.TryParse(frame, hookOptions.Value.SelfWxId);
+            var hookOpts = hookOptions.Value;
+            if (HookSelfMessageFilter.ShouldDrop(frame, hookOpts, detailPath))
+                continue;
+
+            var effectiveSelfWxId = HookSelfMessageFilter.ResolveEffectiveSelfWxId(frame, hookOpts);
+            var inbound = HookMessageParser.TryParse(frame, effectiveSelfWxId);
             if (inbound is null)
                 continue;
 

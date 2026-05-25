@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -18,6 +19,7 @@ using Xiuxian.Infrastructure.Configuration;
 using Xiuxian.Infrastructure.Hosting;
 using Xiuxian.Infrastructure.Logging;
 using Xiuxian.Infrastructure.Paths;
+using Xiuxian.Infrastructure.Security;
 using Xiuxian.WeChat;
 using Xiuxian.WeChat.Endpoints;
 using Xiuxian.WeChat.Inbound;
@@ -48,7 +50,11 @@ public sealed class ApplicationHost : IAsyncDisposable
         BotSettings = new BotSettingsStore(DataPaths);
         BotSettings.Load();
 
-        var listenUrl = Configuration["Hook:CallbackListenUrl"] ?? "http://127.0.0.1:5000";
+        var configuredListen = Configuration["Hook:CallbackListenUrl"] ?? "http://127.0.0.1:5000";
+        var listenUrl = LoopbackUrlEnforcer.EnforceListenUrl(configuredListen);
+        if (!string.Equals(configuredListen.Trim(), listenUrl, StringComparison.OrdinalIgnoreCase))
+            Log.Warning("Hook:CallbackListenUrl 已强制改为本机回环 {Url}（原配置 {Original} 不允许）", listenUrl, configuredListen);
+
         Environment.SetEnvironmentVariable("ASPNETCORE_URLS", listenUrl);
 
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
@@ -58,6 +64,10 @@ public sealed class ApplicationHost : IAsyncDisposable
         });
 
         builder.Configuration.AddConfiguration(Configuration);
+        builder.Services.Configure<KestrelServerOptions>(options =>
+        {
+            options.Limits.MaxRequestBodySize = LoopbackUrlEnforcer.DefaultMaxRequestBodyBytes;
+        });
 
         builder.Services.AddSingleton(DataPaths);
         builder.Services.AddSingleton<IGameConfigEditorService, GameConfigEditorService>();
@@ -69,6 +79,9 @@ public sealed class ApplicationHost : IAsyncDisposable
         builder.Services.PostConfigure<HookOptions>(o =>
         {
             HookInjectArgsBuilder.AlignReceiveModeWithInjectArgs(o);
+            o.CallbackListenUrl = LoopbackUrlEnforcer.EnforceListenUrl(o.CallbackListenUrl);
+            if (LoopbackUrlEnforcer.IsDangerousOrNonLoopbackHost(o.TcpListenAddress))
+                o.TcpListenAddress = LoopbackUrlEnforcer.LoopbackHost;
         });
 
         builder.Services.AddHttpClient("HookApi", c =>
