@@ -49,6 +49,17 @@ public sealed class HookInjectArgsBuilderTests
     }
 
     [Fact]
+    public void Build_ActiveTcpPortOverride_UsesFallbackPort()
+    {
+        var json = HookInjectArgsBuilder.Build(new HookOptions
+        {
+            ReceiveMode = HookReceiveModes.Tcp,
+            TcpPort = 61108
+        }, activeTcpPort: 61109);
+        Assert.Contains("\"tcp_port\":61109", json);
+    }
+
+    [Fact]
     public void EnablesTcpInbound_TcpAndBoth_True()
     {
         Assert.True(HookReceiveModes.EnablesTcpInbound("tcp"));

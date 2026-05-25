@@ -313,7 +313,7 @@ public sealed partial class MainViewModel : IDisposable
             TcpPort = activeTcp > 0 ? activeTcp : defaultTcp,
             TcpListenAddress = _host.Configuration["Hook:TcpListenAddress"] ?? "127.0.0.1"
         };
-        var json = Infrastructure.Configuration.HookInjectArgsBuilder.Build(opts);
+        var json = Infrastructure.Configuration.HookInjectArgsBuilder.Build(opts, opts.TcpPort);
 
         return $"\"{inject}\" \"{weixin}\" \"{dll}\" \"{json}\"";
     }

@@ -2,6 +2,14 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.10] - 2026-05-26
+
+### 修复
+- **自动 inject 动态端口**：启动 inject 时使用 `HookTcpListenState.ActivePort`（含 61109 fallback），不再写死配置里的 `tcp_port`
+- **Hook 假死急救**：API 在线但超过 120 秒无回调时强制 re-inject，并重置会话状态
+
+---
+
 ## [2.17.9] - 2026-05-26
 
 ### 安全加固

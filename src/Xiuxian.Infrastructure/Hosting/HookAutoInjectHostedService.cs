@@ -51,8 +51,9 @@ public sealed class HookAutoInjectHostedService(
                     continue;
                 }
 
+                var port = launcher.ResolveActiveTcpPort();
                 if (launcher.TryLaunch(out var error))
-                    Publish("已自动启动 inject（微信在运行、Hook API 未响应）");
+                    Publish($"已自动启动 inject（微信在运行、Hook API 未响应，tcp_port={port}）");
                 else
                     Publish($"自动 inject 失败：{error}", "WARN");
             }

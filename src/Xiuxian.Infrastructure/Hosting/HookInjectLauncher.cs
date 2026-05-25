@@ -7,16 +7,17 @@ using Xiuxian.Infrastructure.Paths;
 namespace Xiuxian.Infrastructure.Hosting;
 
 /// <summary>
-/// 启动 x64 inject.exe，参数与界面「复制 Inject 命令」一致。
+/// 启动 x64 inject.exe；JSON 参数使用当前实际监听端口（与界面「复制 Inject」一致）。
 /// </summary>
 public sealed class HookInjectLauncher(
     IOptions<HookOptions> options,
+    HookTcpListenState tcpListenState,
     DataPaths dataPaths,
     ILogger<HookInjectLauncher> logger)
 {
     private DateTimeOffset _lastLaunchAt = DateTimeOffset.MinValue;
 
-    public bool TryLaunch(out string? error)
+    public bool TryLaunch(out string? error, bool bypassCooldown = false)
     {
         error = null;
         var opts = options.Value;
@@ -41,9 +42,14 @@ public sealed class HookInjectLauncher(
             return false;
         }
 
-        var json = string.IsNullOrWhiteSpace(opts.InjectJsonArgs)
-            ? HookInjectArgsBuilder.Build(opts)
-            : opts.InjectJsonArgs.Trim();
+        if (!bypassCooldown && !CanLaunchAgain(TimeSpan.FromSeconds(45)))
+        {
+            error = "inject 启动冷却中";
+            return false;
+        }
+
+        var activePort = ResolveActiveTcpPort();
+        var json = HookInjectArgsBuilder.Build(opts, activePort);
 
         var psi = new ProcessStartInfo
         {
@@ -58,7 +64,7 @@ public sealed class HookInjectLauncher(
         {
             Process.Start(psi);
             _lastLaunchAt = DateTimeOffset.UtcNow;
-            logger.LogInformation("已启动 inject：{Exe}", injectExe);
+            logger.LogInformation("已启动 inject：{Exe} tcp_port={Port}", injectExe, activePort);
             return true;
         }
         catch (Exception ex)
@@ -67,6 +73,13 @@ public sealed class HookInjectLauncher(
             logger.LogWarning(ex, "启动 inject 失败");
             return false;
         }
+    }
+
+    public int ResolveActiveTcpPort()
+    {
+        var configured = options.Value.TcpPort;
+        var active = tcpListenState.ActivePort;
+        return active > 0 ? active : configured;
     }
 
     public bool CanLaunchAgain(TimeSpan cooldown) =>

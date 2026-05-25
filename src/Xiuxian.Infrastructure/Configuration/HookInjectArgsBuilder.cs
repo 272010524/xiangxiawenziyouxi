@@ -7,7 +7,10 @@ namespace Xiuxian.Infrastructure.Configuration;
 /// </summary>
 public static class HookInjectArgsBuilder
 {
-    public static string Build(HookOptions options)
+    public static string Build(HookOptions options) => Build(options, activeTcpPort: null);
+
+    /// <param name="activeTcpPort">实际监听端口（如 61109 fallback）；null 则用 options.TcpPort。</param>
+    public static string Build(HookOptions options, int? activeTcpPort)
     {
         var injectRecv = ToInjectReciveMode(options.ReceiveMode);
         var callbackBase = options.CallbackListenUrl.TrimEnd('/');
@@ -16,12 +19,13 @@ public static class HookInjectArgsBuilder
             ? $"{callbackBase}{recvPath}"
             : callbackBase;
         var hookPort = TryParsePort(options.HookApiBaseUrl) ?? 19088;
+        var tcpPort = activeTcpPort is > 0 ? activeTcpPort.Value : options.TcpPort;
 
         var payload = new Dictionary<string, object>
         {
             ["recivemode"] = injectRecv,
             ["tcp_ip"] = options.TcpListenAddress,
-            ["tcp_port"] = options.TcpPort,
+            ["tcp_port"] = tcpPort,
             ["http_server_port"] = hookPort,
             ["http_callback_url"] = callbackUrl,
             ["usedefault"] = false,

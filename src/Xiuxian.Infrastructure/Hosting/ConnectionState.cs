@@ -122,4 +122,16 @@ public sealed class ConnectionState
         }
         Changed?.Invoke();
     }
+
+    /// <summary>假死急救：清除回调时间戳，回到「API 在线但未收消息」状态。</summary>
+    public void ResetForStaleRecovery(string? reason = null)
+    {
+        lock (_lock)
+        {
+            _lastCallbackAt = null;
+            _status = HookConnectionStatus.HookApiOnline;
+            _lastError = reason;
+        }
+        Changed?.Invoke();
+    }
 }
