@@ -1,0 +1,1746 @@
+{
+  "version": 1,
+  "note": "auto-generated from ServiceCollectionExtensions RegisterHandler list",
+  "commands": [
+    {
+      "name": "GM\u4FEE\u4E3A",
+      "handler": "GmCultivationCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u5168\u7269\u54C1",
+      "handler": "GmGrantAllItemsCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u53D1\u7269\u54C1",
+      "handler": "GmGrantItemCommand",
+      "help": "",
+      "aliases": [
+        "GM\u7269\u54C1"
+      ]
+    },
+    {
+      "name": "GM\u7075\u77F3",
+      "handler": "GmSpiritStonesCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u7269\u54C1\u8868",
+      "handler": "GmItemListCommand",
+      "help": "",
+      "aliases": [
+        "GM\u7269\u54C1\u5217\u8868"
+      ]
+    },
+    {
+      "name": "GM\u83DC\u5355",
+      "handler": "GmHelpCommand",
+      "help": "",
+      "aliases": [
+        "GM\u5E2E\u52A9"
+      ]
+    },
+    {
+      "name": "GM\u8BBE\u7F6E\u7B49\u7EA7",
+      "handler": "GmSetLevelCommand",
+      "help": "",
+      "aliases": [
+        "GM\u5347\u7EA7",
+        "GM\u7B49\u7EA7"
+      ]
+    },
+    {
+      "name": "ping",
+      "handler": "PingCommand",
+      "help": "",
+      "aliases": [
+        "\u6D4B\u8BD5",
+        "\u8FDE\u901A"
+      ]
+    },
+    {
+      "name": "\u4E00\u952E\u6536\u83B7",
+      "handler": "HarvestFarm",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E07\u4ED9\u5546\u57CE",
+      "handler": "WanxianShop",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E16\u754CBOSS",
+      "handler": "WorldBossStatus",
+      "help": "",
+      "aliases": [
+        "\u4E16\u754C\u5F81\u4F10",
+        "\u4E16\u754Cboss"
+      ]
+    },
+    {
+      "name": "\u4E1C\u5F81",
+      "handler": "StartDongzheng",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E39\u836F",
+      "handler": "UsePillCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E50\u56ED\u7EA2\u5305",
+      "handler": "ParadiseRedPacket",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E50\u56ED\u9AB0\u5B50",
+      "handler": "ParadiseDice",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E89\u593A",
+      "handler": "ContendSpiritVein",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E94\u5B50\u68CB",
+      "handler": "Gomoku",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4EA4\u6613",
+      "handler": "TradeHelp",
+      "help": "",
+      "aliases": [
+        "\u73A9\u5BB6\u4EA4\u6613"
+      ]
+    },
+    {
+      "name": "\u4EA4\u6613\u5E02\u573A",
+      "handler": "TradeMarketHelp",
+      "help": "",
+      "aliases": [
+        "\u6302\u5355\u5E02\u573A",
+        "\u5E02\u573A"
+      ]
+    },
+    {
+      "name": "\u4EA4\u6613\u8BF7\u6C42",
+      "handler": "TradeRequest",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4EC7\u654C",
+      "handler": "Enemies",
+      "help": "",
+      "aliases": [
+        "\u4EC7\u654C\u699C"
+      ]
+    },
+    {
+      "name": "\u4ED9\u5974",
+      "handler": "XianNuMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u59743V3",
+      "handler": "XianNu3v3",
+      "help": "",
+      "aliases": [
+        "\u4ED9\u59743v3"
+      ]
+    },
+    {
+      "name": "\u4ED9\u76DF",
+      "handler": "GuildCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u76DF\u5217\u8868",
+      "handler": "GuildList",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u76DF\u6218",
+      "handler": "GuildWarMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u76DF\u6218\u699C",
+      "handler": "GuildWarBoard",
+      "help": "",
+      "aliases": [
+        "\u5929\u5EAD\u6218\u699C",
+        "\u76DF\u6218\u699C"
+      ]
+    },
+    {
+      "name": "\u4ED9\u76DF\u6350\u732E",
+      "handler": "GuildDonate",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u7F18",
+      "handler": "XianYuanCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4F7F\u7528\u5EF6\u65F6\u4EE4",
+      "handler": "UseDelayToken",
+      "help": "",
+      "aliases": [
+        "\u5EF6\u65F6\u4EE4"
+      ]
+    },
+    {
+      "name": "\u4F7F\u7528\u5F81\u4F10\u4EE4",
+      "handler": "UseExpeditionToken",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4F7F\u7528\u7269\u54C1",
+      "handler": "UseItem",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4F7F\u7528\u8D66\u514D\u4EE4",
+      "handler": "UsePardon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4FEE\u70BC",
+      "handler": "KunlunCultivate",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5143\u5A74",
+      "handler": "NascentSoulCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5143\u5A74\u51DD\u7EC3",
+      "handler": "NascentRefine",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5143\u5A74\u5347\u7EA7",
+      "handler": "NascentLevelUp",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5151\u6362\u4ED9\u7389",
+      "handler": "ExchangeXianYu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5151\u6362\u5929\u6676",
+      "handler": "ExchangeTianJing",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5151\u6362\u5FC3\u6CD5\u771F\u89E3",
+      "handler": "ExchangeHeartScroll",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5151\u6362\u7075\u6676",
+      "handler": "ExchangeSpiritCrystal",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5151\u6362\u7075\u77F3",
+      "handler": "ExchangeSpiritStone",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u516C\u544A",
+      "handler": "AnnouncementCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5173\u95ED\u6D17\u7EC3",
+      "handler": "DisableRefine",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5173\u95ED\u884C\u519B",
+      "handler": "MarchChainStop",
+      "help": "",
+      "aliases": [
+        "\u6B62\u884C\u519B"
+      ]
+    },
+    {
+      "name": "\u5173\u95ED\u9644\u7075",
+      "handler": "DisableAffix",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u51B3\u6597",
+      "handler": "DuelChallenge",
+      "help": "",
+      "aliases": [
+        "\u6311\u6218\u51B3\u6597"
+      ]
+    },
+    {
+      "name": "\u51B3\u6597\u653B\u51FB",
+      "handler": "DuelAttack",
+      "help": "",
+      "aliases": [
+        "\u51B3\u6597\u51FA\u62DB"
+      ]
+    },
+    {
+      "name": "\u51FA\u5E08",
+      "handler": "Graduate",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5206\u914D\u4F53\u8D28",
+      "handler": "AllocateConstitution",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5206\u914D\u529B\u91CF",
+      "handler": "AllocateStrength",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5206\u914D\u654F\u6377",
+      "handler": "AllocateAgility",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5206\u914D\u8010\u529B",
+      "handler": "AllocateEndurance",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5207\u6362\u4F53\u8D28",
+      "handler": "SwitchConstitution",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5207\u6362\u7075\u5BA0",
+      "handler": "SwitchPet",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5207\u6362\u7ED1\u5B9A",
+      "handler": "SwitchBindGroupCommand",
+      "help": "",
+      "aliases": [
+        "\u8FC1\u79FB\u7ED1\u5B9A",
+        "\u6362\u7ED1\u7FA4"
+      ]
+    },
+    {
+      "name": "\u521B\u5EFA\u4ED9\u76DF",
+      "handler": "CreateGuild",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u521B\u5EFA\u961F\u4F0D",
+      "handler": "CreateParty",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u526F\u672C",
+      "handler": "DungeonList",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u52A0\u5165\u4ED9\u76DF",
+      "handler": "JoinGuild",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5339\u914D\u6392\u4F4D",
+      "handler": "MatchRank",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5347\u7EA7",
+      "handler": "LevelUpCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5347\u7EA7\u5FC3\u6CD5",
+      "handler": "UpgradeHeartMethod",
+      "help": "",
+      "aliases": [
+        "\u5347\u7EA7\u957F\u751F\u7ECF",
+        "\u5347\u7EA7\u751F\u547D\u5FC3\u6CD5",
+        "\u5347\u7EA7\u653B\u51FB\u5FC3\u6CD5",
+        "\u5347\u7EA7\u9632\u5FA1\u5FC3\u6CD5"
+      ]
+    },
+    {
+      "name": "\u5347\u7EA7\u6D1E\u5E9C",
+      "handler": "UpgradeCave",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5347\u7EA7\u7075\u9635",
+      "handler": "UpgradeSpiritArray",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5347\u7EA7\u9886\u57DF",
+      "handler": "UpgradeDomain",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5386\u7EC3",
+      "handler": "LianliCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u53CC\u4FEE",
+      "handler": "DualCultivate",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u53D1\u8D77\u4EA4\u6613",
+      "handler": "CreateTrade",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u53D6\u6D88\u4EA4\u6613",
+      "handler": "CancelTrade",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5408\u6210\u7075\u5BA0",
+      "handler": "MergePet",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5408\u6210\u751F\u8096",
+      "handler": "ComposeZodiac",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u540C\u610F\u51B3\u6597",
+      "handler": "DuelAccept",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u540C\u610F\u6536\u5F92",
+      "handler": "AcceptDisciple",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u540C\u610F\u7ED3\u7F18",
+      "handler": "AcceptPartner",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u540D\u7247",
+      "handler": "NameCard",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5546\u57CE\u5217\u8868",
+      "handler": "ShopList",
+      "help": "",
+      "aliases": [
+        "\u5546\u57CE"
+      ]
+    },
+    {
+      "name": "\u56F0\u96BE\u526F\u672C",
+      "handler": "HardDungeonList",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u56F0\u96BE\u526F\u672C\u6311\u6218",
+      "handler": "HardDungeonFight",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u56F0\u96BE\u5730\u56FE",
+      "handler": "HardMaps",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u56FE\u7247\u7B7E\u5230",
+      "handler": "ImageSignIn",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u56FE\u7247\u7B7E\u5230\u8BB0\u5F55",
+      "handler": "ImageSignInStreak",
+      "help": "",
+      "aliases": [
+        "\u8FDE\u7B7E"
+      ]
+    },
+    {
+      "name": "\u56FE\u9274",
+      "handler": "Codex",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u56FE\u9274\u80CC\u5305",
+      "handler": "CodexBag",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5730\u56FE",
+      "handler": "MapCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5929\u5EAD\u6218",
+      "handler": "HeavenlyCourtMenu",
+      "help": "",
+      "aliases": [
+        "\u5929\u5EAD",
+        "\u5929\u5EAD\u6218\u573A"
+      ]
+    },
+    {
+      "name": "\u5929\u5EAD\u6218\u699C",
+      "handler": "HeavenlyDamageBoard",
+      "help": "",
+      "aliases": [
+        "\u5929\u5EAD\u4F24\u5BB3\u699C"
+      ]
+    },
+    {
+      "name": "\u5929\u5EAD\u653B\u51FB",
+      "handler": "HeavenlyAttackPlayer",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5B66\u4E60\u6280\u80FD",
+      "handler": "LearnSkill",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5B66\u4E60\u7075\u6839\u6280\u80FD",
+      "handler": "LearnSpiritRootSkill",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5B99\u4E3B\u98DE\u5347",
+      "handler": "LordAscension",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5BA3\u6218",
+      "handler": "GuildWarDeclare",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5C5E\u6027",
+      "handler": "AttributeCommand",
+      "help": "",
+      "aliases": [
+        "\u72B6\u6001\u680F",
+        "\u4EBA\u7269"
+      ]
+    },
+    {
+      "name": "\u5E02\u573A\u5217\u8868",
+      "handler": "MarketList",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5E08\u5F92",
+      "handler": "MentorshipMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5F00\u542F\u6D17\u7EC3",
+      "handler": "EnableRefine",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5F00\u542F\u9053\u679C",
+      "handler": "OpenDaoFruit",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5F00\u542F\u9644\u7075",
+      "handler": "EnableAffix",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5F81\u4F10",
+      "handler": "ExpeditionMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5F81\u4F10",
+      "handler": "ZhengfaGuide",
+      "help": "",
+      "aliases": [
+        "\u5F81\u4F10\u73A9\u6CD5"
+      ]
+    },
+    {
+      "name": "\u5F81\u4F10\u6311\u6218",
+      "handler": "ExpeditionFight",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5F81\u4F10\u961F\u4F0D",
+      "handler": "ExpeditionParty",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5FC3\u6CD5",
+      "handler": "HeartMethodMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5FEB\u901F\u6311\u6218\u9547\u502D\u5854",
+      "handler": "FastChallengeTower",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u600E\u4E48\u73A9",
+      "handler": "PlayGuideCommand",
+      "help": "",
+      "aliases": [
+        "\u73A9\u6CD5",
+        "\u65B0\u624B\u6307\u5F15",
+        "\u4E00\u5929\u600E\u4E48\u73A9"
+      ]
+    },
+    {
+      "name": "\u611F\u609F\u8F6C\u5316",
+      "handler": "ConvertInsight",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6211\u7684\u4EA4\u6613",
+      "handler": "MyTrades",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6211\u7684\u6302\u5355",
+      "handler": "MyMarketOrders",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6211\u7684\u88C5\u5907",
+      "handler": "MyEquipment",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6211\u7684\u961F\u4F0D",
+      "handler": "MyParty",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6211\u7684\u9B45\u529B",
+      "handler": "MyCharm",
+      "help": "",
+      "aliases": [
+        "\u9B45\u529B"
+      ]
+    },
+    {
+      "name": "\u6253\u5750",
+      "handler": "DazuoCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u626B\u8361\u9547\u502D\u5854",
+      "handler": "SweepTower",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6280\u80FD",
+      "handler": "SkillsMenu",
+      "help": "",
+      "aliases": [
+        "\u67E5\u770B\u6280\u80FD"
+      ]
+    },
+    {
+      "name": "\u629B\u7AFF",
+      "handler": "CastFishing",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u62A5\u540D\u5929\u5EAD\u6218",
+      "handler": "RegisterHeavenlyCourt",
+      "help": "",
+      "aliases": [
+        "\u6218\u4E89\u53F7\u89D2",
+        "\u8D2D\u4E70\u6218\u4E89\u53F7\u89D2"
+      ]
+    },
+    {
+      "name": "\u62DC\u5E08",
+      "handler": "RequestMaster",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6302\u5355\u51FA\u552E",
+      "handler": "PostSellOrder",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6302\u5355\u6536\u8D2D",
+      "handler": "PostBuyOrder",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6311\u6218",
+      "handler": "ArenaChallenge",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6311\u6218BOSS",
+      "handler": "ChallengeBoss",
+      "help": "",
+      "aliases": [
+        "\u6311\u6218boss"
+      ]
+    },
+    {
+      "name": "\u6311\u6218\u9547\u502D\u5854",
+      "handler": "ChallengeTower",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6316\u77FF",
+      "handler": "MineAfkCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6316\u77FF\u533A\u57DF",
+      "handler": "MiningAreasCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6392\u4F4D3V3",
+      "handler": "Rank3v3",
+      "help": "",
+      "aliases": [
+        "\u6392\u4F4D"
+      ]
+    },
+    {
+      "name": "\u6392\u4F4D\u699C",
+      "handler": "RankLeaderboard",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u63A2\u7D22",
+      "handler": "ExploreCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u63A5\u53D7\u4EA4\u6613",
+      "handler": "AcceptTrade",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u63D0\u4EA4\u88C5\u5907",
+      "handler": "SubmitEquipmentRunRing",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u63D0\u4EA4\u8DD1\u73AF",
+      "handler": "SubmitRunRing",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u64A4\u9500\u6302\u5355",
+      "handler": "CancelMarketOrder",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u653B\u5360\u5929\u5EAD",
+      "handler": "EnterHeavenlyCourt",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6570\u5B57\u4E50\u56ED",
+      "handler": "ParadiseMenu",
+      "help": "",
+      "aliases": [
+        "\u4E50\u56ED\u5217\u8868"
+      ]
+    },
+    {
+      "name": "\u65B0\u624B\u653B\u7565",
+      "handler": "NewbieGuide",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u65B0\u624B\u793C\u5305",
+      "handler": "NewbieGift",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u65E5\u5E38",
+      "handler": "DailyCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u65E5\u5E38\u63D0\u9192",
+      "handler": "DailyReminder",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u65F6\u7A7A\u4EE4",
+      "handler": "ShikongToken",
+      "help": "",
+      "aliases": [
+        "\u4F7F\u7528\u65F6\u7A7A\u4EE4"
+      ]
+    },
+    {
+      "name": "\u6606\u4ED1\u5C71",
+      "handler": "KunlunCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6606\u4ED1\u5C71\u5151\u6362",
+      "handler": "KunlunExchange",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6606\u4ED1\u5C71\u6350\u732E",
+      "handler": "KunlunDonate",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u672C\u547D\u6CD5\u5B9D",
+      "handler": "BenmingTreasure",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u67E5\u770B\u4F53\u8D28",
+      "handler": "ViewConstitution",
+      "help": "",
+      "aliases": [
+        "\u4F53\u8D28"
+      ]
+    },
+    {
+      "name": "\u67E5\u770B\u53D8\u5F02\u7075\u6839",
+      "handler": "ViewSpecialization",
+      "help": "",
+      "aliases": [
+        "\u67E5\u770B\u4E13\u7CBE"
+      ]
+    },
+    {
+      "name": "\u67E5\u770B\u5996\u517D\u5C5E\u6027",
+      "handler": "ViewTowerBoss",
+      "help": "",
+      "aliases": [
+        "\u67E5\u770B\u9547\u502D\u5854\u5C5E\u6027"
+      ]
+    },
+    {
+      "name": "\u67E5\u7EA2\u540D",
+      "handler": "QueryRedName",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6BD4\u6B66\u573A",
+      "handler": "ArenaHelp",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6CD5\u5B9D",
+      "handler": "TreasureCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6CD5\u5B9D\u4ECB\u7ECD",
+      "handler": "TreasureIntro",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6CD5\u5B9D\u5347\u7EA7",
+      "handler": "UpgradeTreasure",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6CD5\u5B9D\u80CC\u5305",
+      "handler": "TreasureBag",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6CE8\u518C",
+      "handler": "RegisterCommand",
+      "help": "",
+      "aliases": [
+        "\u5F00\u59CB",
+        "\u8FDB\u5165\u6E38\u620F"
+      ]
+    },
+    {
+      "name": "\u6D17\u7EC3",
+      "handler": "ZhengfaRefine",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6D1E\u5E9C",
+      "handler": "CaveCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6DF7\u6C8C\u7A81\u7834",
+      "handler": "ChaosBreakthrough",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6F5C\u80FD",
+      "handler": "PotentialCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6F5C\u80FD\u6D17\u70B9",
+      "handler": "PotentialRespecCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6F5C\u80FD\u8BE6\u89E3",
+      "handler": "PotentialHelpCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6FC0\u6D3B\u56FE\u9274",
+      "handler": "ActivateCodex",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7075\u5BA0",
+      "handler": "Pet",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7075\u6839",
+      "handler": "SpiritRootMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7075\u8109\u4E89\u593A",
+      "handler": "SpiritVeinMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7075\u8109\u6392\u884C",
+      "handler": "SpiritVeinLeaderboard",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u70BC\u4E39",
+      "handler": "AlchemyCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u70BC\u4E39\u80CC\u5305",
+      "handler": "AlchemyBagCommand",
+      "help": "",
+      "aliases": [
+        "\u4E39\u836F\u80CC\u5305"
+      ]
+    },
+    {
+      "name": "\u7194\u70BC",
+      "handler": "SmeltEquipment",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u72B6\u6001",
+      "handler": "StatusCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u751F\u6D3B\u6280\u80FD",
+      "handler": "LifeSkillsCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u751F\u8096",
+      "handler": "ZodiacMenu",
+      "help": "",
+      "aliases": [
+        "\u5B88\u62A4\u751F\u8096",
+        "\u661F\u5EA7"
+      ]
+    },
+    {
+      "name": "\u77FF\u77F3\u5546\u57CE",
+      "handler": "OreShop",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u795E\u5175",
+      "handler": "DivineWeaponMenu",
+      "help": "",
+      "aliases": [
+        "\u5929\u795E\u5175",
+        "\u9B54\u795E\u5175"
+      ]
+    },
+    {
+      "name": "\u79CD\u690D",
+      "handler": "FarmMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u79D8\u5883",
+      "handler": "SecretRealm",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u79FB\u52A8\u56F0\u96BE\u5730\u56FE",
+      "handler": "MoveHardMap",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u79FB\u52A8\u5730\u56FE",
+      "handler": "MoveMapCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u79FB\u52A8\u6316\u77FF",
+      "handler": "MoveMineCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u79FB\u52A8\u91C7\u836F",
+      "handler": "MoveHerbCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7A81\u7834\u5FC3\u6CD5",
+      "handler": "BreakthroughHeartMethod",
+      "help": "",
+      "aliases": [
+        "\u7A81\u7834\u957F\u751F\u7ECF",
+        "\u7A81\u7834\u751F\u547D\u5FC3\u6CD5",
+        "\u7A81\u7834\u653B\u51FB\u5FC3\u6CD5",
+        "\u7A81\u7834\u9632\u5FA1\u5FC3\u6CD5"
+      ]
+    },
+    {
+      "name": "\u7A81\u88AD",
+      "handler": "RaidPlayer",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7B7E\u5230",
+      "handler": "SignInCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7EA2\u540D",
+      "handler": "MyRedName",
+      "help": "",
+      "aliases": [
+        "\u6211\u7684\u7EA2\u540D"
+      ]
+    },
+    {
+      "name": "\u7EC8\u5C40\u7A81\u7834",
+      "handler": "FinalAscension",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7ED1\u5B9A\u672C\u7FA4",
+      "handler": "BindGroupFromChat",
+      "help": "",
+      "aliases": [
+        "\u7ED1\u7FA4"
+      ]
+    },
+    {
+      "name": "\u7ED3\u5A5A",
+      "handler": "Marry",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7ED3\u675F\u5386\u7EC3",
+      "handler": "EndLianliCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7ED3\u675F\u6253\u5750",
+      "handler": "EndDazuoCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7ED3\u675F\u6316\u77FF",
+      "handler": "EndMineCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7ED3\u675F\u91C7\u836F",
+      "handler": "EndHerbCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u80CC\u5305",
+      "handler": "BackpackCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u83DC\u5355",
+      "handler": "HelpCommand",
+      "help": "",
+      "aliases": [
+        "\u5E2E\u52A9",
+        "help",
+        "\u6307\u4EE4",
+        "\u73A9\u6CD5\u63D0\u793A"
+      ]
+    },
+    {
+      "name": "\u878D\u5408\u9644\u7075",
+      "handler": "MergeAffix",
+      "help": "",
+      "aliases": [
+        "\u4E00\u952E\u878D\u5408\u9644\u7075"
+      ]
+    },
+    {
+      "name": "\u884C\u519B\u4EE4",
+      "handler": "MarchChainStart",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u88C5\u5907",
+      "handler": "EquipItem",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u88C5\u5907\u6307\u4EE4",
+      "handler": "EquipmentGuide",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u88C5\u5907\u6CD5\u5B9D",
+      "handler": "EquipTreasure",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u88C5\u5907\u7CBE\u70BC",
+      "handler": "EquipmentRefinePanel",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u88C5\u5907\u80CC\u5305",
+      "handler": "EquipmentBag",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u89C9\u9192\u4F53\u8D28",
+      "handler": "AwakenConstitution",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u89E3\u9664\u7ED3\u7F18",
+      "handler": "BreakPartner",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8BA4\u8F93",
+      "handler": "DuelForfeit",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8BA8\u4F10\u4E16\u754CBOSS",
+      "handler": "WorldBossAttack",
+      "help": "",
+      "aliases": [
+        "\u8BA8\u4F10\u4E16\u754Cboss",
+        "\u653B\u51FB\u4E16\u754CBOSS"
+      ]
+    },
+    {
+      "name": "\u8BF7\u6C42\u7ED3\u7F18",
+      "handler": "RequestPartner",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8BF8\u795E\u9EC4\u660F",
+      "handler": "StartTwilight",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8D2D\u4E70",
+      "handler": "BuyItem",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8D2D\u4E70\u4ED9\u5974",
+      "handler": "BuyXianNu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8D2D\u4E70\u6302\u5355",
+      "handler": "BuyMarketOrder",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8D2D\u4E70\u77FF\u77F3",
+      "handler": "BuyOre",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8D2D\u4E70\u8D35\u65CF",
+      "handler": "BuyNobility",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8D35\u65CF\u5217\u8868",
+      "handler": "NobilityList",
+      "help": "",
+      "aliases": [
+        "\u8D35\u65CF"
+      ]
+    },
+    {
+      "name": "\u8D4E\u8EAB",
+      "handler": "RansomXianNu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8D60\u9001\u9C9C\u82B1",
+      "handler": "GiveFlowers",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8DD1\u73AF",
+      "handler": "RunRing",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8DD1\u73AF\u8BA8\u4F10",
+      "handler": "RunRingRaid",
+      "help": "",
+      "aliases": [
+        "\u8BA8\u4F10",
+        "\u8DD1\u73AF\u8BA8\u4F10\u602A"
+      ]
+    },
+    {
+      "name": "\u8DD1\u73AF\u91CD\u7F6E",
+      "handler": "RunRingReset",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8DF3\u8FC7\u8DD1\u73AF",
+      "handler": "SkipRunRing",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8F6E\u9053",
+      "handler": "LundaoCommand",
+      "help": "",
+      "aliases": [
+        "\u8BBA\u9053",
+        "\u8BBA\u6218"
+      ]
+    },
+    {
+      "name": "\u8FDB\u5165\u526F\u672C",
+      "handler": "EnterDungeon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8FDB\u5165\u56F0\u96BE\u526F\u672C",
+      "handler": "EnterHardDungeon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8FDB\u5165\u6BD4\u6B66\u573A",
+      "handler": "EnterArena",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8FFD\u6740",
+      "handler": "Chase",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9000\u51FA\u4ED9\u76DF",
+      "handler": "LeaveGuild",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9000\u51FA\u6218\u6597",
+      "handler": "ForfeitCombat",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9000\u51FA\u6BD4\u6B66\u573A",
+      "handler": "LeaveArena",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9000\u51FA\u961F\u4F0D",
+      "handler": "LeaveParty",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9009\u62E9\u4E13\u7CBE",
+      "handler": "ChooseSpecialization",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9009\u62E9\u53D8\u5F02\u7075\u6839",
+      "handler": "ChooseVariantSpiritRoot",
+      "help": "",
+      "aliases": [
+        "\u53D8\u5F02\u7075\u6839"
+      ]
+    },
+    {
+      "name": "\u9009\u62E9\u57FA\u7840\u7075\u6839",
+      "handler": "ChooseBasicSpiritRoot",
+      "help": "",
+      "aliases": [
+        "\u9009\u62E9\u7075\u6839",
+        "\u57FA\u7840\u7075\u6839"
+      ]
+    },
+    {
+      "name": "\u9009\u62E9\u5F02\u7075\u6839",
+      "handler": "ChooseVariantRoot",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9009\u62E9\u7075\u6839",
+      "handler": "ChooseSpiritRoot",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9009\u62E9\u9053\u9014",
+      "handler": "ChooseDaoPath",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9053\u4FA3",
+      "handler": "Partner",
+      "help": "",
+      "aliases": [
+        "\u6211\u7684\u9053\u4FA3",
+        "\u7ED3\u7F18"
+      ]
+    },
+    {
+      "name": "\u9053\u679C",
+      "handler": "DaoFruitMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9080\u8BF7\u7EC4\u961F",
+      "handler": "InviteParty",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u91C7\u836F",
+      "handler": "HerbAfkCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u91C7\u836F\u533A\u57DF",
+      "handler": "HerbAreasCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u91CA\u653E\u4ED9\u5974",
+      "handler": "ReleaseXianNu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u91CD\u65B0\u5339\u914D",
+      "handler": "RematchLundao",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u91CD\u8F7D\u914D\u7F6E",
+      "handler": "ReloadGameConfig",
+      "help": "",
+      "aliases": [
+        "\u70ED\u66F4\u914D\u7F6E"
+      ]
+    },
+    {
+      "name": "\u91CE\u5916PK",
+      "handler": "WildernessPk",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9274\u5B9A\u4ED9\u7F18",
+      "handler": "IdentifyXianYuan",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9493\u9C7C",
+      "handler": "Fishing",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u953B\u9020",
+      "handler": "ForgeCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u953B\u9020\u795E\u5175",
+      "handler": "ForgeDivineWeapon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u953B\u9020\u80CC\u5305",
+      "handler": "ForgeBagCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9547\u502D\u5854",
+      "handler": "TowerCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9547\u502D\u5854\u6218\u6597\u8FC7\u7A0B",
+      "handler": "TowerReplay",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9644\u7075",
+      "handler": "ZhengfaAffixMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9644\u7075\u5E3D\u5B50",
+      "handler": "AffixHat",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9644\u7075\u624B\u956F",
+      "handler": "AffixBracelet",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9644\u7075\u6B66\u5668",
+      "handler": "AffixWeapon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9644\u7075\u8170\u5E26",
+      "handler": "AffixBelt",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9644\u7075\u8863\u670D",
+      "handler": "AffixClothes",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9644\u7075\u978B\u5B50",
+      "handler": "AffixShoes",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9644\u8FD1\u73A9\u5BB6",
+      "handler": "NearbyPlayers",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u96C7\u4F63\u4EE4",
+      "handler": "HireToken",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u96C7\u4F63\u6563\u4FEE",
+      "handler": "HireMercenaryMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u4ED9\u6C14",
+      "handler": "ClaimXianqi",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u526F\u672C",
+      "handler": "ClaimDungeon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u56F0\u96BE\u526F\u672C",
+      "handler": "ClaimHardDungeon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u5F81\u4F10",
+      "handler": "ClaimExpedition",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u65E5\u5E38",
+      "handler": "ClaimDaily",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u7075\u5BA0",
+      "handler": "ClaimPet",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u79CD\u5B50",
+      "handler": "ClaimSeeds",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u57DF\u5173",
+      "handler": "DomainOff",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u57DF\u5F00",
+      "handler": "DomainOn",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u609F\u795E\u6280",
+      "handler": "LearnDivineSkill",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u98DE\u5347\u5883\u754C",
+      "handler": "AscensionMenu",
+      "help": "",
+      "aliases": [
+        "\u5883\u754C"
+      ]
+    },
+    {
+      "name": "\u9B45\u529B\u699C",
+      "handler": "CharmLeaderboard",
+      "help": "",
+      "aliases": []
+    }
+  ]
+}

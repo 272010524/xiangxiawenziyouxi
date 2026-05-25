@@ -10,6 +10,8 @@ public sealed class XiuxianDbContext(DbContextOptions<XiuxianDbContext> options)
     public DbSet<PartyEntity> Parties => Set<PartyEntity>();
     public DbSet<MessageDedupEntity> MessageDedups => Set<MessageDedupEntity>();
     public DbSet<SpiritVeinSlotEntity> SpiritVeinSlots => Set<SpiritVeinSlotEntity>();
+    public DbSet<PlayerTradeEntity> PlayerTrades => Set<PlayerTradeEntity>();
+    public DbSet<TradeMarketOrderEntity> TradeMarketOrders => Set<TradeMarketOrderEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -51,6 +53,27 @@ public sealed class XiuxianDbContext(DbContextOptions<XiuxianDbContext> options)
             e.Property(x => x.TierKey).HasMaxLength(16);
             e.Property(x => x.HolderWxId).HasMaxLength(128);
             e.Property(x => x.HolderNickName).HasMaxLength(128);
+        });
+
+        modelBuilder.Entity<PlayerTradeEntity>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.FromWxId).HasMaxLength(128);
+            e.Property(x => x.ToWxId).HasMaxLength(128);
+            e.Property(x => x.Status).HasMaxLength(16);
+            e.HasIndex(x => new { x.FromWxId, x.Status });
+            e.HasIndex(x => new { x.ToWxId, x.Status });
+        });
+
+        modelBuilder.Entity<TradeMarketOrderEntity>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.SellerWxId).HasMaxLength(128);
+            e.Property(x => x.Side).HasMaxLength(8);
+            e.Property(x => x.AssetType).HasMaxLength(16);
+            e.Property(x => x.AssetKey).HasMaxLength(64);
+            e.Property(x => x.Status).HasMaxLength(16);
+            e.HasIndex(x => new { x.Status, x.AssetType, x.AssetKey });
         });
     }
 }

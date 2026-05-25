@@ -3,6 +3,8 @@ namespace Xiuxian.Game.Content.Models;
 public sealed class CodexConfigFile
 {
     public int PotentialPerSet { get; set; } = 2;
+    public int PotentialPerMapSet { get; set; } = 5;
+    public int ShardsPerEntry { get; set; } = 1;
     public List<CodexEntryDef> Entries { get; set; } = [];
 }
 
@@ -12,6 +14,10 @@ public sealed class CodexEntryDef
     public int MapId { get; set; }
     public string Name { get; set; } = "";
     public string ShardItem { get; set; } = "";
+    public string Story { get; set; } = "";
+    public int Hp { get; set; }
+    public int Attack { get; set; }
+    public int Defense { get; set; }
 }
 
 public sealed class PetsConfigFile

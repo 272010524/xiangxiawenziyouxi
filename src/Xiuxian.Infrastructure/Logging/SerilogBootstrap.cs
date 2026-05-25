@@ -12,19 +12,34 @@ public static class SerilogBootstrap
     public static ILogger CreateLogger(DataPaths paths, ILogBroadcaster broadcaster)
     {
         Directory.CreateDirectory(paths.LogsDir);
-        var logPath = Path.Combine(paths.LogsDir, "xiuxian-.log");
+        paths.WriteLogsReadme();
+
+        var appLog = Path.Combine(paths.LogsDir, "xiuxian-.log");
+        var hookLog = Path.Combine(paths.LogsDir, "hook-.log");
 
         return new LoggerConfiguration()
             .MinimumLevel.Debug()
+            .Enrich.FromLogContext()
             .WriteTo.File(
-                logPath,
-                rollingInterval: RollingInterval.Infinite,
+                appLog,
+                rollingInterval: RollingInterval.Day,
                 rollOnFileSizeLimit: true,
                 fileSizeLimitBytes: FiftyMb,
-                retainedFileCountLimit: 100,
+                retainedFileCountLimit: 60,
                 shared: true,
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
-            .WriteTo.Sink(new UiBroadcastSink(broadcaster), LogEventLevel.Debug)
+            .WriteTo.Logger(lc => lc
+                .Filter.ByIncludingOnly(e =>
+                    e.Properties.TryGetValue("Category", out var v) &&
+                    v.ToString().Contains("Hook", StringComparison.OrdinalIgnoreCase))
+                .WriteTo.File(
+                    hookLog,
+                    rollingInterval: RollingInterval.Day,
+                    fileSizeLimitBytes: FiftyMb,
+                    retainedFileCountLimit: 30,
+                    shared: true,
+                    outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}"))
+            .WriteTo.Sink(new UiBroadcastSink(broadcaster), LogEventLevel.Information)
             .CreateLogger();
     }
 }
@@ -41,11 +56,15 @@ internal sealed class UiBroadcastSink(ILogBroadcaster broadcaster) : Serilog.Cor
                 category = parsed;
         }
 
+        var msg = logEvent.RenderMessage();
+        if (logEvent.Exception is not null)
+            msg += " | " + logEvent.Exception.Message;
+
         broadcaster.Publish(new LogEntry(
             logEvent.Timestamp,
             category,
             logEvent.Level.ToString(),
-            logEvent.RenderMessage(),
-            logEvent.Exception?.ToString()));
+            LogDisplayHelper.Truncate(msg, LogDisplayHelper.MaxUiMessageChars),
+            null));
     }
 }

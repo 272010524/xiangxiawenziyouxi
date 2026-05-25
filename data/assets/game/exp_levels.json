@@ -24,5 +24,6 @@
     "insight": 300
   },
   "maxAfkHours": 12,
-  "maxAfkHoursWithDelayToken": 24
+  "maxAfkHoursWithDelayToken": 24,
+  "delaySpiritCrystalPerHour": 30
 }

@@ -100,7 +100,9 @@ public sealed class SignInCommandHandler(IDailyService daily) : ICommandHandler
 
 public sealed class LundaoCommandHandler(ILundaoService lundao) : ICommandHandler
 {
-    public string Name => "论道";
+    public string Name => "轮道";
+    public IEnumerable<string> Aliases => ["论道", "论战"];
+
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
     {
         if (context.Args.Count > 0 && int.TryParse(context.Args[0], out var idx))

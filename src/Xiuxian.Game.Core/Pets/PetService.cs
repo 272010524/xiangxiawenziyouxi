@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Xiuxian.Game.Core.Cooldown;
 using Xiuxian.Game.Abstractions.Pets;
 using Xiuxian.Game.Content;
 using Xiuxian.Infrastructure.Data;
@@ -6,7 +7,7 @@ using static Xiuxian.Game.Core.Pets.PetStateHelper;
 
 namespace Xiuxian.Game.Core.Pets;
 
-public sealed class PetService(XiuxianDbContext db, GameConfigStore config) : IPetService
+public sealed class PetService(XiuxianDbContext db, GameConfigStore config, ICooldownService cooldown) : IPetService
 {
     public async Task<string> ShowPetsAsync(string wxId, CancellationToken cancellationToken = default)
     {
@@ -56,6 +57,8 @@ public sealed class PetService(XiuxianDbContext db, GameConfigStore config) : IP
         if (p is null) return (false, "请先【注册】");
         var state = Load(p);
         if (index < 1 || index > state.Pets.Count) return (false, "灵宠编号无效");
+        var (cdOk, cdErr) = cooldown.TryUse(p, "petSwitch", config.Cooldowns.PetSwitchSeconds);
+        if (!cdOk) return (false, cdErr ?? "切换灵宠冷却中");
         state.MainIndex = index - 1;
         Save(p, state);
         await db.SaveChangesAsync(cancellationToken);

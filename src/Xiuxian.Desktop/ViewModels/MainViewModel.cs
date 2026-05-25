@@ -1,54 +1,224 @@
 using System.Collections.ObjectModel;
+using System.Text;
 using System.Windows;
 using System.Windows.Threading;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xiuxian.Desktop.Hosting;
+using Xiuxian.Game.Abstractions.Admin;
 using Xiuxian.Game.Abstractions.Logging;
+using Xiuxian.Infrastructure.Bot;
+using Xiuxian.Desktop.Logging;
+using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Hosting;
+using Xiuxian.Infrastructure.Logging;
+using Xiuxian.Infrastructure.Paths;
 
 namespace Xiuxian.Desktop.ViewModels;
 
-public sealed class MainViewModel : IDisposable
+public enum DashboardPage
+{
+    Home,
+    Members,
+    Config,
+    Logs
+}
+
+public sealed partial class MainViewModel : IDisposable
 {
     private readonly ApplicationHost _host;
     private readonly Dispatcher _dispatcher;
     private CancellationTokenSource? _logCts;
+    private CancellationTokenSource? _statsCts;
+    private readonly LogUiBuffer _logUiBuffer = new(2000);
+    private DispatcherTimer? _logFlushTimer;
 
-    public ObservableCollection<LogLineViewModel> LogLines { get; } = new();
+    public DashboardPage CurrentPage { get; private set; } = DashboardPage.Home;
 
     public string ConnectionStatusText { get; private set; } = "启动中…";
     public string CallbackUrl { get; private set; } = "";
+    public string TcpInboundUrl { get; private set; } = "";
     public string HookApiUrl { get; private set; } = "";
     public string LastCallbackText { get; private set; } = "-";
+    public string TotalCallbacksText { get; private set; } = "0";
     public string InjectCommandText { get; private set; } = "";
+    public int RegisteredPlayerCount { get; private set; }
+    public string CallbackHintText { get; private set; } = "";
+    public string BoundGroupText { get; private set; } = "未绑定（绑定前仅记录日志，不响应游戏指令）";
+    public string BotSettingsPathText { get; private set; } = "";
+    public string BindGroupInput { get; set; } = "";
+    public string SwitchOldGroupInput { get; set; } = "";
+    public string SwitchNewGroupInput { get; set; } = "";
+    public string LogDirectoryText { get; private set; } = "";
+    public string LogFileHintText { get; private set; } = "";
 
-    public event Action? StatusUpdated;
+    public ObservableCollection<string> RecentGroupOptions { get; } = new();
+    public ObservableCollection<string> BoundGroupOptions { get; } = new();
+
+    public event Action? StateChanged;
+    public event Action? ConfigStateChanged;
+    public event Action<string>? LogTextUpdated;
+    public event Action? LogsCleared;
 
     public MainViewModel(ApplicationHost host, Dispatcher dispatcher)
     {
         _host = host;
         _dispatcher = dispatcher;
-        CallbackUrl = (_host.Configuration["Hook:CallbackListenUrl"] ?? "") +
-                      (_host.Configuration["Hook:RecvMsgPath"] ?? "/api/recvMsg");
+        var httpBase = _host.Configuration["Hook:CallbackListenUrl"] ?? "http://127.0.0.1:5000";
+        var recvPath = _host.Configuration["Hook:RecvMsgPath"] ?? "/api/recvMsg";
+        var tcpPort = _host.Configuration["Hook:TcpPort"] ?? "61108";
+        var tcpAddr = _host.Configuration["Hook:TcpListenAddress"] ?? "127.0.0.1";
+        CallbackUrl = $"{httpBase.TrimEnd('/')}{recvPath}（健康检查）| Hook推送→{httpBase.TrimEnd('/')}/主动推送…";
+        TcpInboundUrl = $"{tcpAddr}:{tcpPort}（recivemode=tcp 主通道）";
         HookApiUrl = _host.Configuration["Hook:HookApiBaseUrl"] ?? "";
         InjectCommandText = BuildInjectCommand();
         _host.ConnectionState.Changed += OnConnectionChanged;
+        _host.BotSettings.Changed += OnBotSettingsChanged;
+        LogDirectoryText = _host.DataPaths.LogsDir;
+        LogFileHintText = $"今日主日志：{_host.DataPaths.GetTodayAppLogPath()}";
+        BotSettingsPathText = $"绑定配置：{_host.BotSettings.SettingsFilePath}（更新程序不覆盖）";
         OnConnectionChanged();
+        RefreshBotSettings();
+    }
+
+    public async Task SyncChatRoomsFromWeChatAsync()
+    {
+        var sync = _host.Services?.GetService<HookContactDirectorySync>();
+        if (sync is null)
+            throw new InvalidOperationException("服务未就绪，请稍候再试");
+        var count = await sync.SyncChatRoomsAsync();
+        RefreshBotSettings();
+        StateChanged?.Invoke();
+        if (count == 0)
+            throw new InvalidOperationException("未同步到群，请确认 Hook 在线且已登录微信");
+    }
+
+    public void BindGroupFromUi()
+    {
+        if (string.IsNullOrWhiteSpace(BindGroupInput))
+            return;
+        _host.BotSettings.BindGroup(BindGroupInput.Trim());
+        RefreshBotSettings();
+    }
+
+    public void UnbindGroupFromUi()
+    {
+        if (string.IsNullOrWhiteSpace(BindGroupInput))
+            return;
+        _host.BotSettings.UnbindGroup(BindGroupInput.Trim());
+        RefreshBotSettings();
+    }
+
+    public void UnbindAllFromUi()
+    {
+        _host.BotSettings.UnbindAll();
+        RefreshBotSettings();
+    }
+
+    public void SwitchBoundGroupFromUi()
+    {
+        if (string.IsNullOrWhiteSpace(SwitchOldGroupInput) || string.IsNullOrWhiteSpace(SwitchNewGroupInput))
+            return;
+        _host.BotSettings.ReplaceBoundGroup(SwitchOldGroupInput.Trim(), SwitchNewGroupInput.Trim());
+        RefreshBotSettings();
+    }
+
+    private void OnBotSettingsChanged() => _dispatcher.Invoke(RefreshBotSettings);
+
+    private void RefreshBotSettings()
+    {
+        var bound = _host.BotSettings.GetBoundChatRooms();
+        if (bound.Count == 0)
+        {
+            BoundGroupText = "未绑定（绑定前仅记录日志，不响应游戏指令）";
+        }
+        else
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine($"已绑定 {bound.Count} 个群（多群互通、数据共享）：");
+            foreach (var g in bound)
+                sb.AppendLine($"  • {g.Name}\n    {g.Id}");
+            BoundGroupText = sb.ToString().TrimEnd();
+        }
+
+        RecentGroupOptions.Clear();
+        foreach (var r in _host.BotSettings.GetRecentChatRooms())
+            RecentGroupOptions.Add($"{r.Name} | {r.Id}");
+
+        BoundGroupOptions.Clear();
+        foreach (var g in bound)
+            BoundGroupOptions.Add($"{g.Name} | {g.Id}");
+
+        StateChanged?.Invoke();
     }
 
     public async Task InitializeAsync()
     {
         _logCts = new CancellationTokenSource();
+        _statsCts = new CancellationTokenSource();
+        _logFlushTimer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher)
+        {
+            Interval = TimeSpan.FromMilliseconds(180)
+        };
+        _logFlushTimer.Tick += (_, _) => FlushLogBufferToUi();
+        _logFlushTimer.Start();
         _ = Task.Run(() => PumpLogsAsync(_logCts.Token));
+        _ = Task.Run(() => RefreshStatsLoopAsync(_statsCts.Token));
+        LoadItemOptions();
+        await Task.CompletedTask;
+    }
+
+    public void NavigateTo(DashboardPage page)
+    {
+        CurrentPage = page;
+        StateChanged?.Invoke();
     }
 
     public void ClearLogs()
     {
-        _dispatcher.Invoke(() => LogLines.Clear());
+        _dispatcher.Invoke(() =>
+        {
+            _logUiBuffer.Clear();
+            LogsCleared?.Invoke();
+        });
     }
 
-    public void CopyInjectCommand()
+    private void FlushLogBufferToUi()
     {
-        Clipboard.SetText(InjectCommandText);
+        var text = _logUiBuffer.FlushBatch();
+        if (text is not null)
+            LogTextUpdated?.Invoke(text);
+    }
+
+    public string RefreshInjectCommandText()
+    {
+        InjectCommandText = BuildInjectCommand();
+        StateChanged?.Invoke();
+        return InjectCommandText;
+    }
+
+    public bool TryCopyInjectToClipboard() => ClipboardHelper.TrySetText(InjectCommandText);
+
+    public async Task<(bool Ok, string Message)> ClearAllGameDataAsync(CancellationToken cancellationToken = default)
+    {
+        var sp = _host.Services;
+        if (sp is null) return (false, "服务未就绪");
+
+        await using var scope = sp.CreateAsyncScope();
+        var admin = scope.ServiceProvider.GetRequiredService<IPlayerAdminService>();
+        var result = await admin.ClearAllGameDataAsync(cancellationToken);
+        if (!result.Ok) return result;
+
+        _dispatcher.Invoke(() =>
+        {
+            RegisteredPlayerCount = 0;
+            StateChanged?.Invoke();
+        });
+
+        if (CurrentPage == DashboardPage.Members)
+            await RefreshMembersAsync(cancellationToken);
+
+        return result;
     }
 
     private void OnConnectionChanged()
@@ -56,29 +226,75 @@ public sealed class MainViewModel : IDisposable
         var s = _host.ConnectionState;
         ConnectionStatusText = s.Status switch
         {
-            HookConnectionStatus.FullyConnected => "● 已连接（回调+Hook API）",
+            HookConnectionStatus.FullyConnected => "● 已连接（回调 + Hook API）",
             HookConnectionStatus.HookApiOnline => "● Hook API 在线（等待消息回调）",
             HookConnectionStatus.CallbackReady => "● 本机回调服务就绪",
             HookConnectionStatus.Disconnected => "○ Hook API 离线",
             _ => "… 检测中"
         };
+
         LastCallbackText = s.LastCallbackAt?.ToLocalTime().ToString("HH:mm:ss") ?? "-";
-        StatusUpdated?.Invoke();
+        TotalCallbacksText = s.TotalCallbacks.ToString();
+
+        var tcpPort = _host.Configuration["Hook:TcpPort"] ?? "61108";
+        CallbackHintText = s.TotalCallbacks == 0 && s.Status != HookConnectionStatus.Disconnected
+            ? $"尚未收到消息。若微信已 inject：重启本程序即可自动连 TCP {tcpPort}；否则复制 Inject 登录微信。发消息走 19088。"
+            : s.Status == HookConnectionStatus.FullyConnected
+                ? "消息入站正常。玩家发【菜单】或任意指令后，请在「日志」页查看。"
+                : s.TcpListening
+                    ? $"TCP 通道就绪 ({s.TcpEndpoint ?? "—"})。"
+                    : "";
+
+        StateChanged?.Invoke();
     }
 
     private async Task PumpLogsAsync(CancellationToken cancellationToken)
     {
         await foreach (var entry in _host.LogBroadcaster.SubscribeAsync(cancellationToken))
+            _logUiBuffer.Enqueue(LogDisplayHelper.FormatForUi(entry));
+    }
+
+    private async Task RefreshStatsLoopAsync(CancellationToken cancellationToken)
+    {
+        while (!cancellationToken.IsCancellationRequested)
         {
-            var line = new LogLineViewModel(entry);
-            _dispatcher.Invoke(() =>
+            try
             {
-                LogLines.Insert(0, line);
-                const int max = 5000;
-                while (LogLines.Count > max)
-                    LogLines.RemoveAt(LogLines.Count - 1);
-            }, DispatcherPriority.Background);
+                var count = await QueryPlayerCountAsync(cancellationToken);
+                _dispatcher.Invoke(() => RegisteredPlayerCount = count);
+            }
+            catch
+            {
+                // DB may not be ready on first tick
+            }
+
+            if (CurrentPage == DashboardPage.Members)
+            {
+                try
+                {
+                    await RefreshMembersAsync(cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    await ApplyMembersOnUiAsync([], $"刷新失败：{ex.Message}");
+                }
+            }
+            else
+            {
+                _dispatcher.Invoke(() => StateChanged?.Invoke());
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
         }
+    }
+
+    private async Task<int> QueryPlayerCountAsync(CancellationToken cancellationToken)
+    {
+        var sp = _host.Services;
+        if (sp is null) return 0;
+        await using var scope = sp.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<XiuxianDbContext>();
+        return await db.Players.CountAsync(cancellationToken);
     }
 
     private string BuildInjectCommand()
@@ -86,32 +302,28 @@ public sealed class MainViewModel : IDisposable
         var inject = _host.Configuration["Hook:InjectExePath"] ?? "x64 inject.exe";
         var weixin = _host.Configuration["Hook:WeixinExePath"] ?? "";
         var dll = _host.Configuration["Hook:InjectDllPath"] ?? "";
-        var json = _host.Configuration["Hook:InjectJsonArgs"] ?? "";
+        var defaultTcp = int.TryParse(_host.Configuration["Hook:TcpPort"], out var p) ? p : 61108;
+        var activeTcp = _host.Services?.GetService<HookTcpListenState>()?.ActivePort ?? 0;
+        var opts = new Infrastructure.Configuration.HookOptions
+        {
+            CallbackListenUrl = _host.Configuration["Hook:CallbackListenUrl"] ?? "http://127.0.0.1:5000",
+            RecvMsgPath = _host.Configuration["Hook:RecvMsgPath"] ?? "/api/recvMsg",
+            ReceiveMode = _host.Configuration["Hook:ReceiveMode"] ?? Infrastructure.Configuration.HookReceiveModes.Both,
+            HookApiBaseUrl = _host.Configuration["Hook:HookApiBaseUrl"] ?? "http://127.0.0.1:19088",
+            TcpPort = activeTcp > 0 ? activeTcp : defaultTcp,
+            TcpListenAddress = _host.Configuration["Hook:TcpListenAddress"] ?? "127.0.0.1"
+        };
+        var json = Infrastructure.Configuration.HookInjectArgsBuilder.Build(opts);
+
         return $"\"{inject}\" \"{weixin}\" \"{dll}\" \"{json}\"";
     }
 
     public void Dispose()
     {
         _host.ConnectionState.Changed -= OnConnectionChanged;
+        _host.BotSettings.Changed -= OnBotSettingsChanged;
+        _logFlushTimer?.Stop();
         _logCts?.Cancel();
+        _statsCts?.Cancel();
     }
-}
-
-public sealed class LogLineViewModel
-{
-    public LogLineViewModel(LogEntry entry)
-    {
-        Time = entry.Timestamp.ToLocalTime().ToString("HH:mm:ss.fff");
-        Category = entry.Category.ToString();
-        Level = entry.Level;
-        Message = entry.Message;
-        Detail = entry.Detail;
-    }
-
-    public string Time { get; }
-    public string Category { get; }
-    public string Level { get; }
-    public string Message { get; }
-    public string? Detail { get; }
-    public bool HasDetail => !string.IsNullOrEmpty(Detail);
 }

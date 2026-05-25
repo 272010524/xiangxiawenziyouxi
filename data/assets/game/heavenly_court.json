@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "minGuildLevel": 8,
+  "registerCostBoundTianJing": 200,
+  "hornItemKey": "zhanzheng_haojiao",
+  "battleDayOfWeek": 6,
+  "battleStartHour": 21,
+  "battleDurationMinutes": 60,
+  "resetDayOfWeek": 6,
+  "resetHour": 19,
+  "deathCooldownSeconds": 60,
+  "lootChanceBase": 0.02,
+  "lootChanceMax": 0.05,
+  "winnerTitleKey": "renzu_zhizhu",
+  "winnerTitleHours": 2,
+  "occupierTaxCrystalPool": 50000,
+  "occupierTaxSharePct": 10,
+  "memberCultivationReward": 8000,
+  "bosses": [
+    { "key": "nezha", "name": "中坛元帅·哪吒", "hp": 800000, "atk": 12000, "def": 6000 },
+    { "key": "lijing", "name": "托塔天王·李靖", "hp": 1200000, "atk": 15000, "def": 8000 },
+    { "key": "yangjian", "name": "显圣真君·杨戬", "hp": 1600000, "atk": 18000, "def": 10000 },
+    { "key": "xiwangmu", "name": "西王母", "hp": 2000000, "atk": 20000, "def": 12000 },
+    { "key": "yuhuang", "name": "玉皇大帝", "hp": 3000000, "atk": 25000, "def": 15000 }
+  ],
+  "bossTreasurePool": [
+    { "item": "fabao_benyuan", "weight": 10 },
+    { "item": "shenlian_shi", "weight": 30 },
+    { "item": "tianjing_blind", "weight": 40 },
+    { "item": "lingjing_blind", "weight": 80 }
+  ]
+}

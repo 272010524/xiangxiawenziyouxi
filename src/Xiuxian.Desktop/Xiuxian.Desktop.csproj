@@ -18,6 +18,7 @@
     <ProjectReference Include="..\Xiuxian.Game.Core\Xiuxian.Game.Core.csproj" />
     <ProjectReference Include="..\Xiuxian.Game.Content\Xiuxian.Game.Content.csproj" />
     <ProjectReference Include="..\Xiuxian.Infrastructure\Xiuxian.Infrastructure.csproj" />
+    <ProjectReference Include="..\Xiuxian.Game.Abstractions\Xiuxian.Game.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="..\..\data\assets\config\appsettings.json">

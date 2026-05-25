@@ -1,0 +1,116 @@
+using System.Text.Json;
+using Xiuxian.Infrastructure.Data.Entities;
+
+namespace Xiuxian.Game.Core.Equipment;
+
+public sealed class ZhengfaEquipmentData
+{
+    public List<EquipEntry> Bag { get; set; } = [];
+    public Dictionary<string, int> Equipped { get; set; } = new();
+    public bool RefineEnabled { get; set; } = true;
+    public bool AffixEnabled { get; set; } = true;
+    public int WeaponRefineLevel { get; set; }
+    public Dictionary<string, int> AffixScrolls { get; set; } = new();
+    public int NextBagId { get; set; } = 1;
+}
+
+public sealed class EquipEntry
+{
+    public int Id { get; set; }
+    public string Slot { get; set; } = "weapon";
+    public string Name { get; set; } = "";
+    public string Grade { get; set; } = "C";
+    public int Attack { get; set; }
+    public int Defense { get; set; }
+    public int Hp { get; set; }
+    public int WashCount { get; set; }
+    public int AffixTier { get; set; }
+    public string AffixLabel { get; set; } = "";
+    public int RefineBonus { get; set; }
+    public bool Locked { get; set; }
+}
+
+public static class EquipmentStateHelper
+{
+    private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
+
+    public static readonly Dictionary<string, string> SlotEmoji = new()
+    {
+        ["weapon"] = "⚔", ["hat"] = "🎩", ["clothes"] = "🥋",
+        ["bracelet"] = "🏵", ["belt"] = "🎗", ["shoes"] = "👟"
+    };
+
+    public static readonly Dictionary<string, string> SlotCn = new()
+    {
+        ["weapon"] = "武器", ["hat"] = "帽子", ["clothes"] = "衣服",
+        ["bracelet"] = "手镯", ["belt"] = "腰带", ["shoes"] = "鞋子"
+    };
+
+    public static ZhengfaEquipmentData Load(PlayerEntity p)
+    {
+        var flags = Players.PlayerFlagsHelper.Load(p);
+        if (string.IsNullOrWhiteSpace(flags.EquipmentJson))
+            return MigrateFromLegacy(p);
+        try { return JsonSerializer.Deserialize<ZhengfaEquipmentData>(flags.EquipmentJson, JsonOpts) ?? new(); }
+        catch { return new ZhengfaEquipmentData(); }
+    }
+
+    public static void Save(PlayerEntity p, ZhengfaEquipmentData data)
+    {
+        var flags = Players.PlayerFlagsHelper.Load(p);
+        flags.EquipmentJson = JsonSerializer.Serialize(data, JsonOpts);
+        Players.PlayerFlagsHelper.Save(p, flags);
+        SyncLegacyJson(p, data);
+    }
+
+    private static ZhengfaEquipmentData MigrateFromLegacy(PlayerEntity p)
+    {
+        var data = new ZhengfaEquipmentData();
+        if (!string.IsNullOrEmpty(p.EquippedWeaponJson))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(p.EquippedWeaponJson);
+                var atk = doc.RootElement.TryGetProperty("attack", out var a) ? a.GetInt32() : 10;
+                var name = doc.RootElement.TryGetProperty("name", out var n) ? n.GetString() ?? "凡铁剑" : "凡铁剑";
+                var id = data.NextBagId++;
+                data.Bag.Add(new EquipEntry { Id = id, Slot = "weapon", Name = name, Attack = atk, Grade = "C" });
+                data.Equipped["weapon"] = id;
+            }
+            catch { /* ignore */ }
+        }
+        if (data.Bag.Count == 0)
+            SeedStarter(data);
+        return data;
+    }
+
+    public static void SeedStarter(ZhengfaEquipmentData data)
+    {
+        void Add(string slot, string name, int atk, int def, int hp, string grade)
+        {
+            var id = data.NextBagId++;
+            data.Bag.Add(new EquipEntry { Id = id, Slot = slot, Name = name, Attack = atk, Defense = def, Hp = hp, Grade = grade });
+            data.Equipped[slot] = id;
+        }
+        Add("weapon", "炼气青锋枪", 24, 0, 0, "B");
+        Add("clothes", "炼气布衣", 0, 18, 40, "C");
+        data.AffixScrolls["yijie_fuling"] = 1;
+        data.AffixScrolls["shijie_fuling"] = 0;
+    }
+
+    private static void SyncLegacyJson(PlayerEntity p, ZhengfaEquipmentData data)
+    {
+        var w = data.Bag.FirstOrDefault(e => data.Equipped.GetValueOrDefault("weapon") == e.Id);
+        if (w is not null)
+            p.EquippedWeaponJson = JsonSerializer.Serialize(new { name = w.Name, attack = w.Attack, defense = 0, realm = "" }, JsonOpts);
+        var c = data.Bag.FirstOrDefault(e => data.Equipped.GetValueOrDefault("clothes") == e.Id);
+        if (c is not null)
+            p.EquippedArmorJson = JsonSerializer.Serialize(new { name = c.Name, attack = 0, defense = c.Defense, realm = "" }, JsonOpts);
+    }
+
+    public static EquipEntry? GetEquipped(ZhengfaEquipmentData data, string slot)
+    {
+        if (!data.Equipped.TryGetValue(slot, out var id)) return null;
+        return data.Bag.FirstOrDefault(e => e.Id == id);
+    }
+}

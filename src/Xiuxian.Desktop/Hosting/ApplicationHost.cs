@@ -10,6 +10,9 @@ using Xiuxian.Game.Abstractions.Logging;
 using Xiuxian.Game.Commands;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core;
+using Xiuxian.Infrastructure.Bot;
+using Xiuxian.Game.Abstractions.Admin;
+using Xiuxian.Infrastructure.Admin;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Configuration;
 using Xiuxian.Infrastructure.Hosting;
@@ -17,6 +20,7 @@ using Xiuxian.Infrastructure.Logging;
 using Xiuxian.Infrastructure.Paths;
 using Xiuxian.WeChat;
 using Xiuxian.WeChat.Endpoints;
+using Xiuxian.WeChat.Inbound;
 
 namespace Xiuxian.Desktop.Hosting;
 
@@ -28,6 +32,8 @@ public sealed class ApplicationHost : IAsyncDisposable
     public ConnectionState ConnectionState { get; private set; } = null!;
     public ChannelLogBroadcaster LogBroadcaster { get; private set; } = null!;
     public IConfiguration Configuration { get; private set; } = null!;
+    public IServiceProvider? Services => _webApp?.Services;
+    public BotSettingsStore BotSettings { get; private set; } = null!;
 
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
@@ -38,6 +44,9 @@ public sealed class ApplicationHost : IAsyncDisposable
 
         LogBroadcaster = new ChannelLogBroadcaster();
         Log.Logger = SerilogBootstrap.CreateLogger(DataPaths, LogBroadcaster);
+
+        BotSettings = new BotSettingsStore(DataPaths);
+        BotSettings.Load();
 
         var listenUrl = Configuration["Hook:CallbackListenUrl"] ?? "http://127.0.0.1:5000";
         Environment.SetEnvironmentVariable("ASPNETCORE_URLS", listenUrl);
@@ -51,10 +60,16 @@ public sealed class ApplicationHost : IAsyncDisposable
         builder.Configuration.AddConfiguration(Configuration);
 
         builder.Services.AddSingleton(DataPaths);
+        builder.Services.AddSingleton<IGameConfigEditorService, GameConfigEditorService>();
+        builder.Services.AddSingleton(BotSettings);
         builder.Services.AddSingleton(LogBroadcaster);
         builder.Services.AddSingleton<ILogBroadcaster>(sp => sp.GetRequiredService<ChannelLogBroadcaster>());
         builder.Services.AddSingleton<ConnectionState>();
         builder.Services.Configure<HookOptions>(Configuration.GetSection(HookOptions.SectionName));
+        builder.Services.PostConfigure<HookOptions>(o =>
+        {
+            HookInjectArgsBuilder.AlignReceiveModeWithInjectArgs(o);
+        });
 
         builder.Services.AddHttpClient("HookApi", c =>
         {
@@ -66,23 +81,55 @@ public sealed class ApplicationHost : IAsyncDisposable
             c.Timeout = TimeSpan.FromSeconds(3);
         });
 
-        builder.Services.AddXiuxianDatabase(DataPaths);
+        builder.Services.AddXiuxianDatabase(DataPaths, Configuration);
         builder.Services.AddXiuxianWeChat();
         builder.Services.AddXiuxianContent();
         builder.Services.AddXiuxianGameCore();
         builder.Services.AddXiuxianCommands();
 
+        builder.Services.AddSingleton<HookTcpListenState>();
+        builder.Services.AddSingleton<HookInjectLauncher>();
+        builder.Services.AddSingleton<HookWechatToolsConfigSync>();
+        builder.Services.AddSingleton<HookContactDirectorySync>();
+        builder.Services.AddSingleton<HookSessionCoordinator>();
         builder.Services.AddHostedService<HookConnectionMonitor>();
+        builder.Services.AddHostedService<HookAutoInjectHostedService>();
 
         _webApp = builder.Build();
         ConnectionState = _webApp.Services.GetRequiredService<ConnectionState>();
 
+        _webApp.UseMiddleware<HookHttpRequestLoggingMiddleware>();
+
         var recvPath = Configuration["Hook:RecvMsgPath"] ?? "/api/recvMsg";
+        var tcpPort = Configuration.GetValue("Hook:TcpPort", 61108);
         _webApp.MapRecvMsg(recvPath);
+        var wsPath = Configuration["Hook:WebSocketPath"] ?? "/ws";
+        _webApp.MapHookWebSocket(wsPath);
 
         await _webApp.StartAsync(cancellationToken);
         ConnectionState.SetStatus(HookConnectionStatus.CallbackReady);
-        Log.Information("回调服务已启动 {Url}{Path}", Configuration["Hook:CallbackListenUrl"], recvPath);
+
+        var hookOpts = _webApp.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<HookOptions>>().Value;
+        var recvMode = hookOpts.ReceiveMode;
+        var callbackFull = $"{hookOpts.CallbackListenUrl.TrimEnd('/')}{hookOpts.RecvMsgPath}";
+        var injectMode = HookInjectArgsBuilder.ReadInjectReciveMode(hookOpts.InjectJsonArgs) ?? "?";
+        Log.Information(
+            "回调服务已启动 ReceiveMode={Mode} inject.recivemode={InjectMode} HTTP={HttpUrl} HookAPI={HookApi} TCP={TcpPort}",
+            recvMode, injectMode, callbackFull, hookOpts.HookApiBaseUrl, tcpPort);
+        var httpBase = hookOpts.CallbackListenUrl.TrimEnd('/');
+        var wsPathLog = hookOpts.WebSocketPath;
+        LogBroadcaster.Publish(new LogEntry(
+            DateTimeOffset.UtcNow,
+            LogCategory.System,
+            "INFO",
+            $"入站 HTTP {httpBase} PUT→/主动推送… | WS ws://{new Uri(httpBase).Host}:{new Uri(httpBase).Port}{wsPathLog} | TCP 连/听 {hookOpts.TcpListenAddress}:{tcpPort} | 发消息 {hookOpts.HookApiBaseUrl}",
+            null));
+        LogBroadcaster.Publish(new LogEntry(
+            DateTimeOffset.UtcNow,
+            LogCategory.System,
+            "INFO",
+            $"健康检查 GET {callbackFull} | Hook config.ini RecvHttpUrl 应为 {httpBase}（无路径）",
+            null));
     }
 
     public async Task StopAsync(CancellationToken cancellationToken = default)

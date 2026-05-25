@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "sets": [
+    {
+      "key": "zhouzhu",
+      "name": "宙主咒逐",
+      "theme": "五咒追魂为核心，第六件咒眼凝练宙主真意",
+      "minLevel": 311,
+      "pieceCount": 6,
+      "slots": ["weapon", "armor", "ring", "bracelet", "necklace", "boots"],
+      "bonusTiers": [
+        { "pieces": 2, "atkPct": 4, "defPct": 4, "hpPct": 6 },
+        { "pieces": 4, "atkPct": 9, "defPct": 9, "hpPct": 14 },
+        { "pieces": 6, "atkPct": 16, "defPct": 16, "hpPct": 24 }
+      ]
+    },
+    {
+      "key": "chuangshi",
+      "name": "创世神装",
+      "theme": "开天辟地六件套，蕴养混沌本源",
+      "minLevel": 331,
+      "pieceCount": 6,
+      "slots": ["weapon", "armor", "ring", "bracelet", "necklace", "boots"],
+      "bonusTiers": [
+        { "pieces": 2, "atkPct": 5, "defPct": 5, "hpPct": 8 },
+        { "pieces": 4, "atkPct": 11, "defPct": 11, "hpPct": 16 },
+        { "pieces": 6, "atkPct": 18, "defPct": 18, "hpPct": 28 }
+      ]
+    },
+    {
+      "key": "mieshi",
+      "name": "灭世魔装",
+      "theme": "灭世六劫齐鸣，终末之力覆压诸天",
+      "minLevel": 351,
+      "pieceCount": 6,
+      "slots": ["weapon", "armor", "ring", "bracelet", "necklace", "boots"],
+      "bonusTiers": [
+        { "pieces": 2, "atkPct": 6, "defPct": 5, "hpPct": 7 },
+        { "pieces": 4, "atkPct": 13, "defPct": 10, "hpPct": 15 },
+        { "pieces": 6, "atkPct": 22, "defPct": 14, "hpPct": 26 }
+      ]
+    }
+  ]
+}

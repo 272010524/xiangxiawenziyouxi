@@ -26,6 +26,23 @@ public sealed class RunRingConfigFile
     public List<RunRingRewardSample> RingRewardSamples { get; set; } = [];
     public List<RunRingMilestone> Milestones { get; set; } = [];
     public List<RunRingTaskDef> TaskPool { get; set; } = [];
+    public List<RunRingMaterialZone> MaterialZones { get; set; } = [];
+    /// <summary>按玩家等级提升某类任务被抽中的权重（如 91 级偏探索/讨伐）。</summary>
+    public List<RunRingLevelWeightTier> LevelWeightTiers { get; set; } = [];
+}
+
+public sealed class RunRingLevelWeightTier
+{
+    public int MinPlayerLevel { get; set; }
+    public Dictionary<string, int> TypeWeights { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
+public sealed class RunRingMaterialZone
+{
+    public int MinLevel { get; set; }
+    public int MaxLevel { get; set; } = 9999;
+    public string Name { get; set; } = "";
+    public string Hint { get; set; } = "";
 }
 
 public sealed class RunRingRewardSample
@@ -48,5 +65,11 @@ public sealed class RunRingTaskDef
     public string? Item { get; set; }
     public int Count { get; set; }
     public int Minutes { get; set; }
+    public int MinLevel { get; set; }
+    public int MaxLevel { get; set; }
+    public string Skill { get; set; } = "";
+    public int TargetLevel { get; set; }
     public string Desc { get; set; } = "";
+    public string Client { get; set; } = "";
+    public string Story { get; set; } = "";
 }

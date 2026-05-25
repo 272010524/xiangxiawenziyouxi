@@ -1,64 +1,65 @@
-using Xiuxian.Game.Abstractions.Commands;
 using System.Reflection;
+using System.Text;
+using Microsoft.EntityFrameworkCore;
+using Xiuxian.Game.Abstractions.Commands;
+using Xiuxian.Game.Commands.Formatting;
+using Xiuxian.Game.Core.Players;
+using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Commands.Handlers;
 
-public sealed class HelpCommandHandler : ICommandHandler
+public sealed class HelpCommandHandler(XiuxianDbContext db) : ICommandHandler
 {
     public string Name => "菜单";
-    public IEnumerable<string> Aliases => ["帮助", "help", "指令", "玩法提示", "征伐"];
+    public IEnumerable<string> Aliases => ["帮助", "help", "指令", "玩法提示"];
 
-    public Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
     {
         var ver = Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.2.0";
-        const string text = """
-            =====🧙仙途菜单🧙=====
-            【注册】【属性】【升级】【背包】
-            【地图】【移动地图#编号】【历练】【结束历练】
-            【洞府】【升级洞府】【升级灵阵】【种植】【一键收获】【领取种子】
-            【打坐】【结束打坐】【状态】
-            【查看专精】【选择专精#key】【技能】【学习技能#key】（Lv.11+）
-            【查看体质】【觉醒体质#key】【领域开】【领域关】【领悟神技#key】（Lv.91+）
-            【灵根】【选择灵根#五行】【学习灵根技能#key】【选择异灵根#变异】（31/91级）
-            【道果】【开启道果】
-            【师徒】【拜师#UID】【同意收徒#UID】【出师】【使用延时令】
-            【洗练】【附灵】【领取仙气】
-            【贵族】【购买贵族#key】【结婚#UID】
-            【灵脉争夺】【争夺#编号】【灵脉排行】（Lv.91+）
-            【生活技能】【挖矿区域】【采药区域】
-            【移动挖矿#编号】【挖矿】【结束挖矿】
-            【移动采药#编号】【采药】【结束采药】
-            【炼丹背包】【炼丹#编号】【丹药#编号】
-            【锻造背包】【锻造#编号】
-            【潜能】【分配力量#n】…【潜能洗点】
-            【副本】【进入副本#编号】【领取副本】
-            【跑环】【提交跑环】【跳过跑环】【跑环重置】
-            【数字乐园】【乐园骰子#大#1000】【乐园红包#单#1000】
-            【飞升境界】【混沌突破】【宙主飞升】【选择道途#创世】【终局突破】
-            【元婴】【探索#地图】【仙缘】【鉴定仙缘】
-            【仙盟】【仙盟列表】【创建仙盟#名】【仙盟捐献#倍数】
-            【论道】【论道#编号】【重新匹配】
-            【日常】【领取日常】【签到】
-            【镇倭塔】【挑战镇倭塔】【扫荡镇倭塔】
-            【法宝】【法宝背包】【装备法宝#槽#序号】
-            【昆仑山】【昆仑山捐献】【昆仑山兑换】【修炼#时】
-            【挑战BOSS】【图鉴】【激活图鉴#编号】
-            【灵宠】【领取灵宠#编号】【切换灵宠#编号】【合成灵宠】
-            【钓鱼】【抛竿#水域】
-            【征伐】【征伐队伍】【东征】【诸神黄昏】【征伐挑战】【领取征伐】【使用征伐令】
-            【心法】【升级心法#key】【突破心法#key】【感悟转化#数量】【兑换心法真解#批数】
-            【困难副本】【进入困难副本#编号】【困难副本挑战】【领取困难副本】
-            【道侣】【请求结缘#UID】【同意结缘】【双修】
-            【比武场】【进入比武场】【挑战#UID】【退出比武场】
-            【创建队伍】【邀请组队#UID】【我的队伍】【困难副本】
-            【排位3V3】【匹配排位】【排位榜】
-            【查红名】【红名】【使用赦免令】
-            【公告】【ping】
-            ==================
-            属性面板显示UID供结缘/比武挑战
-            """;
-        return Task.FromResult(CommandResult.Reply($"v{ver}\n{text}"));
+        var body = new StringBuilder(WeChatMenuLayout.Format(ver, MenuShortLabels));
+
+        var p = await db.Players.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.WxId == context.Message.SenderWxId, cancellationToken);
+        body.AppendLine();
+        body.AppendLine("----📖新手指引----");
+        body.AppendLine("【怎么玩】一天流程与 UID 说明");
+
+        if (p is not null && PlayerFlagsHelper.IsGm(p))
+        {
+            body.AppendLine("----🛡️GM（已授权）----");
+            body.AppendLine("【GM菜单】【GM设置等级#120】【GM灵石#99999】");
+        }
+
+        return CommandResult.Reply(body.ToString());
     }
+
+    /// <summary>菜单展示用短名（2~5字），实际指令仍用【完整名】发送。</summary>
+    private static readonly string[] MenuShortLabels =
+    [
+        "注册", "属性", "升级", "背包", "绑群", "地图", "移图", "历练",
+        "止历练", "打坐", "止打坐", "状态", "洞府", "升洞府", "升灵阵", "种植",
+        "收获", "领种子", "挑战BOSS", "图鉴", "活图鉴", "专精", "选专精", "技能",
+        "学技能", "体质", "悟体质", "域开", "域关", "神技", "灵根", "选灵根",
+        "灵根技", "异灵根", "道果", "开道果", "师徒", "拜师", "收徒", "出师",
+        "延时令", "洗练", "附灵", "仙气", "贵族", "买贵族", "结婚", "灵脉争",
+        "争夺", "灵脉榜", "生活技", "矿区", "药区", "移挖矿", "挖矿", "止挖矿",
+        "移采药", "采药", "止采药", "丹背包", "炼丹", "用丹", "锻背包", "锻造",
+        "潜能", "分力量", "洗潜能", "副本", "进副本", "领副本", "跑环", "交跑环",
+        "跳过环", "环重置", "乐园", "骰子", "红包园", "飞升", "混沌突", "宙主升",
+        "选道途", "终局突", "元婴", "探索", "仙缘", "鉴仙缘", "仙盟", "盟列表",
+        "创仙盟", "盟捐献", "轮道", "重匹配", "日常", "领日常", "签到", "怎么玩",
+        "镇倭塔", "挑战塔", "扫荡塔", "快速挑战镇倭塔", "查看妖兽属性", "镇倭塔战斗过程",
+        "法宝", "法宝包", "装法宝", "昆仑", "昆捐献",
+        "昆兑换", "修炼", "灵宠", "领灵宠", "换灵宠", "合灵宠", "钓鱼", "抛竿",
+        "征伐", "伐队伍", "东征", "诸神昏", "伐挑战", "领征伐", "征伐令", "心法",
+        "升心法", "突心法", "感悟转", "换心解", "困副本", "进困本", "困挑战", "领困本",
+        "道侣", "求结缘", "同意缘", "双修", "比武场", "进比武", "挑战", "退比武",
+        "建队伍", "邀组队", "我队伍", "3v3", "匹排位", "排位榜", "查红名", "红名",
+        "赦免令", "商城", "万仙", "购买", "兑灵晶", "时空", "行军", "止行军",
+        "野PK", "决斗", "决斗攻", "认输", "盟战", "战榜", "宣战",
+        "魅力", "送花", "魅力榜", "仙奴", "奴3v3", "赎身", "退战",
+        "公告", "ping",
+    ];
 }
 
 public sealed class AnnouncementCommandHandler : ICommandHandler
@@ -71,7 +72,8 @@ public sealed class AnnouncementCommandHandler : ICommandHandler
         return Task.FromResult(CommandResult.Reply($"""
             =====📢公告📢=====
             仙途修真文字版 v{ver}
-            当前已开放：注册、属性、升级、地图历练、洞府打坐
+            注册·84图·自动挂机结算·轮道·跑环·终局360
+            【怎么玩】【菜单】查看指令（简称可直接发）
             数据自动保存至本地数据库
             ==================
             """));

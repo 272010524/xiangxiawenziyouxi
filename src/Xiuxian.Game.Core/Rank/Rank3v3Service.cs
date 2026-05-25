@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Xiuxian.Game.Core.Cooldown;
 using Xiuxian.Game.Abstractions.Rank;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Combat;
@@ -7,7 +8,7 @@ using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Core.Rank;
 
-public sealed class Rank3v3Service(XiuxianDbContext db, GameConfigStore config) : IRank3v3Service
+public sealed class Rank3v3Service(XiuxianDbContext db, GameConfigStore config, ICooldownService cooldown) : IRank3v3Service
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
@@ -41,6 +42,8 @@ public sealed class Rank3v3Service(XiuxianDbContext db, GameConfigStore config) 
         var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
         if (snap.CombatPower < config.Rank3v3.MinCombatPower)
             return (false, $"战力需≥{config.Rank3v3.MinCombatPower}");
+        var (cdOk, cdErr) = cooldown.TryUse(p, "rank3v3", config.Cooldowns.RankMatchSeconds);
+        if (!cdOk) return (false, cdErr ?? "匹配冷却中");
         daily.MatchesUsed++;
         var enemyPower = (long)(snap.CombatPower * (0.85 + Random.Shared.NextDouble() * 0.3));
         var win = snap.CombatPower >= enemyPower * (0.95 + Random.Shared.NextDouble() * 0.1);

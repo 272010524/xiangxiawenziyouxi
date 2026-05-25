@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Xiuxian.Game.Core.Cooldown;
 using Xiuxian.Game.Abstractions.Daily;
+using Xiuxian.Game.Abstractions.Combat;
 using Xiuxian.Game.Abstractions.Lundao;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Combat;
@@ -11,7 +13,9 @@ namespace Xiuxian.Game.Core.Lundao;
 public sealed class LundaoService(
     XiuxianDbContext db,
     GameConfigStore config,
-    IDailyService daily) : ILundaoService
+    IDailyService daily,
+    ICooldownService cooldown,
+    IRealtimeCombatService combat) : ILundaoService
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
     private static readonly string[] WinPhrases = ["挥手可灭", "碾压对手", "胜券在握", "略胜一筹"];
@@ -31,12 +35,12 @@ public sealed class LundaoService(
         var lines = state.Opponents.Select((o, i) =>
             $"{i + 1}.{o.Name}  {o.Hint}（战力约{o.Power}）");
         return $"""
-            ⚔论道次数剩余:{config.Lundao.MaxAttemptsPerDay - state.UsedToday}
+            ⚔轮道次数剩余:{config.Lundao.MaxAttemptsPerDay - state.UsedToday}
             🏹天梯分:{p.LundaoScore}
             =====🧙匹配结果🧙=====
             {string.Join("\n", lines)}
             ==============
-            【论道#编号】挑战对手
+            【轮道#编号】挑战对手
             【重新匹配】每日限1次
             我方战力：{snap.CombatPower}
             """;
@@ -54,7 +58,7 @@ public sealed class LundaoService(
         GenerateOpponents(p, state);
         Save(p, state);
         await db.SaveChangesAsync(cancellationToken);
-        return (true, "🔄已重新匹配对手，发送【论道】查看");
+        return (true, "🔄已重新匹配对手，发送【轮道】查看");
     }
 
     public async Task<(bool Ok, string Reply)> ChallengeAsync(string wxId, int index, CancellationToken cancellationToken = default)
@@ -63,52 +67,23 @@ public sealed class LundaoService(
             return (false, $"编号1-{config.Lundao.OpponentsPerMatch}");
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
+        var (cdOk, cdErr) = cooldown.TryUse(p, "lundao", config.Cooldowns.LundaoSeconds);
+        if (!cdOk) return (false, cdErr ?? "轮道冷却中");
         var state = Load(p);
         ResetDaily(state);
         if (state.UsedToday >= config.Lundao.MaxAttemptsPerDay)
-            return (false, "今日论道次数已用完");
+            return (false, "今日轮道次数已用完");
         if (state.Opponents.Count < index)
         {
             GenerateOpponents(p, state);
-            if (state.Opponents.Count < index) return (false, "请先【论道】匹配");
+            if (state.Opponents.Count < index) return (false, "请先【轮道】匹配");
         }
         var opp = state.Opponents[index - 1];
-        var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
-        var ratio = (double)snap.CombatPower / Math.Max(1, opp.Power);
-        var roll = Random.Shared.NextDouble() * 0.2 + 0.9;
-        var win = ratio * roll >= 1.0;
         state.UsedToday++;
-        string phrase;
-        long cult;
-        long stones = 0;
-        int scoreDelta;
-        if (win)
-        {
-            phrase = WinPhrases[Random.Shared.Next(WinPhrases.Length)];
-            cult = (long)(config.Lundao.WinCultivationBase * (1 + snap.Level * 0.05));
-            stones = config.Lundao.WinStonesBase;
-            scoreDelta = Random.Shared.Next(15, 30);
-        }
-        else
-        {
-            phrase = LosePhrases[Random.Shared.Next(LosePhrases.Length)];
-            cult = config.Lundao.LoseCultivationBase;
-            scoreDelta = -Random.Shared.Next(5, 12);
-        }
-        p.Cultivation += cult;
-        p.SpiritStones += stones;
-        p.LundaoScore = Math.Max(0, p.LundaoScore + scoreDelta);
         Save(p, state);
-        p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         await daily.RecordTaskAsync(wxId, "lundao", 1, cancellationToken);
-        var result = win ? "胜利" : "落败";
-        return (true, $"""
-            ⚔对【{opp.Name}】论道{result}！{phrase}
-            🗡造成{(win ? snap.Attack : opp.Power / 10)}伤害
-            🥗修为+{cult} {(stones > 0 ? $"灵石+{stones}" : "")}
-            天梯分{(scoreDelta >= 0 ? "+" : "")}{scoreDelta}
-            """);
+        return await combat.StartLundaoFightAsync(wxId, opp.Name, opp.Power, cancellationToken);
     }
 
     private void GenerateOpponents(Infrastructure.Data.Entities.PlayerEntity p, LundaoState state)

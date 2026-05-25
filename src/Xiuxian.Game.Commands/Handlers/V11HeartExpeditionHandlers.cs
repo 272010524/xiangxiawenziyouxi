@@ -14,11 +14,15 @@ public sealed class HeartMethodMenuHandler(IHeartMethodService heart) : ICommand
 public sealed class UpgradeHeartMethodHandler(IHeartMethodService heart) : ICommandHandler
 {
     public string Name => "升级心法";
+    public IEnumerable<string> Aliases =>
+        ["升级长生经", "升级生命心法", "升级攻击心法", "升级防御心法"];
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
     {
         var key = context.Args.FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(key) && context.CommandName.StartsWith("升级"))
+            key = context.CommandName["升级".Length..];
         if (string.IsNullOrWhiteSpace(key))
-            return CommandResult.Reply("用法：【升级心法#key】如升级心法#kaichuan");
+            return CommandResult.Reply("用法：【升级心法#名字】如【升级攻击心法】");
         var (ok, reply) = await heart.UpgradeAsync(context.Message.SenderWxId, key, ct);
         return CommandResult.Reply(reply);
     }

@@ -1,51 +1,565 @@
 {
-  "version": 2,
+  "version": 4,
   "weeklyMaxRuns": 3,
   "ringsPerRun": 100,
-  "rewardDecay": [1.0, 0.5, 0.2],
+  "rewardDecay": [
+    1.0,
+    0.5,
+    0.2
+  ],
   "freeSkipsPerRun": 1,
   "paidSkipTianJing": 50,
   "ringRewardSamples": [
-    { "ring": 1, "cultivation": 2182, "spiritStones": 1538 },
-    { "ring": 10, "cultivation": 7280, "spiritStones": 14480 },
-    { "ring": 20, "cultivation": 12944, "spiritStones": 28860 },
-    { "ring": 30, "cultivation": 18609, "spiritStones": 43240 },
-    { "ring": 40, "cultivation": 24273, "spiritStones": 57620 },
-    { "ring": 50, "cultivation": 29938, "spiritStones": 72000 },
-    { "ring": 60, "cultivation": 35602, "spiritStones": 86380 },
-    { "ring": 70, "cultivation": 41266, "spiritStones": 100760 },
-    { "ring": 80, "cultivation": 47497, "spiritStones": 116578 },
-    { "ring": 90, "cultivation": 52595, "spiritStones": 129520 },
-    { "ring": 100, "cultivation": 58260, "spiritStones": 143900 }
+    {
+      "ring": 1,
+      "cultivation": 2182,
+      "spiritStones": 1538
+    },
+    {
+      "ring": 10,
+      "cultivation": 7280,
+      "spiritStones": 14480
+    },
+    {
+      "ring": 20,
+      "cultivation": 12944,
+      "spiritStones": 28860
+    },
+    {
+      "ring": 30,
+      "cultivation": 18609,
+      "spiritStones": 43240
+    },
+    {
+      "ring": 40,
+      "cultivation": 24273,
+      "spiritStones": 57620
+    },
+    {
+      "ring": 50,
+      "cultivation": 29938,
+      "spiritStones": 72000
+    },
+    {
+      "ring": 60,
+      "cultivation": 35602,
+      "spiritStones": 86380
+    },
+    {
+      "ring": 70,
+      "cultivation": 41266,
+      "spiritStones": 100760
+    },
+    {
+      "ring": 80,
+      "cultivation": 47497,
+      "spiritStones": 116578
+    },
+    {
+      "ring": 90,
+      "cultivation": 52595,
+      "spiritStones": 129520
+    },
+    {
+      "ring": 100,
+      "cultivation": 58260,
+      "spiritStones": 143900
+    }
+  ],
+  "levelWeightTiers": [
+    {
+      "minPlayerLevel": 91,
+      "typeWeights": {
+        "explore_once": 4,
+        "map_taofa": 3,
+        "refine_once": 2,
+        "afk_lilian": 2,
+        "alchemy_once": 2,
+        "dungeon_once": 2,
+        "submit_equipment": 2,
+        "submit_item": 1,
+        "forge_once": 1,
+        "submit_spirit_stones": 1,
+        "life_skill_level": 1,
+        "free": 1
+      }
+    }
+  ],
+  "materialZones": [
+    { "minLevel": 1, "maxLevel": 170, "name": "初阶征伐物资", "hint": "灵草/玄铁/低阶丹" },
+    { "minLevel": 171, "maxLevel": 200, "name": "二阶征伐物资", "hint": "朱血果/地心参/神格碎片" },
+    { "minLevel": 201, "maxLevel": 230, "name": "三阶征伐物资", "hint": "天道碎片/高阶捐献" },
+    { "minLevel": 231, "maxLevel": 9999, "name": "终阶征伐物资", "hint": "终局材料/长时历练" }
   ],
   "milestones": [
-    { "ring": 50, "item": "qiankun_box", "count": 1 },
-    { "ring": 100, "item": "hongmeng_box", "count": 1 }
+    {
+      "ring": 50,
+      "item": "qiankun_box",
+      "count": 1
+    },
+    {
+      "ring": 100,
+      "item": "hongmeng_box",
+      "count": 1
+    }
   ],
   "taskPool": [
-    { "type": "submit_item", "item": "lingcao", "count": 3, "desc": "上交3个灵草救孩童" },
-    { "type": "submit_item", "item": "lingcao", "count": 5, "desc": "上交5个灵草" },
-    { "type": "submit_item", "item": "lingcao", "count": 10, "desc": "上交10个灵草" },
-    { "type": "submit_item", "item": "xiancao", "count": 3, "desc": "上交3个仙草" },
-    { "type": "submit_item", "item": "xuantie", "count": 5, "desc": "上交5个玄铁" },
-    { "type": "submit_item", "item": "xuantie", "count": 10, "desc": "上交10个玄铁" },
-    { "type": "submit_item", "item": "xuantie", "count": 20, "desc": "上交20个玄铁" },
-    { "type": "submit_item", "item": "zhuxueguo", "count": 2, "desc": "上交2个朱血果" },
-    { "type": "submit_item", "item": "dixinshen", "count": 2, "desc": "上交2个地心参" },
-    { "type": "submit_item", "item": "weijianding_xianyuan", "count": 1, "desc": "上交1件未鉴定的仙缘" },
-    { "type": "submit_item", "item": "xinfa_canjuan", "count": 3, "desc": "上交3本心法残卷" },
-    { "type": "submit_item", "item": "xinfa_canjuan", "count": 5, "desc": "上交5本心法残卷" },
-    { "type": "submit_item", "item": "pill_chupin_julong", "count": 2, "desc": "上交2个初品龙虎丹" },
-    { "type": "submit_item", "item": "pill_zhongpin_julong", "count": 1, "desc": "上交1个中品龙虎丹" },
-    { "type": "submit_spirit_stones", "count": 5000, "desc": "捐献5000灵石" },
-    { "type": "submit_spirit_stones", "count": 10000, "desc": "捐献10000灵石" },
-    { "type": "submit_spirit_stones", "count": 20000, "desc": "捐献20000灵石" },
-    { "type": "afk_lilian", "minutes": 30, "desc": "累计历练30分钟" },
-    { "type": "afk_lilian", "minutes": 60, "desc": "累计历练60分钟" },
-    { "type": "explore_once", "count": 1, "desc": "元婴探索任意地图1次" },
-    { "type": "alchemy_once", "count": 1, "desc": "完成炼丹1次" },
-    { "type": "forge_once", "count": 1, "desc": "完成锻造1次" },
-    { "type": "dungeon_once", "count": 1, "desc": "通关副本1次" },
-    { "type": "free", "count": 1, "desc": "拜访委托人听取嘱托" }
+    {
+      "type": "submit_item",
+      "item": "lingcao",
+      "count": 3,
+      "desc": "上交3个灵草救孩童",
+      "client": "无辜孩童",
+      "story": "山里孩童染瘟疫，征伐军急需灵草熬药，切勿耽搁。"
+    },
+    {
+      "type": "submit_item",
+      "item": "lingcao",
+      "count": 5,
+      "desc": "上交5个灵草",
+      "client": "无辜孩童",
+      "story": "山里孩童染瘟疫，征伐军急需灵草熬药，切勿耽搁。"
+    },
+    {
+      "type": "submit_item",
+      "item": "lingcao",
+      "count": 10,
+      "desc": "上交10个灵草",
+      "client": "无辜孩童",
+      "story": "山里孩童染瘟疫，征伐军急需灵草熬药，切勿耽搁。"
+    },
+    {
+      "type": "submit_item",
+      "item": "xiancao",
+      "count": 3,
+      "desc": "上交3个仙草",
+      "client": "前线医官",
+      "story": "仙草稀缺，医帐伤兵等着救命。"
+    },
+    {
+      "type": "submit_item",
+      "item": "xuantie",
+      "count": 5,
+      "desc": "上交5个玄铁",
+      "client": "镇倭校尉",
+      "story": "熔铸刀剑修补城防，征集玄铁。"
+    },
+    {
+      "type": "submit_item",
+      "item": "xuantie",
+      "count": 10,
+      "desc": "上交10个玄铁",
+      "client": "镇倭校尉",
+      "story": "熔铸刀剑修补城防，征集玄铁。"
+    },
+    {
+      "type": "submit_item",
+      "item": "xuantie",
+      "count": 20,
+      "desc": "上交20个玄铁",
+      "client": "镇倭校尉",
+      "story": "熔铸刀剑修补城防，征集玄铁。"
+    },
+    {
+      "type": "submit_item",
+      "item": "zhuxueguo",
+      "count": 2,
+      "desc": "上交2个朱血果",
+      "client": "前线医官",
+      "story": "珍稀药材，炼制伤药急需。"
+    },
+    {
+      "type": "submit_item",
+      "item": "dixinshen",
+      "count": 2,
+      "desc": "上交2个地心参",
+      "client": "前线医官",
+      "story": "珍稀药材，炼制伤药急需。"
+    },
+    {
+      "type": "submit_item",
+      "item": "weijianding_xianyuan",
+      "count": 1,
+      "desc": "上交1件未鉴定的仙缘",
+      "client": "秘境引路人",
+      "story": "上交未鉴定的仙缘，供都时鉴宝阁判别。"
+    },
+    {
+      "type": "submit_item",
+      "item": "xinfa_canjuan",
+      "count": 3,
+      "desc": "上交3本心法残卷",
+      "client": "昆仑斥候",
+      "story": "心法残卷可助新兵领悟战诀。"
+    },
+    {
+      "type": "submit_item",
+      "item": "xinfa_canjuan",
+      "count": 5,
+      "desc": "上交5本心法残卷",
+      "client": "昆仑斥候",
+      "story": "心法残卷可助新兵领悟战诀。"
+    },
+    {
+      "type": "submit_item",
+      "item": "pill_chupin_julong",
+      "count": 2,
+      "desc": "上交2个初品龙虎丹",
+      "client": "征伐令使",
+      "story": "前线征集2个初品龙虎丹"
+    },
+    {
+      "type": "submit_item",
+      "item": "pill_zhongpin_julong",
+      "count": 1,
+      "desc": "上交1个中品龙虎丹",
+      "client": "征伐令使",
+      "story": "前线征集1个中品龙虎丹"
+    },
+    {
+      "type": "submit_spirit_stones",
+      "count": 5000,
+      "desc": "捐献5000灵石",
+      "client": "都时粮官",
+      "story": "筹措军饷：捐献5000灵石"
+    },
+    {
+      "type": "submit_spirit_stones",
+      "count": 10000,
+      "desc": "捐献10000灵石",
+      "client": "都时粮官",
+      "story": "筹措军饷：捐献10000灵石"
+    },
+    {
+      "type": "submit_spirit_stones",
+      "count": 20000,
+      "desc": "捐献20000灵石",
+      "client": "都时粮官",
+      "story": "筹措军饷：捐献20000灵石"
+    },
+    {
+      "type": "afk_lilian",
+      "minutes": 30,
+      "desc": "累计历练30分钟",
+      "client": "昆仑斥候",
+      "story": "持征伐令在战区历练，察敌情：累计历练30分钟"
+    },
+    {
+      "type": "afk_lilian",
+      "minutes": 60,
+      "desc": "累计历练60分钟",
+      "client": "昆仑斥候",
+      "story": "持征伐令在战区历练，察敌情：累计历练60分钟"
+    },
+    {
+      "type": "explore_once",
+      "count": 1,
+      "desc": "元婴探索任意地图1次",
+      "client": "东倭审判官",
+      "story": "秘境探查一地，遇倭寇或异兽立刻回报。"
+    },
+    {
+      "type": "alchemy_once",
+      "count": 1,
+      "desc": "完成炼丹1次",
+      "client": "前线医官",
+      "story": "为伤兵炼制丹药：完成炼丹1次"
+    },
+    {
+      "type": "forge_once",
+      "count": 1,
+      "desc": "完成锻造1次",
+      "client": "镇倭校尉",
+      "story": "军械坊急需锻造：完成锻造1次"
+    },
+    {
+      "type": "dungeon_once",
+      "count": 1,
+      "desc": "通关副本1次",
+      "client": "征伐令使",
+      "story": "副本魔物阻断粮道：通关副本1次"
+    },
+    {
+      "type": "free",
+      "count": 1,
+      "desc": "拜访委托人听取嘱托",
+      "client": "废墟难民",
+      "story": "聆听委托人嘱托，签字画押即可。"
+    },
+    {
+      "type": "submit_item",
+      "item": "shenge_fragment",
+      "count": 1,
+      "desc": "上交神格碎片×1",
+      "client": "征伐令使",
+      "story": "前线征集神格碎片×1"
+    },
+    {
+      "type": "submit_item",
+      "item": "tiandao_fragment",
+      "count": 2,
+      "desc": "上交天道碎片×2",
+      "client": "征伐令使",
+      "story": "前线征集天道碎片×2"
+    },
+    {
+      "type": "submit_spirit_stones",
+      "count": 50000,
+      "desc": "捐献50000灵石",
+      "client": "都时粮官",
+      "story": "筹措军饷：捐献50000灵石"
+    },
+    {
+      "type": "afk_lilian",
+      "minutes": 120,
+      "desc": "累计历练120分钟",
+      "client": "昆仑斥候",
+      "story": "持征伐令在战区历练，察敌情：累计历练120分钟"
+    },
+    {
+      "type": "explore_once",
+      "count": 2,
+      "desc": "元婴探索2次",
+      "client": "东倭审判官",
+      "story": "秘境探查一地，遇倭寇或异兽立刻回报。"
+    },
+    {
+      "type": "dungeon_once",
+      "count": 2,
+      "desc": "通关副本2次",
+      "client": "征伐令使",
+      "story": "副本魔物阻断粮道：通关副本2次"
+    },
+    {
+      "type": "forge_once",
+      "count": 2,
+      "desc": "完成锻造2次",
+      "client": "镇倭校尉",
+      "story": "军械坊急需锻造：完成锻造2次"
+    },
+    {
+      "type": "alchemy_once",
+      "count": 2,
+      "desc": "完成炼丹2次",
+      "client": "前线医官",
+      "story": "为伤兵炼制丹药：完成炼丹2次"
+    },
+    {
+      "type": "map_taofa",
+      "minLevel": 1,
+      "client": "镇倭校尉",
+      "story": "有倭寇盘踞于【{map}】，疑是东倭流寇，请前往【跑环讨伐】保一方平安。",
+      "desc": "地图讨伐"
+    },
+    {
+      "type": "map_taofa",
+      "minLevel": 31,
+      "client": "征伐令使",
+      "story": "【{map}】一带异兽横行，臭气熏天，请讨伐为民除害。",
+      "desc": "地图讨伐"
+    },
+    {
+      "type": "map_taofa",
+      "minLevel": 61,
+      "client": "东倭审判官",
+      "story": "密报称【{map}】藏倭寇据点，需你亲往【跑环讨伐】清剿。",
+      "desc": "地图讨伐"
+    },
+    {
+      "type": "map_taofa",
+      "minLevel": 91,
+      "client": "昆仑斥候",
+      "story": "【{map}】魔气骤升，请速往讨伐，勿使蔓延。",
+      "desc": "地图讨伐"
+    },
+    {
+      "type": "map_taofa",
+      "minLevel": 131,
+      "client": "仙盟书吏",
+      "story": "仙盟悬赏：讨伐盘踞【{map}】的守关余孽（属性削弱，易讨伐）。",
+      "desc": "地图讨伐"
+    },
+    {
+      "type": "map_taofa",
+      "minLevel": 171,
+      "client": "都时粮官",
+      "story": "粮道被【{map}】妖物阻断，请大仙【跑环讨伐】开路。",
+      "desc": "地图讨伐"
+    },
+    {
+      "type": "submit_item",
+      "item": "shenge_fragment",
+      "count": 3,
+      "minLevel": 171,
+      "maxLevel": 200,
+      "desc": "上交神格碎片×3",
+      "client": "征伐令使",
+      "story": "二阶分区：前线急需神格碎片加固阵眼。"
+    },
+    {
+      "type": "submit_item",
+      "item": "tiandao_fragment",
+      "count": 3,
+      "minLevel": 171,
+      "maxLevel": 200,
+      "desc": "上交天道碎片×3",
+      "client": "昆仑斥候",
+      "story": "二阶分区：天道碎片用于测绘魔渊边界。"
+    },
+    {
+      "type": "submit_spirit_stones",
+      "count": 80000,
+      "minLevel": 171,
+      "maxLevel": 200,
+      "desc": "捐献80000灵石",
+      "client": "都时粮官",
+      "story": "二阶分区军饷筹措。"
+    },
+    {
+      "type": "submit_item",
+      "item": "hongmeng_lingqi",
+      "count": 2,
+      "minLevel": 201,
+      "maxLevel": 230,
+      "desc": "上交鸿蒙灵气×2",
+      "client": "仙盟书吏",
+      "story": "三阶分区：盟库征集鸿蒙灵气炼阵。"
+    },
+    {
+      "type": "submit_item",
+      "item": "yuanshi",
+      "count": 5,
+      "minLevel": 201,
+      "maxLevel": 230,
+      "desc": "上交元石×5",
+      "client": "镇倭校尉",
+      "story": "三阶分区：熔铸神兵胚需元石。"
+    },
+    {
+      "type": "afk_lilian",
+      "minutes": 180,
+      "minLevel": 201,
+      "maxLevel": 230,
+      "desc": "累计历练180分钟",
+      "client": "昆仑斥候",
+      "story": "三阶分区：长时间战区巡视。"
+    },
+    {
+      "type": "submit_item",
+      "item": "fabao_benyuan",
+      "count": 1,
+      "minLevel": 231,
+      "maxLevel": 9999,
+      "desc": "上交流宝本源×1",
+      "client": "征伐令使",
+      "story": "终阶分区：终局炼器核心材料。"
+    },
+    {
+      "type": "submit_item",
+      "item": "shenlian_shi",
+      "count": 3,
+      "minLevel": 231,
+      "maxLevel": 9999,
+      "desc": "上交神炼石×3",
+      "client": "东倭审判官",
+      "story": "终阶分区：神炼石淬炼天庭战械。"
+    },
+    {
+      "type": "submit_spirit_stones",
+      "count": 200000,
+      "minLevel": 231,
+      "maxLevel": 9999,
+      "desc": "捐献200000灵石",
+      "client": "都时粮官",
+      "story": "终阶分区：天庭战筹备饷。"
+    },
+    {
+      "type": "dungeon_once",
+      "count": 3,
+      "minLevel": 231,
+      "maxLevel": 9999,
+      "desc": "通关副本3次",
+      "client": "征伐令使",
+      "story": "终阶分区：清剿副本阻援。"
+    },
+    {
+      "type": "refine_once",
+      "count": 1,
+      "minLevel": 171,
+      "maxLevel": 9999,
+      "desc": "装备洗练1次",
+      "client": "军械坊主",
+      "story": "征伐军械需洗练强化。"
+    },
+    {
+      "type": "life_skill_level",
+      "skill": "forge",
+      "targetLevel": 5,
+      "minLevel": 171,
+      "maxLevel": 9999,
+      "desc": "锻造等级达5",
+      "client": "镇倭校尉",
+      "story": "军需处考核锻造技艺。"
+    },
+    {
+      "type": "submit_item",
+      "item": "xilian_shi",
+      "count": 2,
+      "minLevel": 61,
+      "maxLevel": 170,
+      "desc": "上交洗练石×2",
+      "client": "军械坊主",
+      "story": "前线急需洗练石强化军械。"
+    },
+    {
+      "type": "submit_item",
+      "item": "fubenlingpai",
+      "count": 1,
+      "minLevel": 31,
+      "maxLevel": 200,
+      "desc": "上交副本令牌×1",
+      "client": "征伐令使",
+      "story": "粮道副本需令牌通行。"
+    },
+    {
+      "type": "submit_item",
+      "item": "xianhua",
+      "count": 3,
+      "minLevel": 1,
+      "maxLevel": 9999,
+      "desc": "上交鲜花×3",
+      "client": "仙盟书吏",
+      "story": "慰问前线，筹集鲜花鼓舞士气。"
+    },
+    {
+      "type": "submit_equipment",
+      "item": "B",
+      "count": 1,
+      "minLevel": 31,
+      "maxLevel": 170,
+      "desc": "上交B级及以上装备",
+      "client": "军械坊主",
+      "story": "征伐军征集一件 B 级以上装备充作军械。"
+    },
+    {
+      "type": "submit_equipment",
+      "item": "A",
+      "count": 1,
+      "minLevel": 91,
+      "maxLevel": 9999,
+      "desc": "上交A级及以上装备",
+      "client": "东倭审判官",
+      "story": "高阶征伐需 A 级以上装备入库。"
+    },
+    {
+      "type": "life_skill_level",
+      "skill": "alchemy",
+      "targetLevel": 3,
+      "minLevel": 31,
+      "maxLevel": 170,
+      "desc": "炼丹等级达3",
+      "client": "前线医官",
+      "story": "医帐考核炼丹技艺。"
+    }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "maxOpenOrdersPerPlayer": 10,
+  "orderTtlHours": 168,
+  "feePercent": 2,
+  "minFeeStones": 50,
+  "maxListingsPerPage": 12,
+  "allowedCurrencies": ["灵石"],
+  "allowedItemCategories": ["material", "pill", "ore", "herb", "misc"]
+}

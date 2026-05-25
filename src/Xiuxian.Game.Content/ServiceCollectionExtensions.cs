@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Xiuxian.Game.Abstractions.Admin;
+using Xiuxian.Game.Content.Admin;
 
 namespace Xiuxian.Game.Content;
 
@@ -9,6 +11,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddSingleton<GameContentCatalog>();
         services.AddSingleton<GameConfigStore>();
+        services.AddSingleton<IGameConfigTypedEditorService, GameConfigTypedEditorService>();
         services.AddHostedService<GameConfigLoadHostedService>();
         return services;
     }

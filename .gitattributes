@@ -1,0 +1,14 @@
+* text=auto eol=crlf
+
+*.cs text diff=csharp
+*.csproj text
+*.json text
+*.md text
+*.ps1 text
+*.sh text eol=lf
+*.sln text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.db binary

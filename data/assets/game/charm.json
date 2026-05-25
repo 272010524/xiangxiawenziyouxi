@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "flowersPerGift": 1,
+  "charmPerFlower": 1,
+  "partnerExtraCharm": 2,
+  "maxFlowersPerDay": 99,
+  "weeklyTopBonuses": [
+    { "rank": 1, "cultivationBonusPercent": 20 },
+    { "rank": 2, "cultivationBonusPercent": 16 },
+    { "rank": 3, "cultivationBonusPercent": 12 },
+    { "rank": 4, "cultivationBonusPercent": 9 },
+    { "rank": 5, "cultivationBonusPercent": 6 }
+  ]
+}

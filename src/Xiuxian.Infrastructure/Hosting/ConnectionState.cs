@@ -16,6 +16,10 @@ public sealed class ConnectionState
     private DateTimeOffset? _lastCallbackAt;
     private DateTimeOffset? _lastHookProbeAt;
     private string? _lastError;
+    private long _totalCallbacks;
+    private bool _tcpListening;
+    private string? _tcpEndpoint;
+    private string? _lastTcpClient;
 
     public event Action? Changed;
 
@@ -39,6 +43,45 @@ public sealed class ConnectionState
         get { lock (_lock) return _lastError; }
     }
 
+    public long TotalCallbacks
+    {
+        get { lock (_lock) return _totalCallbacks; }
+    }
+
+    public bool TcpListening
+    {
+        get { lock (_lock) return _tcpListening; }
+    }
+
+    public string? TcpEndpoint
+    {
+        get { lock (_lock) return _tcpEndpoint; }
+    }
+
+    public string? LastTcpClient
+    {
+        get { lock (_lock) return _lastTcpClient; }
+    }
+
+    public void SetTcpListening(bool active, string? endpoint = null)
+    {
+        lock (_lock)
+        {
+            _tcpListening = active;
+            _tcpEndpoint = endpoint;
+        }
+        Changed?.Invoke();
+    }
+
+    public void NotifyTcpClientConnected(string remote)
+    {
+        lock (_lock)
+        {
+            _lastTcpClient = remote;
+        }
+        Changed?.Invoke();
+    }
+
     public void SetStatus(HookConnectionStatus status, string? error = null)
     {
         lock (_lock)
@@ -51,7 +94,11 @@ public sealed class ConnectionState
 
     public void NotifyCallbackReceived()
     {
-        lock (_lock) _lastCallbackAt = DateTimeOffset.UtcNow;
+        lock (_lock)
+        {
+            _lastCallbackAt = DateTimeOffset.UtcNow;
+            _totalCallbacks++;
+        }
         Changed?.Invoke();
     }
 

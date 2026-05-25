@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "spiritStonePerCrystal": 10000,
+  "crystalPerTianJing": 100,
+  "tianJingPerXianYu": 10,
+  "hireToken": {
+    "itemKey": "guyongling",
+    "name": "雇佣令",
+    "desc": "雇佣散修协助征伐或跑环一次"
+  },
+  "effects": {
+    "wunianfu": { "type": "clearMind", "desc": "清除心魔层数，红名-50" },
+    "wunian_fu": { "type": "clearMind", "desc": "清除心魔层数，红名-50" },
+    "tongbao_ruyi": { "type": "currencyBoost", "spiritStoneBonusPct": 15, "treasureBonusSlots": 1, "durationHours": 24, "desc": "通宝如意：24h灵石+15%且法宝槽+1" },
+    "jueyuanling": { "type": "breakBond", "desc": "断绝某类羁绊冷却，不影响主线声望" },
+    "pan_chumen": { "type": "sectLeave", "penaltySpiritStones": 500000, "desc": "叛出师门，扣除灵石并退出仙盟" },
+    "panshiling": { "type": "sectLeave", "penaltySpiritStones": 500000, "desc": "叛出师门，扣除灵石并退出仙盟" },
+    "lingjing_blind": { "type": "randomCrystal", "min": 1, "max": 50, "desc": "灵晶盲盒，随机获得绑定灵晶" },
+    "tianjing_blind": { "type": "randomTianJing", "min": 1, "max": 5, "desc": "天晶盲盒，随机获得绑定天晶" },
+    "guyongling": { "type": "hireMercenary", "assistBattles": 1, "desc": "消耗后下次困难秘境可雇佣助战" },
+    "shenlian_shi": { "type": "divineRefine", "successBonusPct": 5, "desc": "神炼石，天神兵/魔神兵锻造成功率+5%" },
+    "fabao_benyuan": { "type": "treasureOrigin", "desc": "法宝本源，高阶神兵锻造必备材料" },
+    "lingbao_box": { "type": "treasureChest", "tier": "lingbao", "desc": "灵宝盲盒，随机灵宝或碎片" }
+  }
+}

@@ -14,7 +14,7 @@
     { "key": "jingji", "name": "荆棘缠绕", "element": "mu", "maxLevel": 10, "atkPerLevel": 5, "defPerLevel": 3, "learnCultivation": 28000, "learnInsight": 1800 },
     { "key": "fanyun", "name": "翻云覆雨", "element": "shui", "maxLevel": 10, "hitPerLevel": 4, "learnCultivation": 28000, "learnInsight": 1800 },
     { "key": "lieyan", "name": "烈焰冲击", "element": "huo", "maxLevel": 10, "atkPerLevel": 7, "learnCultivation": 32000, "learnInsight": 2200 },
-    { "key": "tuliu", "name": "土流大河", "element": "tu", "maxLevel": 10, "defPerLevel": 5, "hpPerLevel": 10, "learnCultivation": 30000, "learnInsight": 2000 }
+    { "key": "tuliu", "name": "尘界离子", "element": "tu", "maxLevel": 10, "defPerLevel": 5, "hpPerLevel": 10, "atkPerLevel": 8, "learnCultivation": 0, "learnInsight": 0 }
   ],
   "variants": [
     { "key": "lei", "name": "雷", "counter": "an", "skillKey": "qilin", "skillName": "麒麟·递归抹除", "atkPerLevel": 8 },

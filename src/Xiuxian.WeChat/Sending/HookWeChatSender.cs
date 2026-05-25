@@ -2,17 +2,17 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Xiuxian.Game.Abstractions.Logging;
 using Xiuxian.Game.Abstractions.Messages;
 using Xiuxian.Game.Abstractions.WeChat;
 using Xiuxian.Infrastructure.Configuration;
+using Xiuxian.WeChat.Inbound;
 
 namespace Xiuxian.WeChat.Sending;
 
 public sealed class HookWeChatSender(
     IHttpClientFactory httpClientFactory,
     IOptions<HookOptions> options,
-    ILogBroadcaster logBroadcaster,
+    HookTrafficLogger trafficLogger,
     ILogger<HookWeChatSender> logger) : IWeChatSender
 {
     public async Task SendAsync(OutboundMessage message, CancellationToken cancellationToken = default)
@@ -43,33 +43,21 @@ public sealed class HookWeChatSender(
             }
 
             var json = JsonSerializer.Serialize(body);
-            logBroadcaster.Publish(new LogEntry(
-                DateTimeOffset.UtcNow,
-                LogCategory.HookSend,
-                "INFO",
-                $"POST {path}",
-                json));
+            trafficLogger.LogOutbound($"▶ POST {path} → {message.ChatId}", json);
 
             try
             {
                 var response = await client.PostAsJsonAsync(baseUrl + path, body, cancellationToken);
                 var respBody = await response.Content.ReadAsStringAsync(cancellationToken);
-                logBroadcaster.Publish(new LogEntry(
-                    DateTimeOffset.UtcNow,
-                    LogCategory.HookSend,
-                    response.IsSuccessStatusCode ? "INFO" : "WARN",
-                    $"响应 {(int)response.StatusCode}",
-                    respBody));
+                trafficLogger.LogOutbound(
+                    $"▶ 响应 {(int)response.StatusCode}",
+                    respBody,
+                    response.IsSuccessStatusCode ? "INFO" : "WARN");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "发送微信消息失败");
-                logBroadcaster.Publish(new LogEntry(
-                    DateTimeOffset.UtcNow,
-                    LogCategory.HookSend,
-                    "ERROR",
-                    ex.Message,
-                    ex.ToString()));
+                trafficLogger.LogOutbound($"▶ 发送失败 {ex.Message}", ex.ToString(), "ERROR");
                 throw;
             }
 

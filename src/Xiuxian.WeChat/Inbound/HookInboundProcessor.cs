@@ -1,0 +1,106 @@
+using System.Text.Json;
+using Xiuxian.Game.Abstractions.Logging;
+using Microsoft.Extensions.Options;
+using Xiuxian.Game.Abstractions.Pipeline;
+using Xiuxian.Infrastructure.Bot;
+using Xiuxian.Infrastructure.Configuration;
+using Xiuxian.Infrastructure.Hosting;
+using Xiuxian.WeChat.Parsing;
+
+namespace Xiuxian.WeChat.Inbound;
+
+public sealed class HookInboundProcessor(
+    HookTrafficLogger trafficLogger,
+    ILogBroadcaster logBroadcaster,
+    ConnectionState connectionState,
+    IMessagePipeline pipeline,
+    BotSettingsStore botSettings,
+    IOptions<HookOptions> hookOptions)
+{
+    public async Task ProcessAsync(string raw, string channel, string? detailPath, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+            return;
+
+        connectionState.NotifyCallbackReceived();
+
+        var frames = HookPayloadNormalizer.ExtractMessageFrames(raw);
+        if (frames.Count == 0)
+            frames = [raw];
+
+        foreach (var frame in frames)
+        {
+            if (string.IsNullOrWhiteSpace(frame))
+                continue;
+
+            trafficLogger.LogInbound(frame, channel, detailPath);
+            NoteSeenChatRoom(frame);
+
+            var inbound = HookMessageParser.TryParse(frame, hookOptions.Value.SelfWxId);
+            if (inbound is null)
+                continue;
+
+            var exempt = IsExemptCommand(inbound.Text);
+            if (!exempt && !botSettings.IsGameChatAllowed(inbound.ChatId, inbound.IsGroup))
+            {
+                if (IgnoredGroupLogThrottle.ShouldLog(inbound.ChatId))
+                {
+                    logBroadcaster.Publish(new LogEntry(
+                        DateTimeOffset.UtcNow,
+                        LogCategory.Game,
+                        "INFO",
+                        $"⊘ 非绑定群，忽略 | 已绑定:{FormatBoundGroups(botSettings)} | {inbound.Text}",
+                        null));
+                }
+
+                continue;
+            }
+
+            await pipeline.EnqueueAsync(inbound, cancellationToken);
+        }
+    }
+
+    private void NoteSeenChatRoom(string raw)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(raw);
+            var from = doc.RootElement.TryGetProperty("fromUserName", out var fu)
+                ? fu.TryGetProperty("String", out var s) ? s.GetString() : fu.GetString()
+                : null;
+            if (string.IsNullOrEmpty(from) || !from.EndsWith("@chatroom", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            var nick = doc.RootElement.TryGetProperty("member_info", out var mi) &&
+                       mi.TryGetProperty("nickName", out var nn)
+                ? nn.GetString()
+                : null;
+            botSettings.NoteSeenChatRoom(from, nick);
+        }
+        catch
+        {
+            // ignore malformed json for chatroom tracking
+        }
+    }
+
+    private static string FormatBoundGroups(BotSettingsStore botSettings)
+    {
+        var groups = botSettings.GetBoundChatRooms();
+        if (groups.Count == 0) return "未设置";
+        return string.Join(", ", groups.Select(g => g.Name));
+    }
+
+    private static bool IsExemptCommand(string text)
+    {
+        text = text.Trim();
+        if (text.StartsWith('【') && text.Contains('】'))
+        {
+            var end = text.IndexOf('】');
+            text = text[1..end];
+        }
+
+        var cmd = text.Split('#', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .FirstOrDefault() ?? "";
+        return cmd is "绑定本群" or "切换绑定" or "迁移绑定" or "换绑群";
+    }
+}

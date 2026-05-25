@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "fragmentsRequired": 30,
+  "signs": [
+    { "key": "rat", "name": "子鼠", "fragmentItemKey": "shengxiao_rat_frag", "guardBonusPct": 3, "desc": "机敏守财，挂机收益微增" },
+    { "key": "ox", "name": "丑牛", "fragmentItemKey": "shengxiao_ox_frag", "guardBonusPct": 4, "desc": "力拔山河，防御稳固" },
+    { "key": "tiger", "name": "寅虎", "fragmentItemKey": "shengxiao_tiger_frag", "guardBonusPct": 5, "desc": "百兽之王，攻击凌厉" },
+    { "key": "rabbit", "name": "卯兔", "fragmentItemKey": "shengxiao_rabbit_frag", "guardBonusPct": 3, "desc": "灵兔避凶，闪避提升" },
+    { "key": "dragon", "name": "辰龙", "fragmentItemKey": "shengxiao_dragon_frag", "guardBonusPct": 6, "desc": "真龙护体，全属性加成" },
+    { "key": "snake", "name": "巳蛇", "fragmentItemKey": "shengxiao_snake_frag", "guardBonusPct": 4, "desc": "灵蛇吐信，暴击提升" },
+    { "key": "horse", "name": "午马", "fragmentItemKey": "shengxiao_horse_frag", "guardBonusPct": 4, "desc": "奔马追星，跑环效率提升" },
+    { "key": "goat", "name": "未羊", "fragmentItemKey": "shengxiao_goat_frag", "guardBonusPct": 3, "desc": "祥羊献瑞，修为获取微增" },
+    { "key": "monkey", "name": "申猴", "fragmentItemKey": "shengxiao_monkey_frag", "guardBonusPct": 5, "desc": "灵猴百变，技能伤害提升" },
+    { "key": "rooster", "name": "酉鸡", "fragmentItemKey": "shengxiao_rooster_frag", "guardBonusPct": 4, "desc": "金鸡报晓，首领伤害提升" },
+    { "key": "dog", "name": "戌狗", "fragmentItemKey": "shengxiao_dog_frag", "guardBonusPct": 4, "desc": "忠犬护主，受伤减免" },
+    { "key": "pig", "name": "亥猪", "fragmentItemKey": "shengxiao_pig_frag", "guardBonusPct": 3, "desc": "福猪纳财，灵石掉落微增" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "items": [
+    { "id": 1, "name": "玄铁", "itemKey": "xuantie", "price": 1000 },
+    { "id": 2, "name": "玄冰铁", "itemKey": "xuanbingtie", "price": 10000 },
+    { "id": 3, "name": "青纹钢", "itemKey": "qingwengang", "price": 20000 },
+    { "id": 4, "name": "星辰砂", "itemKey": "xingchensha", "price": 30000 },
+    { "id": 5, "name": "冰晶铁", "itemKey": "bingjingtie", "price": 50000 },
+    { "id": 6, "name": "太阴玄铁", "itemKey": "taiyinxuantie", "price": 80000 },
+    { "id": 7, "name": "烈阳玄晶", "itemKey": "lieyangxuanjing", "price": 100000 }
+  ]
+}

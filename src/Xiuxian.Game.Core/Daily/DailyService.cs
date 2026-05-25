@@ -101,4 +101,10 @@ public sealed class DailyService(XiuxianDbContext db, GameConfigStore config) : 
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
     }
+
+    public Task<string?> BuildReminderBroadcastAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult<string?>("""
+            📢【日常提醒】活跃奖励与签到别忘了！
+            发送【日常】【领取日常】【签到】
+            """);
 }

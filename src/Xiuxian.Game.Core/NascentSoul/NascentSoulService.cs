@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Xiuxian.Game.Core.Cooldown;
 using Xiuxian.Game.Abstractions.NascentSoul;
 using Xiuxian.Game.Abstractions.RunRing;
 using Xiuxian.Game.Content;
@@ -8,7 +9,11 @@ using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Core.NascentSoul;
 
-public sealed class NascentSoulService(XiuxianDbContext db, GameConfigStore config, IRunRingService runRing) : INascentSoulService
+public sealed class NascentSoulService(
+    XiuxianDbContext db,
+    GameConfigStore config,
+    IRunRingService runRing,
+    ICooldownService cooldown) : INascentSoulService
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
@@ -71,6 +76,8 @@ public sealed class NascentSoulService(XiuxianDbContext db, GameConfigStore conf
     {
         var p = await RequireNascentPlayer(wxId, cancellationToken);
         if (p.player is null) return (false, p.error!);
+        var (cdOk, cdErr) = cooldown.TryUse(p.player, "explore", config.Cooldowns.ExploreSeconds);
+        if (!cdOk) return (false, cdErr ?? "探索冷却中");
         var map = config.Maps.Maps.FirstOrDefault(m => m.Id == mapId);
         if (map is null) return (false, "地图不存在");
         if (p.player.Level < map.UnlockLevel) return (false, $"需要 Lv.{map.UnlockLevel}");

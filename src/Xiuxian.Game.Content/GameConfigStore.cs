@@ -18,6 +18,9 @@ public sealed class GameConfigStore
     public ItemsConfigFile Items { get; private set; } = new();
     public AlchemyRecipesFile Alchemy { get; private set; } = new();
     public ForgeRecipesFile Forge { get; private set; } = new();
+    public ForgeTiersConfigFile ForgeTiers { get; private set; } = new();
+    public OreShopConfigFile OreShop { get; private set; } = new();
+    public WorldBossConfigFile WorldBoss { get; private set; } = new();
     public DungeonsConfigFile Dungeons { get; private set; } = new();
     public RunRingConfigFile RunRing { get; private set; } = new();
     public NascentSoulConfigFile NascentSoul { get; private set; } = new();
@@ -50,8 +53,24 @@ public sealed class GameConfigStore
     public NobilityConfigFile Nobility { get; private set; } = new();
     public ParadiseConfigFile Paradise { get; private set; } = new();
     public EndgameConfigFile Endgame { get; private set; } = new();
+    public ShopConfigFile Shop { get; private set; } = new();
+    public CharmConfigFile Charm { get; private set; } = new();
+    public XianNuConfigFile XianNu { get; private set; } = new();
+    public GuildWarConfigFile GuildWar { get; private set; } = new();
+    public HardMapsConfigFile HardMaps { get; private set; } = new();
+    public EquipmentSetsConfigFile EquipmentSets { get; private set; } = new();
+    public DivineWeaponsConfigFile DivineWeapons { get; private set; } = new();
+    public ZodiacConfigFile Zodiac { get; private set; } = new();
+    public EconomyConfigFile Economy { get; private set; } = new();
+    public HeavenlyCourtConfigFile HeavenlyCourt { get; private set; } = new();
+    public TradeMarketConfigFile TradeMarket { get; private set; } = new();
+    public CommandsConfigFile Commands { get; private set; } = new();
+    public ActivityScheduleConfigFile ActivitySchedule { get; private set; } = new();
 
     public GameConfigStore(DataPaths paths) => _paths = paths;
+
+    public async Task ReloadAsync(CancellationToken cancellationToken = default) =>
+        await LoadAsync(cancellationToken);
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
@@ -64,6 +83,9 @@ public sealed class GameConfigStore
         Items = await LoadFileAsync<ItemsConfigFile>("items.json", cancellationToken) ?? new();
         Alchemy = await LoadFileAsync<AlchemyRecipesFile>("alchemy_recipes.json", cancellationToken) ?? new();
         Forge = await LoadFileAsync<ForgeRecipesFile>("forge_recipes.json", cancellationToken) ?? new();
+        ForgeTiers = await LoadFileAsync<ForgeTiersConfigFile>("forge_tiers.json", cancellationToken) ?? new();
+        OreShop = await LoadFileAsync<OreShopConfigFile>("ore_shop.json", cancellationToken) ?? new();
+        WorldBoss = await LoadFileAsync<WorldBossConfigFile>("world_boss.json", cancellationToken) ?? new();
         Dungeons = await LoadFileAsync<DungeonsConfigFile>("dungeons.json", cancellationToken) ?? new();
         RunRing = await LoadFileAsync<RunRingConfigFile>("run_ring.json", cancellationToken) ?? new();
         NascentSoul = await LoadFileAsync<NascentSoulConfigFile>("nascent_soul.json", cancellationToken) ?? new();
@@ -96,6 +118,19 @@ public sealed class GameConfigStore
         Nobility = await LoadFileAsync<NobilityConfigFile>("nobility.json", cancellationToken) ?? new();
         Paradise = await LoadFileAsync<ParadiseConfigFile>("paradise.json", cancellationToken) ?? new();
         Endgame = await LoadFileAsync<EndgameConfigFile>("endgame.json", cancellationToken) ?? new();
+        Shop = await LoadFileAsync<ShopConfigFile>("shop.json", cancellationToken) ?? new();
+        Charm = await LoadFileAsync<CharmConfigFile>("charm.json", cancellationToken) ?? new();
+        XianNu = await LoadFileAsync<XianNuConfigFile>("xiannu.json", cancellationToken) ?? new();
+        GuildWar = await LoadFileAsync<GuildWarConfigFile>("guild_war.json", cancellationToken) ?? new();
+        HardMaps = await LoadFileAsync<HardMapsConfigFile>("hard_maps.json", cancellationToken) ?? new();
+        EquipmentSets = await LoadFileAsync<EquipmentSetsConfigFile>("equipment_sets.json", cancellationToken) ?? new();
+        DivineWeapons = await LoadFileAsync<DivineWeaponsConfigFile>("divine_weapons.json", cancellationToken) ?? new();
+        Zodiac = await LoadFileAsync<ZodiacConfigFile>("zodiac.json", cancellationToken) ?? new();
+        Economy = await LoadFileAsync<EconomyConfigFile>("economy.json", cancellationToken) ?? new();
+        HeavenlyCourt = await LoadFileAsync<HeavenlyCourtConfigFile>("heavenly_court.json", cancellationToken) ?? new();
+        TradeMarket = await LoadFileAsync<TradeMarketConfigFile>("trade_market.json", cancellationToken) ?? new();
+        Commands = await LoadFileAsync<CommandsConfigFile>("commands.json", cancellationToken) ?? new();
+        ActivitySchedule = await LoadFileAsync<ActivityScheduleConfigFile>("activity_schedule.json", cancellationToken) ?? new();
     }
 
     public ItemDef? GetItem(string key) => Items.Items.FirstOrDefault(i => i.Key == key);

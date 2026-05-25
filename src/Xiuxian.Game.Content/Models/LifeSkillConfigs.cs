@@ -1,7 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Xiuxian.Game.Content.Models;
 
 public sealed class LifeSkillsConfigFile
 {
+    [Display(Name = "基础体力")]
     public int EnergyBase { get; set; } = 100;
     public int EnergyPerLevelAfter180 { get; set; } = 1;
     public int EnergyCap { get; set; } = 200;
@@ -57,17 +60,26 @@ public sealed class ItemDef
 
 public sealed class AlchemyRecipesFile
 {
+    [Display(Name = "配方列表")]
     public List<AlchemyRecipe> Recipes { get; set; } = [];
 }
 
 public sealed class AlchemyRecipe
 {
+    [Display(Name = "配方编号")]
+    [System.ComponentModel.ReadOnly(true)]
     public int Id { get; set; }
+    [Display(Name = "配方名称")]
     public string Name { get; set; } = "";
+    [Display(Name = "产出物品键")]
     public string Output { get; set; } = "";
+    [Display(Name = "产出数量")]
     public int Count { get; set; } = 1;
+    [Display(Name = "最低炼丹等级")]
     public int MinAlchemyLevel { get; set; }
+    [Display(Name = "材料消耗(键=数量,逗号分隔)")]
     public Dictionary<string, int> Cost { get; set; } = new();
+    [Display(Name = "每日次数上限")]
     public int DailyLimit { get; set; } = 99;
 }
 

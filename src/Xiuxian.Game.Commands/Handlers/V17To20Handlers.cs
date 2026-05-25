@@ -2,6 +2,7 @@ using Xiuxian.Game.Abstractions.Commands;
 using Xiuxian.Game.Abstractions.Equipment;
 using Xiuxian.Game.Abstractions.Mentorship;
 using Xiuxian.Game.Abstractions.Social;
+using Xiuxian.Game.Abstractions.Tokens;
 using Xiuxian.Game.Abstractions.Xianqi;
 
 namespace Xiuxian.Game.Commands.Handlers;
@@ -47,35 +48,17 @@ public sealed class GraduateHandler(IMentorshipService m) : ICommandHandler
     }
 }
 
-public sealed class UseDelayTokenHandler(ISocialExtendService social) : ICommandHandler
+public sealed class UseDelayTokenHandler(ITokenService tokens) : ICommandHandler
 {
     public string Name => "使用延时令";
+    public IEnumerable<string> Aliases => ["延时令"];
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
     {
-        var (ok, reply) = await social.UseDelayTokenAsync(context.Message.SenderWxId, ct);
+        var (ok, reply) = await tokens.UseDelayTokenAsync(context.Message.SenderWxId, ct);
         return CommandResult.Reply(reply);
     }
 }
 
-public sealed class RefineWeaponHandler(IEquipmentRefineService eq) : ICommandHandler
-{
-    public string Name => "洗练";
-    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
-    {
-        var (ok, reply) = await eq.RefineWeaponAsync(context.Message.SenderWxId, ct);
-        return CommandResult.Reply(reply);
-    }
-}
-
-public sealed class AffixArmorHandler(IEquipmentRefineService eq) : ICommandHandler
-{
-    public string Name => "附灵";
-    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
-    {
-        var (ok, reply) = await eq.AffixArmorAsync(context.Message.SenderWxId, ct);
-        return CommandResult.Reply(reply);
-    }
-}
 
 public sealed class ClaimXianqiHandler(IXianqiService xianqi) : ICommandHandler
 {

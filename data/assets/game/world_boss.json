@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "spawnIntervalMinutes": 180,
+  "attackCooldownSeconds": 300,
+  "bosses": [
+    {
+      "id": 1,
+      "name": "东倭征伐统帅",
+      "hp": 8000000,
+      "flavor": "铁蹄踏碎废墟，统帅亲率残军反扑时都前线。"
+    },
+    {
+      "id": 2,
+      "name": "神魔混血督军",
+      "hp": 12000000,
+      "flavor": "诸神黄昏余波未散，混血督军挟魔焰再临。"
+    },
+    {
+      "id": 3,
+      "name": "高天原叛神",
+      "hp": 15000000,
+      "flavor": "高天原裂隙洞开，叛神持镜照世，征伐者须合力斩之。"
+    },
+    {
+      "id": 4,
+      "name": "混沌征伐化身",
+      "hp": 20000000,
+      "flavor": "混沌深处凝出化身，一念可覆一城。"
+    }
+  ],
+  "rewards": {
+    "stonesPerMillionDamage": 500,
+    "cultPerKill": 50000,
+    "stonesPerKill": 20000
+  }
+}

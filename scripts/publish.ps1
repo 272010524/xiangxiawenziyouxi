@@ -1,19 +1,35 @@
-# 编译并发布到 releases/v{版本}/
+# 编译并发布到固定目录 releases/（仅更新 exe/dll，保留 data 玩家数据）
+
 param(
     [string]$Version = "",
-    [string]$Configuration = "Release"
+    [string]$Configuration = "Release",
+    [switch]$SelfContained,
+    [string]$Runtime = "win-x64",
+    [switch]$SkipGitArchive
 )
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
-
 Set-Location $Root
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
     $Version = (Get-Content -Path (Join-Path $Root "VERSION") -Raw).Trim()
 }
 
-Write-Host "==> 仙途修真 发布 v$Version" -ForegroundColor Cyan
+$publishDir = Join-Path $Root "releases"
+$stagingDir = Join-Path $Root "releases\_staging"
+
+Write-Host "==> 仙途修真 发布 v$Version -> $publishDir" -ForegroundColor Cyan
+
+if (-not $SkipGitArchive) {
+    $ensureGit = Join-Path $Root "scripts\ensure-git.ps1"
+    if (Test-Path $ensureGit) {
+        & $ensureGit
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "==> WARN: Git not available; publish continues without archive" -ForegroundColor Yellow
+        }
+    }
+}
 
 # 同步 VERSION 到 Directory.Build.props
 $propsPath = Join-Path $Root "Directory.Build.props"
@@ -25,24 +41,93 @@ $props = $props -replace '<InformationalVersion>[\d\.]+</InformationalVersion>',
 [System.IO.File]::WriteAllText($propsPath, $props, [System.Text.UTF8Encoding]::new($false))
 Set-Content -Path (Join-Path $Root "VERSION") -Value $Version -Encoding UTF8 -NoNewline
 
+Write-Host "==> Sync commands.json from DI registry" -ForegroundColor Cyan
+$syncProj = Join-Path $Root "scripts\CommandRegistrySync\CommandRegistrySync.csproj"
+dotnet run --project $syncProj -c $Configuration -- $Root
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 dotnet restore Xiuxian.sln
 dotnet build Xiuxian.sln -c $Configuration --no-restore
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-$publishDir = Join-Path $Root "releases\v$Version"
-if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
-New-Item -ItemType Directory -Path $publishDir | Out-Null
+if (Test-Path $stagingDir) { Remove-Item $stagingDir -Recurse -Force }
+New-Item -ItemType Directory -Path $stagingDir | Out-Null
 
 $outProject = Join-Path $Root "src\Xiuxian.Desktop\Xiuxian.Desktop.csproj"
-dotnet publish $outProject -c $Configuration -o $publishDir --self-contained false -p:Version=$Version
+$publishArgs = @(
+    "publish", $outProject,
+    "-c", $Configuration,
+    "-o", $stagingDir,
+    "-p:Version=$Version"
+)
+if ($SelfContained) {
+    $publishArgs += @("--self-contained", "true", "-r", $Runtime, "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true")
+} else {
+    $publishArgs += @("--self-contained", "false")
+}
+dotnet @publishArgs
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# 确保 data 完整
+New-Item -ItemType Directory -Path $publishDir -Force | Out-Null
+
+# 仅覆盖程序文件，不删除 data/
+Get-ChildItem -Path $stagingDir -File | ForEach-Object {
+    Copy-Item -Path $_.FullName -Destination (Join-Path $publishDir $_.Name) -Force
+}
+foreach ($dirName in @("runtimes")) {
+    $src = Join-Path $stagingDir $dirName
+    if (Test-Path $src) {
+        $dst = Join-Path $publishDir $dirName
+        if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+        Copy-Item -Path $src -Destination $dst -Recurse -Force
+    }
+}
+
+Remove-Item $stagingDir -Recurse -Force
+
+# --- data：保留数据库、bot_settings、日志；同步玩法 JSON ---
 $dataSrc = Join-Path $Root "data"
 $dataDst = Join-Path $publishDir "data"
-if (Test-Path $dataDst) { Remove-Item $dataDst -Recurse -Force }
-Copy-Item $dataSrc $dataDst -Recurse -Force
 
-# 构思原文归档（通过特征文件定位目录，避免脚本编码问题）
+# 若从未发布过 data，尝试从最近一次版本子目录迁移
+if (-not (Test-Path $dataDst)) {
+    $legacyData = Get-ChildItem -Path $publishDir -Directory -Filter "v*" -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName "data") } |
+        Sort-Object Name -Descending |
+        Select-Object -First 1
+    if ($legacyData) {
+        Write-Host "==> 从 $($legacyData.Name) 迁移已有 data/" -ForegroundColor Yellow
+        Copy-Item -Path (Join-Path $legacyData.FullName "data") -Destination $dataDst -Recurse -Force
+    } else {
+        Copy-Item -Path $dataSrc -Destination $dataDst -Recurse -Force
+    }
+}
+
+# 始终更新 game/*.json（数值表），不覆盖 db / bot_settings / appsettings / logs
+if (-not (Test-Path $dataDst)) {
+    New-Item -ItemType Directory -Path $dataDst -Force | Out-Null
+}
+$gameSrc = Join-Path $dataSrc "assets\game"
+$gameDst = Join-Path $dataDst "assets\game"
+if (Test-Path $gameSrc) {
+    New-Item -ItemType Directory -Path $gameDst -Force | Out-Null
+    Copy-Item -Path (Join-Path $gameSrc "*") -Destination $gameDst -Recurse -Force
+}
+
+# appsettings: copy template only when target missing
+$cfgDst = Join-Path $dataDst "assets\config\appsettings.json"
+$cfgSrc = Join-Path $dataSrc "assets\config\appsettings.json"
+if ((Test-Path $dataSrc) -and (Test-Path $cfgSrc) -and -not (Test-Path $cfgDst)) {
+    New-Item -ItemType Directory -Path (Split-Path $cfgDst -Parent) -Force | Out-Null
+    Copy-Item -Path $cfgSrc -Destination $cfgDst -Force
+}
+
+# 确保 db、logs 目录存在
+foreach ($sub in @("assets\db", "assets\config", "ephemeral\logs")) {
+    New-Item -ItemType Directory -Path (Join-Path $dataDst $sub) -Force | Out-Null
+}
+
+# 构思原文归档
 $gousiDst = Join-Path $dataDst "assets\source\gousi"
 $gousiSrc = Get-ChildItem -Path $Root -Directory -ErrorAction SilentlyContinue |
     Where-Object { Test-Path (Join-Path $_.FullName '构思细节.txt') } |
@@ -52,36 +137,45 @@ if ($gousiSrc) {
     Copy-Item -Path (Join-Path $gousiSrc.FullName '*') -Destination $gousiDst -Recurse -Force
 }
 
-# 版本清单
 @{
     version = $Version
     publishedAt = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
     configuration = $Configuration
+    selfContained = [bool]$SelfContained
+    runtime = if ($SelfContained) { $Runtime } else { "framework-dependent" }
     output = $publishDir
 } | ConvertTo-Json | Set-Content (Join-Path $publishDir "build-info.json") -Encoding UTF8
 
-# 快捷启动说明
-@"
-仙途修真 v$Version
-================
-1. 运行 Xiuxian.exe
-2. 使用 inject 登录微信，回调 http://127.0.0.1:5000/api/recvMsg
-3. 群内发送【注册】开始游戏
-
-数据目录: data\
-日志目录: data\ephemeral\logs\
-"@ | Set-Content (Join-Path $publishDir "使用说明.txt") -Encoding UTF8
-
-# 发布说明
-$releaseNotesInPublish = Join-Path $publishDir "RELEASE_NOTES.md"
-$releaseNotesSrc = Join-Path $Root "releases\v$Version\RELEASE_NOTES.md"
-if (-not (Test-Path $releaseNotesInPublish)) {
-    if (Test-Path $releaseNotesSrc) {
-        Copy-Item -Path $releaseNotesSrc -Destination $releaseNotesInPublish -Force
-    } else {
-        "# v$Version`n`nSee CHANGELOG.md in repository root." | Set-Content $releaseNotesInPublish -Encoding UTF8
-    }
+$readmeLines = @(
+    "Xiuxian v$Version",
+    "================",
+    "1. Run Xiuxian.exe in this folder (data\ is kept on upgrade)",
+    "2. inject WeChat, callback http://127.0.0.1:5000/api/recvMsg",
+    "3. Bind groups in UI, then send [register] in group chat",
+    "",
+    "DB: data\assets\db\xiuxian.db",
+    "Logs: data/ephemeral/logs/",
+    ""
+)
+if ($SelfContained) {
+    $readmeLines += "Runtime: self-contained (no .NET install needed on new PC)"
+} else {
+    $readmeLines += "Runtime: requires .NET 8 Desktop, or publish with -SelfContained"
 }
+$readmeLines | Set-Content (Join-Path $publishDir "README-RUN.txt") -Encoding UTF8
 
 Write-Host "==> Published: $publishDir" -ForegroundColor Green
-Get-ChildItem $publishDir -Name | Select-Object -First 15
+Write-Host "==> Version $Version (data preserved)" -ForegroundColor Green
+Get-ChildItem $publishDir -Name | Select-Object -First 12
+
+if (-not $SkipGitArchive) {
+    $archiveScript = Join-Path $Root "scripts\archive-release.ps1"
+    if (Test-Path $archiveScript) {
+        Write-Host "==> Git archive (commit + tag)..." -ForegroundColor Cyan
+        & $archiveScript -Version $Version -Root $Root
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "==> Git archive FAILED (publish output is ready)" -ForegroundColor Red
+            exit $LASTEXITCODE
+        }
+    }
+}

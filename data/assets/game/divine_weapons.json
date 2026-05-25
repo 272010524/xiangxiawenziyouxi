@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "minLevel": 360,
+  "tian_shen_bing": [
+    {
+      "key": "xuanyuan_jian",
+      "name": "轩辕神剑",
+      "path": "天神兵",
+      "forge": { "xuantie": 800, "taiyangshenshi": 24, "shenlian_shi": 12, "spiritStones": 5000000 },
+      "attack": 4200,
+      "defense": 1800,
+      "hp": 28000,
+      "critRate": 8,
+      "desc": "人皇之剑，斩妖除魔"
+    },
+    {
+      "key": "pangu_fu",
+      "name": "盘古开天斧",
+      "path": "天神兵",
+      "forge": { "xuantie": 900, "chudunshenshi": 20, "fabao_benyuan": 8, "spiritStones": 6000000 },
+      "attack": 4800,
+      "defense": 2200,
+      "hp": 32000,
+      "critRate": 6,
+      "desc": "一斧开天，重定乾坤"
+    },
+    {
+      "key": "nvwa_lian",
+      "name": "女娲补天绫",
+      "path": "天神兵",
+      "forge": { "xuantie": 750, "canglanxuyu": 28, "shenlian_shi": 10, "spiritStones": 4800000 },
+      "attack": 3600,
+      "defense": 3200,
+      "hp": 35000,
+      "critRate": 5,
+      "desc": "补天绫绕，万法不侵"
+    }
+  ],
+  "mo_shen_bing": [
+    {
+      "key": "shura_zhan",
+      "name": "修罗斩神刀",
+      "path": "魔神兵",
+      "forge": { "xuantie": 800, "moshenxinjing": 24, "modao_fragment": 30, "spiritStones": 5000000 },
+      "attack": 4500,
+      "defense": 1400,
+      "hp": 24000,
+      "critRate": 10,
+      "desc": "嗜血修罗，以杀证道"
+    },
+    {
+      "key": "moye_jian",
+      "name": "魔业灭世剑",
+      "path": "魔神兵",
+      "forge": { "xuantie": 900, "moshenxinjing": 28, "fabao_benyuan": 8, "spiritStones": 6200000 },
+      "attack": 5100,
+      "defense": 1200,
+      "hp": 22000,
+      "critRate": 12,
+      "desc": "魔业缠身，一剑灭世"
+    },
+    {
+      "key": "jiutian_mo_lian",
+      "name": "九天魔莲",
+      "path": "魔神兵",
+      "forge": { "xuantie": 750, "ziyoumingjing": 26, "modao_fragment": 24, "spiritStones": 4800000 },
+      "attack": 3900,
+      "defense": 2600,
+      "hp": 30000,
+      "critRate": 7,
+      "desc": "魔莲绽于九幽，吞噬生机"
+    }
+  ]
+}

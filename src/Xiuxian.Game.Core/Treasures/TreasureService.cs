@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Treasures;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Core.Players;
 using Xiuxian.Infrastructure.Data;
 using static Xiuxian.Game.Core.Treasures.TreasureStateHelper;
 
@@ -16,7 +17,8 @@ public sealed class TreasureService(XiuxianDbContext db, GameConfigStore config)
         await db.SaveChangesAsync(cancellationToken);
         var state = Load(p);
         var lines = new List<string>();
-        for (var i = 0; i < config.Treasures.MaxSlots; i++)
+        var maxSlots = TreasureSlotHelper.GetMaxSlots(p, config);
+        for (var i = 0; i < maxSlots; i++)
         {
             var label = FormatSlot(state, i);
             lines.Add($"🪄法宝{i + 1}：{label}");
@@ -29,6 +31,7 @@ public sealed class TreasureService(XiuxianDbContext db, GameConfigStore config)
             【法宝背包】【装备法宝#槽位#背包序号】
             【法宝升级#槽位】【本命法宝#槽位】
             【法宝介绍】凡→神兵，本命+50%属性
+            （通宝如意诀可临时 +1 槽，见【使用物品#tongbao_ruyi】）
             """;
     }
 
@@ -45,12 +48,13 @@ public sealed class TreasureService(XiuxianDbContext db, GameConfigStore config)
 
     public async Task<(bool Ok, string Reply)> EquipAsync(string wxId, int slot, int bagIndex, CancellationToken cancellationToken = default)
     {
-        if (slot < 1 || slot > config.Treasures.MaxSlots) return (false, "槽位1-4");
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
+        var maxSlots = TreasureSlotHelper.GetMaxSlots(p, config);
+        if (slot < 1 || slot > maxSlots) return (false, $"槽位1-{maxSlots}");
         var state = Load(p);
         if (bagIndex < 0 || bagIndex >= state.Bag.Count) return (false, "背包序号无效");
-        while (state.Slots.Count < config.Treasures.MaxSlots)
+        while (state.Slots.Count < maxSlots)
             state.Slots.Add(-1);
         state.Slots[slot - 1] = bagIndex;
         Save(p, state);

@@ -1,12 +1,2528 @@
 {
-  "version": 1,
+  "version": 3,
   "potentialPerSet": 2,
+  "potentialPerMapSet": 5,
+  "shardsPerEntry": 1,
   "entries": [
-    { "id": 1, "mapId": 2, "name": "废墟残卷", "shardItem": "codex_shard_2a" },
-    { "id": 2, "mapId": 2, "name": "森林古符", "shardItem": "codex_shard_2b" },
-    { "id": 3, "mapId": 2, "name": "野狼图鉴", "shardItem": "codex_shard_2c" },
-    { "id": 4, "mapId": 3, "name": "道州石碑", "shardItem": "codex_shard_3a" },
-    { "id": 5, "mapId": 3, "name": "灵泉图鉴", "shardItem": "codex_shard_3b" },
-    { "id": 6, "mapId": 3, "name": "东胜风物", "shardItem": "codex_shard_3c" }
+    {
+      "id": 1,
+      "mapId": 1,
+      "name": "美酒",
+      "shardItem": "codex_shard_1_1",
+      "story": "废墟酒馆窖藏，征伐军庆功必饮。",
+      "hp": 5,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 2,
+      "mapId": 1,
+      "name": "美食",
+      "shardItem": "codex_shard_1_2",
+      "story": "难民感激所赠，暖胃亦暖心。",
+      "hp": 0,
+      "attack": 5,
+      "defense": 0
+    },
+    {
+      "id": 3,
+      "mapId": 1,
+      "name": "跑车",
+      "shardItem": "codex_shard_1_3",
+      "story": "东倭掠走的铁骑残骸改作辎重。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 5
+    },
+    {
+      "id": 4,
+      "mapId": 2,
+      "name": "野兔",
+      "shardItem": "codex_shard_2_1",
+      "story": "林间野味，补给前线口粮。",
+      "hp": 10,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 5,
+      "mapId": 2,
+      "name": "野猫",
+      "shardItem": "codex_shard_2_2",
+      "story": "机警兽影，象征斥候之眼。",
+      "hp": 0,
+      "attack": 5,
+      "defense": 0
+    },
+    {
+      "id": 6,
+      "mapId": 2,
+      "name": "野猪",
+      "shardItem": "codex_shard_2_3",
+      "story": "皮厚肉实，可制简易护甲。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 5
+    },
+    {
+      "id": 7,
+      "mapId": 3,
+      "name": "珠宝",
+      "shardItem": "codex_shard_3_1",
+      "story": "道州富商暗捐，换征伐令庇护。",
+      "hp": 20,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 8,
+      "mapId": 3,
+      "name": "美玉",
+      "shardItem": "codex_shard_3_2",
+      "story": "通灵玉髓，可镇心魔。",
+      "hp": 0,
+      "attack": 10,
+      "defense": 0
+    },
+    {
+      "id": 9,
+      "mapId": 3,
+      "name": "金条",
+      "shardItem": "codex_shard_3_3",
+      "story": "熔铸弹壳与勋章，象征收复。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 10
+    },
+    {
+      "id": 10,
+      "mapId": 4,
+      "name": "蘑菇",
+      "shardItem": "codex_shard_4_1",
+      "story": "毒瘴边缘采得，入药可解毒。",
+      "hp": 30,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 11,
+      "mapId": 4,
+      "name": "灵芝",
+      "shardItem": "codex_shard_4_2",
+      "story": "峡谷灵菌，疗伤圣品。",
+      "hp": 0,
+      "attack": 15,
+      "defense": 0
+    },
+    {
+      "id": 12,
+      "mapId": 4,
+      "name": "人参",
+      "shardItem": "codex_shard_4_3",
+      "story": "老参出土，补气固本。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 15
+    },
+    {
+      "id": 13,
+      "mapId": 5,
+      "name": "树精",
+      "shardItem": "codex_shard_5_1",
+      "story": "古木成精，曾护山民。",
+      "hp": 35,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 14,
+      "mapId": 5,
+      "name": "蛇妖",
+      "shardItem": "codex_shard_5_2",
+      "story": "蛇影盘踞山脉，记为图鉴。",
+      "hp": 0,
+      "attack": 15,
+      "defense": 0
+    },
+    {
+      "id": 15,
+      "mapId": 5,
+      "name": "花妖",
+      "shardItem": "codex_shard_5_3",
+      "story": "花魅幻形，迷惑倭寇斥候。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 15
+    },
+    {
+      "id": 16,
+      "mapId": 6,
+      "name": "路标",
+      "shardItem": "codex_shard_6_1",
+      "story": "亡陵迷阵路标，引征伐军出入。",
+      "hp": 40,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 17,
+      "mapId": 6,
+      "name": "石碑",
+      "shardItem": "codex_shard_6_2",
+      "story": "刻满殉国将士名讳。",
+      "hp": 0,
+      "attack": 20,
+      "defense": 0
+    },
+    {
+      "id": 18,
+      "mapId": 6,
+      "name": "灯笼",
+      "shardItem": "codex_shard_6_3",
+      "story": "幽火灯笼，照破迷雾。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 20
+    },
+    {
+      "id": 19,
+      "mapId": 7,
+      "name": "羚羊",
+      "shardItem": "codex_shard_7_1",
+      "story": "高原精灵，象征迅捷。",
+      "hp": 50,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 20,
+      "mapId": 7,
+      "name": "藏狐",
+      "shardItem": "codex_shard_7_2",
+      "story": "风雪中的狡黠守护者。",
+      "hp": 0,
+      "attack": 20,
+      "defense": 0
+    },
+    {
+      "id": 21,
+      "mapId": 7,
+      "name": "云豹",
+      "shardItem": "codex_shard_7_3",
+      "story": "豹影掠云，爪锋如刃。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 20
+    },
+    {
+      "id": 22,
+      "mapId": 8,
+      "name": "白鹤",
+      "shardItem": "codex_shard_8_1",
+      "story": "洞天仙鹤衔书，传征伐讯。",
+      "hp": 60,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 23,
+      "mapId": 8,
+      "name": "牛妖",
+      "shardItem": "codex_shard_8_2",
+      "story": "傀儡师役使牛妖，今成图鉴。",
+      "hp": 0,
+      "attack": 20,
+      "defense": 0
+    },
+    {
+      "id": 24,
+      "mapId": 8,
+      "name": "白狐",
+      "shardItem": "codex_shard_8_3",
+      "story": "狐影迷踪，暗藏秘境。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 20
+    },
+    {
+      "id": 25,
+      "mapId": 9,
+      "name": "腐尸",
+      "shardItem": "codex_shard_9_1",
+      "story": "沼泽腐尸堆积，疫气弥漫。",
+      "hp": 70,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 26,
+      "mapId": 9,
+      "name": "毒蛙",
+      "shardItem": "codex_shard_9_2",
+      "story": "毒蛙鸣叫，夜行人胆寒。",
+      "hp": 0,
+      "attack": 25,
+      "defense": 0
+    },
+    {
+      "id": 27,
+      "mapId": 9,
+      "name": "血藤",
+      "shardItem": "codex_shard_9_3",
+      "story": "血藤缠树，可制止血散。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 25
+    },
+    {
+      "id": 28,
+      "mapId": 10,
+      "name": "无归孤魂",
+      "shardItem": "codex_shard_10_1",
+      "story": "忘川边徘徊的孤魂。",
+      "hp": 80,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 29,
+      "mapId": 10,
+      "name": "执念怨灵",
+      "shardItem": "codex_shard_10_2",
+      "story": "怨气凝形，扰人心神。",
+      "hp": 0,
+      "attack": 30,
+      "defense": 0
+    },
+    {
+      "id": 30,
+      "mapId": 10,
+      "name": "引魂灯奴",
+      "shardItem": "codex_shard_10_3",
+      "story": "灯奴引路，渡亡魂归去。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 30
+    },
+    {
+      "id": 31,
+      "mapId": 11,
+      "name": "爬行者",
+      "shardItem": "codex_shard_11_1",
+      "story": "坠星岭裂隙异兽。",
+      "hp": 90,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 32,
+      "mapId": 11,
+      "name": "降噬者",
+      "shardItem": "codex_shard_11_2",
+      "story": "噬魂黑影，夜袭征伐营。",
+      "hp": 0,
+      "attack": 35,
+      "defense": 0
+    },
+    {
+      "id": 33,
+      "mapId": 11,
+      "name": "吞噬者",
+      "shardItem": "codex_shard_11_3",
+      "story": "巨口吞灵，需合力斩之。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 35
+    },
+    {
+      "id": 34,
+      "mapId": 12,
+      "name": "共鸣沙虫",
+      "shardItem": "codex_shard_12_1",
+      "story": "沙海虫鸣，震裂岩壁。",
+      "hp": 100,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 35,
+      "mapId": 12,
+      "name": "音爆秃鹫",
+      "shardItem": "codex_shard_12_2",
+      "story": "秃鹫俯冲，音爆刺耳。",
+      "hp": 0,
+      "attack": 40,
+      "defense": 0
+    },
+    {
+      "id": 36,
+      "mapId": 12,
+      "name": "回响毒蛇",
+      "shardItem": "codex_shard_12_3",
+      "story": "蛇毒回响，中者迟缓。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 40
+    },
+    {
+      "id": 37,
+      "mapId": 13,
+      "name": "冰虫",
+      "shardItem": "codex_shard_13_1",
+      "story": "冰原虫群，啃食灵矿。",
+      "hp": 110,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 38,
+      "mapId": 13,
+      "name": "雪妖",
+      "shardItem": "codex_shard_13_2",
+      "story": "雪妖起舞，寒霜封路。",
+      "hp": 0,
+      "attack": 45,
+      "defense": 0
+    },
+    {
+      "id": 39,
+      "mapId": 13,
+      "name": "白熊",
+      "shardItem": "codex_shard_13_3",
+      "story": "巨熊护崽，力大无穷。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 45
+    },
+    {
+      "id": 40,
+      "mapId": 14,
+      "name": "祭祀",
+      "shardItem": "codex_shard_14_1",
+      "story": "钟楼祭祀，诵魔神名讳。",
+      "hp": 120,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 41,
+      "mapId": 14,
+      "name": "石像",
+      "shardItem": "codex_shard_14_2",
+      "story": "石像苏醒，镇守钟塔。",
+      "hp": 0,
+      "attack": 50,
+      "defense": 0
+    },
+    {
+      "id": 42,
+      "mapId": 14,
+      "name": "齿轮战士",
+      "shardItem": "codex_shard_14_3",
+      "story": "机关齿轮，铿锵不休。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 50
+    },
+    {
+      "id": 43,
+      "mapId": 15,
+      "name": "织梦蛛",
+      "shardItem": "codex_shard_15_1",
+      "story": "永夜蛛网，困住征伐者梦。",
+      "hp": 130,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 44,
+      "mapId": 15,
+      "name": "惧形妖",
+      "shardItem": "codex_shard_15_2",
+      "story": "妖影千变，专攻心惧。",
+      "hp": 0,
+      "attack": 60,
+      "defense": 0
+    },
+    {
+      "id": 45,
+      "mapId": 15,
+      "name": "叶惊木灵",
+      "shardItem": "codex_shard_15_3",
+      "story": "木灵惊叶，呼风唤雨。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 60
+    },
+    {
+      "id": 46,
+      "mapId": 16,
+      "name": "结晶傀儡",
+      "shardItem": "codex_shard_16_1",
+      "story": "魔道结晶驱动傀儡。",
+      "hp": 140,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 47,
+      "mapId": 16,
+      "name": "蛇人法师",
+      "shardItem": "codex_shard_16_2",
+      "story": "半人半蛇，擅施毒术。",
+      "hp": 0,
+      "attack": 70,
+      "defense": 0
+    },
+    {
+      "id": 48,
+      "mapId": 16,
+      "name": "虚空行者",
+      "shardItem": "codex_shard_16_3",
+      "story": "虚空裂隙中走出的行者。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 70
+    },
+    {
+      "id": 49,
+      "mapId": 17,
+      "name": "锁龙井",
+      "shardItem": "codex_shard_17_1",
+      "story": "井锁龙魂，余威犹在。",
+      "hp": 160,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 50,
+      "mapId": 17,
+      "name": "食龙古妖",
+      "shardItem": "codex_shard_17_2",
+      "story": "古妖吞龙，凶名昭著。",
+      "hp": 0,
+      "attack": 80,
+      "defense": 0
+    },
+    {
+      "id": 51,
+      "mapId": 17,
+      "name": "屠龙者",
+      "shardItem": "codex_shard_17_3",
+      "story": "昔日屠龙者遗落兵符。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 80
+    },
+    {
+      "id": 52,
+      "mapId": 18,
+      "name": "火灵士兵",
+      "shardItem": "codex_shard_18_1",
+      "story": "焚天路火灵列阵。",
+      "hp": 190,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 53,
+      "mapId": 18,
+      "name": "火灵将军",
+      "shardItem": "codex_shard_18_2",
+      "story": "将军火铠，灼人眉睫。",
+      "hp": 0,
+      "attack": 90,
+      "defense": 0
+    },
+    {
+      "id": 54,
+      "mapId": 18,
+      "name": "火灵王子",
+      "shardItem": "codex_shard_18_3",
+      "story": "王子火冕，统御炎灵。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 90
+    },
+    {
+      "id": 55,
+      "mapId": 19,
+      "name": "哭泣女妖",
+      "shardItem": "codex_shard_19_1",
+      "story": "泣道崖上女妖哀鸣。",
+      "hp": 230,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 56,
+      "mapId": 19,
+      "name": "悔恨重压者",
+      "shardItem": "codex_shard_19_2",
+      "story": "悔恨化形，压顶而来。",
+      "hp": 0,
+      "attack": 105,
+      "defense": 0
+    },
+    {
+      "id": 57,
+      "mapId": 19,
+      "name": "孤独徘徊者",
+      "shardItem": "codex_shard_19_3",
+      "story": "孤影徘徊，引人入迷途。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 105
+    },
+    {
+      "id": 58,
+      "mapId": 20,
+      "name": "忘情剑客",
+      "shardItem": "codex_shard_20_1",
+      "story": "绝情谷中剑意萧索。",
+      "hp": 260,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 59,
+      "mapId": 20,
+      "name": "冰心玉傀",
+      "shardItem": "codex_shard_20_2",
+      "story": "玉傀无温，刀刀寒心。",
+      "hp": 0,
+      "attack": 130,
+      "defense": 0
+    },
+    {
+      "id": 60,
+      "mapId": 20,
+      "name": "空心人",
+      "shardItem": "codex_shard_20_3",
+      "story": "空心无念，难辨敌友。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 130
+    },
+    {
+      "id": 61,
+      "mapId": 21,
+      "name": "时间异常体",
+      "shardItem": "codex_shard_21_1",
+      "story": "时空长廊裂痕滋生。",
+      "hp": 290,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 62,
+      "mapId": 21,
+      "name": "空间撕裂者",
+      "shardItem": "codex_shard_21_2",
+      "story": "撕裂空间，步步杀机。",
+      "hp": 0,
+      "attack": 145,
+      "defense": 0
+    },
+    {
+      "id": 63,
+      "mapId": 21,
+      "name": "因果造物主",
+      "shardItem": "codex_shard_21_3",
+      "story": "因果纠缠，命数难测。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 145
+    },
+    {
+      "id": 64,
+      "mapId": 22,
+      "name": "珊瑚公主",
+      "shardItem": "codex_shard_22_1",
+      "story": "常世之海珊瑚王座。",
+      "hp": 320,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 65,
+      "mapId": 22,
+      "name": "潮汐渡客",
+      "shardItem": "codex_shard_22_2",
+      "story": "渡客掌潮，来去无踪。",
+      "hp": 0,
+      "attack": 160,
+      "defense": 0
+    },
+    {
+      "id": 66,
+      "mapId": 22,
+      "name": "常世神官",
+      "shardItem": "codex_shard_22_3",
+      "story": "神官持印，镇守海门。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 160
+    },
+    {
+      "id": 67,
+      "mapId": 23,
+      "name": "沐气妖",
+      "shardItem": "codex_shard_23_1",
+      "story": "黄泉雾气凝妖。",
+      "hp": 360,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 68,
+      "mapId": 23,
+      "name": "骨妖妃",
+      "shardItem": "codex_shard_23_2",
+      "story": "骨妖着妃冠，魅影森然。",
+      "hp": 0,
+      "attack": 180,
+      "defense": 0
+    },
+    {
+      "id": 69,
+      "mapId": 23,
+      "name": "不死心火",
+      "shardItem": "codex_shard_23_3",
+      "story": "心火不熄，亡者复起。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 180
+    },
+    {
+      "id": 70,
+      "mapId": 24,
+      "name": "稻草法师",
+      "shardItem": "codex_shard_24_1",
+      "story": "高天原稻草施法。",
+      "hp": 400,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 71,
+      "mapId": 24,
+      "name": "赛博公主",
+      "shardItem": "codex_shard_24_2",
+      "story": "机甲公主，雷光护体。",
+      "hp": 0,
+      "attack": 200,
+      "defense": 0
+    },
+    {
+      "id": 72,
+      "mapId": 24,
+      "name": "言灵圣主",
+      "shardItem": "codex_shard_24_3",
+      "story": "一言成咒，万法随声。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 200
+    },
+    {
+      "id": 73,
+      "mapId": 25,
+      "name": "巡天母舰",
+      "shardItem": "codex_shard_25_1",
+      "story": "出云巡天巨舰残骸。",
+      "hp": 450,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 74,
+      "mapId": 25,
+      "name": "言论之灵",
+      "shardItem": "codex_shard_25_2",
+      "story": "言灵化形，乱人心志。",
+      "hp": 0,
+      "attack": 220,
+      "defense": 0
+    },
+    {
+      "id": 75,
+      "mapId": 25,
+      "name": "无相为苍",
+      "shardItem": "codex_shard_25_3",
+      "story": "无相之形，变幻莫测。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 220
+    },
+    {
+      "id": 76,
+      "mapId": 26,
+      "name": "欢乐火焰",
+      "shardItem": "codex_shard_26_1",
+      "story": "大八岛节庆火灵。",
+      "hp": 500,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 77,
+      "mapId": 26,
+      "name": "蘑菇派对",
+      "shardItem": "codex_shard_26_2",
+      "story": "魔菇成阵，孢子漫天。",
+      "hp": 0,
+      "attack": 240,
+      "defense": 0
+    },
+    {
+      "id": 78,
+      "mapId": 26,
+      "name": "末日陨星",
+      "shardItem": "codex_shard_26_3",
+      "story": "陨星碎片，炽热难当。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 240
+    },
+    {
+      "id": 79,
+      "mapId": 27,
+      "name": "虚无胃袋",
+      "shardItem": "codex_shard_27_1",
+      "story": "夜之食国巨胃吞天。",
+      "hp": 550,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 80,
+      "mapId": 27,
+      "name": "暗食之喉",
+      "shardItem": "codex_shard_27_2",
+      "story": "暗喉吞噬，无声无息。",
+      "hp": 0,
+      "attack": 260,
+      "defense": 0
+    },
+    {
+      "id": 81,
+      "mapId": 27,
+      "name": "毒气巨兽",
+      "shardItem": "codex_shard_27_3",
+      "story": "毒气喷涌，草木凋零。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 260
+    },
+    {
+      "id": 82,
+      "mapId": 28,
+      "name": "八咫镜",
+      "shardItem": "codex_shard_28_1",
+      "story": "神域宝镜，照见本心。",
+      "hp": 800,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 83,
+      "mapId": 28,
+      "name": "天丛云剑",
+      "shardItem": "codex_shard_28_2",
+      "story": "神剑断云，锋芒绝世。",
+      "hp": 0,
+      "attack": 350,
+      "defense": 0
+    },
+    {
+      "id": 84,
+      "mapId": 28,
+      "name": "八尺琼勾玉",
+      "shardItem": "codex_shard_28_3",
+      "story": "勾玉镇国，灵韵悠长。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 350
+    },
+    {
+      "id": 85,
+      "mapId": 29,
+      "name": "玄霄残垒征伐战旗",
+      "shardItem": "codex_shard_29_1",
+      "story": "【玄霄残垒】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 179,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 86,
+      "mapId": 29,
+      "name": "玄霄残垒倭寇腰牌",
+      "shardItem": "codex_shard_29_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 59,
+      "defense": 0
+    },
+    {
+      "id": 87,
+      "mapId": 29,
+      "name": "玄霄残垒灵脉碎晶",
+      "shardItem": "codex_shard_29_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 58
+    },
+    {
+      "id": 88,
+      "mapId": 30,
+      "name": "灵潮暗港征伐战旗",
+      "shardItem": "codex_shard_30_1",
+      "story": "【灵潮暗港】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 185,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 89,
+      "mapId": 30,
+      "name": "灵潮暗港倭寇腰牌",
+      "shardItem": "codex_shard_30_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 61,
+      "defense": 0
+    },
+    {
+      "id": 90,
+      "mapId": 30,
+      "name": "灵潮暗港灵脉碎晶",
+      "shardItem": "codex_shard_30_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 60
+    },
+    {
+      "id": 91,
+      "mapId": 31,
+      "name": "星陨古道征伐战旗",
+      "shardItem": "codex_shard_31_1",
+      "story": "【星陨古道】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 191,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 92,
+      "mapId": 31,
+      "name": "星陨古道倭寇腰牌",
+      "shardItem": "codex_shard_31_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 63,
+      "defense": 0
+    },
+    {
+      "id": 93,
+      "mapId": 31,
+      "name": "星陨古道灵脉碎晶",
+      "shardItem": "codex_shard_31_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 62
+    },
+    {
+      "id": 94,
+      "mapId": 32,
+      "name": "宙光裂隙征伐战旗",
+      "shardItem": "codex_shard_32_1",
+      "story": "【宙光裂隙】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 197,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 95,
+      "mapId": 32,
+      "name": "宙光裂隙倭寇腰牌",
+      "shardItem": "codex_shard_32_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 65,
+      "defense": 0
+    },
+    {
+      "id": 96,
+      "mapId": 32,
+      "name": "宙光裂隙灵脉碎晶",
+      "shardItem": "codex_shard_32_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 64
+    },
+    {
+      "id": 97,
+      "mapId": 33,
+      "name": "归墟浅滩征伐战旗",
+      "shardItem": "codex_shard_33_1",
+      "story": "【归墟浅滩】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 203,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 98,
+      "mapId": 33,
+      "name": "归墟浅滩倭寇腰牌",
+      "shardItem": "codex_shard_33_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 67,
+      "defense": 0
+    },
+    {
+      "id": 99,
+      "mapId": 33,
+      "name": "归墟浅滩灵脉碎晶",
+      "shardItem": "codex_shard_33_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 66
+    },
+    {
+      "id": 100,
+      "mapId": 34,
+      "name": "太虚风廊征伐战旗",
+      "shardItem": "codex_shard_34_1",
+      "story": "【太虚风廊】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 209,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 101,
+      "mapId": 34,
+      "name": "太虚风廊倭寇腰牌",
+      "shardItem": "codex_shard_34_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 69,
+      "defense": 0
+    },
+    {
+      "id": 102,
+      "mapId": 34,
+      "name": "太虚风廊灵脉碎晶",
+      "shardItem": "codex_shard_34_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 68
+    },
+    {
+      "id": 103,
+      "mapId": 35,
+      "name": "鸿蒙碎岛征伐战旗",
+      "shardItem": "codex_shard_35_1",
+      "story": "【鸿蒙碎岛】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 215,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 104,
+      "mapId": 35,
+      "name": "鸿蒙碎岛倭寇腰牌",
+      "shardItem": "codex_shard_35_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 71,
+      "defense": 0
+    },
+    {
+      "id": 105,
+      "mapId": 35,
+      "name": "鸿蒙碎岛灵脉碎晶",
+      "shardItem": "codex_shard_35_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 70
+    },
+    {
+      "id": 106,
+      "mapId": 36,
+      "name": "混沌前哨征伐战旗",
+      "shardItem": "codex_shard_36_1",
+      "story": "【混沌前哨】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 221,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 107,
+      "mapId": 36,
+      "name": "混沌前哨倭寇腰牌",
+      "shardItem": "codex_shard_36_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 73,
+      "defense": 0
+    },
+    {
+      "id": 108,
+      "mapId": 36,
+      "name": "混沌前哨灵脉碎晶",
+      "shardItem": "codex_shard_36_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 72
+    },
+    {
+      "id": 109,
+      "mapId": 37,
+      "name": "东征帅府征伐战旗",
+      "shardItem": "codex_shard_37_1",
+      "story": "【东征帅府】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 227,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 110,
+      "mapId": 37,
+      "name": "东征帅府倭寇腰牌",
+      "shardItem": "codex_shard_37_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 75,
+      "defense": 0
+    },
+    {
+      "id": 111,
+      "mapId": 37,
+      "name": "东征帅府灵脉碎晶",
+      "shardItem": "codex_shard_37_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 74
+    },
+    {
+      "id": 112,
+      "mapId": 38,
+      "name": "倭营血旗征伐战旗",
+      "shardItem": "codex_shard_38_1",
+      "story": "【倭营血旗】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 233,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 113,
+      "mapId": 38,
+      "name": "倭营血旗倭寇腰牌",
+      "shardItem": "codex_shard_38_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 77,
+      "defense": 0
+    },
+    {
+      "id": 114,
+      "mapId": 38,
+      "name": "倭营血旗灵脉碎晶",
+      "shardItem": "codex_shard_38_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 76
+    },
+    {
+      "id": 115,
+      "mapId": 39,
+      "name": "神魔交界征伐战旗",
+      "shardItem": "codex_shard_39_1",
+      "story": "【神魔交界】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 239,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 116,
+      "mapId": 39,
+      "name": "神魔交界倭寇腰牌",
+      "shardItem": "codex_shard_39_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 79,
+      "defense": 0
+    },
+    {
+      "id": 117,
+      "mapId": 39,
+      "name": "神魔交界灵脉碎晶",
+      "shardItem": "codex_shard_39_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 78
+    },
+    {
+      "id": 118,
+      "mapId": 40,
+      "name": "诸神黄昏征伐战旗",
+      "shardItem": "codex_shard_40_1",
+      "story": "【诸神黄昏】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 245,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 119,
+      "mapId": 40,
+      "name": "诸神黄昏倭寇腰牌",
+      "shardItem": "codex_shard_40_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 81,
+      "defense": 0
+    },
+    {
+      "id": 120,
+      "mapId": 40,
+      "name": "诸神黄昏灵脉碎晶",
+      "shardItem": "codex_shard_40_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 80
+    },
+    {
+      "id": 121,
+      "mapId": 41,
+      "name": "征伐长城征伐战旗",
+      "shardItem": "codex_shard_41_1",
+      "story": "【征伐长城】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 251,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 122,
+      "mapId": 41,
+      "name": "征伐长城倭寇腰牌",
+      "shardItem": "codex_shard_41_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 83,
+      "defense": 0
+    },
+    {
+      "id": 123,
+      "mapId": 41,
+      "name": "征伐长城灵脉碎晶",
+      "shardItem": "codex_shard_41_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 82
+    },
+    {
+      "id": 124,
+      "mapId": 42,
+      "name": "都时废墟征伐战旗",
+      "shardItem": "codex_shard_42_1",
+      "story": "【都时废墟·深处】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 257,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 125,
+      "mapId": 42,
+      "name": "都时废墟倭寇腰牌",
+      "shardItem": "codex_shard_42_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 85,
+      "defense": 0
+    },
+    {
+      "id": 126,
+      "mapId": 42,
+      "name": "都时废墟灵脉碎晶",
+      "shardItem": "codex_shard_42_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 84
+    },
+    {
+      "id": 127,
+      "mapId": 43,
+      "name": "灵脉战场征伐战旗",
+      "shardItem": "codex_shard_43_1",
+      "story": "【灵脉战场】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 263,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 128,
+      "mapId": 43,
+      "name": "灵脉战场倭寇腰牌",
+      "shardItem": "codex_shard_43_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 87,
+      "defense": 0
+    },
+    {
+      "id": 129,
+      "mapId": 43,
+      "name": "灵脉战场灵脉碎晶",
+      "shardItem": "codex_shard_43_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 86
+    },
+    {
+      "id": 130,
+      "mapId": 44,
+      "name": "创世神宫征伐战旗",
+      "shardItem": "codex_shard_44_1",
+      "story": "【创世神宫·外殿】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 269,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 131,
+      "mapId": 44,
+      "name": "创世神宫倭寇腰牌",
+      "shardItem": "codex_shard_44_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 89,
+      "defense": 0
+    },
+    {
+      "id": 132,
+      "mapId": 44,
+      "name": "创世神宫灵脉碎晶",
+      "shardItem": "codex_shard_44_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 88
+    },
+    {
+      "id": 133,
+      "mapId": 45,
+      "name": "创世神宫征伐战旗",
+      "shardItem": "codex_shard_45_1",
+      "story": "【创世神宫·内殿】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 275,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 134,
+      "mapId": 45,
+      "name": "创世神宫倭寇腰牌",
+      "shardItem": "codex_shard_45_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 91,
+      "defense": 0
+    },
+    {
+      "id": 135,
+      "mapId": 45,
+      "name": "创世神宫灵脉碎晶",
+      "shardItem": "codex_shard_45_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 90
+    },
+    {
+      "id": 136,
+      "mapId": 46,
+      "name": "七大罪·征伐战旗",
+      "shardItem": "codex_shard_46_1",
+      "story": "【七大罪·嫉妒】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 281,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 137,
+      "mapId": 46,
+      "name": "七大罪·倭寇腰牌",
+      "shardItem": "codex_shard_46_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 93,
+      "defense": 0
+    },
+    {
+      "id": 138,
+      "mapId": 46,
+      "name": "七大罪·灵脉碎晶",
+      "shardItem": "codex_shard_46_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 92
+    },
+    {
+      "id": 139,
+      "mapId": 47,
+      "name": "七大罪·征伐战旗",
+      "shardItem": "codex_shard_47_1",
+      "story": "【七大罪·愤怒】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 287,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 140,
+      "mapId": 47,
+      "name": "七大罪·倭寇腰牌",
+      "shardItem": "codex_shard_47_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 95,
+      "defense": 0
+    },
+    {
+      "id": 141,
+      "mapId": 47,
+      "name": "七大罪·灵脉碎晶",
+      "shardItem": "codex_shard_47_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 94
+    },
+    {
+      "id": 142,
+      "mapId": 48,
+      "name": "七大罪·征伐战旗",
+      "shardItem": "codex_shard_48_1",
+      "story": "【七大罪·懒惰】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 293,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 143,
+      "mapId": 48,
+      "name": "七大罪·倭寇腰牌",
+      "shardItem": "codex_shard_48_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 97,
+      "defense": 0
+    },
+    {
+      "id": 144,
+      "mapId": 48,
+      "name": "七大罪·灵脉碎晶",
+      "shardItem": "codex_shard_48_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 96
+    },
+    {
+      "id": 145,
+      "mapId": 49,
+      "name": "七大罪·征伐战旗",
+      "shardItem": "codex_shard_49_1",
+      "story": "【七大罪·贪婪】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 299,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 146,
+      "mapId": 49,
+      "name": "七大罪·倭寇腰牌",
+      "shardItem": "codex_shard_49_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 99,
+      "defense": 0
+    },
+    {
+      "id": 147,
+      "mapId": 49,
+      "name": "七大罪·灵脉碎晶",
+      "shardItem": "codex_shard_49_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 98
+    },
+    {
+      "id": 148,
+      "mapId": 50,
+      "name": "叛逆龙巢征伐战旗",
+      "shardItem": "codex_shard_50_1",
+      "story": "【叛逆龙巢】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 305,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 149,
+      "mapId": 50,
+      "name": "叛逆龙巢倭寇腰牌",
+      "shardItem": "codex_shard_50_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 101,
+      "defense": 0
+    },
+    {
+      "id": 150,
+      "mapId": 50,
+      "name": "叛逆龙巢灵脉碎晶",
+      "shardItem": "codex_shard_50_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 100
+    },
+    {
+      "id": 151,
+      "mapId": 51,
+      "name": "冰霜龙墓征伐战旗",
+      "shardItem": "codex_shard_51_1",
+      "story": "【冰霜龙墓】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 311,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 152,
+      "mapId": 51,
+      "name": "冰霜龙墓倭寇腰牌",
+      "shardItem": "codex_shard_51_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 103,
+      "defense": 0
+    },
+    {
+      "id": 153,
+      "mapId": 51,
+      "name": "冰霜龙墓灵脉碎晶",
+      "shardItem": "codex_shard_51_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 102
+    },
+    {
+      "id": 154,
+      "mapId": 52,
+      "name": "虚空龙渊征伐战旗",
+      "shardItem": "codex_shard_52_1",
+      "story": "【虚空龙渊】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 317,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 155,
+      "mapId": 52,
+      "name": "虚空龙渊倭寇腰牌",
+      "shardItem": "codex_shard_52_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 105,
+      "defense": 0
+    },
+    {
+      "id": 156,
+      "mapId": 52,
+      "name": "虚空龙渊灵脉碎晶",
+      "shardItem": "codex_shard_52_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 104
+    },
+    {
+      "id": 157,
+      "mapId": 53,
+      "name": "尊者机库征伐战旗",
+      "shardItem": "codex_shard_53_1",
+      "story": "【尊者机库】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 323,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 158,
+      "mapId": 53,
+      "name": "尊者机库倭寇腰牌",
+      "shardItem": "codex_shard_53_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 107,
+      "defense": 0
+    },
+    {
+      "id": 159,
+      "mapId": 53,
+      "name": "尊者机库灵脉碎晶",
+      "shardItem": "codex_shard_53_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 106
+    },
+    {
+      "id": 160,
+      "mapId": 54,
+      "name": "旋刃试验征伐战旗",
+      "shardItem": "codex_shard_54_1",
+      "story": "【旋刃试验场】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 329,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 161,
+      "mapId": 54,
+      "name": "旋刃试验倭寇腰牌",
+      "shardItem": "codex_shard_54_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 109,
+      "defense": 0
+    },
+    {
+      "id": 162,
+      "mapId": 54,
+      "name": "旋刃试验灵脉碎晶",
+      "shardItem": "codex_shard_54_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 108
+    },
+    {
+      "id": 163,
+      "mapId": 55,
+      "name": "龙神武库征伐战旗",
+      "shardItem": "codex_shard_55_1",
+      "story": "【龙神武库】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 335,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 164,
+      "mapId": 55,
+      "name": "龙神武库倭寇腰牌",
+      "shardItem": "codex_shard_55_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 111,
+      "defense": 0
+    },
+    {
+      "id": 165,
+      "mapId": 55,
+      "name": "龙神武库灵脉碎晶",
+      "shardItem": "codex_shard_55_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 110
+    },
+    {
+      "id": 166,
+      "mapId": 56,
+      "name": "传说格纳征伐战旗",
+      "shardItem": "codex_shard_56_1",
+      "story": "【传说格纳库】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 341,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 167,
+      "mapId": 56,
+      "name": "传说格纳倭寇腰牌",
+      "shardItem": "codex_shard_56_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 113,
+      "defense": 0
+    },
+    {
+      "id": 168,
+      "mapId": 56,
+      "name": "传说格纳灵脉碎晶",
+      "shardItem": "codex_shard_56_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 112
+    },
+    {
+      "id": 169,
+      "mapId": 57,
+      "name": "暗影格纳征伐战旗",
+      "shardItem": "codex_shard_57_1",
+      "story": "【暗影格纳库】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 347,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 170,
+      "mapId": 57,
+      "name": "暗影格纳倭寇腰牌",
+      "shardItem": "codex_shard_57_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 115,
+      "defense": 0
+    },
+    {
+      "id": 171,
+      "mapId": 57,
+      "name": "暗影格纳灵脉碎晶",
+      "shardItem": "codex_shard_57_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 114
+    },
+    {
+      "id": 172,
+      "mapId": 58,
+      "name": "魔神ZE征伐战旗",
+      "shardItem": "codex_shard_58_1",
+      "story": "【魔神ZERO中枢】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 353,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 173,
+      "mapId": 58,
+      "name": "魔神ZE倭寇腰牌",
+      "shardItem": "codex_shard_58_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 117,
+      "defense": 0
+    },
+    {
+      "id": 174,
+      "mapId": 58,
+      "name": "魔神ZE灵脉碎晶",
+      "shardItem": "codex_shard_58_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 116
+    },
+    {
+      "id": 175,
+      "mapId": 59,
+      "name": "终焉神域征伐战旗",
+      "shardItem": "codex_shard_59_1",
+      "story": "【终焉神域】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 359,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 176,
+      "mapId": 59,
+      "name": "终焉神域倭寇腰牌",
+      "shardItem": "codex_shard_59_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 119,
+      "defense": 0
+    },
+    {
+      "id": 177,
+      "mapId": 59,
+      "name": "终焉神域灵脉碎晶",
+      "shardItem": "codex_shard_59_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 118
+    },
+    {
+      "id": 178,
+      "mapId": 60,
+      "name": "灭世回廊征伐战旗",
+      "shardItem": "codex_shard_60_1",
+      "story": "【灭世回廊】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 365,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 179,
+      "mapId": 60,
+      "name": "灭世回廊倭寇腰牌",
+      "shardItem": "codex_shard_60_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 121,
+      "defense": 0
+    },
+    {
+      "id": 180,
+      "mapId": 60,
+      "name": "灭世回廊灵脉碎晶",
+      "shardItem": "codex_shard_60_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 120
+    },
+    {
+      "id": 181,
+      "mapId": 61,
+      "name": "祖神祭坛征伐战旗",
+      "shardItem": "codex_shard_61_1",
+      "story": "【祖神祭坛】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 371,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 182,
+      "mapId": 61,
+      "name": "祖神祭坛倭寇腰牌",
+      "shardItem": "codex_shard_61_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 123,
+      "defense": 0
+    },
+    {
+      "id": 183,
+      "mapId": 61,
+      "name": "祖神祭坛灵脉碎晶",
+      "shardItem": "codex_shard_61_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 122
+    },
+    {
+      "id": 184,
+      "mapId": 62,
+      "name": "祖魔祭坛征伐战旗",
+      "shardItem": "codex_shard_62_1",
+      "story": "【祖魔祭坛】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 377,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 185,
+      "mapId": 62,
+      "name": "祖魔祭坛倭寇腰牌",
+      "shardItem": "codex_shard_62_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 125,
+      "defense": 0
+    },
+    {
+      "id": 186,
+      "mapId": 62,
+      "name": "祖魔祭坛灵脉碎晶",
+      "shardItem": "codex_shard_62_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 124
+    },
+    {
+      "id": 187,
+      "mapId": 63,
+      "name": "征伐终章征伐战旗",
+      "shardItem": "codex_shard_63_1",
+      "story": "【征伐终章·东门】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 383,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 188,
+      "mapId": 63,
+      "name": "征伐终章倭寇腰牌",
+      "shardItem": "codex_shard_63_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 127,
+      "defense": 0
+    },
+    {
+      "id": 189,
+      "mapId": 63,
+      "name": "征伐终章灵脉碎晶",
+      "shardItem": "codex_shard_63_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 126
+    },
+    {
+      "id": 190,
+      "mapId": 64,
+      "name": "征伐终章征伐战旗",
+      "shardItem": "codex_shard_64_1",
+      "story": "【征伐终章·西门】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 389,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 191,
+      "mapId": 64,
+      "name": "征伐终章倭寇腰牌",
+      "shardItem": "codex_shard_64_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 129,
+      "defense": 0
+    },
+    {
+      "id": 192,
+      "mapId": 64,
+      "name": "征伐终章灵脉碎晶",
+      "shardItem": "codex_shard_64_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 128
+    },
+    {
+      "id": 193,
+      "mapId": 65,
+      "name": "征伐终章征伐战旗",
+      "shardItem": "codex_shard_65_1",
+      "story": "【征伐终章·南门】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 395,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 194,
+      "mapId": 65,
+      "name": "征伐终章倭寇腰牌",
+      "shardItem": "codex_shard_65_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 131,
+      "defense": 0
+    },
+    {
+      "id": 195,
+      "mapId": 65,
+      "name": "征伐终章灵脉碎晶",
+      "shardItem": "codex_shard_65_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 130
+    },
+    {
+      "id": 196,
+      "mapId": 66,
+      "name": "征伐终章征伐战旗",
+      "shardItem": "codex_shard_66_1",
+      "story": "【征伐终章·北门】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 401,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 197,
+      "mapId": 66,
+      "name": "征伐终章倭寇腰牌",
+      "shardItem": "codex_shard_66_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 133,
+      "defense": 0
+    },
+    {
+      "id": 198,
+      "mapId": 66,
+      "name": "征伐终章灵脉碎晶",
+      "shardItem": "codex_shard_66_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 132
+    },
+    {
+      "id": 199,
+      "mapId": 67,
+      "name": "时都天阙征伐战旗",
+      "shardItem": "codex_shard_67_1",
+      "story": "【时都天阙】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 407,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 200,
+      "mapId": 67,
+      "name": "时都天阙倭寇腰牌",
+      "shardItem": "codex_shard_67_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 135,
+      "defense": 0
+    },
+    {
+      "id": 201,
+      "mapId": 67,
+      "name": "时都天阙灵脉碎晶",
+      "shardItem": "codex_shard_67_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 134
+    },
+    {
+      "id": 202,
+      "mapId": 68,
+      "name": "万灵归途征伐战旗",
+      "shardItem": "codex_shard_68_1",
+      "story": "【万灵归途】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 413,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 203,
+      "mapId": 68,
+      "name": "万灵归途倭寇腰牌",
+      "shardItem": "codex_shard_68_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 137,
+      "defense": 0
+    },
+    {
+      "id": 204,
+      "mapId": 68,
+      "name": "万灵归途灵脉碎晶",
+      "shardItem": "codex_shard_68_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 136
+    },
+    {
+      "id": 205,
+      "mapId": 69,
+      "name": "诸天残响征伐战旗",
+      "shardItem": "codex_shard_69_1",
+      "story": "【诸天残响】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 419,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 206,
+      "mapId": 69,
+      "name": "诸天残响倭寇腰牌",
+      "shardItem": "codex_shard_69_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 139,
+      "defense": 0
+    },
+    {
+      "id": 207,
+      "mapId": 69,
+      "name": "诸天残响灵脉碎晶",
+      "shardItem": "codex_shard_69_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 138
+    },
+    {
+      "id": 208,
+      "mapId": 70,
+      "name": "神骸荒原征伐战旗",
+      "shardItem": "codex_shard_70_1",
+      "story": "【神骸荒原】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 425,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 209,
+      "mapId": 70,
+      "name": "神骸荒原倭寇腰牌",
+      "shardItem": "codex_shard_70_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 141,
+      "defense": 0
+    },
+    {
+      "id": 210,
+      "mapId": 70,
+      "name": "神骸荒原灵脉碎晶",
+      "shardItem": "codex_shard_70_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 140
+    },
+    {
+      "id": 211,
+      "mapId": 71,
+      "name": "法则断河征伐战旗",
+      "shardItem": "codex_shard_71_1",
+      "story": "【法则断河】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 431,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 212,
+      "mapId": 71,
+      "name": "法则断河倭寇腰牌",
+      "shardItem": "codex_shard_71_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 143,
+      "defense": 0
+    },
+    {
+      "id": 213,
+      "mapId": 71,
+      "name": "法则断河灵脉碎晶",
+      "shardItem": "codex_shard_71_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 142
+    },
+    {
+      "id": 214,
+      "mapId": 72,
+      "name": "因果倒悬征伐战旗",
+      "shardItem": "codex_shard_72_1",
+      "story": "【因果倒悬】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 437,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 215,
+      "mapId": 72,
+      "name": "因果倒悬倭寇腰牌",
+      "shardItem": "codex_shard_72_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 145,
+      "defense": 0
+    },
+    {
+      "id": 216,
+      "mapId": 72,
+      "name": "因果倒悬灵脉碎晶",
+      "shardItem": "codex_shard_72_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 144
+    },
+    {
+      "id": 217,
+      "mapId": 73,
+      "name": "命轮废墟征伐战旗",
+      "shardItem": "codex_shard_73_1",
+      "story": "【命轮废墟】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 443,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 218,
+      "mapId": 73,
+      "name": "命轮废墟倭寇腰牌",
+      "shardItem": "codex_shard_73_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 147,
+      "defense": 0
+    },
+    {
+      "id": 219,
+      "mapId": 73,
+      "name": "命轮废墟灵脉碎晶",
+      "shardItem": "codex_shard_73_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 146
+    },
+    {
+      "id": 220,
+      "mapId": 74,
+      "name": "仙盟战痕征伐战旗",
+      "shardItem": "codex_shard_74_1",
+      "story": "【仙盟战痕】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 449,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 221,
+      "mapId": 74,
+      "name": "仙盟战痕倭寇腰牌",
+      "shardItem": "codex_shard_74_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 149,
+      "defense": 0
+    },
+    {
+      "id": 222,
+      "mapId": 74,
+      "name": "仙盟战痕灵脉碎晶",
+      "shardItem": "codex_shard_74_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 148
+    },
+    {
+      "id": 223,
+      "mapId": 75,
+      "name": "昆仑遗脉征伐战旗",
+      "shardItem": "codex_shard_75_1",
+      "story": "【昆仑遗脉】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 455,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 224,
+      "mapId": 75,
+      "name": "昆仑遗脉倭寇腰牌",
+      "shardItem": "codex_shard_75_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 151,
+      "defense": 0
+    },
+    {
+      "id": 225,
+      "mapId": 75,
+      "name": "昆仑遗脉灵脉碎晶",
+      "shardItem": "codex_shard_75_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 150
+    },
+    {
+      "id": 226,
+      "mapId": 76,
+      "name": "镇倭塔顶征伐战旗",
+      "shardItem": "codex_shard_76_1",
+      "story": "【镇倭塔顶·幻影】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 461,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 227,
+      "mapId": 76,
+      "name": "镇倭塔顶倭寇腰牌",
+      "shardItem": "codex_shard_76_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 153,
+      "defense": 0
+    },
+    {
+      "id": 228,
+      "mapId": 76,
+      "name": "镇倭塔顶灵脉碎晶",
+      "shardItem": "codex_shard_76_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 152
+    },
+    {
+      "id": 229,
+      "mapId": 77,
+      "name": "秘境聚合征伐战旗",
+      "shardItem": "codex_shard_77_1",
+      "story": "【秘境聚合点】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 467,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 230,
+      "mapId": 77,
+      "name": "秘境聚合倭寇腰牌",
+      "shardItem": "codex_shard_77_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 155,
+      "defense": 0
+    },
+    {
+      "id": 231,
+      "mapId": 77,
+      "name": "秘境聚合灵脉碎晶",
+      "shardItem": "codex_shard_77_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 154
+    },
+    {
+      "id": 232,
+      "mapId": 78,
+      "name": "未竟仙缘征伐战旗",
+      "shardItem": "codex_shard_78_1",
+      "story": "【未竟仙缘】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 473,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 233,
+      "mapId": 78,
+      "name": "未竟仙缘倭寇腰牌",
+      "shardItem": "codex_shard_78_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 157,
+      "defense": 0
+    },
+    {
+      "id": 234,
+      "mapId": 78,
+      "name": "未竟仙缘灵脉碎晶",
+      "shardItem": "codex_shard_78_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 156
+    },
+    {
+      "id": 235,
+      "mapId": 79,
+      "name": "征伐令坛征伐战旗",
+      "shardItem": "codex_shard_79_1",
+      "story": "【征伐令坛】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 479,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 236,
+      "mapId": 79,
+      "name": "征伐令坛倭寇腰牌",
+      "shardItem": "codex_shard_79_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 159,
+      "defense": 0
+    },
+    {
+      "id": 237,
+      "mapId": 79,
+      "name": "征伐令坛灵脉碎晶",
+      "shardItem": "codex_shard_79_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 158
+    },
+    {
+      "id": 238,
+      "mapId": 80,
+      "name": "时空裂隙征伐战旗",
+      "shardItem": "codex_shard_80_1",
+      "story": "【时空裂隙·α】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 485,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 239,
+      "mapId": 80,
+      "name": "时空裂隙倭寇腰牌",
+      "shardItem": "codex_shard_80_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 161,
+      "defense": 0
+    },
+    {
+      "id": 240,
+      "mapId": 80,
+      "name": "时空裂隙灵脉碎晶",
+      "shardItem": "codex_shard_80_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 160
+    },
+    {
+      "id": 241,
+      "mapId": 81,
+      "name": "时空裂隙征伐战旗",
+      "shardItem": "codex_shard_81_1",
+      "story": "【时空裂隙·β】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 491,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 242,
+      "mapId": 81,
+      "name": "时空裂隙倭寇腰牌",
+      "shardItem": "codex_shard_81_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 163,
+      "defense": 0
+    },
+    {
+      "id": 243,
+      "mapId": 81,
+      "name": "时空裂隙灵脉碎晶",
+      "shardItem": "codex_shard_81_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 162
+    },
+    {
+      "id": 244,
+      "mapId": 82,
+      "name": "时空裂隙征伐战旗",
+      "shardItem": "codex_shard_82_1",
+      "story": "【时空裂隙·γ】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 497,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 245,
+      "mapId": 82,
+      "name": "时空裂隙倭寇腰牌",
+      "shardItem": "codex_shard_82_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 165,
+      "defense": 0
+    },
+    {
+      "id": 246,
+      "mapId": 82,
+      "name": "时空裂隙灵脉碎晶",
+      "shardItem": "codex_shard_82_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 164
+    },
+    {
+      "id": 247,
+      "mapId": 83,
+      "name": "宇宙境·征伐战旗",
+      "shardItem": "codex_shard_83_1",
+      "story": "【宇宙境·星河栈道】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 503,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 248,
+      "mapId": 83,
+      "name": "宇宙境·倭寇腰牌",
+      "shardItem": "codex_shard_83_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 167,
+      "defense": 0
+    },
+    {
+      "id": 249,
+      "mapId": 83,
+      "name": "宇宙境·灵脉碎晶",
+      "shardItem": "codex_shard_83_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 166
+    },
+    {
+      "id": 250,
+      "mapId": 84,
+      "name": "宇宙境·征伐战旗",
+      "shardItem": "codex_shard_84_1",
+      "story": "【宇宙境·虚界门】曾插征伐令战旗，旗角犹带硝烟。",
+      "hp": 509,
+      "attack": 0,
+      "defense": 0
+    },
+    {
+      "id": 251,
+      "mapId": 84,
+      "name": "宇宙境·倭寇腰牌",
+      "shardItem": "codex_shard_84_2",
+      "story": "缴获东倭腰牌，铭记战功。",
+      "hp": 0,
+      "attack": 169,
+      "defense": 0
+    },
+    {
+      "id": 252,
+      "mapId": 84,
+      "name": "宇宙境·灵脉碎晶",
+      "shardItem": "codex_shard_84_3",
+      "story": "灵脉碎晶可嵌入法器。",
+      "hp": 0,
+      "attack": 0,
+      "defense": 168
+    }
   ]
 }

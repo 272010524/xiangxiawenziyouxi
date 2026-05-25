@@ -3,7 +3,7 @@ using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.MapBoss;
 
-internal static class CodexStateHelper
+public static class CodexStateHelper
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
@@ -18,9 +18,10 @@ internal static class CodexStateHelper
     public static void Save(PlayerEntity p, CodexState s) =>
         p.CodexJson = JsonSerializer.Serialize(s, JsonOpts);
 
-    internal sealed class CodexState
+    public sealed class CodexState
     {
         public HashSet<int> Activated { get; set; } = [];
+        public HashSet<int> MapSetClaimed { get; set; } = [];
         public Dictionary<int, int> Shards { get; set; } = new();
     }
 }

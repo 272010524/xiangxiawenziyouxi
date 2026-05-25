@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "enabled": true,
+  "dailyReminder": {
+    "enabled": true,
+    "key": "daily_reminder",
+    "dayOfWeek": -1,
+    "hour": 20,
+    "minute": 0,
+    "oncePerDay": true
+  },
+  "backgroundTicks": [
+    { "kind": "heavenlyCourt", "enabled": true, "intervalMinutes": 1 },
+    { "kind": "worldBoss", "enabled": true, "intervalMinutes": 15 },
+    { "kind": "guildWar", "enabled": true, "intervalMinutes": 360 },
+    { "kind": "charmWeekly", "enabled": true, "intervalMinutes": 60 }
+  ],
+  "broadcasts": [
+    {
+      "key": "weekend_hint",
+      "dayOfWeek": 6,
+      "hour": 20,
+      "minute": 30,
+      "message": "【公告】周六晚间天庭战火热进行中，盟主记得【战争号角】报名！",
+      "oncePerDay": true
+    },
+    {
+      "key": "daily_peak",
+      "dayOfWeek": -1,
+      "hour": 12,
+      "minute": 0,
+      "message": "【公告】午间修行高峰，记得完成【日常】与挂机结算。",
+      "oncePerDay": true
+    }
+  ]
+}

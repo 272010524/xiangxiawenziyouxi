@@ -32,6 +32,31 @@ public sealed class SweepTowerHandler(ITowerService tower) : ICommandHandler
     }
 }
 
+public sealed class ViewTowerBossHandler(ITowerService tower) : ICommandHandler
+{
+    public string Name => "查看妖兽属性";
+    public IEnumerable<string> Aliases => ["查看镇倭塔属性"];
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct) =>
+        CommandResult.Reply(await tower.ShowNextBossAsync(context.Message.SenderWxId, ct));
+}
+
+public sealed class FastChallengeTowerHandler(ITowerService tower) : ICommandHandler
+{
+    public string Name => "快速挑战镇倭塔";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        var (ok, reply) = await tower.FastChallengeAsync(context.Message.SenderWxId, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class TowerReplayHandler(ITowerService tower) : ICommandHandler
+{
+    public string Name => "镇倭塔战斗过程";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct) =>
+        CommandResult.Reply(await tower.ShowLastReplayAsync(context.Message.SenderWxId, ct));
+}
+
 public sealed class TreasureCommandHandler(ITreasureService treasures) : ICommandHandler
 {
     public string Name => "法宝";

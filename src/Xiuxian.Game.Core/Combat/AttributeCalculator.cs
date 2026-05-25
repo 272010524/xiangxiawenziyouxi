@@ -1,7 +1,9 @@
 using System.Text.Json;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Core.Equipment;
 using Xiuxian.Game.Core.HeartMethods;
+using Xiuxian.Game.Core.Players;
 using Xiuxian.Game.Core.Specialization;
 using Xiuxian.Game.Core.SpiritRoot;
 using Xiuxian.Game.Core.Pets;
@@ -77,6 +79,36 @@ public static class AttributeCalculator
         atk += eqAtk;
         def += eqDef;
 
+        if (config is not null)
+        {
+            var (zHp, zAtk, zDef, _) = EquipmentCombatBonus.Sum(p, config);
+            hp += zHp;
+            atk += zAtk;
+            def += zDef;
+            var flags = PlayerFlagsHelper.Load(p);
+            foreach (var key in flags.ZodiacOwned)
+            {
+                var sign = config.Zodiac.Signs.FirstOrDefault(s => s.Key == key);
+                if (sign is null) continue;
+                var pct = sign.GuardBonusPct / 100.0;
+                hp += (long)(hp * pct * 0.01);
+                atk += (long)(atk * pct * 0.01);
+                def += (long)(def * pct * 0.01);
+            }
+            if (flags.DivineWeaponKey is not null)
+            {
+                var dw = config.DivineWeapons.TianShenBing.Concat(config.DivineWeapons.MoShenBing)
+                    .FirstOrDefault(w => w.Key == flags.DivineWeaponKey);
+                if (dw is not null)
+                {
+                    hp += dw.Hp;
+                    atk += dw.Attack;
+                    def += dw.Defense;
+                    crit += dw.CritRate;
+                }
+            }
+        }
+
         if (config is not null && !string.IsNullOrEmpty(p.TreasuresJson))
         {
             var (tHp, tAtk, tDef) = TreasureStateHelper.SumEquipped(p, config);
@@ -127,6 +159,28 @@ public static class AttributeCalculator
             hit += srHit;
         }
 
+        return (hp, atk, def, hit, dodge, crit, res);
+    }
+
+    /// <summary>仅潜能+等级加成（不含装备/心法/灵根等）。</summary>
+    public static (long Hp, long Atk, long Def, long Hit, long Dodge, long Crit, long Res) CalcPotentialOnlyStats(
+        PlayerEntity p)
+    {
+        var c = p.PotConstitution;
+        var s = p.PotStrength;
+        var e = p.PotEndurance;
+        var a = p.PotAgility;
+        var hp = c * 8L + s * 2 + e * 2 + a * 4;
+        var atk = s * 3L + a;
+        var def = e * 3L + a;
+        long hit = s + a + c;
+        long dodge = a + e;
+        long crit = s + c;
+        long res = c + e;
+        var levelBonus = p.Level * 10L;
+        hp += levelBonus;
+        atk += levelBonus / 2;
+        def += levelBonus / 2;
         return (hp, atk, def, hit, dodge, crit, res);
     }
 

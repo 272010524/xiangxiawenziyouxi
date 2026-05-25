@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "weeklyLimit": 2,
   "minPartySize": 1,
   "maxPartySize": 3,
@@ -9,38 +9,422 @@
     {
       "id": 1,
       "name": "幽冥鬼城",
-      "bossPower": 15000,
-      "minLevel": 61,
-      "skills": ["鬼雾迷踪：闪避提升", "冥火灼烧：持续掉血"],
-      "skillPowerBonus": 1.08,
-      "rewards": { "cultivation": 80000, "spiritStones": 40000, "xuantie": 80 }
+      "bossPower": 18500,
+      "minLevel": 62,
+      "skills": [
+        "幽冥鬼城秘技·强化",
+        "幽冥鬼城领域·压制"
+      ],
+      "skillPowerBonus": 1.09,
+      "rewards": {
+        "cultivation": 95000,
+        "spiritStones": 48000
+      }
     },
     {
       "id": 2,
-      "name": "黄泉渡口岸",
+      "name": "黄泉渡口",
       "bossPower": 22000,
-      "minLevel": 71,
-      "skills": ["黄泉浪潮：防御穿透", "亡灵召唤：战力+5%"],
+      "minLevel": 64,
+      "skills": [
+        "黄泉渡口秘技·强化",
+        "黄泉渡口领域·压制"
+      ],
       "skillPowerBonus": 1.1,
-      "rewards": { "cultivation": 120000, "spiritStones": 60000 }
+      "rewards": {
+        "cultivation": 110000,
+        "spiritStones": 56000
+      }
     },
     {
       "id": 3,
       "name": "修罗血狱",
-      "bossPower": 30000,
-      "minLevel": 81,
-      "skills": ["修罗怒斩：暴击强化", "血狱领域：全属性+8%"],
-      "skillPowerBonus": 1.12,
-      "rewards": { "cultivation": 160000, "spiritStones": 80000, "huayingdan": 5 }
+      "bossPower": 25500,
+      "minLevel": 66,
+      "skills": [
+        "修罗血狱秘技·强化",
+        "修罗血狱领域·压制"
+      ],
+      "skillPowerBonus": 1.11,
+      "rewards": {
+        "cultivation": 125000,
+        "spiritStones": 64000
+      }
     },
     {
       "id": 4,
       "name": "天魔降临",
-      "bossPower": 45000,
-      "minLevel": 91,
-      "skills": ["天魔解体：终极一击", "虚空禁锢：降低敌方命中"],
+      "bossPower": 29000,
+      "minLevel": 68,
+      "skills": [
+        "天魔降临秘技·强化",
+        "天魔降临领域·压制"
+      ],
+      "skillPowerBonus": 1.12,
+      "rewards": {
+        "cultivation": 140000,
+        "spiritStones": 72000
+      }
+    },
+    {
+      "id": 5,
+      "name": "九幽深渊",
+      "bossPower": 32500,
+      "minLevel": 70,
+      "skills": [
+        "九幽深渊秘技·强化",
+        "九幽深渊领域·压制"
+      ],
+      "skillPowerBonus": 1.13,
+      "rewards": {
+        "cultivation": 155000,
+        "spiritStones": 80000
+      }
+    },
+    {
+      "id": 6,
+      "name": "焚天剑冢",
+      "bossPower": 36000,
+      "minLevel": 72,
+      "skills": [
+        "焚天剑冢秘技·强化",
+        "焚天剑冢领域·压制"
+      ],
+      "skillPowerBonus": 1.14,
+      "rewards": {
+        "cultivation": 170000,
+        "spiritStones": 88000
+      }
+    },
+    {
+      "id": 7,
+      "name": "龙渊寒潭",
+      "bossPower": 39500,
+      "minLevel": 74,
+      "skills": [
+        "龙渊寒潭秘技·强化",
+        "龙渊寒潭领域·压制"
+      ],
       "skillPowerBonus": 1.15,
-      "rewards": { "cultivation": 250000, "spiritStones": 120000, "weijianding_xianyuan": 2 }
+      "rewards": {
+        "cultivation": 185000,
+        "spiritStones": 96000
+      }
+    },
+    {
+      "id": 8,
+      "name": "万妖古林",
+      "bossPower": 43000,
+      "minLevel": 76,
+      "skills": [
+        "万妖古林秘技·强化",
+        "万妖古林领域·压制"
+      ],
+      "skillPowerBonus": 1.16,
+      "rewards": {
+        "cultivation": 200000,
+        "spiritStones": 104000
+      }
+    },
+    {
+      "id": 9,
+      "name": "雷泽神墟",
+      "bossPower": 46500,
+      "minLevel": 78,
+      "skills": [
+        "雷泽神墟秘技·强化",
+        "雷泽神墟领域·压制"
+      ],
+      "skillPowerBonus": 1.17,
+      "rewards": {
+        "cultivation": 215000,
+        "spiritStones": 112000
+      }
+    },
+    {
+      "id": 10,
+      "name": "星河碎界",
+      "bossPower": 50000,
+      "minLevel": 80,
+      "skills": [
+        "星河碎界秘技·强化",
+        "星河碎界领域·压制"
+      ],
+      "skillPowerBonus": 1.18,
+      "rewards": {
+        "cultivation": 230000,
+        "spiritStones": 120000
+      }
+    },
+    {
+      "id": 11,
+      "name": "太虚古殿",
+      "bossPower": 53500,
+      "minLevel": 82,
+      "skills": [
+        "太虚古殿秘技·强化",
+        "太虚古殿领域·压制"
+      ],
+      "skillPowerBonus": 1.19,
+      "rewards": {
+        "cultivation": 245000,
+        "spiritStones": 128000
+      }
+    },
+    {
+      "id": 12,
+      "name": "混沌裂隙",
+      "bossPower": 57000,
+      "minLevel": 84,
+      "skills": [
+        "混沌裂隙秘技·强化",
+        "混沌裂隙领域·压制"
+      ],
+      "skillPowerBonus": 1.2,
+      "rewards": {
+        "cultivation": 260000,
+        "spiritStones": 136000
+      }
+    },
+    {
+      "id": 13,
+      "name": "仙魔战场",
+      "bossPower": 60500,
+      "minLevel": 86,
+      "skills": [
+        "仙魔战场秘技·强化",
+        "仙魔战场领域·压制"
+      ],
+      "skillPowerBonus": 1.21,
+      "rewards": {
+        "cultivation": 275000,
+        "spiritStones": 144000
+      }
+    },
+    {
+      "id": 14,
+      "name": "轮回井",
+      "bossPower": 64000,
+      "minLevel": 88,
+      "skills": [
+        "轮回井秘技·强化",
+        "轮回井领域·压制"
+      ],
+      "skillPowerBonus": 1.22,
+      "rewards": {
+        "cultivation": 290000,
+        "spiritStones": 152000
+      }
+    },
+    {
+      "id": 15,
+      "name": "造化洞天",
+      "bossPower": 67500,
+      "minLevel": 90,
+      "skills": [
+        "造化洞天秘技·强化",
+        "造化洞天领域·压制"
+      ],
+      "skillPowerBonus": 1.23,
+      "rewards": {
+        "cultivation": 305000,
+        "spiritStones": 160000
+      }
+    },
+    {
+      "id": 16,
+      "name": "玄冰绝域",
+      "bossPower": 71000,
+      "minLevel": 92,
+      "skills": [
+        "玄冰绝域秘技·强化",
+        "玄冰绝域领域·压制"
+      ],
+      "skillPowerBonus": 1.24,
+      "rewards": {
+        "cultivation": 320000,
+        "spiritStones": 168000
+      }
+    },
+    {
+      "id": 17,
+      "name": "赤炎熔炉",
+      "bossPower": 74500,
+      "minLevel": 94,
+      "skills": [
+        "赤炎熔炉秘技·强化",
+        "赤炎熔炉领域·压制"
+      ],
+      "skillPowerBonus": 1.25,
+      "rewards": {
+        "cultivation": 335000,
+        "spiritStones": 176000
+      }
+    },
+    {
+      "id": 18,
+      "name": "青木圣域",
+      "bossPower": 78000,
+      "minLevel": 96,
+      "skills": [
+        "青木圣域秘技·强化",
+        "青木圣域领域·压制"
+      ],
+      "skillPowerBonus": 1.26,
+      "rewards": {
+        "cultivation": 350000,
+        "spiritStones": 184000
+      }
+    },
+    {
+      "id": 19,
+      "name": "庚金剑阵",
+      "bossPower": 81500,
+      "minLevel": 98,
+      "skills": [
+        "庚金剑阵秘技·强化",
+        "庚金剑阵领域·压制"
+      ],
+      "skillPowerBonus": 1.27,
+      "rewards": {
+        "cultivation": 365000,
+        "spiritStones": 192000
+      }
+    },
+    {
+      "id": 20,
+      "name": "癸水幻海",
+      "bossPower": 85000,
+      "minLevel": 100,
+      "skills": [
+        "癸水幻海秘技·强化",
+        "癸水幻海领域·压制"
+      ],
+      "skillPowerBonus": 1.28,
+      "rewards": {
+        "cultivation": 380000,
+        "spiritStones": 200000
+      }
+    },
+    {
+      "id": 21,
+      "name": "紫薇帝阙",
+      "bossPower": 88500,
+      "minLevel": 102,
+      "skills": [
+        "紫薇帝阙秘技·强化",
+        "紫薇帝阙领域·压制"
+      ],
+      "skillPowerBonus": 1.29,
+      "rewards": {
+        "cultivation": 395000,
+        "spiritStones": 208000
+      }
+    },
+    {
+      "id": 22,
+      "name": "太阴月宫",
+      "bossPower": 92000,
+      "minLevel": 104,
+      "skills": [
+        "太阴月宫秘技·强化",
+        "太阴月宫领域·压制"
+      ],
+      "skillPowerBonus": 1.3,
+      "rewards": {
+        "cultivation": 410000,
+        "spiritStones": 216000
+      }
+    },
+    {
+      "id": 23,
+      "name": "太阳神域",
+      "bossPower": 95500,
+      "minLevel": 106,
+      "skills": [
+        "太阳神域秘技·强化",
+        "太阳神域领域·压制"
+      ],
+      "skillPowerBonus": 1.31,
+      "rewards": {
+        "cultivation": 425000,
+        "spiritStones": 224000
+      }
+    },
+    {
+      "id": 24,
+      "name": "虚空虫巢",
+      "bossPower": 99000,
+      "minLevel": 108,
+      "skills": [
+        "虚空虫巢秘技·强化",
+        "虚空虫巢领域·压制"
+      ],
+      "skillPowerBonus": 1.32,
+      "rewards": {
+        "cultivation": 440000,
+        "spiritStones": 232000
+      }
+    },
+    {
+      "id": 25,
+      "name": "时光沙海",
+      "bossPower": 102500,
+      "minLevel": 110,
+      "skills": [
+        "时光沙海秘技·强化",
+        "时光沙海领域·压制"
+      ],
+      "skillPowerBonus": 1.33,
+      "rewards": {
+        "cultivation": 455000,
+        "spiritStones": 240000
+      }
+    },
+    {
+      "id": 26,
+      "name": "命运织网",
+      "bossPower": 106000,
+      "minLevel": 112,
+      "skills": [
+        "命运织网秘技·强化",
+        "命运织网领域·压制"
+      ],
+      "skillPowerBonus": 1.34,
+      "rewards": {
+        "cultivation": 470000,
+        "spiritStones": 248000
+      }
+    },
+    {
+      "id": 27,
+      "name": "真理书阁",
+      "bossPower": 109500,
+      "minLevel": 114,
+      "skills": [
+        "真理书阁秘技·强化",
+        "真理书阁领域·压制"
+      ],
+      "skillPowerBonus": 1.35,
+      "rewards": {
+        "cultivation": 485000,
+        "spiritStones": 256000
+      }
+    },
+    {
+      "id": 28,
+      "name": "毁灭焦土",
+      "bossPower": 113000,
+      "minLevel": 116,
+      "skills": [
+        "毁灭焦土秘技·强化",
+        "毁灭焦土领域·压制"
+      ],
+      "skillPowerBonus": 1.36,
+      "rewards": {
+        "cultivation": 500000,
+        "spiritStones": 264000
+      }
     }
   ]
 }

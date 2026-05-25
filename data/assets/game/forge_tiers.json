@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "perPage": 4,
+  "tiers": [
+    { "label": "11级-30级", "minLevel": 1, "maxLevel": 30, "baseOre": "xuantie", "baseOreCost": 5, "ores": [
+      { "key": "xuanbingtie", "name": "玄冰铁", "cost": 2, "equipLevels": "1-30" }
+    ]},
+    { "label": "31级-60级", "minLevel": 31, "maxLevel": 60, "baseOre": "qingwengang", "baseOreCost": 10, "ores": [
+      { "key": "hanyueyu", "name": "寒月玉", "cost": 3, "equipLevels": "31-60" }
+    ]},
+    { "label": "61级-90级", "minLevel": 61, "maxLevel": 90, "baseOre": "xuantie", "baseOreCost": 30, "ores": [
+      { "key": "xingchensha", "name": "星辰砂", "cost": 3, "equipLevels": "61-90" }
+    ]},
+    { "label": "91级-110级", "minLevel": 91, "maxLevel": 110, "baseOre": "xuantie", "baseOreCost": 50, "ores": [
+      { "key": "bingjingtie", "name": "冰晶铁", "cost": 4, "equipLevels": "91-110" }
+    ]},
+    { "label": "111级-130级", "minLevel": 111, "maxLevel": 130, "baseOre": "xuantie", "baseOreCost": 80, "ores": [
+      { "key": "wanyantujing", "name": "万岩土晶", "cost": 5, "equipLevels": "111-130" }
+    ]},
+    { "label": "131级-150级", "minLevel": 131, "maxLevel": 150, "baseOre": "xuantie", "baseOreCost": 120, "ores": [
+      { "key": "taiyinxuantie", "name": "太阴玄铁", "cost": 5, "equipLevels": "131-150" }
+    ]},
+    { "label": "151级-170级", "minLevel": 151, "maxLevel": 170, "baseOre": "xuantie", "baseOreCost": 170, "ores": [
+      { "key": "xianleilvj", "name": "仙泪绿晶", "cost": 6, "equipLevels": "151-170" }
+    ]},
+    { "label": "171级-190级", "minLevel": 171, "maxLevel": 190, "baseOre": "xuantie", "baseOreCost": 320, "ores": [
+      { "key": "lieyangxuanjing", "name": "烈阳玄晶", "cost": 7, "equipLevels": "171-190" },
+      { "key": "zixuanjing", "name": "紫玄晶", "cost": 7, "equipLevels": "171-190" }
+    ]},
+    { "label": "191级-210级", "minLevel": 191, "maxLevel": 210, "baseOre": "xuantie", "baseOreCost": 600, "ores": [
+      { "key": "lanyingshi", "name": "蓝萤石", "cost": 10, "equipLevels": "191-210" },
+      { "key": "shenguangshi", "name": "圣光石", "cost": 10, "equipLevels": "191-210" }
+    ]},
+    { "label": "211级-220级", "minLevel": 211, "maxLevel": 220, "baseOre": "xuantie", "baseOreCost": 700, "ores": [
+      { "key": "taiyangshenshi", "name": "太阳神石", "cost": 8, "equipLevels": "211-220" },
+      { "key": "moshenxinjing", "name": "魔神心晶", "cost": 8, "equipLevels": "211-220" }
+    ]},
+    { "label": "221级-230级", "minLevel": 221, "maxLevel": 230, "baseOre": "xuantie", "baseOreCost": 800, "ores": [
+      { "key": "xingchenyunshi", "name": "星辰陨石", "cost": 10, "equipLevels": "221-230" },
+      { "key": "tianhuogengjin", "name": "天火庚金", "cost": 10, "equipLevels": "221-230" }
+    ]},
+    { "label": "231级-250级", "minLevel": 231, "maxLevel": 250, "baseOre": "xuantie", "baseOreCost": 1200, "ores": [
+      { "key": "chiyanjing", "name": "赤炎灵晶", "cost": 12, "equipLevels": "231-250" },
+      { "key": "canglanxuyu", "name": "沧澜玄玉", "cost": 12, "equipLevels": "231-250" }
+    ]},
+    { "label": "261级-270级", "minLevel": 261, "maxLevel": 270, "baseOre": "xuantie", "baseOreCost": 1500, "ores": [
+      { "key": "longxuejing", "name": "龙血晶", "cost": 11, "equipLevels": "261-270" },
+      { "key": "ziyoumingjing", "name": "紫幽冥晶", "cost": 11, "equipLevels": "261-270" }
+    ]},
+    { "label": "法宝锻造", "minLevel": 261, "maxLevel": 350, "baseOre": "xuantie", "baseOreCost": 2000, "ores": [
+      { "key": "qicaishenshi", "name": "七彩神石", "cost": 16, "equipLevels": "法宝" },
+      { "key": "xiantianxirang", "name": "先天息壤", "cost": 16, "equipLevels": "法宝" }
+    ]}
+  ],
+  "slotTypes": {
+    "剑": "weapon", "枪": "weapon", "刀": "weapon", "杖": "weapon",
+    "布衣": "armor", "铠甲": "armor", "手镯": "armor", "戒指": "armor"
+  }
+}

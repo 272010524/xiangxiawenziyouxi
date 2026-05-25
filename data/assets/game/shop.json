@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "exchange": {
+    "spiritStonesPerCrystal": 10000,
+    "spiritCrystalsPerBoundTianJing": 10,
+    "spiritStonesPerTianJing": 50000
+  },
+  "pages": [
+    {
+      "key": "daily",
+      "name": "日常补给",
+      "offers": [
+        { "itemKey": "lingcao", "costSpiritStones": 500, "maxBuyPerDay": 50 },
+        { "itemKey": "xuantie", "costSpiritStones": 800, "maxBuyPerDay": 30 },
+        { "itemKey": "delay_token", "costSpiritCrystals": 5, "maxBuyPerDay": 3 },
+        { "itemKey": "shikong_token", "costSpiritCrystals": 8, "maxBuyPerDay": 5 },
+        { "itemKey": "xingjun_token", "costSpiritCrystals": 10, "maxBuyPerDay": 3 },
+        { "itemKey": "xianhua", "costSpiritStones": 500, "maxBuyPerDay": 50 }
+      ]
+    },
+    {
+      "key": "wanxian",
+      "name": "万仙商城",
+      "offers": [
+        { "itemKey": "xilian_shi", "costSpiritStones": 5000, "minLevel": 50 },
+        { "itemKey": "fubenlingpai", "costSpiritStones": 8000, "minLevel": 30 },
+        { "itemKey": "zhengfaling", "costSpiritCrystals": 3, "minLevel": 60 },
+        { "itemKey": "shemianling", "costSpiritStones": 20000, "minLevel": 40 },
+        { "itemKey": "shenlian_stone", "costSpiritCrystals": 20, "minLevel": 120 },
+        { "itemKey": "fabao_origin", "costSpiritCrystals": 30, "minLevel": 150 },
+        { "itemKey": "lingbao_box", "costBoundTianJing": 5, "minLevel": 100 },
+        { "itemKey": "wunian_fu", "costSpiritCrystals": 15, "minLevel": 80 },
+        { "itemKey": "tongbao_ruyi", "costBoundTianJing": 20, "minLevel": 200 },
+        { "itemKey": "bound_tianjing_pack", "costSpiritCrystals": 50, "minLevel": 90 }
+      ]
+    },
+    {
+      "key": "premium",
+      "name": "灵晶专柜",
+      "offers": [
+        { "itemKey": "hongmeng_ziqi", "costSpiritCrystals": 80, "minLevel": 200 },
+        { "itemKey": "dao_guo_fragment", "costSpiritCrystals": 40, "minLevel": 150 },
+        { "itemKey": "tiandao_fragment", "costSpiritCrystals": 60, "minLevel": 280 },
+        { "itemKey": "shenge", "costSpiritCrystals": 100, "minLevel": 300 }
+      ]
+    }
+  ]
+}

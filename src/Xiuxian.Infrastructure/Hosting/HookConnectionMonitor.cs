@@ -10,8 +10,11 @@ public sealed class HookConnectionMonitor(
     IHttpClientFactory httpClientFactory,
     IOptions<HookOptions> options,
     ConnectionState state,
+    HookSessionCoordinator sessionCoordinator,
     ILogger<HookConnectionMonitor> logger) : BackgroundService
 {
+    private bool _hookWasOnline;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         state.SetStatus(HookConnectionStatus.CallbackReady);
@@ -23,10 +26,17 @@ public sealed class HookConnectionMonitor(
                 var client = httpClientFactory.CreateClient("HookProbe");
                 var baseUrl = options.Value.HookApiBaseUrl.TrimEnd('/');
                 using var response = await client.GetAsync(baseUrl, stoppingToken);
-                state.NotifyHookProbed(response.IsSuccessStatusCode || (int)response.StatusCode < 500);
+                var online = response.IsSuccessStatusCode || (int)response.StatusCode < 500;
+
+                if (online && !_hookWasOnline)
+                    await sessionCoordinator.TryWeChatInitAsync("Hook 刚上线", stoppingToken);
+
+                _hookWasOnline = online;
+                state.NotifyHookProbed(online);
             }
             catch (Exception ex)
             {
+                _hookWasOnline = false;
                 state.NotifyHookProbed(false, ex.Message);
                 logger.LogDebug(ex, "Hook API 探测失败");
             }

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "registerCostMerit": 5000,
+  "battlesPerSeason": 3,
+  "winMeritReward": 2000,
+  "loseMeritReward": 500,
+  "cultivationRewardPerMember": 5000
+}

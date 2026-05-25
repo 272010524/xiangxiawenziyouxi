@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "baseContractPrice": 200,
+  "ransomMultiplier": 1.1,
+  "minBetCrystals": 200,
+  "maxBetCrystals": 5000,
+  "winnerHouseCutPercent": 10,
+  "charmPerContractPrice": 5,
+  "daily3v3Limit": 5
+}

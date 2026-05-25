@@ -27,6 +27,7 @@ public sealed class MapEntry
     public string Recommend { get; set; } = "";
     public int BossPower { get; set; }
     public int UnlockLevel { get; set; }
+    public string? BossName { get; set; }
 }
 
 public sealed class ExpLevelsConfigFile
@@ -36,6 +37,7 @@ public sealed class ExpLevelsConfigFile
     public AfkBasePerHour AfkBasePerHour { get; set; } = new();
     public int MaxAfkHours { get; set; } = 12;
     public int MaxAfkHoursWithDelayToken { get; set; } = 24;
+    public int DelaySpiritCrystalPerHour { get; set; } = 30;
 }
 
 public sealed class ExpAnchor

@@ -10,9 +10,13 @@ data/assets/db/*.db
 data/assets/db/*.db-*
 data/assets/logs/
 
-# IDE / Cursor
+# IDE / Cursor（规则与 skill 纳入版本库）
 .idea/
 .cursor/
+!.cursor/rules/
+!.cursor/rules/**
+!.cursor/skills/
+!.cursor/skills/**
 .specstory/
 .cursorindexingignore
 
@@ -22,7 +26,21 @@ Desktop.ini
 
 # Publish output (binaries large; tag releases separately)
 releases/v*/
+releases/*.dll
+releases/*.exe
+releases/*.pdb
+releases/*.deps.json
+releases/*.runtimeconfig.json
+releases/runtimes/
+releases/_staging/
+releases/data/
+releases/build-info.json
+releases/Microsoft.*
+releases/SQLite*
+releases/Serilog*
+releases/Xiuxian.*
 
-# Keep release index
+# Keep release index & docs
 !releases/README.md
+!releases/README-RUN.txt
 !releases/v*/RELEASE_NOTES.md

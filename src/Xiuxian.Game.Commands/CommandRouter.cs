@@ -12,7 +12,11 @@ public sealed class CommandRouter(IEnumerable<ICommandHandler> handlers) : IComm
         if (string.IsNullOrEmpty(key))
             return CommandResult.NotHandled();
 
-        if (!_map.TryGetValue(key, out var handler))
+        if (!_map.TryGetValue(key, out var handler) &&
+            MenuCommandAliases.Map.TryGetValue(key, out var fullName))
+            _map.TryGetValue(fullName, out handler);
+
+        if (handler is null)
             return CommandResult.NotHandled();
 
         return await handler.HandleAsync(context, cancellationToken);

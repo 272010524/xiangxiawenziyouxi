@@ -1,48 +1,106 @@
 using System.Text;
+
 using Microsoft.AspNetCore.Builder;
+
 using Microsoft.AspNetCore.Http;
+
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Logging;
-using Xiuxian.Game.Abstractions.Logging;
-using Xiuxian.Game.Abstractions.Pipeline;
-using Xiuxian.Infrastructure.Hosting;
-using Xiuxian.WeChat.Parsing;
+
+using Microsoft.Extensions.DependencyInjection;
+
+using Xiuxian.WeChat.Inbound;
+
+
 
 namespace Xiuxian.WeChat.Endpoints;
 
+
+
 public static class RecvMsgEndpoint
+
 {
+
     public static void MapRecvMsg(this IEndpointRouteBuilder routes, string path = "/api/recvMsg")
+
     {
-        routes.MapPost(path, HandleAsync);
-        routes.MapMethods(path, ["GET", "HEAD"], () => Results.Ok(new { ok = true, service = "Xiuxian" }));
+
+        routes.MapMethods(path, ["GET", "HEAD"], () =>
+
+            Results.Ok(new { ok = true, service = "Xiuxian", method = "callback" }));
+
+
+
+        routes.MapMethods(path, ["POST", "PUT", "PATCH"], (Delegate)HandleAsync);
+
+
+
+        // Hook 文档中的各类 PUT 推送路径
+
+        foreach (var hookPath in KnownHookPaths)
+
+            routes.MapMethods(hookPath, ["POST", "PUT", "PATCH"], (Delegate)HandleAsync);
+
+
+
+        // 任意未知路径的 POST/PUT/PATCH 也记录（防止 Hook 打到非标准路径）
+
+        routes.MapMethods("/{**hookPath}", ["POST", "PUT", "PATCH"], (Delegate)HandleAsync);
+
     }
 
-    private static async Task<IResult> HandleAsync(
-        HttpContext http,
-        IMessagePipeline pipeline,
-        ConnectionState connectionState,
-        ILogBroadcaster logBroadcaster,
-        ILoggerFactory loggerFactory)
+
+
+    private static readonly string[] KnownHookPaths =
+
+    [
+
+        "/主动推送的群聊消息",
+
+        "/主动推送的私聊消息",
+
+        "/个人发送文本消息回调",
+
+        "/个人发送图片消息回调",
+
+        "/个人发送文件/卡片/小程序/等等xml回调",
+
+        "/窗口切换事件回调",
+
+        "/群成员进群回调",
+
+        "/群成员退群回调",
+
+        "/主动推送的"
+
+    ];
+
+
+
+    private static async Task<IResult> HandleAsync(HttpContext http)
+
     {
+
         using var reader = new StreamReader(http.Request.Body, Encoding.UTF8);
+
         var raw = await reader.ReadToEndAsync(http.RequestAborted);
-        if (string.IsNullOrWhiteSpace(raw))
-            return Results.Ok(new { ok = true });
 
-        logBroadcaster.Publish(new LogEntry(
-            DateTimeOffset.UtcNow,
-            LogCategory.HookRecv,
-            "DEBUG",
-            "收到 Hook 回调",
-            raw.Length > 4000 ? raw[..4000] + "…" : raw));
 
-        connectionState.NotifyCallbackReceived();
 
-        var inbound = HookMessageParser.TryParse(raw);
-        if (inbound is not null)
-            await pipeline.EnqueueAsync(inbound, http.RequestAborted);
+        var path = http.Request.Path.Value ?? "/";
+
+        var channel = $"HTTP {http.Request.Method}";
+
+
+
+        var processor = http.RequestServices.GetRequiredService<HookInboundProcessor>();
+
+        await processor.ProcessAsync(raw, channel, path, http.RequestAborted);
+
+
 
         return Results.Ok(new { ok = true });
+
     }
+
 }
+

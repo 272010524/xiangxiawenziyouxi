@@ -19,8 +19,11 @@ public sealed class ChallengeBossHandler(IMapBossService boss) : ICommandHandler
 public sealed class CodexHandler(IMapBossService boss) : ICommandHandler
 {
     public string Name => "图鉴";
-    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct) =>
-        CommandResult.Reply(await boss.ShowCodexAsync(context.Message.SenderWxId, ct));
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        var page = context.Args.Count > 0 && int.TryParse(context.Args[0], out var p) ? p : 1;
+        return CommandResult.Reply(await boss.ShowCodexAsync(context.Message.SenderWxId, page, ct));
+    }
 }
 
 public sealed class CodexBagHandler(IMapBossService boss) : ICommandHandler

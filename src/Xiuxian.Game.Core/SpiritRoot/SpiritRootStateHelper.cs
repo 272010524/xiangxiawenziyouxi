@@ -11,6 +11,7 @@ internal sealed class SpiritRootPlayerState
     public Dictionary<string, int> WuxingSkillLevels { get; set; } = new();
     public string? VariantKey { get; set; }
     public int VariantSkillLevel { get; set; }
+    public Dictionary<string, int>? VariantAptitude { get; set; }
 }
 
 internal static class SpiritRootStateHelper

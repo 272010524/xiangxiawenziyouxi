@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Xiuxian.Game.Core.Cooldown;
 using Xiuxian.Game.Abstractions.Daily;
 using Xiuxian.Game.Abstractions.Fishing;
 using Xiuxian.Game.Content;
@@ -8,7 +9,11 @@ using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Core.Fishing;
 
-public sealed class FishingService(XiuxianDbContext db, GameConfigStore config, IDailyService daily) : IFishingService
+public sealed class FishingService(
+    XiuxianDbContext db,
+    GameConfigStore config,
+    IDailyService daily,
+    ICooldownService cooldown) : IFishingService
 {
     public async Task<string> ShowFishingAsync(string wxId, CancellationToken cancellationToken = default)
     {
@@ -36,6 +41,8 @@ public sealed class FishingService(XiuxianDbContext db, GameConfigStore config, 
         var zone = config.Fishing.Zones.FirstOrDefault(z => z.Id == zoneId);
         if (zone is null) return (false, "水域不存在");
         if (p.Level < zone.MinLevel) return (false, $"需要 Lv.{zone.MinLevel}");
+        var (cdOk, cdErr) = cooldown.TryUse(p, "fishing", config.Cooldowns.FishingSeconds);
+        if (!cdOk) return (false, cdErr ?? "抛竿冷却中");
         p.FishingCountToday++;
         var reward = RollReward();
         string msg;

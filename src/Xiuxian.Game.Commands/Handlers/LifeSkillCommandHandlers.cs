@@ -113,8 +113,12 @@ public sealed class AlchemyBagCommandHandler(ILifeSkillService life) : ICommandH
 public sealed class ForgeBagCommandHandler(ILifeSkillService life) : ICommandHandler
 {
     public string Name => "锻造背包";
-    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken) =>
-        CommandResult.Reply(await life.FormatForgeBagAsync(context.Message.SenderWxId, cancellationToken));
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
+    {
+        var page = 1;
+        if (context.Args.Count > 0 && int.TryParse(context.Args[0], out var p)) page = p;
+        return CommandResult.Reply(await life.FormatForgeBagAsync(context.Message.SenderWxId, page, cancellationToken));
+    }
 }
 
 public sealed class AlchemyCommandHandler(ILifeSkillService life) : ICommandHandler
@@ -134,10 +138,18 @@ public sealed class ForgeCommandHandler(ILifeSkillService life) : ICommandHandle
     public string Name => "锻造";
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
     {
-        if (!int.TryParse(context.Args.FirstOrDefault(), out var id))
-            return CommandResult.Reply("用法：【锻造#编号】见【锻造背包】");
-        var (ok, reply) = await life.ForgeAsync(context.Message.SenderWxId, id, cancellationToken);
-        return CommandResult.Reply(reply ?? "");
+        if (context.Args.Count >= 2)
+        {
+            var (ok, reply) = await life.ForgeByRealmSlotAsync(
+                context.Message.SenderWxId, context.Args[0], context.Args[1], cancellationToken);
+            return CommandResult.Reply(reply);
+        }
+        if (int.TryParse(context.Args.FirstOrDefault(), out var id))
+        {
+            var (ok, reply) = await life.ForgeAsync(context.Message.SenderWxId, id, cancellationToken);
+            return CommandResult.Reply(reply ?? "");
+        }
+        return CommandResult.Reply("用法：【锻造#元婴#剑】或【锻造#编号】见【锻造背包】");
     }
 }
 
@@ -146,8 +158,10 @@ public sealed class UsePillCommandHandler(ILifeSkillService life) : ICommandHand
     public string Name => "丹药";
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
     {
+        if (context.Args.Count == 0)
+            return CommandResult.Reply(await life.FormatMyPillsAsync(context.Message.SenderWxId, cancellationToken));
         if (!int.TryParse(context.Args.FirstOrDefault(), out var id))
-            return CommandResult.Reply("用法：【丹药#编号】");
+            return CommandResult.Reply("用法：【丹药#编号】或【丹药】查看列表");
         var (ok, reply) = await life.UsePillAsync(context.Message.SenderWxId, id, cancellationToken);
         return CommandResult.Reply(reply ?? "");
     }

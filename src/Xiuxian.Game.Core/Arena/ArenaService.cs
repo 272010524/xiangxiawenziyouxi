@@ -1,29 +1,58 @@
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Arena;
+using Xiuxian.Game.Abstractions.Combat;
+using Xiuxian.Game.Core.Cooldown;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Core.Constitution;
 using Xiuxian.Game.Core.Pvp;
+using Xiuxian.Game.Core.Players;
+using Xiuxian.Game.Core.Zhengfa;
 using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Core.Arena;
 
-public sealed class ArenaService(XiuxianDbContext db, GameConfigStore config) : IArenaService
+public sealed class ArenaService(
+    XiuxianDbContext db,
+    GameConfigStore config,
+    ICooldownService cooldown,
+    IRealtimeCombatService combat) : IArenaService
 {
-    public Task<string> ShowArenaHelpAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult($"""
+    public async Task<string> ShowArenaHelpAsync(CancellationToken cancellationToken = default)
+    {
+        var list = await ListArenaPlayersAsync(cancellationToken);
+        return $"""
             =====比武场=====
-            入场费{config.Arena.EntryCostStones}灵石，场内可【挑战#UID】
-            胜+修为，败掉{config.Arena.LoseStoneLossPercent}%灵石
-            场内PK不计红名
-            领域/神技在比武场生效（【领域开】【查看体质】）
+            入场费{config.Arena.EntryCostStones}灵石
+            场内 @唯一昵称 发 A/技能名（同服昵称不重复）
+            胜+100灵石；败方30秒后再入场
             【进入比武场】【退出比武场】
-            """);
+            -----场内玩家-----
+            {list}
+            """;
+    }
+
+    public async Task<string> ListArenaPlayersAsync(CancellationToken cancellationToken = default)
+    {
+        var list = await db.Players.AsNoTracking()
+            .Where(p => p.InArena && !string.IsNullOrEmpty(p.NickName))
+            .OrderBy(p => p.NickName)
+            .Take(20)
+            .Select(p => $"·{p.NickName} Lv.{p.Level}")
+            .ToListAsync(cancellationToken);
+        return list.Count == 0 ? "（场内暂无玩家）" : string.Join("\n", list);
+    }
 
     public async Task<(bool Ok, string Reply)> EnterArenaAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
-        if (p is null) return (false, "请先【注册】");
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        var flags = PlayerFlagsHelper.Load(p);
+        if (flags.ArenaRespawnUntil is { } until && until > DateTimeOffset.UtcNow)
+        {
+            var sec = (int)(until - DateTimeOffset.UtcNow).TotalSeconds;
+            return (false, $"❌复活CD中,剩余进入倒计时:{sec}秒");
+        }
         if (p.InArena) return (false, "已在比武场中");
         if (!string.IsNullOrEmpty(p.AfkType)) return (false, "请先结束挂机");
         if (p.SpiritStones < config.Arena.EntryCostStones)
@@ -32,7 +61,7 @@ public sealed class ArenaService(XiuxianDbContext db, GameConfigStore config) : 
         p.InArena = true;
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"🎟消耗{config.Arena.EntryCostStones}灵石，已进入比武场！可【挑战#对方UID】");
+        return (true, $"🎟消耗{config.Arena.EntryCostStones}灵石,成功进入比武场");
     }
 
     public async Task<(bool Ok, string Reply)> LeaveArenaAsync(string wxId, CancellationToken cancellationToken = default)
@@ -55,29 +84,10 @@ public sealed class ArenaService(XiuxianDbContext db, GameConfigStore config) : 
         if (target is null) return (false, "对手不存在");
         if (target.WxId == wxId) return (false, "不能挑战自己");
         if (!target.InArena) return (false, "对方不在比武场");
-        var atkPower = (long)(AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config).CombatPower
-            * ConstitutionStateHelper.GetCombatPowerMultiplier(p, config));
-        var defPower = (long)(AttributeCalculator.ToSnapshot(target, config.GetExpToNext(target.Level), config).CombatPower
-            * ConstitutionStateHelper.GetCombatPowerMultiplier(target, config));
-        var win = atkPower >= defPower * Random.Shared.NextDouble() * 0.15 + defPower * 0.92;
-        if (win)
-        {
-            p.Cultivation += config.Arena.WinCultivation;
-            var loot = Math.Max(1, target.SpiritStones * config.Arena.WinStonesLootPercent / 100);
-            target.SpiritStones -= loot;
-            p.SpiritStones += loot;
-            if (!config.Arena.NoRedNamePenalty)
-                PvpService.AddRedNameOnKill(p);
-            target.InArena = false;
-            p.UpdatedAt = target.UpdatedAt = DateTimeOffset.UtcNow;
-            await db.SaveChangesAsync(cancellationToken);
-            return (true, $"⚔击败【{target.NickName ?? target.Id.ToString()}】！修为+{config.Arena.WinCultivation} 缴获灵石{loot}");
-        }
-        var loss = Math.Max(1, p.SpiritStones * config.Arena.LoseStoneLossPercent / 100);
-        p.SpiritStones -= loss;
-        p.InArena = false;
-        p.UpdatedAt = DateTimeOffset.UtcNow;
+        var (cdOk, cdErr) = cooldown.TryUse(p, "arena", config.Cooldowns.ArenaChallengeSeconds);
+        if (!cdOk) return (false, cdErr ?? "挑战冷却中");
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"⚰不敌对手，失去灵石{loss}并退出比武场");
+        var nick = target.NickName ?? target.Id.ToString();
+        return await combat.StartArenaFightAsync(wxId, nick, cancellationToken);
     }
 }
