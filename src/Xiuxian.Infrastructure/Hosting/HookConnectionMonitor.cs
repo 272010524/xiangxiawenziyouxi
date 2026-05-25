@@ -7,6 +7,9 @@ using Xiuxian.Infrastructure.Configuration;
 
 namespace Xiuxian.Infrastructure.Hosting;
 
+/// <summary>
+/// 连接状态维护。默认不轮询 Hook API，仅被动根据 TCP/回调更新 UI；可选开启探测与假死急救。
+/// </summary>
 public sealed class HookConnectionMonitor(
     IHttpClientFactory httpClientFactory,
     IOptions<HookOptions> options,
@@ -25,43 +28,93 @@ public sealed class HookConnectionMonitor(
     {
         state.SetStatus(HookConnectionStatus.CallbackReady);
 
+        if (!options.Value.EnableHookApiProbe)
+        {
+            logBroadcaster.Publish(new LogEntry(
+                DateTimeOffset.UtcNow,
+                LogCategory.System,
+                "INFO",
+                "Hook API 周期探测已关闭（依据 TCP 连入与消息回调判断状态）",
+                null));
+        }
+
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                var client = httpClientFactory.CreateClient("HookProbe");
-                var baseUrl = options.Value.HookApiBaseUrl.TrimEnd('/');
-                using var response = await client.GetAsync(baseUrl, stoppingToken);
-                var online = response.IsSuccessStatusCode || (int)response.StatusCode < 500;
-
-                if (online)
-                {
-                    if (!_hookWasOnline)
-                        _hookOnlineSince = DateTimeOffset.UtcNow;
-
-                    if (IsStaleConnection() && CanAttemptStaleRecovery())
-                        await RecoverStaleConnectionAsync(stoppingToken);
-                    else if (!_hookWasOnline)
-                        await sessionCoordinator.TryWeChatInitAsync("Hook 刚上线", stoppingToken);
-                }
+                if (options.Value.EnableHookApiProbe)
+                    await ProbeHookApiAsync(stoppingToken);
                 else
                 {
-                    _hookOnlineSince = null;
+                    state.RefreshPassiveStatus();
+                    if (options.Value.EnableStaleRecovery && CanAttemptStaleRecovery())
+                        await TryPassiveStaleRecoveryAsync(stoppingToken);
                 }
-
-                _hookWasOnline = online;
-                state.NotifyHookProbed(online);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
             }
             catch (Exception ex)
             {
-                _hookWasOnline = false;
-                _hookOnlineSince = null;
-                state.NotifyHookProbed(false, ex.Message);
-                logger.LogDebug(ex, "Hook API 探测失败");
+                logger.LogDebug(ex, "Hook connection monitor tick failed");
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(options.Value.HealthCheckIntervalSeconds), stoppingToken);
+            var delaySeconds = options.Value.EnableHookApiProbe
+                ? Math.Max(10, options.Value.HealthCheckIntervalSeconds)
+                : Math.Max(10, options.Value.PassiveStatusIntervalSeconds);
+            await Task.Delay(TimeSpan.FromSeconds(delaySeconds), stoppingToken);
         }
+    }
+
+    private async Task ProbeHookApiAsync(CancellationToken stoppingToken)
+    {
+        var client = httpClientFactory.CreateClient("HookProbe");
+        var baseUrl = options.Value.HookApiBaseUrl.TrimEnd('/');
+        using var response = await client.GetAsync(baseUrl, stoppingToken);
+        var online = response.IsSuccessStatusCode || (int)response.StatusCode < 500;
+
+        if (online)
+        {
+            if (!_hookWasOnline)
+                _hookOnlineSince = DateTimeOffset.UtcNow;
+
+            if (options.Value.EnableStaleRecovery &&
+                IsStaleConnection() &&
+                CanAttemptStaleRecovery())
+                await RecoverStaleConnectionAsync(stoppingToken);
+            else if (!_hookWasOnline)
+                await sessionCoordinator.TryWeChatInitAsync("Hook 刚上线", stoppingToken);
+        }
+        else
+        {
+            _hookOnlineSince = null;
+        }
+
+        _hookWasOnline = online;
+        state.NotifyHookProbed(online);
+    }
+
+    private async Task TryPassiveStaleRecoveryAsync(CancellationToken stoppingToken)
+    {
+        if (!IsPassiveStaleConnection())
+            return;
+
+        await RecoverStaleConnectionAsync(stoppingToken);
+    }
+
+    private bool IsPassiveStaleConnection()
+    {
+        if (!state.TcpListening || string.IsNullOrEmpty(state.LastTcpClient))
+            return false;
+
+        var threshold = TimeSpan.FromSeconds(HookRecoveryConstants.StaleCallbackThresholdSeconds);
+        var now = DateTimeOffset.UtcNow;
+        var lastCallback = state.LastCallbackAt;
+        if (lastCallback.HasValue)
+            return now - lastCallback.Value > threshold;
+
+        return false;
     }
 
     private bool CanAttemptStaleRecovery() =>
@@ -96,7 +149,7 @@ public sealed class HookConnectionMonitor(
             DateTimeOffset.UtcNow,
             LogCategory.System,
             "WARN",
-            $"Hook 假死急救：API 在线但已 {idleSeconds}s 无回调，强制 re-inject（tcp_port={port}）",
+            $"Hook 假死急救：已 {idleSeconds}s 无回调，强制 re-inject（tcp_port={port}）",
             null));
 
         state.ResetForStaleRecovery("假死急救：等待 re-inject 后恢复回调");

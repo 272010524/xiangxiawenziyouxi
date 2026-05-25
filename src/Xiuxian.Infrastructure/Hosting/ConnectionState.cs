@@ -69,8 +69,10 @@ public sealed class ConnectionState
         {
             _tcpListening = active;
             _tcpEndpoint = endpoint;
+            if (!active)
+                _lastTcpClient = null;
         }
-        Changed?.Invoke();
+        RefreshPassiveStatus();
     }
 
     public void NotifyTcpClientConnected(string remote)
@@ -79,7 +81,7 @@ public sealed class ConnectionState
         {
             _lastTcpClient = remote;
         }
-        Changed?.Invoke();
+        RefreshPassiveStatus();
     }
 
     public void SetStatus(HookConnectionStatus status, string? error = null)
@@ -98,6 +100,31 @@ public sealed class ConnectionState
         {
             _lastCallbackAt = DateTimeOffset.UtcNow;
             _totalCallbacks++;
+        }
+        RefreshPassiveStatus();
+    }
+
+    /// <summary>不探测 Hook API，仅根据 TCP 连接与回调推断状态（供 UI 显示）。</summary>
+    public void RefreshPassiveStatus()
+    {
+        lock (_lock)
+        {
+            var now = DateTimeOffset.UtcNow;
+            if (_lastCallbackAt.HasValue &&
+                now - _lastCallbackAt.Value < TimeSpan.FromMinutes(10))
+            {
+                _status = HookConnectionStatus.FullyConnected;
+                _lastError = null;
+            }
+            else if (_tcpListening && !string.IsNullOrEmpty(_lastTcpClient))
+            {
+                _status = HookConnectionStatus.HookApiOnline;
+                _lastError = null;
+            }
+            else if (_tcpListening)
+            {
+                _status = HookConnectionStatus.CallbackReady;
+            }
         }
         Changed?.Invoke();
     }

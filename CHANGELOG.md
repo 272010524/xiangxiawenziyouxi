@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.11] - 2026-05-26
+
+### 修复
+- **停止持续检测注入**：自动 inject 改为启动时最多 N 次（默认 1），不再每 8 秒轮询
+- **默认关闭 Hook API 周期探测**（`EnableHookApiProbe=false`），状态改由 TCP 连入与消息回调被动推断
+- **默认关闭假死强制 re-inject**（`EnableStaleRecovery=false`）
+
+---
+
 ## [2.17.10] - 2026-05-26
 
 ### 修复

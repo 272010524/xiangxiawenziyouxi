@@ -8,7 +8,7 @@ using Xiuxian.Infrastructure.Configuration;
 namespace Xiuxian.Infrastructure.Hosting;
 
 /// <summary>
-/// 微信已运行但 Hook 未就绪时自动执行 inject，便于本程序或微信重启后免手动登录。
+/// 仅在进程启动时尝试自动 inject（有限次数），不轮询检测，避免反复探测微信/Hook。
 /// </summary>
 public sealed class HookAutoInjectHostedService(
     IOptions<HookOptions> options,
@@ -17,45 +17,37 @@ public sealed class HookAutoInjectHostedService(
     ILogBroadcaster logBroadcaster,
     ILogger<HookAutoInjectHostedService> logger) : BackgroundService
 {
-    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(8);
-    private static readonly TimeSpan LaunchCooldown = TimeSpan.FromSeconds(45);
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!options.Value.AutoStartInject)
             return;
 
-        Publish("自动 inject 已启用：检测到微信在运行且 Hook 离线时将尝试注入");
+        var maxAttempts = Math.Max(1, options.Value.AutoInjectMaxAttempts);
+        Publish($"自动 inject：启动时最多尝试 {maxAttempts} 次（不持续轮询）");
         await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
 
-        while (!stoppingToken.IsCancellationRequested)
+        for (var attempt = 1; attempt <= maxAttempts && !stoppingToken.IsCancellationRequested; attempt++)
         {
             try
             {
                 var opts = options.Value;
                 if (!HookInjectLauncher.IsWeChatRunning(opts.WeixinExePath))
                 {
-                    await Task.Delay(PollInterval, stoppingToken);
-                    continue;
+                    Publish($"自动 inject 跳过（{attempt}/{maxAttempts}）：微信未运行");
+                    break;
                 }
 
                 if (await IsHookApiOnlineAsync(stoppingToken))
                 {
-                    await Task.Delay(PollInterval, stoppingToken);
-                    continue;
-                }
-
-                if (!launcher.CanLaunchAgain(LaunchCooldown))
-                {
-                    await Task.Delay(PollInterval, stoppingToken);
-                    continue;
+                    Publish($"自动 inject 跳过（{attempt}/{maxAttempts}）：Hook 已在线");
+                    break;
                 }
 
                 var port = launcher.ResolveActiveTcpPort();
                 if (launcher.TryLaunch(out var error))
-                    Publish($"已自动启动 inject（微信在运行、Hook API 未响应，tcp_port={port}）");
+                    Publish($"已自动启动 inject（{attempt}/{maxAttempts}，tcp_port={port}）");
                 else
-                    Publish($"自动 inject 失败：{error}", "WARN");
+                    Publish($"自动 inject 失败（{attempt}/{maxAttempts}）：{error}", "WARN");
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -63,10 +55,11 @@ public sealed class HookAutoInjectHostedService(
             }
             catch (Exception ex)
             {
-                logger.LogDebug(ex, "Auto inject poll failed");
+                logger.LogDebug(ex, "Auto inject attempt failed");
             }
 
-            await Task.Delay(PollInterval, stoppingToken);
+            if (attempt < maxAttempts)
+                await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
         }
     }
 

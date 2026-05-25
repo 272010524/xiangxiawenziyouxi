@@ -22,7 +22,14 @@ public sealed class HookOptions
     /// <summary>http_callback_url 是否附带 RecvMsgPath（如 /api/recvMsg）。</summary>
     /// <summary>false=Hook PUT 到 http://host:5000/主动推送…（官方文档）；true=含 /api/recvMsg。</summary>
     public bool HttpCallbackIncludeRecvPath { get; set; }
-    public int HealthCheckIntervalSeconds { get; set; } = 2;
+    /// <summary>周期性 GET Hook API（19088）探测；默认关闭，避免频繁访问触发微信风控。</summary>
+    public bool EnableHookApiProbe { get; set; }
+    /// <summary>API 在线但长期无回调时强制 re-inject；默认关闭。</summary>
+    public bool EnableStaleRecovery { get; set; }
+    /// <summary>被动状态刷新间隔（秒），仅在未开启 API 探测时使用。</summary>
+    public int PassiveStatusIntervalSeconds { get; set; } = 30;
+    /// <summary>开启 API 探测时的间隔（秒）；建议 ≥60。</summary>
+    public int HealthCheckIntervalSeconds { get; set; } = 60;
     public int SendDelayMs { get; set; } = 50;
     public int MaxMessageLength { get; set; } = 4000;
     public bool FilterSelfMessages { get; set; } = true;
@@ -30,6 +37,8 @@ public sealed class HookOptions
     /// <summary>群聊 @ 机器人时的关键词（可选），用于识别即时战斗输入。</summary>
     public string? BotAtKeyword { get; set; }
     public bool AutoStartInject { get; set; }
+    /// <summary>启动时自动 inject 最多尝试次数（完成后不再轮询检测）。</summary>
+    public int AutoInjectMaxAttempts { get; set; } = 1;
     public string? InjectExePath { get; set; }
     public string? WeixinExePath { get; set; }
     public string? InjectDllPath { get; set; }
