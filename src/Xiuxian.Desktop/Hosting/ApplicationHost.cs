@@ -106,7 +106,8 @@ public sealed class ApplicationHost : IAsyncDisposable
         builder.Services.AddSingleton<HookContactDirectorySync>();
         builder.Services.AddSingleton<HookSessionCoordinator>();
         builder.Services.AddHostedService<HookConnectionMonitor>();
-        builder.Services.AddHostedService<HookAutoInjectHostedService>();
+        if (Configuration.GetValue("Hook:AutoStartInject", false))
+            builder.Services.AddHostedService<HookAutoInjectHostedService>();
 
         _webApp = builder.Build();
         ConnectionState = _webApp.Services.GetRequiredService<ConnectionState>();
@@ -131,11 +132,14 @@ public sealed class ApplicationHost : IAsyncDisposable
             recvMode, injectMode, callbackFull, hookOpts.HookApiBaseUrl, tcpPort);
         var httpBase = hookOpts.CallbackListenUrl.TrimEnd('/');
         var wsPathLog = hookOpts.WebSocketPath;
+        var injectModeNote = hookOpts.AutoStartInject
+            ? "自动 inject 已开启"
+            : "手动 inject 模式（本程序不启动 inject，仅收发消息）";
         LogBroadcaster.Publish(new LogEntry(
             DateTimeOffset.UtcNow,
             LogCategory.System,
             "INFO",
-            $"入站 HTTP {httpBase} PUT→/主动推送… | WS ws://{new Uri(httpBase).Host}:{new Uri(httpBase).Port}{wsPathLog} | TCP 连/听 {hookOpts.TcpListenAddress}:{tcpPort} | 发消息 {hookOpts.HookApiBaseUrl}",
+            $"{injectModeNote} | 入站 HTTP {httpBase} | TCP 听 {hookOpts.TcpListenAddress}:{tcpPort} | 发消息 {hookOpts.HookApiBaseUrl}",
             null));
         LogBroadcaster.Publish(new LogEntry(
             DateTimeOffset.UtcNow,

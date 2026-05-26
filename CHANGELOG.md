@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.12] - 2026-05-26
+
+### 变更
+- **默认手动 inject 模式**：`AutoStartInject=false`，未开启时不注册自动 inject 后台服务
+- 关闭 API 周期探测与假死 re-inject（保持 v2.17.11 默认）
+- 启动日志与界面提示改为「仅收发消息，不自动注入」
+
+---
+
 ## [2.17.11] - 2026-05-26
 
 ### 修复

@@ -238,7 +238,7 @@ public sealed partial class MainViewModel : IDisposable
 
         var tcpPort = _host.Configuration["Hook:TcpPort"] ?? "61108";
         CallbackHintText = s.TotalCallbacks == 0 && s.Status != HookConnectionStatus.Disconnected
-            ? $"尚未收到消息。若微信已 inject：重启本程序即可自动连 TCP {tcpPort}；否则复制 Inject 登录微信。发消息走 19088。"
+            ? $"尚未收到消息。请先手动 inject 并登录微信，再启动本程序（TCP {tcpPort}）。本程序不会自动注入。"
             : s.Status == HookConnectionStatus.FullyConnected
                 ? "消息入站正常。玩家发【菜单】或任意指令后，请在「日志」页查看。"
                 : s.TcpListening

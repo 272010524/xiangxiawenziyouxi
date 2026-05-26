@@ -36,9 +36,10 @@ public sealed class HookOptions
     public string? SelfWxId { get; set; }
     /// <summary>群聊 @ 机器人时的关键词（可选），用于识别即时战斗输入。</summary>
     public string? BotAtKeyword { get; set; }
+    /// <summary>是否由本程序启动 inject.exe；手动注入请保持 false。</summary>
     public bool AutoStartInject { get; set; }
-    /// <summary>启动时自动 inject 最多尝试次数（完成后不再轮询检测）。</summary>
-    public int AutoInjectMaxAttempts { get; set; } = 1;
+    /// <summary>启动时自动 inject 最多尝试次数（AutoStartInject=true 时有效）。</summary>
+    public int AutoInjectMaxAttempts { get; set; }
     public string? InjectExePath { get; set; }
     public string? WeixinExePath { get; set; }
     public string? InjectDllPath { get; set; }
