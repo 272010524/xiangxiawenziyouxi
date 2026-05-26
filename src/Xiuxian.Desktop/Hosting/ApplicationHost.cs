@@ -40,7 +40,7 @@ public sealed class ApplicationHost : IAsyncDisposable
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
         DataPaths = new DataPaths();
-        DataPaths.EnsureCreated();
+        EmbeddedDataBootstrap.EnsureDefaultData(DataPaths);
 
         LoadConfiguration();
 

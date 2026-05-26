@@ -2,7 +2,7 @@
 
 C# WPF 桌面程序 + 内置 HTTP 回调服务，对接 Hook（`hook回调与demo`）实现群聊指令与自动回复。
 
-**当前版本**：**v2.15.0**（见根目录 `VERSION`）  
+**当前版本**：**v2.17.12**（见根目录 `VERSION`）  
 **运行目录**：`releases/`（`Xiuxian.exe` + 持久化 `data/`）
 
 ## 快速开始
@@ -18,16 +18,19 @@ C# WPF 桌面程序 + 内置 HTTP 回调服务，对接 Hook（`hook回调与dem
 
 ```powershell
 cd d:\xiuxian
-.\scripts\publish.ps1 -Version "2.17.8"
+.\scripts\publish.ps1 -Version "2.17.12"
 ```
 
-脚本会：编译 → 发布到 **`releases/`** → 自动 `git commit` + 标签 **`v2.17.8`**（本地存档，不 push）。详见 [`docs/发布流程.md`](docs/发布流程.md)。
+脚本会：编译 → 发布到 **`releases/`** → 自动 `git commit` + 标签 **`v2.17.12`**（本地存档，不 push）。详见 [`docs/发布流程.md`](docs/发布流程.md)。
 
-### 3. 运行
+### 3. 运行（手动 inject）
 
-1. 启动 **`releases\Xiuxian.exe`**（监听 `http://127.0.0.1:5000/api/recvMsg`）
-2. inject 登录微信，回调 URL 指向本机 5000（界面可「复制 Inject 命令」）
-3. WPF 绑定游戏群后，群内发送：`【ping】` / `【菜单】` / `【注册#昵称#男|女】`
+1. 启动 **`releases\Xiuxian.exe`**（日志应含 `手动 inject 模式`）
+2. 确认 `TCP 已监听 127.0.0.1:61108`（或备用 61109）
+3. **由你自行 inject 登录微信**（程序默认 `AutoStartInject=false`）
+4. WPF 绑定游戏群后，群内发送：`【ping】` / `【菜单】` / `【注册#昵称#男|女】`
+
+界面「复制 Inject 命令」仅作参考，**不会自动执行**。
 
 ### 4. 部署到其他电脑
 
@@ -42,7 +45,7 @@ releases/
     ephemeral/logs/
 ```
 
-修改 `data/assets/config/appsettings.json` 中的 inject 路径。
+修改 `data/assets/config/appsettings.json` 中的 inject 路径；保持 `AutoStartInject: false` 除非你明确需要自动注入。
 
 ## 文档
 
@@ -56,7 +59,7 @@ releases/
 | [docs/01-系统上下文与业务全景图.md](docs/01-系统上下文与业务全景图.md) | 系统边界、业务地图 |
 | [docs/02-逻辑与物理架构设计.md](docs/02-逻辑与物理架构设计.md) | 分层、项目结构、后台任务 |
 | [docs/03-数据流与存储规范.md](docs/03-数据流与存储规范.md) | SQLite、JSON、迁移 |
-| [docs/04-接口与核心交互协议.md](docs/04-接口与核心交互协议.md) | Hook HTTP、指令协议 |
+| [docs/04-接口与核心交互协议.md](docs/04-接口与核心交互协议.md) | Hook HTTP/TCP、指令格式 |
 | [docs/05-部署与运维治理指南.md](docs/05-部署与运维治理指南.md) | 发布、备份、故障排查 |
 | [docs/06-构思实现差距清单.md](docs/06-构思实现差距清单.md) | **未推进项**与简化说明 |
 | [docs/自动推进路线图.md](docs/自动推进路线图.md) | 版本里程碑与后续 backlog |
@@ -71,7 +74,8 @@ src/Xiuxian.Desktop      WPF 主程序 + 成员/日志 UI
 src/Xiuxian.WeChat       Hook 回调 / TCP+HTTP / 发送
 src/Xiuxian.Game.*       游戏模块（Abstractions / Core / Commands / Content）
 src/Xiuxian.Infrastructure  EF、路径、Serilog、连接监控
-data/assets/             配置与 game/*.json（48 个玩法表）
+data/assets/             配置与 game/*.json（57 个必需玩法表）
+tests/Xiuxian.Game.Tests 单元测试（104 项）
 ```
 
 ## 当前进度（摘要）
@@ -79,20 +83,13 @@ data/assets/             配置与 game/*.json（48 个玩法表）
 | 阶段 | 状态 |
 |------|------|
 | v0.1–v1.6 | Hook、挂机四线、副本、仙盟、塔/昆仑、体质灵根等 ✅ |
-| v2.0 | 贵族、结婚；P0–P3 核心玩法 ✅ |
-| v2.1 | 乐园、百环跑环、终局 360 ✅ |
-| v2.2–v2.3 | 成员后台、GM、多群绑定、日志优化、切换游戏群 ✅ |
-| v2.4–v2.5 | 自动挂机结算、84 图、商城/令牌、野外PK/决斗、统一 CD ✅ |
-| v2.6 | @ 回复、BOSS/仙奴即时战、魅力周榜、仙盟战赛季 ✅ |
-| v2.7 | 征伐注册线、六部位装备、世界 BOSS、图鉴全量、跑环讨伐 ✅ |
-| v2.8–v2.10 | 即时战/PVP/困难28图/神兵生肖、交易与市场、天庭战 ✅ |
-| v2.9–v2.11 | 档案 CRUD、雇佣/跑环深化、WPF **可视化配置热改** ✅ |
-| v2.12 | 单元测试 + CI、活动定时广播、配置分页/筛选、`commands` 热改 ✅ |
-| v2.12.1 | 经济道具效果补全、通宝灵石加成、跑环衰减测试、0 警告 ✅ |
-| v2.13 | 跑环提交装备、任务池验收、通宝法宝槽+1 ✅ |
-| v2.14 | 跑环 91 级任务权重、统一即时战引擎收敛 ✅ |
-| v2.15 | 指令注册表自动生成、统一游戏日历 Scheduler ✅ |
-| v2.12 | 单元测试 + CI、活动定时广播、配置分页/筛选、commands 可视化 ✅ |
+| v2.0–v2.3 | 贵族、结婚、成员后台、GM、多群绑定 ✅ |
+| v2.4–v2.5 | 自动挂机结算、84 图、商城/令牌、野外 PK ✅ |
+| v2.6–v2.10 | 即时战、PVP、困难 28 图、天庭战、交易市场 ✅ |
+| v2.11–v2.13 | WPF 可视化配置热改、测试/CI、跑环验收 ✅ |
+| v2.14–v2.15 | 即时战收敛、指令注册表、游戏日历 Scheduler ✅ |
+| v2.16 | 后台 Tick 配置化、`commands.json` 别名 ✅ |
+| **v2.17** | Hook 收消息修复、安全加固、**默认手动 inject**、关闭周期探测 ✅ |
 | 构思缺口 | 见 [docs/06-构思实现差距清单.md](docs/06-构思实现差距清单.md) |
 | 体检与排期 | 见 [docs/07-项目体检与优化方案.md](docs/07-项目体检与优化方案.md) |
 

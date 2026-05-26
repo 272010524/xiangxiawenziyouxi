@@ -4,10 +4,22 @@
 
 ## [2.17.12] - 2026-05-26
 
+### 文档
+- 全库文档收口至 v2.17.12（00 索引、01~07、README、releases/README、玩家指南）
+
 ### 变更
 - **默认手动 inject 模式**：`AutoStartInject=false`，未开启时不注册自动 inject 后台服务
 - 关闭 API 周期探测与假死 re-inject（保持 v2.17.11 默认）
 - 启动日志与界面提示改为「仅收发消息，不自动注入」
+
+---
+
+## [2.17.13] - 2026-05-26
+
+### 发布与交付
+- **单文件 self-contained**：发布产物默认合并为 `releases/Xiuxian.exe`（无需安装 .NET）
+- **首启自生成 data/**：exe 内置 `data/assets/config/appsettings.json` 与 `data/assets/game/*.json` 模板；首次运行自动生成缺失文件
+- **更新不覆盖旧数据**：若 `data/` 已存在，仅补齐缺失文件；不覆盖已有 db/config/日志/已调优的玩法 JSON
 
 ---
 

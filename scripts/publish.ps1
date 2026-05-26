@@ -4,6 +4,7 @@ param(
     [string]$Version = "",
     [string]$Configuration = "Release",
     [switch]$SelfContained,
+    [switch]$FrameworkDependent,
     [string]$Runtime = "win-x64",
     [switch]$SkipGitArchive
 )
@@ -60,10 +61,11 @@ $publishArgs = @(
     "-o", $stagingDir,
     "-p:Version=$Version"
 )
-if ($SelfContained) {
-    $publishArgs += @("--self-contained", "true", "-r", $Runtime, "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true")
-} else {
+# Default to single-file self-contained for distribution. Use -FrameworkDependent to opt out.
+if ($FrameworkDependent) {
     $publishArgs += @("--self-contained", "false")
+} else {
+    $publishArgs += @("--self-contained", "true", "-r", $Runtime, "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true")
 }
 dotnet @publishArgs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -111,7 +113,15 @@ $gameSrc = Join-Path $dataSrc "assets\game"
 $gameDst = Join-Path $dataDst "assets\game"
 if (Test-Path $gameSrc) {
     New-Item -ItemType Directory -Path $gameDst -Force | Out-Null
-    Copy-Item -Path (Join-Path $gameSrc "*") -Destination $gameDst -Recurse -Force
+    # Do not overwrite existing runtime-tuned configs; only seed missing files.
+    Get-ChildItem -Path $gameSrc -Recurse -File | ForEach-Object {
+        $rel = $_.FullName.Substring($gameSrc.Length).TrimStart('\','/')
+        $dst = Join-Path $gameDst $rel
+        if (-not (Test-Path $dst)) {
+            New-Item -ItemType Directory -Path (Split-Path $dst -Parent) -Force | Out-Null
+            Copy-Item -Path $_.FullName -Destination $dst -Force
+        }
+    }
 }
 
 # appsettings: copy template only when target missing

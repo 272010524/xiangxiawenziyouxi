@@ -8,6 +8,12 @@
     <ApplicationIcon />
     <AssemblyName>Xiuxian</AssemblyName>
     <RootNamespace>Xiuxian.Desktop</RootNamespace>
+
+    <!-- Default publish: single-file, self-contained for easy distribution -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -20,16 +26,12 @@
     <ProjectReference Include="..\Xiuxian.Infrastructure\Xiuxian.Infrastructure.csproj" />
     <ProjectReference Include="..\Xiuxian.Game.Abstractions\Xiuxian.Game.Abstractions.csproj" />
   </ItemGroup>
+  <!-- Embed default data templates into the single-file exe.
+       First run will materialize missing files under {exe}/data without overwriting existing data. -->
   <ItemGroup>
-    <None Update="..\..\data\assets\config\appsettings.json">
-      <Link>data\assets\config\appsettings.json</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <EmbeddedResource Include="..\..\data\assets\config\appsettings.json"
+                      LogicalName="Xiuxian.DefaultData.assets.config.appsettings.json" />
+    <EmbeddedResource Include="..\..\data\assets\game\**\*.json"
+                      LogicalName="Xiuxian.DefaultData.assets.game.%(Filename)%(Extension)" />
   </ItemGroup>
-  <Target Name="CopyDataFolder" AfterTargets="Build">
-    <ItemGroup>
-      <DataAssets Include="$(ProjectDir)..\..\data\**\*" />
-    </ItemGroup>
-    <Copy SourceFiles="@(DataAssets)" DestinationFolder="$(OutDir)data\%(RecursiveDir)" SkipUnchangedFiles="true" />
-  </Target>
 </Project>
