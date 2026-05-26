@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.24] - 2026-05-27
+
+### 修复
+- **采药区域配置同步**：修复发布时 `releases/data` 对现有 `assets/game/herb_areas.json` 的“补缺不覆盖”导致运行时仍使用旧配置
+
+---
+
 ## [2.17.23] - 2026-05-27
 
 ### 变更
