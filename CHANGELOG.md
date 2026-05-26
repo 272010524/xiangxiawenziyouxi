@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.14] - 2026-05-26
+
+### 新增
+- **日志 SSE 流**：`GET /api/logs/stream`（text/event-stream），与 WPF 同源 `ILogBroadcaster`；连接时推送最近 500 条快照
+- **Web 控制台日志页**：`useLogStream` 自动重连、Sonner 断线/恢复提示、正则与级别过滤、rAF 节流渲染
+
+### 变更
+- `ChannelLogBroadcaster` 保留环形快照供 SSE 首包
+
+---
+
 ## [2.17.12] - 2026-05-26
 
 ### 文档

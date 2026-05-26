@@ -119,6 +119,7 @@ public sealed class ApplicationHost : IAsyncDisposable
         _webApp.MapRecvMsg(recvPath);
         var wsPath = Configuration["Hook:WebSocketPath"] ?? "/ws";
         _webApp.MapHookWebSocket(wsPath);
+        _webApp.MapLogStream();
 
         await _webApp.StartAsync(cancellationToken);
         ConnectionState.SetStatus(HookConnectionStatus.CallbackReady);
