@@ -23,6 +23,8 @@
     <SolidColorBrush x:Key="Brush.Primary" Color="#7C86FF"/>
     <SolidColorBrush x:Key="Brush.PrimaryForeground" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="Brush.Destructive" Color="#F87171"/>
+    <SolidColorBrush x:Key="Brush.Success" Color="#34D399"/>
+    <SolidColorBrush x:Key="Brush.Warning" Color="#FBBF24"/>
     <SolidColorBrush x:Key="Brush.HoverOverlay" Color="#0DFFFFFF"/>
     <SolidColorBrush x:Key="Brush.InputBackground" Color="#0a0a0a"/>
 

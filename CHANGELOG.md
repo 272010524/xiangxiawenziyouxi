@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.18] - 2026-05-26
+
+### 修复
+- **WPF 启动崩溃**：主题 `DarkLuxury.xaml` 改用 `pack://application` 嵌入加载，修复单文件发布下 `StaticResource` 找不到 `Brush.*` 的问题
+
+---
+
 ## [2.17.17] - 2026-05-26
 
 ### 变更
