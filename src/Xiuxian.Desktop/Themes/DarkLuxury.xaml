@@ -284,14 +284,13 @@
         <Setter Property="Foreground" Value="{StaticResource Brush.Foreground}"/>
         <Setter Property="CaretBrush" Value="{StaticResource Brush.Primary}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}"/>
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="FontFamily" Value="{StaticResource Font.Mono}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Padding" Value="12"/>
         <Setter Property="AcceptsReturn" Value="True"/>
         <Setter Property="IsReadOnly" Value="True"/>
-        <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
 
 </ResourceDictionary>

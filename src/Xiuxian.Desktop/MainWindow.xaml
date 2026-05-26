@@ -103,12 +103,26 @@
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="224"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
+            <!-- 左侧导航 -->
+            <Border Grid.Column="0" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
+                <StackPanel Margin="0,16,0,0">
+                    <TextBlock Text="仙途修真" FontFamily="{StaticResource Font.Display}" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{StaticResource Brush.Foreground}" Margin="20,0,0,4"/>
+                    <TextBlock Text="管理控制台" Style="{StaticResource MutedCaptionStyle}" Margin="20,0,0,16"/>
+                    <TextBlock Text="导航" Style="{StaticResource MutedCaptionStyle}" FontSize="10" Margin="20,0,0,8" Opacity="0.7"/>
+                    <Button x:Name="NavHomeBtn" Content="运营概览" Style="{StaticResource NavButtonStyle}" Click="OnNavHome"/>
+                    <Button x:Name="NavMembersBtn" Content="注册成员" Style="{StaticResource NavButtonStyle}" Click="OnNavMembers"/>
+                    <Button x:Name="NavConfigBtn" Content="玩法配置" Style="{StaticResource NavButtonStyle}" Click="OnNavConfig"/>
+                    <Button x:Name="NavLogsBtn" Content="运行日志" Style="{StaticResource NavButtonStyle}" Click="OnNavLogs"/>
+                </StackPanel>
+            </Border>
+
             <!-- ========== 首页 ========== -->
-            <ScrollViewer x:Name="HomePanel" Grid.Column="0" VerticalScrollBarVisibility="Auto" Padding="32,24">
+            <ScrollViewer x:Name="HomePanel" Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="32,24">
                 <StackPanel MaxWidth="960" HorizontalAlignment="Left">
                     <TextBlock Text="运营概览" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,8"/>
                     <TextBlock Style="{StaticResource MutedCaptionStyle}" Margin="0,0,0,24" Text="核心指标与群绑定、运维操作入口。"/>
@@ -204,7 +218,7 @@
             </ScrollViewer>
 
             <!-- ========== 成员 ========== -->
-            <Grid x:Name="MembersPanel" Grid.Column="0" Visibility="Collapsed" Margin="32,24,24,16">
+            <Grid x:Name="MembersPanel" Grid.Column="1" Visibility="Collapsed" Margin="32,24,24,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
@@ -289,7 +303,7 @@
             </Grid>
 
             <!-- ========== 配置 ========== -->
-            <Grid x:Name="ConfigPanel" Grid.Column="0" Visibility="Collapsed" Margin="32,24,24,16">
+            <Grid x:Name="ConfigPanel" Grid.Column="1" Visibility="Collapsed" Margin="32,24,24,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
@@ -338,7 +352,7 @@
             </Grid>
 
             <!-- ========== 日志 ========== -->
-            <Grid x:Name="LogsPanel" Grid.Column="0" Visibility="Collapsed" Margin="32,24,24,16">
+            <Grid x:Name="LogsPanel" Grid.Column="1" Visibility="Collapsed" Margin="32,24,24,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
@@ -351,31 +365,25 @@
                     <StackPanel>
                         <TextBlock Text="运行日志" Style="{StaticResource PageTitleStyle}"/>
                         <TextBlock Style="{StaticResource MutedSmallStyle}" Margin="0,6,0,0"
-                                   Text="Hook 入站/出站消息；完整 JSON 见 data/ephemeral/logs/"/>
+                                   Text="Hook 入站/出站消息；完整 JSON 见 data/ephemeral/logs/ · 滚离顶部后暂停自动跟随"/>
                         <TextBlock x:Name="LogPathText" Style="{StaticResource MutedSmallStyle}" Margin="0,4,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button x:Name="LogFollowNewestBtn" Content="跟随最新" Style="{StaticResource BtnSecondary}" Margin="0,0,8,0" Click="OnLogFollowNewest"/>
                         <Button Content="打开日志目录" Style="{StaticResource BtnSecondary}" Margin="0,0,8,0" Click="OnOpenLogFolder"/>
                         <Button Content="清空界面" Style="{StaticResource BtnGhost}" Click="OnClearLogs"/>
                     </StackPanel>
                 </Grid>
-                <TextBox x:Name="LogTextBox" Grid.Row="1" Style="{StaticResource LogTerminalStyle}"
-                         IsReadOnlyCaretVisible="True" HorizontalScrollBarVisibility="Auto"/>
+                <ScrollViewer x:Name="LogScrollViewer" Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Auto"
+                              ScrollChanged="OnLogScrollChanged">
+                    <TextBox x:Name="LogTextBox" Style="{StaticResource LogTerminalStyle}"
+                             IsReadOnlyCaretVisible="True"
+                             VerticalScrollBarVisibility="Disabled"
+                             HorizontalScrollBarVisibility="Disabled"/>
+                </ScrollViewer>
             </Grid>
-
-            <!-- 右侧导航 -->
-            <Border Grid.Column="1" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1,0,0,0">
-                <StackPanel Margin="0,16,0,0">
-                    <TextBlock Text="仙途修真" FontFamily="{StaticResource Font.Display}" FontSize="16" FontWeight="SemiBold"
-                               Foreground="{StaticResource Brush.Foreground}" Margin="20,0,0,4"/>
-                    <TextBlock Text="管理控制台" Style="{StaticResource MutedCaptionStyle}" Margin="20,0,0,16"/>
-                    <TextBlock Text="导航" Style="{StaticResource MutedCaptionStyle}" FontSize="10" Margin="20,0,0,8" Opacity="0.7"/>
-                    <Button x:Name="NavHomeBtn" Content="运营概览" Style="{StaticResource NavButtonStyle}" Click="OnNavHome"/>
-                    <Button x:Name="NavMembersBtn" Content="注册成员" Style="{StaticResource NavButtonStyle}" Click="OnNavMembers"/>
-                    <Button x:Name="NavConfigBtn" Content="玩法配置" Style="{StaticResource NavButtonStyle}" Click="OnNavConfig"/>
-                    <Button x:Name="NavLogsBtn" Content="运行日志" Style="{StaticResource NavButtonStyle}" Click="OnNavLogs"/>
-                </StackPanel>
-            </Border>
         </Grid>
 
         <Border Grid.Row="2" Padding="24,8" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,1,0,0">

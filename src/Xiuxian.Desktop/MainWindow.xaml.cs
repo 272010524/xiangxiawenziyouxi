@@ -9,6 +9,9 @@ namespace Xiuxian.Desktop;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _vm;
+    /// <summary>为 true 时新日志到达后滚到顶部（最新在上）；用户手动下滚后自动关闭。</summary>
+    private bool _logFollowNewest = true;
+    private bool _suppressLogScrollTrack;
 
     public MainWindow(MainViewModel vm)
     {
@@ -20,6 +23,7 @@ public partial class MainWindow : Window
         _vm.LogsCleared += OnLogsCleared;
         MembersGrid.ItemsSource = _vm.Members;
         GrantItemCombo.ItemsSource = _vm.ItemOptions;
+        UpdateLogFollowButton();
         RefreshAll();
         SetActiveNav(DashboardPage.Home);
     }
@@ -34,6 +38,14 @@ public partial class MainWindow : Window
         var selStart = LogTextBox.SelectionStart;
         var selLength = LogTextBox.SelectionLength;
 
+        double scrollRatio = 0;
+        var hadScroll = LogScrollViewer.ExtentHeight > LogScrollViewer.ViewportHeight + 1;
+        if (!_logFollowNewest && hadScroll)
+        {
+            var range = LogScrollViewer.ExtentHeight - LogScrollViewer.ViewportHeight;
+            scrollRatio = range > 0 ? LogScrollViewer.VerticalOffset / range : 0;
+        }
+
         LogTextBox.Text = text;
 
         if (preserveSelection)
@@ -45,11 +57,58 @@ public partial class MainWindow : Window
         {
             LogTextBox.SelectionStart = 0;
             LogTextBox.SelectionLength = 0;
-            LogTextBox.ScrollToHome();
         }
+
+        _suppressLogScrollTrack = true;
+        LogScrollViewer.UpdateLayout();
+        if (_logFollowNewest)
+        {
+            LogScrollViewer.ScrollToTop();
+        }
+        else if (hadScroll)
+        {
+            var range = LogScrollViewer.ExtentHeight - LogScrollViewer.ViewportHeight;
+            LogScrollViewer.ScrollToVerticalOffset(scrollRatio * Math.Max(0, range));
+        }
+
+        _suppressLogScrollTrack = false;
     });
 
-    private void OnLogsCleared() => Dispatcher.Invoke(() => LogTextBox.Clear());
+    private void OnLogsCleared() => Dispatcher.Invoke(() =>
+    {
+        LogTextBox.Clear();
+        _logFollowNewest = true;
+        UpdateLogFollowButton();
+        _suppressLogScrollTrack = true;
+        LogScrollViewer.ScrollToTop();
+        _suppressLogScrollTrack = false;
+    });
+
+    private void OnLogScrollChanged(object sender, System.Windows.Controls.ScrollChangedEventArgs e)
+    {
+        if (_suppressLogScrollTrack || e.VerticalChange == 0)
+            return;
+
+        _logFollowNewest = LogScrollViewer.VerticalOffset <= 2.0;
+        UpdateLogFollowButton();
+    }
+
+    private void OnLogFollowNewest(object sender, RoutedEventArgs e)
+    {
+        _logFollowNewest = true;
+        UpdateLogFollowButton();
+        _suppressLogScrollTrack = true;
+        LogScrollViewer.ScrollToTop();
+        _suppressLogScrollTrack = false;
+    }
+
+    private void UpdateLogFollowButton()
+    {
+        if (LogFollowNewestBtn is null)
+            return;
+        LogFollowNewestBtn.Content = _logFollowNewest ? "跟随最新 ✓" : "跟随最新";
+        LogFollowNewestBtn.Opacity = _logFollowNewest ? 1.0 : 0.75;
+    }
 
     private void RefreshAll()
     {
