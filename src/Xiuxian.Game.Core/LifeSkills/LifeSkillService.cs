@@ -118,26 +118,10 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         if (area is not null)
         {
             var inv = InventoryHelper.Parse(p.InventoryJson);
-            var dropLines = area.Drops.Select((d, i) =>
-                $"{i + 1}.{config.GetItemName(d.Item)}:{InventoryHelper.Get(inv, d.Item)}个");
-            return $"""
-                ====⛏{area.Name}⛏====
-                仙草收益:20/小时
-
-                {string.Join("\n", dropLines)}
-                =================
-                【采药#编号】挖掘对应编号药材
-                【附近玩家】查看当前地图玩家
-                """;
+            return HerbAreaFormatter.FormatAreaDetail(area, inv, config);
         }
-        var lines = config.Herbs.Areas.Select(a =>
-            $"{a.Id}.【{a.Name}】需Lv.{a.MinLevel} 采药Lv.{a.MinHerbLevel}");
-        return $"""
-            =====采药区域=====
-            {string.Join("\n", lines)}
-            ===============
-            【移动采药#编号】
-            """;
+
+        return HerbAreaFormatter.FormatAreaList(config.Herbs.Areas);
     }
 
     public async Task<string> FormatAlchemyBagAsync(string wxId, int page, CancellationToken cancellationToken = default)
@@ -277,6 +261,7 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         var area = config.Herbs.Areas.FirstOrDefault(a => a.Id == areaId);
         if (area is null) return (false, "区域不存在");
         if (p.Level < area.MinLevel) return (false, $"需要角色 Lv.{area.MinLevel}");
+        if (p.HerbLevel < area.MinHerbLevel) return (false, $"需要采药等级 {area.MinHerbLevel}+");
         p.CurrentHerbAreaId = areaId;
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
@@ -371,18 +356,24 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         if (p is null) return (false, "请先【注册】");
         if (!TrySpendEnergy(p, config.LifeSkills.EnergyCostHerbPerAction))
             return (false, "精力不足");
-        var area = config.Herbs.Areas.FirstOrDefault(a => a.Id == p.CurrentHerbAreaId);
-        if (area is null) return (false, "请先【移动采药#编号】");
+        if (!HerbAreaFormatter.TryResolveGlobalSlot(slot, config.Herbs.Areas, out var area, out var localSlot))
+            return (false, "无效采集位");
+        if (p.Level < area.MinLevel || p.HerbLevel < area.MinHerbLevel)
+            return (false, "等级或采药等级不足，无法在该区域采药");
+        if (p.CurrentHerbAreaId != area.Id)
+            return (false, $"请先【移动采药#{area.Id}】");
         var inv = InventoryHelper.Parse(p.InventoryJson);
-        var drop = RollDrop(area, slot);
+        var drop = RollDrop(area, localSlot);
         if (drop is null) return (false, "无效采集位");
+        var def = area.Drops[localSlot - 1];
+        var name = !string.IsNullOrWhiteSpace(def.DisplayName) ? def.DisplayName : config.GetItemName(drop.Value.ItemKey);
         InventoryHelper.Add(inv, drop.Value.ItemKey, drop.Value.Amount);
         p.HerbExp += 2;
         TryLevelSkill(p, isMine: false);
         InventoryHelper.Save(p, inv);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"🌿采集获得 {config.GetItemName(drop.Value.ItemKey)}×{drop.Value.Amount}，采药经验+2");
+        return (true, $"🌿采集获得 {name}×{drop.Value.Amount}，采药经验+2");
     }
 
     public async Task<(bool Ok, string Reply)> AlchemyAsync(string wxId, int recipeId, CancellationToken cancellationToken = default)

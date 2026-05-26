@@ -31,12 +31,23 @@ public sealed class GatheringArea
     public int MinLevel { get; set; }
     public int MinMineLevel { get; set; }
     public int MinHerbLevel { get; set; }
+    /// <summary>采药区域列表「出现:」说明。</summary>
+    public string AppearHint { get; set; } = "";
+    /// <summary>地图详情收益行，如「灵草收益」「仙草收益」。</summary>
+    public string YieldLabel { get; set; } = "仙草收益";
+    public int YieldPerHour { get; set; } = 20;
+    /// <summary>详情页是否在丹药分组前打印 -----------------</summary>
+    public bool UseGroupSeparators { get; set; }
     public List<DropEntry> Drops { get; set; } = [];
 }
 
 public sealed class DropEntry
 {
     public string Item { get; set; } = "";
+    /// <summary>详情页展示名称（当 items.json 中缺少对应 key 时依然可展示）。</summary>
+    public string? DisplayName { get; set; }
+    /// <summary>详情展示分组标题，如「初品聚灵修为丹:」</summary>
+    public string? Group { get; set; }
     public int Min { get; set; }
     public int Max { get; set; }
     public bool PerHour { get; set; }
