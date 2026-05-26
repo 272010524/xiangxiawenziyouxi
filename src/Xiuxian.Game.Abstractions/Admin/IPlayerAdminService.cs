@@ -26,6 +26,13 @@ public sealed class PlayerMemberDto
 public interface IPlayerAdminService
 {
     Task<IReadOnlyList<PlayerMemberDto>> ListMembersAsync(CancellationToken cancellationToken = default);
+
+    Task<int> CountPlayersAsync(CancellationToken cancellationToken = default);
+
+    Task<PagedMembersResult> ListMembersPagedAsync(
+        PagedMembersQuery query,
+        CancellationToken cancellationToken = default);
+
     Task<PlayerMemberDto?> GetMemberAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Message)> SetGmAsync(string wxId, bool isGm, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Message)> GrantItemAsync(string wxId, string itemKey, int count, CancellationToken cancellationToken = default);

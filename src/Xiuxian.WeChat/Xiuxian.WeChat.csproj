@@ -13,6 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Xiuxian.Game.Abstractions\Xiuxian.Game.Abstractions.csproj" />
+    <ProjectReference Include="..\Xiuxian.Game.Content\Xiuxian.Game.Content.csproj" />
     <ProjectReference Include="..\Xiuxian.Infrastructure\Xiuxian.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

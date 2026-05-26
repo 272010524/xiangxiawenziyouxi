@@ -37,6 +37,75 @@ public sealed class PlayerAdminService(
         return result;
     }
 
+    public Task<int> CountPlayersAsync(CancellationToken cancellationToken = default) =>
+        db.Players.AsNoTracking().CountAsync(cancellationToken);
+
+    public async Task<PagedMembersResult> ListMembersPagedAsync(
+        PagedMembersQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        var page = Math.Max(1, query.Page);
+        var pageSize = Math.Clamp(query.PageSize, 1, 200);
+        var search = query.Search?.Trim();
+
+        var q = db.Players.AsNoTracking();
+        if (!string.IsNullOrEmpty(search))
+        {
+            q = q.Where(p =>
+                EF.Functions.Like(p.WxId, $"%{search}%") ||
+                (p.NickName != null && EF.Functions.Like(p.NickName, $"%{search}%")));
+        }
+
+        var total = await q.CountAsync(cancellationToken);
+
+        var sortBy = query.SortBy?.Trim().ToLowerInvariant() ?? "updatedat";
+        var desc = query.SortDesc;
+
+        q = sortBy switch
+        {
+            "wxid" => desc ? q.OrderByDescending(p => p.WxId) : q.OrderBy(p => p.WxId),
+            "nickname" => desc ? q.OrderByDescending(p => p.NickName) : q.OrderBy(p => p.NickName),
+            "level" => desc ? q.OrderByDescending(p => p.Level) : q.OrderBy(p => p.Level),
+            "realmname" => desc ? q.OrderByDescending(p => p.RealmName) : q.OrderBy(p => p.RealmName),
+            "cultivation" => desc ? q.OrderByDescending(p => p.Cultivation) : q.OrderBy(p => p.Cultivation),
+            "spiritstones" => desc ? q.OrderByDescending(p => p.SpiritStones) : q.OrderBy(p => p.SpiritStones),
+            _ => desc ? q.OrderByDescending(p => p.UpdatedAt) : q.OrderBy(p => p.UpdatedAt),
+        };
+
+        var entities = await q
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        var items = new List<PlayerMemberDto>(entities.Count);
+        foreach (var p in entities)
+        {
+            try
+            {
+                items.Add(ToDto(p));
+            }
+            catch (Exception ex)
+            {
+                items.Add(ToDtoFallback(p, ex.Message));
+            }
+        }
+
+        if (string.Equals(sortBy, "combatpower", StringComparison.OrdinalIgnoreCase))
+        {
+            items = desc
+                ? items.OrderByDescending(i => i.CombatPower).ToList()
+                : items.OrderBy(i => i.CombatPower).ToList();
+        }
+        else if (string.Equals(sortBy, "afk", StringComparison.OrdinalIgnoreCase))
+        {
+            items = desc
+                ? items.OrderByDescending(i => i.AfkType).ToList()
+                : items.OrderBy(i => i.AfkType).ToList();
+        }
+
+        return new PagedMembersResult(items, total, page, pageSize);
+    }
+
     public async Task<PlayerMemberDto?> GetMemberAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);

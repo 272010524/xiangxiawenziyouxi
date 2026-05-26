@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.15] - 2026-05-26
+
+### 新增
+- **管理 REST API**（`/api/admin/*`）：运营概览、成员服务端分页/搜索/排序、GM/等级/发物品/档案、群绑定与清空数据
+- **Web 控制台**：`/` 与 `/members` 对接真实 API；`MetricCard` / `DataTable` Skeleton 加载态；成员操作乐观更新 + Sonner 提示
+
+### 变更
+- `IPlayerAdminService` 增加 `CountPlayersAsync`、`ListMembersPagedAsync`（SQLite 分页，适配上万玩家）
+
+---
+
 ## [2.17.14] - 2026-05-26
 
 ### 新增
