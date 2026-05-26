@@ -42,3 +42,8 @@ public sealed record RecentGroupDto(string Id, string Name);
 public sealed record ItemDefinitionDto(string Key, string Name);
 
 public sealed record ApiResultDto(bool Ok, string Message);
+
+public sealed record ConfigFileDto(
+    string FileName,
+    string DisplayName,
+    bool SupportsVisualEditor);

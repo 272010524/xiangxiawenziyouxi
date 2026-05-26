@@ -2,6 +2,14 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.16] - 2026-05-26
+
+### 新增
+- **玩法配置 REST API**：`GET/PUT /api/admin/config/{fileName}`、配置列表 `GET /config/files`
+- **Web `/config` 页**：react-hook-form + zod 校验、未保存模块导航圆点、保存并热重载 Spinner 防重复提交
+
+---
+
 ## [2.17.15] - 2026-05-26
 
 ### 新增

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -34,8 +35,80 @@ public static class AdminApiEndpoint
         g.MapPost("/bot-settings/unbind-all", UnbindAllAsync);
         g.MapPost("/bot-settings/switch", SwitchGroupAsync);
         g.MapPost("/bot-settings/sync-chatrooms", SyncChatRoomsAsync);
+        g.MapGet("/config/files", ListConfigFiles);
+        g.MapGet("/config/{fileName}", GetConfigFileAsync);
+        g.MapPut("/config/{fileName}", SaveConfigFileAsync);
         g.MapPost("/config/reload", ReloadConfigAsync);
         g.MapPost("/data/clear", ClearAllDataAsync);
+    }
+
+    private static IResult ListConfigFiles(
+        IGameConfigEditorService editor,
+        IGameConfigTypedEditorService typed)
+    {
+        var typedMap = typed.ListConfigFiles().ToDictionary(
+            x => x.FileName,
+            x => x,
+            StringComparer.OrdinalIgnoreCase);
+
+        var dtos = editor.ListEditableJsonFiles()
+            .Select(f =>
+            {
+                if (typedMap.TryGetValue(f, out var item))
+                {
+                    return new ConfigFileDto(f, item.DisplayName, item.SupportsVisualEditor);
+                }
+
+                return new ConfigFileDto(f, f, false);
+            })
+            .ToList();
+
+        return Results.Json(dtos);
+    }
+
+    private static async Task<IResult> GetConfigFileAsync(
+        string fileName,
+        IGameConfigEditorService editor,
+        CancellationToken ct)
+    {
+        var (ok, content, message) = await editor.ReadJsonAsync(fileName, ct);
+        if (!ok || content is null)
+        {
+            return Results.Json(new ApiResultDto(false, message), statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        try
+        {
+            var body = JsonSerializer.Deserialize<JsonElement>(content);
+            return Results.Json(new { fileName, body, message });
+        }
+        catch (JsonException ex)
+        {
+            return Results.Json(
+                new ApiResultDto(false, $"JSON 解析失败：{ex.Message}"),
+                statusCode: StatusCodes.Status400BadRequest);
+        }
+    }
+
+    private static async Task<IResult> SaveConfigFileAsync(
+        string fileName,
+        [FromBody] JsonElement body,
+        IGameConfigEditorService editor,
+        GameConfigStore store,
+        CancellationToken ct)
+    {
+        var json = JsonSerializer.Serialize(
+            body,
+            new JsonSerializerOptions { WriteIndented = true });
+
+        var (ok, message) = await editor.SaveJsonAsync(fileName, json, ct);
+        if (!ok)
+        {
+            return Results.Json(new ApiResultDto(false, message));
+        }
+
+        await store.ReloadAsync(ct);
+        return Results.Json(new ApiResultDto(true, $"{message} · 已热重载内存配置"));
     }
 
     private static async Task<IResult> GetOverviewAsync(
