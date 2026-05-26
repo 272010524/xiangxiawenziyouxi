@@ -6,11 +6,25 @@ namespace Xiuxian.Desktop;
 
 public partial class App : Application
 {
+    private const string SingleInstanceMutexName = "Global\\Xiuxian.Desktop.SingleInstance";
+    private static Mutex? _singleInstanceMutex;
     private ApplicationHost? _host;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        _singleInstanceMutex = new Mutex(true, SingleInstanceMutexName, out var createdNew);
+        if (!createdNew)
+        {
+            MessageBox.Show(
+                "仙途修真已在运行。\n\n请勿重复启动多个 Xiuxian.exe（会占用 5000 端口）。\n请在任务栏或任务管理器中切换到已有窗口。",
+                "仙途修真",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            Shutdown(0);
+            return;
+        }
 
         _host = new ApplicationHost();
         try

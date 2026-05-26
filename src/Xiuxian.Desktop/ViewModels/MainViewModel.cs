@@ -43,6 +43,8 @@ public sealed partial class MainViewModel : IDisposable
     public string TotalCallbacksText { get; private set; } = "0";
     public string InjectCommandText { get; private set; } = "";
     public int RegisteredPlayerCount { get; private set; }
+    public int BoundGroupCount { get; private set; }
+    public string DataPathsHintText { get; private set; } = "";
     public string CallbackHintText { get; private set; } = "";
     public string BoundGroupText { get; private set; } = "未绑定（绑定前仅记录日志，不响应游戏指令）";
     public string BotSettingsPathText { get; private set; } = "";
@@ -77,6 +79,8 @@ public sealed partial class MainViewModel : IDisposable
         LogDirectoryText = _host.DataPaths.LogsDir;
         LogFileHintText = $"今日主日志：{_host.DataPaths.GetTodayAppLogPath()}";
         BotSettingsPathText = $"绑定配置：{_host.BotSettings.SettingsFilePath}（更新程序不覆盖）";
+        DataPathsHintText =
+            $"数据库：{_host.DataPaths.DatabaseFile} · 群配置见 bot_settings.json";
         OnConnectionChanged();
         RefreshBotSettings();
     }
@@ -128,6 +132,7 @@ public sealed partial class MainViewModel : IDisposable
     private void RefreshBotSettings()
     {
         var bound = _host.BotSettings.GetBoundChatRooms();
+        BoundGroupCount = bound.Count;
         if (bound.Count == 0)
         {
             BoundGroupText = "未绑定（绑定前仅记录日志，不响应游戏指令）";

@@ -60,6 +60,16 @@ public partial class MainWindow : Window
         LastCallbackText.Text = _vm.LastCallbackText;
         TotalCallbacksText.Text = _vm.TotalCallbacksText;
         PlayerCountText.Text = _vm.RegisteredPlayerCount.ToString("N0");
+        if (BoundGroupCountText is not null)
+            BoundGroupCountText.Text = _vm.BoundGroupCount.ToString();
+        if (HookStatusMetricText is not null)
+            HookStatusMetricText.Text = _vm.ConnectionStatusText.TrimStart('●', '○', ' ').Trim();
+        if (HookStatusBadgeText is not null)
+            HookStatusBadgeText.Text = _vm.ConnectionStatusText;
+        if (CallbackMetricText is not null)
+            CallbackMetricText.Text = _vm.TotalCallbacksText;
+        if (DataPathsHintText is not null)
+            DataPathsHintText.Text = _vm.DataPathsHintText;
         CallbackHintText.Text = _vm.CallbackHintText;
         BoundGroupText.Text = _vm.BoundGroupText;
         if (BotSettingsPathText is not null)

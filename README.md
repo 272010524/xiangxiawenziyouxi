@@ -2,8 +2,8 @@
 
 C# WPF 桌面程序 + 内置 HTTP 回调服务，对接 Hook（`hook回调与demo`）实现群聊指令与自动回复。
 
-**当前版本**：**v2.17.12**（见根目录 `VERSION`）  
-**运行目录**：`releases/`（`Xiuxian.exe` + 持久化 `data/`）
+**当前版本**：见根目录 `VERSION`  
+**运行目录**：`releases/`（**仅 `Xiuxian.exe`** + 持久化 `data/`，无需 npm）
 
 ## 快速开始
 
@@ -25,12 +25,12 @@ cd d:\xiuxian
 
 ### 3. 运行（手动 inject）
 
-1. 启动 **`releases\Xiuxian.exe`**（日志应含 `手动 inject 模式`）
-2. 确认 `TCP 已监听 127.0.0.1:61108`（或备用 61109）
-3. **由你自行 inject 登录微信**（程序默认 `AutoStartInject=false`）
-4. WPF 绑定游戏群后，群内发送：`【ping】` / `【菜单】` / `【注册#昵称#男|女】`
+1. 启动 **`releases\Xiuxian.exe`**（**只开一个**；重复启动会提示已在运行）
+2. 使用窗口 **右侧导航**：运营概览 → 绑定群 → 成员 / 配置 / 日志
+3. **自行 inject 登录微信**（默认 `AutoStartInject=false`）
+4. 绑定群后，群内发送：`【ping】` / `【菜单】` / `【注册#昵称#男|女】`
 
-界面「复制 Inject 命令」仅作参考，**不会自动执行**。
+管理界面为内置 **WPF（Dark Luxury）**，详见 [docs/10-桌面管理界面使用指南.md](docs/10-桌面管理界面使用指南.md)。**不需要** Node.js 或浏览器。
 
 ### 4. 部署到其他电脑
 
@@ -54,6 +54,8 @@ releases/
 | 文档 | 说明 |
 |------|------|
 | [docs/00-文档索引.md](docs/00-文档索引.md) | **文档总入口**、发版检查表 |
+| [docs/10-桌面管理界面使用指南.md](docs/10-桌面管理界面使用指南.md) | **管理员**：单 exe 界面说明 |
+| [design-system.md](design-system.md) | WPF 设计令牌与布局约定 |
 | [docs/玩家玩法指南.md](docs/玩家玩法指南.md) | **玩家向**：指令与一天流程（与版本同步） |
 | [docs/07-项目体检与优化方案.md](docs/07-项目体检与优化方案.md) | 全项目体检与优化路线图 |
 | [docs/01-系统上下文与业务全景图.md](docs/01-系统上下文与业务全景图.md) | 系统边界、业务地图 |
@@ -70,7 +72,7 @@ releases/
 ## 解决方案结构
 
 ```
-src/Xiuxian.Desktop      WPF 主程序 + 成员/日志 UI
+src/Xiuxian.Desktop      WPF 主程序（Dark Luxury 管理台：概览/成员/配置/日志）
 src/Xiuxian.WeChat       Hook 回调 / TCP+HTTP / 发送
 src/Xiuxian.Game.*       游戏模块（Abstractions / Core / Commands / Content）
 src/Xiuxian.Infrastructure  EF、路径、Serilog、连接监控

@@ -3,12 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:admin="clr-namespace:Xiuxian.Game.Abstractions.Admin;assembly=Xiuxian.Game.Abstractions"
         xmlns:cfg="clr-namespace:Xiuxian.Desktop.Config"
-        Title="仙途修真 · 游戏后台" Height="760" Width="1200"
-        WindowStartupLocation="CenterScreen" Background="#0d1117">
+        Title="仙途修真 · 游戏后台" Height="800" Width="1280" MinHeight="640" MinWidth="1024"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Brush.Background}">
     <Window.Resources>
         <DataTemplate DataType="{x:Type cfg:ConfigFormFieldRow}">
             <Grid Margin="{Binding RowMargin}">
-                <TextBlock Foreground="#58a6ff" FontWeight="SemiBold" FontSize="12" Text="{Binding Label}">
+                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Brush.Primary}" Text="{Binding Label}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -35,15 +35,13 @@
                         <ColumnDefinition Width="200"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Foreground="#8b949e" FontSize="12"
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Style="{StaticResource MutedCaptionStyle}"
                                Text="{Binding Label}" TextWrapping="Wrap"/>
                     <TextBox Grid.Column="1"
                              Text="{Binding ValueText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                             IsReadOnly="{Binding IsReadOnly}"
-                             Background="#161b22" Foreground="#c9d1d9" CaretBrush="#c9d1d9" BorderBrush="#30363d"
-                             Padding="6,4" FontSize="12">
+                             IsReadOnly="{Binding IsReadOnly}">
                         <TextBox.Style>
-                            <Style TargetType="TextBox">
+                            <Style TargetType="TextBox" BasedOn="{StaticResource InputTextBoxStyle}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Kind}" Value="{x:Static admin:ConfigFieldKind.Boolean}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -53,7 +51,7 @@
                         </TextBox.Style>
                     </TextBox>
                     <CheckBox Grid.Column="1" IsChecked="{Binding BoolValue, Mode=TwoWay}"
-                              Foreground="#c9d1d9" VerticalAlignment="Center">
+                              Foreground="{StaticResource Brush.Foreground}" VerticalAlignment="Center">
                         <CheckBox.Style>
                             <Style TargetType="CheckBox">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -72,358 +70,317 @@
             </Grid>
         </DataTemplate>
     </Window.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="64"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- 顶栏：连接状态 -->
-        <Border Grid.Row="0" Padding="12,10" Background="#161b22" BorderBrush="#30363d" BorderThickness="0,0,0,1">
-            <Grid>
+        <!-- 顶栏 -->
+        <Border Grid.Row="0" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,0,1" Padding="24,0">
+            <Grid VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock x:Name="StatusText" Foreground="#7ee787" FontSize="15" FontWeight="SemiBold"/>
-                    <TextBlock Margin="0,4,0,0" Foreground="#8b949e" FontSize="11">
-                        <Run Text="收消息 HTTP："/><Run x:Name="CallbackUrlText" Foreground="#c9d1d9"/>
+                    <TextBlock x:Name="StatusText" Foreground="{StaticResource Brush.Success}" FontSize="14" FontWeight="SemiBold"/>
+                    <TextBlock Margin="0,4,0,0" Style="{StaticResource MutedSmallStyle}">
+                        <Run Text="HTTP "/><Run x:Name="CallbackUrlText" Foreground="{StaticResource Brush.Foreground}"/>
                     </TextBlock>
-                    <TextBlock Margin="0,2,0,0" Foreground="#8b949e" FontSize="11">
-                        <Run Text="收消息 TCP："/><Run x:Name="TcpInboundText" Foreground="#c9d1d9"/>
-                    </TextBlock>
-                    <TextBlock Margin="0,2,0,0" Foreground="#8b949e" FontSize="11">
-                        <Run Text="发消息 Hook API："/><Run x:Name="HookApiText" Foreground="#c9d1d9"/>
-                        <Run Text="  |  最近回调："/><Run x:Name="LastCallbackText" Foreground="#ffa657"/>
-                        <Run Text="  |  累计回调："/><Run x:Name="TotalCallbacksText" Foreground="#ffa657"/>
+                    <TextBlock Style="{StaticResource MutedSmallStyle}">
+                        <Run Text="TCP "/><Run x:Name="TcpInboundText" Foreground="{StaticResource Brush.Foreground}"/>
+                        <Run Text=" · Hook "/><Run x:Name="HookApiText" Foreground="{StaticResource Brush.Foreground}"/>
+                        <Run Text=" · 回调 "/><Run x:Name="LastCallbackText" Foreground="{StaticResource Brush.Warning}"/>
+                        <Run Text=" · 累计 "/><Run x:Name="TotalCallbacksText" Foreground="{StaticResource Brush.Warning}"/>
                     </TextBlock>
                 </StackPanel>
-                <Button Grid.Column="1" Content="复制 Inject 命令" Padding="14,8" VerticalAlignment="Center"
-                        Background="#21262d" Foreground="#c9d1d9" BorderBrush="#30363d" Click="OnCopyInject"/>
+                <Button Grid.Column="1" Content="复制 Inject 命令" Style="{StaticResource BtnSecondary}" Click="OnCopyInject"/>
             </Grid>
         </Border>
 
-        <!-- 主体：左侧导航 + 内容区 -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="140"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="224"/>
             </Grid.ColumnDefinitions>
 
-            <!-- 左侧导航 -->
-            <Border Background="#010409" BorderBrush="#30363d" BorderThickness="0,0,1,0">
-                <StackPanel Margin="0,12,0,0">
-                    <TextBlock Text="导航" Foreground="#6e7681" FontSize="11" Margin="16,0,0,8"/>
-                    <Button x:Name="NavHomeBtn" Content="首页" Style="{StaticResource NavButtonStyle}" Click="OnNavHome"/>
-                    <Button x:Name="NavMembersBtn" Content="成员" Style="{StaticResource NavButtonStyle}" Click="OnNavMembers"/>
-                    <Button x:Name="NavConfigBtn" Content="配置" Style="{StaticResource NavButtonStyle}" Click="OnNavConfig"/>
-                    <Button x:Name="NavLogsBtn" Content="日志" Style="{StaticResource NavButtonStyle}" Click="OnNavLogs"/>
-                </StackPanel>
-            </Border>
+            <!-- ========== 首页 ========== -->
+            <ScrollViewer x:Name="HomePanel" Grid.Column="0" VerticalScrollBarVisibility="Auto" Padding="32,24">
+                <StackPanel MaxWidth="960" HorizontalAlignment="Left">
+                    <TextBlock Text="运营概览" Style="{StaticResource PageTitleStyle}" Margin="0,0,0,8"/>
+                    <TextBlock Style="{StaticResource MutedCaptionStyle}" Margin="0,0,0,24" Text="核心指标与群绑定、运维操作入口。"/>
 
-            <!-- 首页 -->
-            <Grid x:Name="HomePanel" Grid.Column="1" Margin="20">
-                <StackPanel VerticalAlignment="Top">
-                    <TextBlock Text="运营概览" Foreground="#c9d1d9" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,20"/>
-                    <Border Background="#161b22" CornerRadius="8" Padding="24" BorderBrush="#30363d" BorderThickness="1" MaxWidth="520" Margin="0,0,0,16">
+                    <WrapPanel Margin="0,0,0,32">
+                        <Border Style="{StaticResource CardBorderStyle}" Width="220" Margin="0,0,16,16">
+                            <StackPanel>
+                                <TextBlock Text="注册玩家" Style="{StaticResource MutedCaptionStyle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <TextBlock x:Name="PlayerCountText" Style="{StaticResource MetricValueStyle}"/>
+                                    <TextBlock Text="人" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Bottom" Margin="8,0,0,8"/>
+                                </StackPanel>
+                                <TextBlock Text="数据库内已登记角色总数" Style="{StaticResource MutedSmallStyle}" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBorderStyle}" Width="220" Margin="0,0,16,16">
+                            <StackPanel>
+                                <TextBlock Text="已绑定群" Style="{StaticResource MutedCaptionStyle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <TextBlock x:Name="BoundGroupCountText" Style="{StaticResource MetricValueStyle}"/>
+                                    <TextBlock Text="个" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Bottom" Margin="8,0,0,8"/>
+                                </StackPanel>
+                                <TextBlock Text="多群互通时计入全部绑定群" Style="{StaticResource MutedSmallStyle}" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBorderStyle}" Width="220" Margin="0,0,16,16">
+                            <StackPanel>
+                                <TextBlock Text="Hook 连接" Style="{StaticResource MutedCaptionStyle}"/>
+                                <TextBlock x:Name="HookStatusMetricText" Style="{StaticResource MetricValueStyle}" FontSize="18" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                                <Border Style="{StaticResource BadgePrimaryStyle}" HorizontalAlignment="Left" Margin="0,12,0,0">
+                                    <TextBlock x:Name="HookStatusBadgeText" FontSize="11" Foreground="{StaticResource Brush.Primary}"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBorderStyle}" Width="220" Margin="0,0,16,16">
+                            <StackPanel>
+                                <TextBlock Text="回调计数" Style="{StaticResource MutedCaptionStyle}"/>
+                                <TextBlock x:Name="CallbackMetricText" Style="{StaticResource MetricValueStyle}" Margin="0,8,0,0"/>
+                                <TextBlock Text="本次运行累计入站回调" Style="{StaticResource MutedSmallStyle}" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+
+                    <Border Style="{StaticResource CardBorderStyle}" MaxWidth="560" Margin="0,0,0,16">
                         <StackPanel>
-                            <TextBlock Text="注册玩家" Foreground="#8b949e" FontSize="13"/>
-                            <TextBlock x:Name="PlayerCountText" Foreground="#58a6ff" FontSize="48" FontWeight="Bold" Margin="0,8,0,0"/>
-                            <TextBlock Text="人" Foreground="#8b949e" FontSize="14" Margin="0,4,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="#161b22" CornerRadius="8" Padding="24" BorderBrush="#f85149" BorderThickness="1" MaxWidth="520" Margin="0,0,0,16">
-                        <StackPanel>
-                            <TextBlock Text="危险操作" Foreground="#f85149" FontSize="15" FontWeight="SemiBold"/>
-                            <TextBlock Margin="0,10,0,12" Foreground="#8b949e" FontSize="11" TextWrapping="Wrap" LineHeight="16"
+                            <TextBlock Text="危险操作" Style="{StaticResource SectionTitleStyle}" Foreground="{StaticResource Brush.Destructive}"/>
+                            <TextBlock Margin="0,10,0,16" Style="{StaticResource MutedSmallStyle}"
                                        Text="清空数据库内全部玩家、宗门、队伍、灵脉等进度，操作不可恢复。微信群绑定设置不会删除。"/>
-                            <Button Content="清空所有数据" Padding="16,8" HorizontalAlignment="Left" Click="OnClearAllData"
-                                    Background="#da3633" Foreground="White" BorderThickness="0"/>
+                            <Button Content="清空所有数据" Style="{StaticResource BtnDestructive}" HorizontalAlignment="Left" Click="OnClearAllData"/>
                         </StackPanel>
                     </Border>
-                    <Border Background="#161b22" CornerRadius="8" Padding="24" BorderBrush="#388bfd" BorderThickness="1" MaxWidth="520">
+
+                    <Border Style="{StaticResource CardBorderStyle}" MaxWidth="560">
                         <StackPanel>
-                            <TextBlock Text="绑定游戏群（必做）" Foreground="#58a6ff" FontSize="15" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="BoundGroupText" Foreground="#c9d1d9" FontSize="12" Margin="0,10,0,12" TextWrapping="Wrap" LineHeight="18"/>
-                            <TextBlock Text="群 ID（xxx@chatroom）：点「从微信同步群列表」或收消息后日志可见；下拉选择后点添加绑定：" Foreground="#8b949e" FontSize="11" Margin="0,0,0,6" TextWrapping="Wrap"/>
-                            <TextBox x:Name="BindGroupInputBox" Background="#0d1117" Foreground="#c9d1d9" CaretBrush="#c9d1d9"
-                                     BorderBrush="#30363d" Padding="8" Margin="0,0,0,8"/>
-                            <ComboBox x:Name="RecentGroupCombo" Background="#0d1117" Foreground="#c9d1d9"
-                                      BorderBrush="#30363d" Padding="6" Margin="0,0,0,12"
-                                      SelectionChanged="OnRecentGroupSelected">
-                                <ComboBox.ItemContainerStyle>
-                                    <Style TargetType="ComboBoxItem">
-                                        <Setter Property="Foreground" Value="#000000"/>
-                                        <Setter Property="Background" Value="#FFFFFF"/>
-                                        <Setter Property="Padding" Value="6,4"/>
-                                        <Style.Triggers>
-                                            <Trigger Property="IsHighlighted" Value="True">
-                                                <Setter Property="Background" Value="#dbeafe"/>
-                                                <Setter Property="Foreground" Value="#000000"/>
-                                            </Trigger>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter Property="Background" Value="#bfdbfe"/>
-                                                <Setter Property="Foreground" Value="#000000"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </ComboBox.ItemContainerStyle>
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding}" Foreground="#000000" FontSize="12"/>
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <Button Content="从微信同步群列表" Padding="16,8" Margin="0,0,8,0" Click="OnSyncChatRooms"
-                                        Background="#1f6feb" Foreground="White" BorderThickness="0"/>
+                                <TextBlock Text="绑定游戏群" Style="{StaticResource SectionTitleStyle}"/>
+                                <Border Style="{StaticResource BadgePrimaryStyle}" Margin="12,0,0,0">
+                                    <TextBlock Text="必做" FontSize="11" Foreground="{StaticResource Brush.Primary}"/>
+                                </Border>
                             </StackPanel>
-                            <TextBlock x:Name="BotSettingsPathText" Foreground="#6e7681" FontSize="10" Margin="0,0,0,10" TextWrapping="Wrap"/>
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="添加绑定" Padding="16,8" Margin="0,0,8,0" Click="OnBindGroup"
-                                        Background="#238636" Foreground="White" BorderThickness="0"/>
-                                <Button Content="解除绑定" Padding="16,8" Margin="0,0,8,0" Click="OnUnbindGroup"
-                                        Background="#21262d" Foreground="#f85149" BorderBrush="#30363d"/>
-                                <Button Content="清空全部" Padding="16,8" Click="OnUnbindAll"
-                                        Background="#21262d" Foreground="#8b949e" BorderBrush="#30363d"/>
-                            </StackPanel>
-                            <TextBlock Margin="0,14,0,6" Foreground="#ffa657" FontSize="12" FontWeight="SemiBold"
-                                       Text="封群换群（数据不变）"/>
-                            <TextBlock Foreground="#8b949e" FontSize="11" Margin="0,0,0,6" TextWrapping="Wrap"
-                                       Text="将旧群绑定替换为新群；玩家按微信 ID 互通，A 群注册后 B 群发指令同样有效（两群都须绑定或完成切换）。"/>
-                            <TextBlock Text="原群（已绑定）" Foreground="#8b949e" FontSize="11" Margin="0,0,0,4"/>
-                            <ComboBox x:Name="SwitchOldGroupCombo" Background="#0d1117" Foreground="#c9d1d9"
-                                      BorderBrush="#30363d" Padding="6" Margin="0,0,0,8"
-                                      SelectionChanged="OnSwitchOldGroupSelected"/>
-                            <TextBlock Text="新群 ID" Foreground="#8b949e" FontSize="11" Margin="0,0,0,4"/>
-                            <TextBox x:Name="SwitchNewGroupBox" Background="#0d1117" Foreground="#c9d1d9" CaretBrush="#c9d1d9"
-                                     BorderBrush="#30363d" Padding="8" Margin="0,0,0,8"/>
-                            <Button Content="切换游戏群" Padding="16,8" HorizontalAlignment="Left" Click="OnSwitchBoundGroup"
-                                    Background="#1f6feb" Foreground="White" BorderThickness="0"/>
-                            <Button Content="重载玩法配置" Padding="16,8" Margin="0,12,0,0" HorizontalAlignment="Left"
-                                    Click="OnReloadConfig" Background="#6e40c9" Foreground="White" BorderThickness="0"/>
-                            <TextBlock Margin="0,12,0,0" Foreground="#6e7681" FontSize="11" TextWrapping="Wrap"
+                            <TextBlock x:Name="BoundGroupText" Foreground="{StaticResource Brush.Foreground}" FontSize="12" Margin="0,0,0,12" TextWrapping="Wrap" LineHeight="18"/>
+                            <TextBlock Style="{StaticResource MutedSmallStyle}" Margin="0,0,0,8"
+                                       Text="群 ID（xxx@chatroom）：点「从微信同步群列表」或收消息后日志可见；下拉选择后点添加绑定："/>
+                            <TextBox x:Name="BindGroupInputBox" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,0,8"/>
+                            <ComboBox x:Name="RecentGroupCombo" Style="{StaticResource InputComboBoxStyle}" Margin="0,0,0,12"
+                                      SelectionChanged="OnRecentGroupSelected"/>
+                            <Button Content="从微信同步群列表" Style="{StaticResource BtnPrimary}" HorizontalAlignment="Left" Margin="0,0,0,12" Click="OnSyncChatRooms"/>
+                            <TextBlock x:Name="BotSettingsPathText" Style="{StaticResource MutedSmallStyle}" Margin="0,0,0,12"/>
+                            <WrapPanel Margin="0,0,0,16">
+                                <Button Content="添加绑定" Style="{StaticResource BtnPrimary}" Margin="0,0,8,8" Click="OnBindGroup"/>
+                                <Button Content="解除绑定" Style="{StaticResource BtnSecondary}" Margin="0,0,8,8" Click="OnUnbindGroup"/>
+                                <Button Content="清空全部" Style="{StaticResource BtnGhost}" Margin="0,0,8,8" Click="OnUnbindAll"/>
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" Text="封群换群（数据不变）"/>
+                            <TextBlock Style="{StaticResource MutedSmallStyle}" Margin="0,0,0,12"
+                                       Text="将旧群绑定替换为新群；玩家按微信 ID 互通。"/>
+                            <TextBlock Text="原群（已绑定）" Style="{StaticResource MutedCaptionStyle}" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="SwitchOldGroupCombo" Style="{StaticResource InputComboBoxStyle}" Margin="0,0,0,8" SelectionChanged="OnSwitchOldGroupSelected"/>
+                            <TextBlock Text="新群 ID" Style="{StaticResource MutedCaptionStyle}" Margin="0,0,0,4"/>
+                            <TextBox x:Name="SwitchNewGroupBox" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,0,12"/>
+                            <WrapPanel>
+                                <Button Content="切换游戏群" Style="{StaticResource BtnPrimary}" Margin="0,0,8,0" Click="OnSwitchBoundGroup"/>
+                                <Button Content="重载玩法配置" Style="{StaticResource BtnSecondary}" Click="OnReloadConfig"/>
+                            </WrapPanel>
+                            <TextBlock Margin="0,16,0,0" Style="{StaticResource MutedSmallStyle}"
                                        Text="可绑定多个群，数据共享。群内【绑定本群】追加；【切换绑定#原群ID】在新群迁移绑定。"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock x:Name="CallbackHintText" Foreground="#ffa657" FontSize="12" TextWrapping="Wrap" LineHeight="18" MaxWidth="520"/>
-                </StackPanel>
-            </Grid>
 
-            <!-- 成员页 -->
-            <Grid x:Name="MembersPanel" Grid.Column="1" Visibility="Collapsed" Margin="12">
+                    <TextBlock x:Name="CallbackHintText" Foreground="{StaticResource Brush.Warning}" FontSize="12" TextWrapping="Wrap" Margin="0,20,0,0" MaxWidth="560"/>
+                    <TextBlock x:Name="DataPathsHintText" Style="{StaticResource MutedSmallStyle}" Margin="0,12,0,0" MaxWidth="560"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ========== 成员 ========== -->
+            <Grid x:Name="MembersPanel" Grid.Column="0" Visibility="Collapsed" Margin="32,24,24,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <Grid Margin="0,0,0,8">
+                <Grid Margin="0,0,0,16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="注册成员" Foreground="#c9d1d9" FontSize="18" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="MembersStatusText" Foreground="#8b949e" FontSize="11" Margin="0,4,0,0"/>
-                        <TextBlock x:Name="DatabasePathText" Foreground="#6e7681" FontSize="10" Margin="0,2,0,0"
-                                   TextWrapping="Wrap" ToolTip="玩家数据来自此 SQLite 文件，更新程序请勿删除 data 目录"/>
+                        <TextBlock Text="注册成员" Style="{StaticResource PageTitleStyle}"/>
+                        <TextBlock x:Name="MembersStatusText" Style="{StaticResource MutedSmallStyle}" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="DatabasePathText" Style="{StaticResource MutedSmallStyle}" Margin="0,4,0,0"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <TextBox x:Name="MemberFilterBox" Width="140" Margin="0,0,8,0" Padding="6"
-                                 Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                        <TextBox x:Name="MemberFilterBox" Width="180" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,8,0"
                                  ToolTip="按昵称或 WxId 筛选"/>
-                        <Button Content="刷新" Padding="12,6" Margin="0,0,8,0" Click="OnRefreshMembers"
-                                Background="#21262d" Foreground="#c9d1d9" BorderBrush="#30363d"/>
+                        <Button Content="刷新" Style="{StaticResource BtnSecondary}" Click="OnRefreshMembers"/>
                     </StackPanel>
                 </Grid>
-                <DataGrid x:Name="MembersGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
-                          Background="#0d1117" Foreground="#e6edf3" BorderBrush="#30363d"
-                          RowBackground="#0d1117" AlternatingRowBackground="#161b22"
-                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#30363d"
-                          HeadersVisibility="Column" SelectionMode="Single"
-                          SelectionChanged="OnMemberSelectionChanged">
-                    <DataGrid.Resources>
-                        <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="Background" Value="#8B0000"/>
-                            <Setter Property="Foreground" Value="#FF0000"/>
-                            <Setter Property="FontWeight" Value="SemiBold"/>
-                            <Setter Property="Padding" Value="10,8"/>
-                            <Setter Property="BorderBrush" Value="#CC0000"/>
-                            <Setter Property="BorderThickness" Value="0,0,1,1"/>
-                        </Style>
-                        <Style TargetType="DataGridCell">
-                            <Setter Property="Foreground" Value="#e6edf3"/>
-                            <Setter Property="Background" Value="Transparent"/>
-                            <Setter Property="BorderThickness" Value="0"/>
-                            <Setter Property="Padding" Value="8,4"/>
-                        </Style>
-                    </DataGrid.Resources>
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="GM" Binding="{Binding GmBadge}" Width="40"/>
-                        <DataGridTextColumn Header="昵称" Binding="{Binding DisplayNick}" Width="100"/>
-                        <DataGridTextColumn Header="WxId" Binding="{Binding WxId}" Width="*" MinWidth="120"/>
-                        <DataGridTextColumn Header="等级" Binding="{Binding LevelText}" Width="55"/>
-                        <DataGridTextColumn Header="境界" Binding="{Binding RealmName}" Width="90"/>
-                        <DataGridTextColumn Header="修为" Binding="{Binding CultivationText}" Width="110"/>
-                        <DataGridTextColumn Header="灵石" Binding="{Binding SpiritStones, StringFormat=N0}" Width="70"/>
-                        <DataGridTextColumn Header="战力" Binding="{Binding CombatPower, StringFormat=N0}" Width="70"/>
-                        <DataGridTextColumn Header="挂机" Binding="{Binding AfkText}" Width="50"/>
-                        <DataGridTextColumn Header="更新" Binding="{Binding UpdatedAtText}" Width="80"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-                <Border Grid.Row="2" Margin="0,10,0,0" Padding="14" Background="#161b22" CornerRadius="8"
-                        BorderBrush="#388bfd" BorderThickness="1">
+                <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="0">
+                    <DataGrid x:Name="MembersGrid" Style="{StaticResource AdminDataGridStyle}" BorderThickness="0"
+                              AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                              SelectionChanged="OnMemberSelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="GM" Binding="{Binding GmBadge}" Width="48"/>
+                            <DataGridTextColumn Header="昵称" Binding="{Binding DisplayNick}" Width="100"/>
+                            <DataGridTextColumn Header="WxId" Binding="{Binding WxId}" Width="*" MinWidth="140"/>
+                            <DataGridTextColumn Header="等级" Binding="{Binding LevelText}" Width="56"/>
+                            <DataGridTextColumn Header="境界" Binding="{Binding RealmName}" Width="90"/>
+                            <DataGridTextColumn Header="修为" Binding="{Binding CultivationText}" Width="120"/>
+                            <DataGridTextColumn Header="灵石" Binding="{Binding SpiritStones, StringFormat=N0}" Width="72"/>
+                            <DataGridTextColumn Header="战力" Binding="{Binding CombatPower, StringFormat=N0}" Width="72"/>
+                            <DataGridTextColumn Header="挂机" Binding="{Binding AfkText}" Width="56"/>
+                            <DataGridTextColumn Header="更新" Binding="{Binding UpdatedAtText}" Width="88"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Margin="0,16,0,0">
                     <StackPanel>
-                        <TextBlock Text="选中成员操作" Foreground="#58a6ff" FontWeight="SemiBold" Margin="0,0,0,10"/>
-                        <TextBlock x:Name="SelectedMemberText" Foreground="#c9d1d9" FontSize="12" Margin="0,0,0,10"
-                                   Text="请在上方列表选择一名玩家"/>
+                        <TextBlock Text="选中成员操作" Style="{StaticResource SectionTitleStyle}" Foreground="{StaticResource Brush.Primary}" Margin="0,0,0,12"/>
+                        <TextBlock x:Name="SelectedMemberText" Foreground="{StaticResource Brush.Foreground}" FontSize="12" Margin="0,0,0,12"/>
                         <WrapPanel>
-                            <Button Content="设为/取消 GM" Padding="12,6" Margin="0,0,8,8" Click="OnToggleGm"
-                                    Background="#6e40c9" Foreground="White" BorderThickness="0"/>
-                            <TextBlock Text="等级" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,8"/>
-                            <TextBox x:Name="SetLevelBox" Width="50" Margin="0,0,8,8" Padding="4"
-                                     Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <Button Content="设置等级" Padding="12,6" Margin="0,0,16,8" Click="OnSetLevel"
-                                    Background="#238636" Foreground="White" BorderThickness="0"/>
-                            <TextBlock Text="物品" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,8"/>
-                            <ComboBox x:Name="GrantItemCombo" Width="160" Margin="0,0,6,8"
-                                      Background="#0d1117" Foreground="#000000" BorderBrush="#30363d"/>
-                            <TextBox x:Name="GrantCountBox" Width="50" Margin="0,0,6,8" Padding="4"
-                                     Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <Button Content="发放物品" Padding="12,6" Margin="0,0,8,8" Click="OnGrantItem"
-                                    Background="#238636" Foreground="White" BorderThickness="0"/>
-                            <TextBox x:Name="GrantAllCountBox" Width="50" Margin="0,0,6,8" Padding="4"
-                                     Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"
-                                     ToolTip="每种物品数量"/>
-                            <Button Content="发放全部物品" Padding="12,6" Margin="0,0,0,8" Click="OnGrantAllItems"
-                                    Background="#1f6feb" Foreground="White" BorderThickness="0"/>
+                            <Button Content="设为/取消 GM" Style="{StaticResource BtnSecondary}" Margin="0,0,8,8" Click="OnToggleGm"/>
+                            <TextBlock Text="等级" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox x:Name="SetLevelBox" Width="56" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,8,8"/>
+                            <Button Content="设置等级" Style="{StaticResource BtnPrimary}" Margin="0,0,16,8" Click="OnSetLevel"/>
+                            <TextBlock Text="物品" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <ComboBox x:Name="GrantItemCombo" Width="180" Style="{StaticResource InputComboBoxStyle}" Margin="0,0,8,8"/>
+                            <TextBox x:Name="GrantCountBox" Width="56" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,8,8"/>
+                            <Button Content="发放物品" Style="{StaticResource BtnSecondary}" Margin="0,0,8,8" Click="OnGrantItem"/>
+                            <TextBox x:Name="GrantAllCountBox" Width="56" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,8,8"/>
+                            <Button Content="发放全部物品" Style="{StaticResource BtnSecondary}" Margin="0,0,0,8" Click="OnGrantAllItems"/>
                         </WrapPanel>
-                        <TextBlock Text="档案编辑（保存后即时生效）" Foreground="#ffa657" FontWeight="SemiBold" Margin="0,8,0,6"/>
+                        <TextBlock Text="档案编辑" Style="{StaticResource SectionTitleStyle}" Margin="0,12,0,8"/>
                         <WrapPanel Margin="0,0,0,8">
-                            <TextBlock Text="昵称" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,6"/>
-                            <TextBox x:Name="EditNickBox" Width="100" Margin="0,0,12,6" Padding="4" Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <TextBlock Text="修为" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,6"/>
-                            <TextBox x:Name="EditCultBox" Width="90" Margin="0,0,12,6" Padding="4" Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <TextBlock Text="灵石" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,6"/>
-                            <TextBox x:Name="EditStonesBox" Width="80" Margin="0,0,12,6" Padding="4" Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <TextBlock Text="灵晶" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,6"/>
-                            <TextBox x:Name="EditCrystalBox" Width="70" Margin="0,0,12,6" Padding="4" Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <TextBlock Text="天晶" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,6"/>
-                            <TextBox x:Name="EditBoundTjBox" Width="60" Margin="0,0,12,6" Padding="4" Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <TextBlock Text="仙玉" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,6"/>
-                            <TextBox x:Name="EditTjBox" Width="60" Margin="0,0,12,6" Padding="4" Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <TextBlock Text="红名" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,6"/>
-                            <TextBox x:Name="EditRedBox" Width="40" Margin="0,0,12,6" Padding="4" Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <TextBlock Text="最大图" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,6"/>
-                            <TextBox x:Name="EditMaxMapBox" Width="40" Margin="0,0,12,6" Padding="4" Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <TextBlock Text="当前图" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,6"/>
-                            <TextBox x:Name="EditCurMapBox" Width="40" Margin="0,0,12,6" Padding="4" Background="#0d1117" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                            <Button Content="保存档案" Padding="12,6" Margin="0,0,0,6" Click="OnSaveProfile"
-                                    Background="#1f6feb" Foreground="White" BorderThickness="0"/>
+                            <TextBlock Text="昵称" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox x:Name="EditNickBox" Width="100" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,12,8"/>
+                            <TextBlock Text="修为" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox x:Name="EditCultBox" Width="90" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,12,8"/>
+                            <TextBlock Text="灵石" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox x:Name="EditStonesBox" Width="80" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,12,8"/>
+                            <TextBlock Text="灵晶" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox x:Name="EditCrystalBox" Width="70" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,12,8"/>
+                            <TextBlock Text="天晶" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox x:Name="EditBoundTjBox" Width="60" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,12,8"/>
+                            <TextBlock Text="仙玉" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox x:Name="EditTjBox" Width="60" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,12,8"/>
+                            <TextBlock Text="红名" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox x:Name="EditRedBox" Width="44" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,12,8"/>
+                            <TextBlock Text="最大图" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox x:Name="EditMaxMapBox" Width="44" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,12,8"/>
+                            <TextBlock Text="当前图" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
+                            <TextBox x:Name="EditCurMapBox" Width="44" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,12,8"/>
+                            <Button Content="保存档案" Style="{StaticResource BtnPrimary}" Margin="0,0,0,8" Click="OnSaveProfile"/>
                         </WrapPanel>
-                        <TextBlock Foreground="#6e7681" FontSize="10" TextWrapping="Wrap"
-                                   Text="设为 GM 后，该玩家在绑定群内发指令即可给自己加资源。玩法 JSON 热改请用左侧「配置」页或首页「重载玩法配置」。"/>
+                        <TextBlock Style="{StaticResource MutedSmallStyle}"
+                                   Text="设为 GM 后，该玩家在绑定群内可使用 GM 指令。玩法 JSON 热改请用「配置」页。"/>
                     </StackPanel>
                 </Border>
             </Grid>
 
-            <!-- 配置热改页 -->
-            <Grid x:Name="ConfigPanel" Grid.Column="1" Visibility="Collapsed" Margin="12">
+            <!-- ========== 配置 ========== -->
+            <Grid x:Name="ConfigPanel" Grid.Column="0" Visibility="Collapsed" Margin="32,24,24,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <StackPanel Grid.Row="0" Margin="0,0,0,8">
-                    <TextBlock Text="玩法配置（可视化热改）" Foreground="#c9d1d9" FontSize="18" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="ConfigStatusText" Foreground="#8b949e" FontSize="11" Margin="0,4,0,0"
-                               TextWrapping="Wrap"/>
-                    <WrapPanel Margin="0,6,0,0">
-                        <TextBlock Text="列表筛选" Foreground="#8b949e" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBox x:Name="ConfigFilterBox" Width="160" Padding="4" Margin="0,0,8,0"
-                                 Background="#161b22" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                        <Button Content="应用筛选" Padding="8,4" Margin="0,0,8,0" Click="OnConfigApplyFilter"
-                                Background="#21262d" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                        <Button Content="上一页" Padding="8,4" Margin="0,0,4,0" Click="OnConfigPrevPage"
-                                Background="#21262d" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                        <Button Content="下一页" Padding="8,4" Click="OnConfigNextPage"
-                                Background="#21262d" Foreground="#c9d1d9" BorderBrush="#30363d"/>
+                <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                    <TextBlock Text="玩法配置" Style="{StaticResource PageTitleStyle}"/>
+                    <TextBlock Style="{StaticResource MutedCaptionStyle}" Margin="0,4,0,0" Text="可视化热改 · 保存后写入 JSON 并重载内存"/>
+                    <TextBlock x:Name="ConfigStatusText" Style="{StaticResource MutedSmallStyle}" Margin="0,6,0,0"/>
+                    <WrapPanel Margin="0,12,0,0">
+                        <TextBlock Text="列表筛选" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="ConfigFilterBox" Width="180" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,8,0"/>
+                        <Button Content="应用筛选" Style="{StaticResource BtnSecondary}" Margin="0,0,8,0" Click="OnConfigApplyFilter"/>
+                        <Button Content="上一页" Style="{StaticResource BtnGhost}" Margin="0,0,4,0" Click="OnConfigPrevPage"/>
+                        <Button Content="下一页" Style="{StaticResource BtnGhost}" Click="OnConfigNextPage"/>
                     </WrapPanel>
                 </StackPanel>
-                <Grid Grid.Row="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="220"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <ListBox x:Name="ConfigFileList" Grid.Column="0" Margin="0,0,8,0"
-                             Background="#161b22" Foreground="#c9d1d9" BorderBrush="#30363d"
-                             DisplayMemberPath="DisplayName"
-                             SelectedValuePath="FileName"
-                             SelectionChanged="OnConfigFileSelected"/>
-                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                                  CanContentScroll="True"
-                                  Background="#0d1117" BorderBrush="#30363d" BorderThickness="1" Padding="8">
-                        <ItemsControl x:Name="ConfigFormList"
-                                      VirtualizingPanel.IsVirtualizing="True"
-                                      VirtualizingPanel.VirtualizationMode="Recycling">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <VirtualizingStackPanel/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </Grid>
-                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
-                    <Button Content="刷新列表" Padding="12,6" Margin="0,0,8,0" Click="OnRefreshConfigList"
-                            Background="#21262d" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                    <Button Content="加载" Padding="12,6" Margin="0,0,8,0" Click="OnLoadConfig"
-                            Background="#21262d" Foreground="#c9d1d9" BorderBrush="#30363d"/>
-                    <Button Content="保存并热重载" Padding="12,6" Margin="0,0,8,0" Click="OnSaveConfig"
-                            Background="#238636" Foreground="White" BorderThickness="0"/>
-                    <Button Content="仅重载内存" Padding="12,6" Click="OnReloadConfig"
-                            Background="#6e40c9" Foreground="White" BorderThickness="0"/>
-                </StackPanel>
+                <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="240"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <ListBox x:Name="ConfigFileList" Style="{StaticResource ConfigListBoxStyle}"
+                                 DisplayMemberPath="DisplayName" SelectedValuePath="FileName"
+                                 SelectionChanged="OnConfigFileSelected"/>
+                        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="16">
+                            <ItemsControl x:Name="ConfigFormList"
+                                          VirtualizingPanel.IsVirtualizing="True"
+                                          VirtualizingPanel.VirtualizationMode="Recycling">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+                <WrapPanel Grid.Row="2" Margin="0,16,0,0">
+                    <Button Content="刷新列表" Style="{StaticResource BtnSecondary}" Margin="0,0,8,0" Click="OnRefreshConfigList"/>
+                    <Button Content="加载" Style="{StaticResource BtnSecondary}" Margin="0,0,8,0" Click="OnLoadConfig"/>
+                    <Button Content="保存并热重载" Style="{StaticResource BtnPrimary}" Margin="0,0,8,0" Click="OnSaveConfig"/>
+                    <Button Content="仅重载内存" Style="{StaticResource BtnSecondary}" Click="OnReloadConfig"/>
+                </WrapPanel>
             </Grid>
 
-            <!-- 日志页 -->
-            <Grid x:Name="LogsPanel" Grid.Column="1" Visibility="Collapsed">
+            <!-- ========== 日志 ========== -->
+            <Grid x:Name="LogsPanel" Grid.Column="0" Visibility="Collapsed" Margin="32,24,24,16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <Grid Margin="12,10,12,6">
+                <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Foreground="#8b949e" FontSize="12"
-                                   Text="Hook 全部入站/出站消息会显示在此（含 JSON 正文）；完整见 hook-日期.log"/>
-                        <TextBlock x:Name="LogPathText" Foreground="#6e7681" FontSize="10" Margin="0,4,0,0"
-                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="运行日志" Style="{StaticResource PageTitleStyle}"/>
+                        <TextBlock Style="{StaticResource MutedSmallStyle}" Margin="0,6,0,0"
+                                   Text="Hook 入站/出站消息；完整 JSON 见 data/ephemeral/logs/"/>
+                        <TextBlock x:Name="LogPathText" Style="{StaticResource MutedSmallStyle}" Margin="0,4,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Button Content="打开日志目录" Padding="12,5" Margin="0,0,8,0" Click="OnOpenLogFolder"
-                                Background="#21262d" Foreground="#58a6ff" BorderBrush="#30363d"/>
-                        <Button Content="清空界面" Padding="12,5" Click="OnClearLogs"
-                                Background="#21262d" Foreground="#ff6b6b" BorderBrush="#30363d"/>
+                        <Button Content="打开日志目录" Style="{StaticResource BtnSecondary}" Margin="0,0,8,0" Click="OnOpenLogFolder"/>
+                        <Button Content="清空界面" Style="{StaticResource BtnGhost}" Click="OnClearLogs"/>
                     </StackPanel>
                 </Grid>
-                <TextBox x:Name="LogTextBox" Grid.Row="1" Margin="8,0,8,8"
-                         IsReadOnly="True" IsReadOnlyCaretVisible="True" AcceptsReturn="True"
-                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                         HorizontalScrollBarVisibility="Auto"
-                         Background="#000000" Foreground="#FF3333" CaretBrush="#FF3333"
-                         BorderBrush="#333333" BorderThickness="1"
-                         FontFamily="Consolas,Courier New" FontSize="12" Padding="6"
-                         SelectionBrush="#553333" SelectionOpacity="0.9"/>
+                <TextBox x:Name="LogTextBox" Grid.Row="1" Style="{StaticResource LogTerminalStyle}"
+                         IsReadOnlyCaretVisible="True" HorizontalScrollBarVisibility="Auto"/>
             </Grid>
+
+            <!-- 右侧导航 -->
+            <Border Grid.Column="1" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1,0,0,0">
+                <StackPanel Margin="0,16,0,0">
+                    <TextBlock Text="仙途修真" FontFamily="{StaticResource Font.Display}" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{StaticResource Brush.Foreground}" Margin="20,0,0,4"/>
+                    <TextBlock Text="管理控制台" Style="{StaticResource MutedCaptionStyle}" Margin="20,0,0,16"/>
+                    <TextBlock Text="导航" Style="{StaticResource MutedCaptionStyle}" FontSize="10" Margin="20,0,0,8" Opacity="0.7"/>
+                    <Button x:Name="NavHomeBtn" Content="运营概览" Style="{StaticResource NavButtonStyle}" Click="OnNavHome"/>
+                    <Button x:Name="NavMembersBtn" Content="注册成员" Style="{StaticResource NavButtonStyle}" Click="OnNavMembers"/>
+                    <Button x:Name="NavConfigBtn" Content="玩法配置" Style="{StaticResource NavButtonStyle}" Click="OnNavConfig"/>
+                    <Button x:Name="NavLogsBtn" Content="运行日志" Style="{StaticResource NavButtonStyle}" Click="OnNavLogs"/>
+                </StackPanel>
+            </Border>
         </Grid>
 
-        <TextBlock Grid.Row="2" Margin="12,6" Foreground="#484f58" FontSize="10"
-                   Text="部署：复制整个目录（含 data）。微信 inject 后 TCP 61108 + 回调 http://127.0.0.1:5000/api/recvMsg；重启本程序可自动重连。"/>
+        <Border Grid.Row="2" Padding="24,8" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,1,0,0">
+            <TextBlock Style="{StaticResource MutedSmallStyle}"
+                       Text="单实例运行：请勿重复启动。inject 后回调 http://127.0.0.1:5000/api/recvMsg · 数据目录 data/"/>
+        </Border>
     </Grid>
 </Window>

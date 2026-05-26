@@ -2,6 +2,19 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.17] - 2026-05-26
+
+### 变更
+- **WPF 管理台换肤**：Dark Luxury 主题（`Themes/DarkLuxury.xaml`），右侧导航、运营概览四指标卡、统一按钮/表格/日志终端样式
+- **单实例启动**：重复运行 exe 时提示，避免 5000 端口冲突
+- **移除独立 Web 工程**：不再使用 npm/Next.js；管理能力全部在 exe 内
+
+### 文档
+- 新增 [docs/10-桌面管理界面使用指南.md](docs/10-桌面管理界面使用指南.md)
+- 更新 [design-system.md](design-system.md)、[docs/00](docs/00-文档索引.md)、[docs/01](docs/01-系统上下文与业务全景图.md)、[README.md](README.md)
+
+---
+
 ## [2.17.16] - 2026-05-26
 
 ### 新增
