@@ -269,7 +269,6 @@
                             <Button Content="设置等级" Style="{StaticResource BtnPrimary}" Margin="0,0,16,8" Click="OnSetLevel"/>
                             <TextBlock Text="物品" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,8"/>
                             <ComboBox x:Name="GrantItemCombo" Style="{StaticResource GrantItemComboBoxStyle}" Margin="0,0,8,8"
-                                      DisplayMemberPath="Label" SelectedValuePath="Key"
                                       SelectionChanged="OnGrantItemSelectionChanged"/>
                             <TextBox x:Name="GrantCountBox" Width="56" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,8,8"/>
                             <Button Content="发放物品" Style="{StaticResource BtnSecondary}" Margin="0,0,8,8" Click="OnGrantItem"/>

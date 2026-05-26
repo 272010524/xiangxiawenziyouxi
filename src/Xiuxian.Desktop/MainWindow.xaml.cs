@@ -25,8 +25,6 @@ public partial class MainWindow : Window
         _vm.LogsCleared += OnLogsCleared;
         MembersGrid.ItemsSource = _vm.Members;
         GrantItemCombo.ItemsSource = _vm.ItemOptions;
-        GrantItemCombo.DisplayMemberPath = "Label";
-        GrantItemCombo.SelectedValuePath = "Key";
         UpdateLogFollowButton();
         RefreshShell();
         RefreshMembersPanel();
@@ -194,17 +192,15 @@ public partial class MainWindow : Window
         if (GrantItemCombo.IsDropDownOpen)
             return;
 
-        var key = _vm.GrantItemKey;
-        if (GrantItemCombo.SelectedValue is string current &&
-            current.Equals(key, StringComparison.OrdinalIgnoreCase))
+        var target = _vm.SelectedGrantItem;
+        if (GrantItemCombo.SelectedItem is ItemPickOption current && target is not null &&
+            current.Key.Equals(target.Key, StringComparison.OrdinalIgnoreCase))
             return;
 
         _suppressGrantItemSelectionSync = true;
         try
         {
-            GrantItemCombo.SelectedValue = key;
-            if (GrantItemCombo.SelectedItem is null && _vm.SelectedGrantItem is not null)
-                GrantItemCombo.SelectedItem = _vm.SelectedGrantItem;
+            GrantItemCombo.SelectedItem = target;
         }
         finally
         {
@@ -216,9 +212,9 @@ public partial class MainWindow : Window
     {
         if (_suppressGrantItemSelectionSync)
             return;
-        if (GrantItemCombo.SelectedValue is not string key || string.IsNullOrWhiteSpace(key))
+        if (GrantItemCombo.SelectedItem is not ItemPickOption opt)
             return;
-        _vm.SetGrantItemSelection(key);
+        _vm.SetGrantItemSelection(opt.Key);
     }
 
     private void RefreshConfigPanel()
@@ -381,8 +377,8 @@ public partial class MainWindow : Window
 
     private void OnGrantItem(object sender, RoutedEventArgs e)
     {
-        if (GrantItemCombo.SelectedValue is string key)
-            _vm.SetGrantItemSelection(key);
+        if (GrantItemCombo.SelectedItem is ItemPickOption opt)
+            _vm.SetGrantItemSelection(opt.Key);
         _vm.GrantItemCount = GrantCountBox.Text;
         _ = _vm.GrantItemToSelectedAsync();
     }

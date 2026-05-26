@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.22] - 2026-05-26
+
+### 修复
+- **物品下拉选中空白**：移除 `SelectedValuePath`（与 `DisplayMemberPath` 同用会使折叠区只显示 key 导致空白）；改用 `SelectedItem` + `ItemTemplate` 与深色 `ControlTemplate`
+
+---
+
 ## [2.17.21] - 2026-05-26
 
 ### 修复
