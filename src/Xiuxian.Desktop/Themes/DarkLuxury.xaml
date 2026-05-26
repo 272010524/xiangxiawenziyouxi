@@ -15,16 +15,16 @@
     <Color x:Key="Color.HoverOverlay">#0DFFFFFF</Color>
     <Color x:Key="Color.InputBackground">#0a0a0a</Color>
 
-    <SolidColorBrush x:Key="Brush.Background" Color="{StaticResource Color.Background}"/>
-    <SolidColorBrush x:Key="Brush.Card" Color="{StaticResource Color.Card}"/>
-    <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Border}"/>
-    <SolidColorBrush x:Key="Brush.Foreground" Color="{StaticResource Color.Foreground}"/>
-    <SolidColorBrush x:Key="Brush.MutedForeground" Color="{StaticResource Color.MutedForeground}"/>
-    <SolidColorBrush x:Key="Brush.Primary" Color="{StaticResource Color.Primary}"/>
-    <SolidColorBrush x:Key="Brush.PrimaryForeground" Color="{StaticResource Color.PrimaryForeground}"/>
-    <SolidColorBrush x:Key="Brush.Destructive" Color="{StaticResource Color.Destructive}"/>
-    <SolidColorBrush x:Key="Brush.HoverOverlay" Color="{StaticResource Color.HoverOverlay}"/>
-    <SolidColorBrush x:Key="Brush.InputBackground" Color="{StaticResource Color.InputBackground}"/>
+    <SolidColorBrush x:Key="Brush.Background" Color="#0a0a0a"/>
+    <SolidColorBrush x:Key="Brush.Card" Color="#0f1011"/>
+    <SolidColorBrush x:Key="Brush.Border" Color="#14FFFFFF"/>
+    <SolidColorBrush x:Key="Brush.Foreground" Color="#EDEDED"/>
+    <SolidColorBrush x:Key="Brush.MutedForeground" Color="#A1A1AA"/>
+    <SolidColorBrush x:Key="Brush.Primary" Color="#7C86FF"/>
+    <SolidColorBrush x:Key="Brush.PrimaryForeground" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Brush.Destructive" Color="#F87171"/>
+    <SolidColorBrush x:Key="Brush.HoverOverlay" Color="#0DFFFFFF"/>
+    <SolidColorBrush x:Key="Brush.InputBackground" Color="#0a0a0a"/>
 
     <FontFamily x:Key="Font.Display">Segoe UI, Inter, Microsoft YaHei UI</FontFamily>
     <FontFamily x:Key="Font.Mono">Cascadia Mono, Consolas, Courier New</FontFamily>

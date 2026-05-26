@@ -40,7 +40,14 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"启动失败：{ex.Message}", "仙途修真", MessageBoxButton.OK, MessageBoxImage.Error);
+            var detail = ex;
+            while (detail.InnerException is not null)
+                detail = detail.InnerException;
+            MessageBox.Show(
+                $"启动失败：{ex.Message}\n\n{detail.GetType().Name}: {detail.Message}",
+                "仙途修真",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
             Shutdown(1);
         }
     }
