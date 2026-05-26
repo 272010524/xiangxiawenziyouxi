@@ -12,23 +12,30 @@ public partial class MainWindow : Window
     /// <summary>为 true 时新日志到达后滚到顶部（最新在上）；用户手动下滚后自动关闭。</summary>
     private bool _logFollowNewest = true;
     private bool _suppressLogScrollTrack;
+    private bool _suppressGrantItemSelectionSync;
 
     public MainWindow(MainViewModel vm)
     {
         InitializeComponent();
         _vm = vm;
         _vm.StateChanged += OnStateChanged;
+        _vm.MembersUiChanged += OnMembersUiChanged;
         _vm.ConfigStateChanged += OnConfigStateChanged;
         _vm.LogTextUpdated += OnLogTextUpdated;
         _vm.LogsCleared += OnLogsCleared;
         MembersGrid.ItemsSource = _vm.Members;
         GrantItemCombo.ItemsSource = _vm.ItemOptions;
+        GrantItemCombo.DisplayMemberPath = "Label";
+        GrantItemCombo.SelectedValuePath = "Key";
         UpdateLogFollowButton();
-        RefreshAll();
+        RefreshShell();
+        RefreshMembersPanel();
         SetActiveNav(DashboardPage.Home);
     }
 
-    private void OnStateChanged() => Dispatcher.Invoke(RefreshAll);
+    private void OnStateChanged() => Dispatcher.Invoke(RefreshShell);
+
+    private void OnMembersUiChanged() => Dispatcher.Invoke(RefreshMembersPanel);
 
     private void OnConfigStateChanged() => Dispatcher.Invoke(RefreshConfigPanel);
 
@@ -110,7 +117,7 @@ public partial class MainWindow : Window
         LogFollowNewestBtn.Opacity = _logFollowNewest ? 1.0 : 0.75;
     }
 
-    private void RefreshAll()
+    private void RefreshShell()
     {
         StatusText.Text = _vm.ConnectionStatusText;
         CallbackUrlText.Text = _vm.CallbackUrl;
@@ -139,6 +146,17 @@ public partial class MainWindow : Window
         SwitchOldGroupCombo.ItemsSource = _vm.BoundGroupOptions;
         LogPathText.Text = $"{_vm.LogDirectoryText}\n{_vm.LogFileHintText}";
 
+        HomePanel.Visibility = _vm.CurrentPage == DashboardPage.Home ? Visibility.Visible : Visibility.Collapsed;
+        MembersPanel.Visibility = _vm.CurrentPage == DashboardPage.Members ? Visibility.Visible : Visibility.Collapsed;
+        ConfigPanel.Visibility = _vm.CurrentPage == DashboardPage.Config ? Visibility.Visible : Visibility.Collapsed;
+        LogsPanel.Visibility = _vm.CurrentPage == DashboardPage.Logs ? Visibility.Visible : Visibility.Collapsed;
+
+        if (_vm.CurrentPage == DashboardPage.Members)
+            RefreshMembersPanel();
+    }
+
+    private void RefreshMembersPanel()
+    {
         MembersStatusText.Text = _vm.MembersStatusText;
         DatabasePathText.Text = string.IsNullOrEmpty(_vm.DatabasePathText)
             ? ""
@@ -150,15 +168,12 @@ public partial class MainWindow : Window
         if (SetLevelBox.Text != _vm.SetLevelValue)
             SetLevelBox.Text = _vm.SetLevelValue;
 
+        SyncGrantItemComboSelection();
+
         var sel = _vm.SelectedMember;
         SelectedMemberText.Text = sel is null
             ? "请在上方列表选择一名玩家"
             : $"{sel.DisplayNick}  |  {sel.WxId}  |  {sel.LevelText} {sel.RealmName}  |  战力 {sel.CombatPower:N0}  {(sel.IsGm ? "【GM】" : "")}";
-
-        HomePanel.Visibility = _vm.CurrentPage == DashboardPage.Home ? Visibility.Visible : Visibility.Collapsed;
-        MembersPanel.Visibility = _vm.CurrentPage == DashboardPage.Members ? Visibility.Visible : Visibility.Collapsed;
-        ConfigPanel.Visibility = _vm.CurrentPage == DashboardPage.Config ? Visibility.Visible : Visibility.Collapsed;
-        LogsPanel.Visibility = _vm.CurrentPage == DashboardPage.Logs ? Visibility.Visible : Visibility.Collapsed;
 
         if (EditNickBox is not null && _vm.SelectedMember is not null)
         {
@@ -172,6 +187,38 @@ public partial class MainWindow : Window
             if (EditMaxMapBox.Text != _vm.EditMaxMap) EditMaxMapBox.Text = _vm.EditMaxMap;
             if (EditCurMapBox.Text != _vm.EditCurrentMap) EditCurMapBox.Text = _vm.EditCurrentMap;
         }
+    }
+
+    private void SyncGrantItemComboSelection()
+    {
+        if (GrantItemCombo.IsDropDownOpen)
+            return;
+
+        var key = _vm.GrantItemKey;
+        if (GrantItemCombo.SelectedValue is string current &&
+            current.Equals(key, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _suppressGrantItemSelectionSync = true;
+        try
+        {
+            GrantItemCombo.SelectedValue = key;
+            if (GrantItemCombo.SelectedItem is null && _vm.SelectedGrantItem is not null)
+                GrantItemCombo.SelectedItem = _vm.SelectedGrantItem;
+        }
+        finally
+        {
+            _suppressGrantItemSelectionSync = false;
+        }
+    }
+
+    private void OnGrantItemSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressGrantItemSelectionSync)
+            return;
+        if (GrantItemCombo.SelectedValue is not string key || string.IsNullOrWhiteSpace(key))
+            return;
+        _vm.SetGrantItemSelection(key);
     }
 
     private void RefreshConfigPanel()
@@ -201,14 +248,12 @@ public partial class MainWindow : Window
             ? (Style)FindResource("NavButtonActiveStyle")
             : (Style)FindResource("NavButtonStyle");
         _vm.NavigateTo(page);
-        if (page == DashboardPage.Members)
-            _ = _vm.RefreshMembersAsync();
         if (page == DashboardPage.Config)
         {
             _vm.LoadConfigFileList();
             ConfigFileList.ItemsSource = _vm.ConfigFileOptions;
         }
-        RefreshAll();
+        RefreshShell();
     }
 
     private void OnNavHome(object sender, RoutedEventArgs e) => SetActiveNav(DashboardPage.Home);
@@ -247,7 +292,7 @@ public partial class MainWindow : Window
         try
         {
             await _vm.SyncChatRoomsFromWeChatAsync();
-            RefreshAll();
+            RefreshShell();
         }
         catch (Exception ex)
         {
@@ -279,7 +324,7 @@ public partial class MainWindow : Window
         _vm.SwitchOldGroupInput = ExtractIdFromCombo(SwitchOldGroupCombo.Text);
         _vm.SwitchNewGroupInput = SwitchNewGroupBox.Text;
         _vm.SwitchBoundGroupFromUi();
-        RefreshAll();
+        RefreshShell();
     }
 
     private void OnSwitchOldGroupSelected(object sender, SelectionChangedEventArgs e)
@@ -336,7 +381,8 @@ public partial class MainWindow : Window
 
     private void OnGrantItem(object sender, RoutedEventArgs e)
     {
-        _vm.GrantItemKey = GrantItemCombo.Text;
+        if (GrantItemCombo.SelectedValue is string key)
+            _vm.SetGrantItemSelection(key);
         _vm.GrantItemCount = GrantCountBox.Text;
         _ = _vm.GrantItemToSelectedAsync();
     }
@@ -425,12 +471,13 @@ public partial class MainWindow : Window
             ok ? "清空完成" : "清空失败",
             MessageBoxButton.OK,
             ok ? MessageBoxImage.Information : MessageBoxImage.Error);
-        RefreshAll();
+        RefreshShell();
     }
 
     protected override void OnClosed(EventArgs e)
     {
         _vm.StateChanged -= OnStateChanged;
+        _vm.MembersUiChanged -= OnMembersUiChanged;
         _vm.ConfigStateChanged -= OnConfigStateChanged;
         _vm.LogTextUpdated -= OnLogTextUpdated;
         _vm.LogsCleared -= OnLogsCleared;

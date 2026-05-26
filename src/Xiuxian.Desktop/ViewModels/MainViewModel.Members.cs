@@ -8,11 +8,12 @@ namespace Xiuxian.Desktop.ViewModels;
 public sealed partial class MainViewModel
 {
     public ObservableCollection<MemberRowViewModel> Members { get; } = new();
-    public ObservableCollection<string> ItemOptions { get; } = new();
+    public ObservableCollection<ItemPickOption> ItemOptions { get; } = new();
 
     public MemberRowViewModel? SelectedMember { get; private set; }
     public string MemberFilter { get; set; } = "";
     public string GrantItemKey { get; set; } = "lingcao";
+    public ItemPickOption? SelectedGrantItem { get; private set; }
     public string GrantItemCount { get; set; } = "99";
     public string SetLevelValue { get; set; } = "1";
     public string GrantAllCount { get; set; } = "99";
@@ -44,7 +45,7 @@ public sealed partial class MainViewModel
             EditMaxMap = member.MaxMapUnlocked.ToString();
             EditCurrentMap = member.CurrentMapId.ToString();
         }
-        StateChanged?.Invoke();
+        MembersUiChanged?.Invoke();
     }
 
     public async Task RefreshMembersAsync(CancellationToken cancellationToken = default)
@@ -112,7 +113,7 @@ public sealed partial class MainViewModel
             foreach (var row in rows)
                 Members.Add(row);
             MembersStatusText = status;
-            StateChanged?.Invoke();
+            MembersUiChanged?.Invoke();
         }
 
         if (_dispatcher.CheckAccess())
@@ -129,7 +130,7 @@ public sealed partial class MainViewModel
         void Apply()
         {
             MembersStatusText = status;
-            StateChanged?.Invoke();
+            MembersUiChanged?.Invoke();
         }
 
         if (_dispatcher.CheckAccess())
@@ -141,6 +142,21 @@ public sealed partial class MainViewModel
         return _dispatcher.InvokeAsync(Apply).Task;
     }
 
+    public void SetGrantItemSelection(string? key)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+            return;
+        var trimmed = key.Trim();
+        if (GrantItemKey.Equals(trimmed, StringComparison.OrdinalIgnoreCase) &&
+            SelectedGrantItem?.Key.Equals(trimmed, StringComparison.OrdinalIgnoreCase) == true)
+            return;
+
+        GrantItemKey = trimmed;
+        SelectedGrantItem = ItemOptions.FirstOrDefault(o =>
+            o.Key.Equals(GrantItemKey, StringComparison.OrdinalIgnoreCase));
+        MembersUiChanged?.Invoke();
+    }
+
     public void LoadItemOptions()
     {
         var sp = _host.Services;
@@ -149,12 +165,27 @@ public sealed partial class MainViewModel
         {
             using var scope = sp.CreateScope();
             var admin = scope.ServiceProvider.GetRequiredService<IPlayerAdminService>();
-            var items = admin.GetAllItemDefinitions();
+            var items = admin.GetAllItemDefinitions()
+                .OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(i => i.Key, StringComparer.OrdinalIgnoreCase)
+                .ToList();
             _dispatcher.Invoke(() =>
             {
+                var prevKey = GrantItemKey;
                 ItemOptions.Clear();
                 foreach (var (key, name) in items)
-                    ItemOptions.Add($"{name} | {key}");
+                {
+                    ItemOptions.Add(new ItemPickOption
+                    {
+                        Key = key,
+                        Label = $"{name} | {key}"
+                    });
+                }
+
+                SetGrantItemSelection(
+                    ItemOptions.Any(o => o.Key.Equals(prevKey, StringComparison.OrdinalIgnoreCase))
+                        ? prevKey
+                        : ItemOptions.FirstOrDefault()?.Key ?? "lingcao");
             });
         }
         catch
@@ -196,9 +227,7 @@ public sealed partial class MainViewModel
             return;
         }
 
-        var key = GrantItemKey.Trim();
-        if (key.Contains('|'))
-            key = key[(key.LastIndexOf('|') + 1)..].Trim();
+        var key = (SelectedGrantItem?.Key ?? GrantItemKey).Trim();
 
         var (_, msg) = await RunAdminAsync(
             (a, wx, ct) => a.GrantItemAsync(wx, key, count, ct),

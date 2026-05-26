@@ -32,6 +32,10 @@ public sealed partial class MainViewModel : IDisposable
     private CancellationTokenSource? _statsCts;
     private readonly LogUiBuffer _logUiBuffer = new(2000);
     private DispatcherTimer? _logFlushTimer;
+    private DispatcherTimer? _connectionUiDebounceTimer;
+    private HookConnectionStatus _lastUiConnectionStatus = HookConnectionStatus.Unknown;
+    private long _lastUiTotalCallbacks = -1;
+    private string? _lastUiLastCallbackText;
 
     public DashboardPage CurrentPage { get; private set; } = DashboardPage.Home;
 
@@ -58,6 +62,8 @@ public sealed partial class MainViewModel : IDisposable
     public ObservableCollection<string> BoundGroupOptions { get; } = new();
 
     public event Action? StateChanged;
+    /// <summary>成员页局部刷新（避免每条 Hook 消息重建整窗）。</summary>
+    public event Action? MembersUiChanged;
     public event Action? ConfigStateChanged;
     public event Action<string>? LogTextUpdated;
     public event Action? LogsCleared;
@@ -177,6 +183,8 @@ public sealed partial class MainViewModel : IDisposable
     {
         CurrentPage = page;
         StateChanged?.Invoke();
+        if (page == DashboardPage.Members)
+            _ = RefreshMembersAsync();
     }
 
     public void ClearLogs()
@@ -250,6 +258,40 @@ public sealed partial class MainViewModel : IDisposable
                     ? $"TCP 通道就绪 ({s.TcpEndpoint ?? "—"})。"
                     : "";
 
+        var statusChanged = s.Status != _lastUiConnectionStatus;
+        var callbacksChanged = s.TotalCallbacks != _lastUiTotalCallbacks;
+        var lastCbChanged = LastCallbackText != _lastUiLastCallbackText;
+        if (!statusChanged && !callbacksChanged && !lastCbChanged)
+            return;
+
+        _lastUiConnectionStatus = s.Status;
+        _lastUiTotalCallbacks = s.TotalCallbacks;
+        _lastUiLastCallbackText = LastCallbackText;
+
+        ScheduleConnectionUiRefresh(statusChanged ? TimeSpan.FromMilliseconds(0) : TimeSpan.FromMilliseconds(500));
+    }
+
+    private void ScheduleConnectionUiRefresh(TimeSpan delay)
+    {
+        void Arm()
+        {
+            _connectionUiDebounceTimer ??= new DispatcherTimer(DispatcherPriority.Background, _dispatcher);
+            _connectionUiDebounceTimer.Stop();
+            _connectionUiDebounceTimer.Interval = delay;
+            _connectionUiDebounceTimer.Tick -= OnConnectionUiDebounceTick;
+            _connectionUiDebounceTimer.Tick += OnConnectionUiDebounceTick;
+            _connectionUiDebounceTimer.Start();
+        }
+
+        if (_dispatcher.CheckAccess())
+            Arm();
+        else
+            _dispatcher.BeginInvoke(Arm);
+    }
+
+    private void OnConnectionUiDebounceTick(object? sender, EventArgs e)
+    {
+        _connectionUiDebounceTimer?.Stop();
         StateChanged?.Invoke();
     }
 
@@ -266,30 +308,20 @@ public sealed partial class MainViewModel : IDisposable
             try
             {
                 var count = await QueryPlayerCountAsync(cancellationToken);
-                _dispatcher.Invoke(() => RegisteredPlayerCount = count);
+                _dispatcher.Invoke(() =>
+                {
+                    if (RegisteredPlayerCount == count)
+                        return;
+                    RegisteredPlayerCount = count;
+                    StateChanged?.Invoke();
+                });
             }
             catch
             {
                 // DB may not be ready on first tick
             }
 
-            if (CurrentPage == DashboardPage.Members)
-            {
-                try
-                {
-                    await RefreshMembersAsync(cancellationToken);
-                }
-                catch (Exception ex)
-                {
-                    await ApplyMembersOnUiAsync([], $"刷新失败：{ex.Message}");
-                }
-            }
-            else
-            {
-                _dispatcher.Invoke(() => StateChanged?.Invoke());
-            }
-
-            await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
+            await Task.Delay(TimeSpan.FromSeconds(15), cancellationToken);
         }
     }
 
@@ -328,6 +360,7 @@ public sealed partial class MainViewModel : IDisposable
         _host.ConnectionState.Changed -= OnConnectionChanged;
         _host.BotSettings.Changed -= OnBotSettingsChanged;
         _logFlushTimer?.Stop();
+        _connectionUiDebounceTimer?.Stop();
         _logCts?.Cancel();
         _statsCts?.Cancel();
     }

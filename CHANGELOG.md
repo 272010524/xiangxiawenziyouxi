@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.17.21] - 2026-05-26
+
+### 修复
+- **注册成员·物品下拉**：改用 `ItemPickOption` + `SelectedValue`/`DisplayMemberPath`（修复选中后不显示）；下拉项高亮对比度；虚拟化与限高减轻滚动卡顿
+- **桌面 UI 性能**：Hook 每条消息不再触发整窗 `RefreshAll`（连接状态 500ms 防抖）；成员列表取消 3 秒轮询（改进入页/手动刷新）；玩家数仅变化时刷新概览
+
+### 变更
+- 运营概览玩家数轮询间隔 3s → 15s
+
+---
+
 ## [2.17.20] - 2026-05-26
 
 ### 变更

@@ -202,6 +202,22 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="8,6"/>
         <Setter Property="FontSize" Value="12"/>
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+    </Style>
+
+    <!-- 物品下拉：虚拟化 + 限高，避免长列表卡顿 -->
+    <Style x:Key="GrantItemComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource InputComboBoxStyle}">
+        <Setter Property="MinWidth" Value="220"/>
+        <Setter Property="MaxDropDownHeight" Value="300"/>
+        <Setter Property="IsTextSearchEnabled" Value="True"/>
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel VirtualizingPanel.IsVirtualizing="True"
+                                            VirtualizingPanel.VirtualizationMode="Recycling"/>
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style TargetType="ComboBoxItem">
@@ -210,7 +226,12 @@
         <Setter Property="Padding" Value="8,6"/>
         <Style.Triggers>
             <Trigger Property="IsHighlighted" Value="True">
-                <Setter Property="Background" Value="#267C86FF"/>
+                <Setter Property="Background" Value="{StaticResource Brush.Primary}"/>
+                <Setter Property="Foreground" Value="#FFFFFFFF"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="#3D7C86FF"/>
+                <Setter Property="Foreground" Value="#FFFFFFFF"/>
             </Trigger>
         </Style.Triggers>
     </Style>

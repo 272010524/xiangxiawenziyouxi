@@ -48,8 +48,19 @@ public sealed class LogUiBuffer
 
     private string JoinLines()
     {
-        var arr = new string[_lines.Count];
-        _lines.CopyTo(arr, 0);
-        return string.Join(Environment.NewLine, arr);
+        if (_lines.Count == 0)
+            return string.Empty;
+
+        var sb = new System.Text.StringBuilder(_lines.Count * 96);
+        var first = true;
+        foreach (var line in _lines)
+        {
+            if (!first)
+                sb.AppendLine();
+            sb.Append(line);
+            first = false;
+        }
+
+        return sb.ToString();
     }
 }
