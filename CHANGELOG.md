@@ -2,6 +2,20 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.3] - 2026-05-28
+
+### 修复
+- 修复后台“注册成员”页默认按更新时间排序时，SQLite 不支持 `DateTimeOffset ORDER BY` 导致列表加载失败的问题；注册玩家数据未丢失，现在会正常显示。
+- 成员分页列表对 `UpdatedAt`、战力、挂机状态改为内存排序后分页，避免 SQLite 表达式限制影响后台可用性。
+
+### 保障
+- 新增 SQLite 内存库回归测试，确保已有注册成员在后台分页列表中可正常显示。
+- 发布流程继续保留 `releases/data`，版本更新不会覆盖玩家库、绑定群和运行配置。
+
+### 验证
+- `dotnet build Xiuxian.sln --no-restore` 通过。
+- `dotnet test Xiuxian.sln --no-build` 通过，113/113。
+
 ## [2.19.2] - 2026-05-28
 
 ### 新增

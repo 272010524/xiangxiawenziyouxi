@@ -18,9 +18,11 @@ public sealed class PlayerAdminService(
     public async Task<IReadOnlyList<PlayerMemberDto>> ListMembersAsync(CancellationToken cancellationToken = default)
     {
         var list = await db.Players.AsNoTracking()
-            .OrderByDescending(p => p.UpdatedAt)
             .ToListAsync(cancellationToken);
-        return list.Select(ToDtoSafe).ToList();
+        return list
+            .OrderByDescending(p => p.UpdatedAt)
+            .Select(ToDtoSafe)
+            .ToList();
     }
 
     public Task<int> CountPlayersAsync(CancellationToken cancellationToken = default) =>
@@ -45,27 +47,37 @@ public sealed class PlayerAdminService(
         var total = await q.CountAsync(cancellationToken);
         var sortBy = query.SortBy?.Trim().ToLowerInvariant() ?? "updatedat";
         var desc = query.SortDesc;
-        q = sortBy switch
+        var needsClientSort = sortBy is "updatedat" or "combatpower" or "afk";
+        List<PlayerMemberDto> result;
+        if (needsClientSort)
         {
-            "wxid" => desc ? q.OrderByDescending(p => p.WxId) : q.OrderBy(p => p.WxId),
-            "nickname" => desc ? q.OrderByDescending(p => p.NickName) : q.OrderBy(p => p.NickName),
-            "level" => desc ? q.OrderByDescending(p => p.Level) : q.OrderBy(p => p.Level),
-            "realmname" => desc ? q.OrderByDescending(p => p.RealmName) : q.OrderBy(p => p.RealmName),
-            "cultivation" => desc ? q.OrderByDescending(p => p.Cultivation) : q.OrderBy(p => p.Cultivation),
-            "spiritstones" => desc ? q.OrderByDescending(p => p.SpiritStones) : q.OrderBy(p => p.SpiritStones),
-            _ => desc ? q.OrderByDescending(p => p.UpdatedAt) : q.OrderBy(p => p.UpdatedAt),
-        };
-
-        var items = await q
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(cancellationToken);
-
-        var result = items.Select(ToDtoSafe).ToList();
-        if (sortBy == "combatpower")
-            result = desc ? result.OrderByDescending(i => i.CombatPower).ToList() : result.OrderBy(i => i.CombatPower).ToList();
-        if (sortBy == "afk")
-            result = desc ? result.OrderByDescending(i => i.AfkType).ToList() : result.OrderBy(i => i.AfkType).ToList();
+            var all = (await q.ToListAsync(cancellationToken)).Select(ToDtoSafe);
+            var ordered = sortBy switch
+            {
+                "combatpower" => desc ? all.OrderByDescending(i => i.CombatPower) : all.OrderBy(i => i.CombatPower),
+                "afk" => desc ? all.OrderByDescending(i => i.AfkType) : all.OrderBy(i => i.AfkType),
+                _ => desc ? all.OrderByDescending(i => i.UpdatedAt) : all.OrderBy(i => i.UpdatedAt),
+            };
+            result = ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        }
+        else
+        {
+            q = sortBy switch
+            {
+                "wxid" => desc ? q.OrderByDescending(p => p.WxId) : q.OrderBy(p => p.WxId),
+                "nickname" => desc ? q.OrderByDescending(p => p.NickName) : q.OrderBy(p => p.NickName),
+                "level" => desc ? q.OrderByDescending(p => p.Level) : q.OrderBy(p => p.Level),
+                "realmname" => desc ? q.OrderByDescending(p => p.RealmName) : q.OrderBy(p => p.RealmName),
+                "cultivation" => desc ? q.OrderByDescending(p => p.Cultivation) : q.OrderBy(p => p.Cultivation),
+                "spiritstones" => desc ? q.OrderByDescending(p => p.SpiritStones) : q.OrderBy(p => p.SpiritStones),
+                _ => q.OrderByDescending(p => p.Id),
+            };
+            var items = await q
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+            result = items.Select(ToDtoSafe).ToList();
+        }
 
         return new PagedMembersResult(result, total, page, pageSize);
     }
