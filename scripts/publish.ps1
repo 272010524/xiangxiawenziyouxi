@@ -151,8 +151,8 @@ if ($gousiSrc) {
     version = $Version
     publishedAt = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
     configuration = $Configuration
-    selfContained = [bool]$SelfContained
-    runtime = if ($SelfContained) { $Runtime } else { "framework-dependent" }
+    selfContained = -not [bool]$FrameworkDependent
+    runtime = if ($FrameworkDependent) { "framework-dependent" } else { $Runtime }
     output = $publishDir
 } | ConvertTo-Json | Set-Content (Join-Path $publishDir "build-info.json") -Encoding UTF8
 
@@ -167,10 +167,10 @@ $readmeLines = @(
     "Logs: data/ephemeral/logs/",
     ""
 )
-if ($SelfContained) {
-    $readmeLines += "Runtime: self-contained (no .NET install needed on new PC)"
+if ($FrameworkDependent) {
+    $readmeLines += "Runtime: requires .NET 8 Desktop"
 } else {
-    $readmeLines += "Runtime: requires .NET 8 Desktop, or publish with -SelfContained"
+    $readmeLines += "Runtime: self-contained (no .NET install needed on new PC)"
 }
 $readmeLines | Set-Content (Join-Path $publishDir "README-RUN.txt") -Encoding UTF8
 

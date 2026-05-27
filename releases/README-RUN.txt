@@ -7,4 +7,4 @@
 DB: data\assets\db\xiuxian.db
 Logs: data/ephemeral/logs/
 
-Runtime: requires .NET 8 Desktop, or publish with -SelfContained
+Runtime: self-contained (no .NET install needed on new PC)

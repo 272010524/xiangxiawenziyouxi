@@ -89,8 +89,8 @@ if ($status) {
     Write-Host "==> No changes to commit; tagging HEAD only" -ForegroundColor DarkGray
 }
 
-$tagExists = git rev-parse $tag 2>$null
-if ($LASTEXITCODE -eq 0) {
+$tagExists = git tag --list $tag
+if ($tagExists) {
     if ($SkipTagIfExists) {
         Write-Host "==> Tag $tag exists; skip" -ForegroundColor DarkGray
         exit 0
