@@ -21,12 +21,26 @@
       "aliases": []
     },
     {
+      "name": "GM\u5386\u7EC3",
+      "handler": "GmLilianQuickCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u53D1\u7269\u54C1",
       "handler": "GmGrantItemCommand",
       "help": "",
       "aliases": [
         "GM\u7269\u54C1",
         "GM\u79CD\u5B50"
+      ]
+    },
+    {
+      "name": "GM\u6316\u77FF",
+      "handler": "GmMineInstantCommand",
+      "help": "",
+      "aliases": [
+        "GM\u91C7\u77FF"
       ]
     },
     {
@@ -50,6 +64,12 @@
       "aliases": []
     },
     {
+      "name": "GM\u79CD\u690D",
+      "handler": "GmFarmInstantCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u83DC\u5355",
       "handler": "GmHelpCommand",
       "help": "",
@@ -65,6 +85,36 @@
         "GM\u5347\u7EA7",
         "GM\u7B49\u7EA7"
       ]
+    },
+    {
+      "name": "GM\u91C7\u836F",
+      "handler": "GmHerbInstantCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u91CD\u65B0\u52A0\u6210\u6316\u77FF",
+      "handler": "GmResetMineBonus",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u91CD\u65B0\u52A0\u6210\u70BC\u4E39",
+      "handler": "GmResetAlchemyBonus",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u91CD\u65B0\u52A0\u6210\u91C7\u836F",
+      "handler": "GmResetHerbBonus",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u91CD\u65B0\u52A0\u6210\u953B\u9020",
+      "handler": "GmResetForgeBonus",
+      "help": "",
+      "aliases": []
     },
     {
       "name": "ping",

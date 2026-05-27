@@ -179,6 +179,28 @@ public sealed class FarmService(XiuxianDbContext db, IDailyService daily) : IFar
         return (true, $"@{p.NickName ?? p.Id.ToString()}\n📅签到成功！赠送灵石{Random.Shared.Next(3000, 8000)}，赠送修为种子1，感悟种子1，灵石种子1！");
     }
 
+    public async Task<(bool Ok, string Reply)> GmAcceleratePlotAsync(
+        string wxId,
+        int slot,
+        int hours,
+        CancellationToken cancellationToken = default)
+    {
+        if (slot <= 0) return (false, "❌灵田编号错误");
+        if (hours <= 0) return (false, "❌速成小时数必须大于0");
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, "请先【注册】");
+
+        var state = FarmStateHelper.Load(p);
+        var plot = state.Plots.FirstOrDefault(x => x.Slot == slot);
+        if (plot is null) return (false, $"@{p.NickName ?? p.Id.ToString()}\n❌该灵田暂无种植");
+
+        plot.PlantedAt = plot.PlantedAt.AddHours(-hours);
+        FarmStateHelper.Save(p, state);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return await HarvestAllAsync(wxId, cancellationToken);
+    }
+
     private async Task<string> FormatPlotsAsync(string wxId, CancellationToken ct)
     {
         var p = await db.Players.AsNoTracking().FirstAsync(x => x.WxId == wxId, ct);

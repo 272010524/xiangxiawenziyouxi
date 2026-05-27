@@ -210,7 +210,7 @@ internal static class CommandTextParser
     {
         var parts = inner.Split('#', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0) return ("", Array.Empty<string>());
-        var cmd = parts[0];
+        var cmd = parts[0].Replace(" ", "").Replace("　", "");
         var args = parts.Length > 1 ? parts[1..] : Array.Empty<string>();
         return (cmd, args);
     }

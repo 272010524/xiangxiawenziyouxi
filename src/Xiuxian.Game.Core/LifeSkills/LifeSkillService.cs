@@ -412,6 +412,28 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         return (true, $"@{DisplayName(p)}\n✅已模拟{type}状态，已持续{FormatDuration(elapsed)}");
     }
 
+    public async Task<(bool Ok, string Reply)> GmGatherInstantAsync(string wxId, string type, int slot, int hours, CancellationToken cancellationToken = default)
+    {
+        var p = await RequirePlayer(wxId, cancellationToken);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        hours = Math.Clamp(hours, 1, config.LifeSkills.MaxAfkHours);
+        var all = type == "采药"
+            ? GetHerbAreas().SelectMany(a => a.Drops.Select(d => (Area: a, Drop: d))).ToList()
+            : GetMineAreas().SelectMany(a => a.Drops.Select(d => (Area: a, Drop: d))).ToList();
+        var entry = all.FirstOrDefault(x => x.Drop.No == slot);
+        if (entry.Drop is null) return (false, $"@{DisplayName(p)}\n❌编号不存在");
+        var level = type == "采药" ? p.HerbLevel : p.MineLevel;
+        var amount = hours * MaterialYieldPerHour(level, entry.Drop.Grade);
+        var exp = hours * GatherExpPerHour(level);
+        var inv = InventoryHelper.Parse(p.InventoryJson);
+        InventoryHelper.Add(inv, entry.Drop.Key, amount);
+        if (type == "采药") AddSkillExp(p, "herb", exp);
+        else AddSkillExp(p, "mine", exp);
+        InventoryHelper.Save(p, inv);
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"@{DisplayName(p)}\n✅GM{type}速成完成\n⛏采集获得{entry.Drop.Name} ×{amount}\n🎓{type}经验 + {exp}");
+    }
+
     private async Task<(bool Ok, string Reply)> EndGatherAfkAsync(string wxId, string type, CancellationToken cancellationToken)
     {
         var p = await RequirePlayer(wxId, cancellationToken);

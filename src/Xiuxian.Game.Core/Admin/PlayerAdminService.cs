@@ -6,6 +6,7 @@ using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Infrastructure.Data;
+using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.Admin;
 
@@ -17,24 +18,9 @@ public sealed class PlayerAdminService(
     public async Task<IReadOnlyList<PlayerMemberDto>> ListMembersAsync(CancellationToken cancellationToken = default)
     {
         var list = await db.Players.AsNoTracking()
-            .OrderByDescending(p => p.Level)
+            .OrderByDescending(p => p.UpdatedAt)
             .ToListAsync(cancellationToken);
-        list = list.OrderByDescending(p => p.UpdatedAt).ToList();
-
-        var result = new List<PlayerMemberDto>(list.Count);
-        foreach (var p in list)
-        {
-            try
-            {
-                result.Add(ToDto(p));
-            }
-            catch (Exception ex)
-            {
-                result.Add(ToDtoFallback(p, ex.Message));
-            }
-        }
-
-        return result;
+        return list.Select(ToDtoSafe).ToList();
     }
 
     public Task<int> CountPlayersAsync(CancellationToken cancellationToken = default) =>
@@ -57,10 +43,8 @@ public sealed class PlayerAdminService(
         }
 
         var total = await q.CountAsync(cancellationToken);
-
         var sortBy = query.SortBy?.Trim().ToLowerInvariant() ?? "updatedat";
         var desc = query.SortDesc;
-
         q = sortBy switch
         {
             "wxid" => desc ? q.OrderByDescending(p => p.WxId) : q.OrderBy(p => p.WxId),
@@ -72,44 +56,24 @@ public sealed class PlayerAdminService(
             _ => desc ? q.OrderByDescending(p => p.UpdatedAt) : q.OrderBy(p => p.UpdatedAt),
         };
 
-        var entities = await q
+        var items = await q
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        var items = new List<PlayerMemberDto>(entities.Count);
-        foreach (var p in entities)
-        {
-            try
-            {
-                items.Add(ToDto(p));
-            }
-            catch (Exception ex)
-            {
-                items.Add(ToDtoFallback(p, ex.Message));
-            }
-        }
+        var result = items.Select(ToDtoSafe).ToList();
+        if (sortBy == "combatpower")
+            result = desc ? result.OrderByDescending(i => i.CombatPower).ToList() : result.OrderBy(i => i.CombatPower).ToList();
+        if (sortBy == "afk")
+            result = desc ? result.OrderByDescending(i => i.AfkType).ToList() : result.OrderBy(i => i.AfkType).ToList();
 
-        if (string.Equals(sortBy, "combatpower", StringComparison.OrdinalIgnoreCase))
-        {
-            items = desc
-                ? items.OrderByDescending(i => i.CombatPower).ToList()
-                : items.OrderBy(i => i.CombatPower).ToList();
-        }
-        else if (string.Equals(sortBy, "afk", StringComparison.OrdinalIgnoreCase))
-        {
-            items = desc
-                ? items.OrderByDescending(i => i.AfkType).ToList()
-                : items.OrderBy(i => i.AfkType).ToList();
-        }
-
-        return new PagedMembersResult(items, total, page, pageSize);
+        return new PagedMembersResult(result, total, page, pageSize);
     }
 
     public async Task<PlayerMemberDto?> GetMemberAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
-        return p is null ? null : ToDto(p);
+        return p is null ? null : ToDtoSafe(p);
     }
 
     public async Task<(bool Ok, string Message)> SetGmAsync(string wxId, bool isGm, CancellationToken cancellationToken = default)
@@ -119,13 +83,16 @@ public sealed class PlayerAdminService(
         PlayerFlagsHelper.SetGm(p, isGm);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, isGm ? $"已设为 GM：{DisplayName(p)}" : $"已取消 GM：{DisplayName(p)}");
+        return (true, isGm ? $"✅已设为 GM：{DisplayName(p)}" : $"✅已取消 GM：{DisplayName(p)}");
     }
 
     public async Task<(bool Ok, string Message)> GrantItemAsync(
-        string wxId, string itemKey, int count, CancellationToken cancellationToken = default)
+        string wxId,
+        string itemKey,
+        int count,
+        CancellationToken cancellationToken = default)
     {
-        if (count <= 0) return (false, "数量须大于 0");
+        if (count <= 0) return (false, "数量必须大于 0");
         var def = config.Items.Items.FirstOrDefault(i => i.Key.Equals(itemKey, StringComparison.OrdinalIgnoreCase));
         if (def is null) return (false, $"未知物品 key：{itemKey}");
 
@@ -137,13 +104,15 @@ public sealed class PlayerAdminService(
         InventoryHelper.Save(p, inv);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"已向 {DisplayName(p)} 发放 {def.Name}×{count}");
+        return (true, $"✅已向 {DisplayName(p)} 发放 {def.Name}×{count}");
     }
 
     public async Task<(bool Ok, string Message)> GrantAllItemsAsync(
-        string wxId, int countEach, CancellationToken cancellationToken = default)
+        string wxId,
+        int countEach,
+        CancellationToken cancellationToken = default)
     {
-        if (countEach <= 0) return (false, "数量须大于 0");
+        if (countEach <= 0) return (false, "数量必须大于 0");
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return (false, "玩家不存在");
 
@@ -153,13 +122,15 @@ public sealed class PlayerAdminService(
         InventoryHelper.Save(p, inv);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"已向 {DisplayName(p)} 发放全部 {config.Items.Items.Count} 种物品，各×{countEach}");
+        return (true, $"✅已向 {DisplayName(p)} 发放全部 {config.Items.Items.Count} 种物品，各×{countEach}");
     }
 
     public async Task<(bool Ok, string Message)> SetLevelAsync(
-        string wxId, int level, CancellationToken cancellationToken = default)
+        string wxId,
+        int level,
+        CancellationToken cancellationToken = default)
     {
-        if (level < 1) return (false, "等级须 ≥ 1");
+        if (level < 1) return (false, "等级必须 >= 1");
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return (false, "玩家不存在");
 
@@ -168,33 +139,45 @@ public sealed class PlayerAdminService(
 
         p.Level = level;
         p.RealmName = config.GetRealmName(level);
+        p.Cultivation = 0;
+        p.PotConstitution = 0;
+        p.PotStrength = 0;
+        p.PotEndurance = 0;
+        p.PotAgility = 0;
+        p.UnallocatedPotential = PlayerService.TotalPotentialForLevel(level);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"已将 {DisplayName(p)} 设为 Lv.{level} {p.RealmName}");
+
+        var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
+        return (true, $"✅已将 {DisplayName(p)} 重置为 Lv.{level} {p.RealmName}\n🩸生命:{snap.MaxHp} 🗡攻击:{snap.Attack} 🛡防御:{snap.Defense}\n🪫潜能:{p.UnallocatedPotential}");
     }
 
     public async Task<(bool Ok, string Message)> AddSpiritStonesAsync(
-        string wxId, long amount, CancellationToken cancellationToken = default)
+        string wxId,
+        long amount,
+        CancellationToken cancellationToken = default)
     {
-        if (amount <= 0) return (false, "数量须大于 0");
+        if (amount <= 0) return (false, "数量必须大于 0");
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return (false, "玩家不存在");
         p.SpiritStones += amount;
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"已向 {DisplayName(p)} 增加灵石 {amount:N0}（当前 {p.SpiritStones:N0}）");
+        return (true, $"✅已向 {DisplayName(p)} 增加灵石 {amount:N0}，当前 {p.SpiritStones:N0}");
     }
 
     public async Task<(bool Ok, string Message)> AddCultivationAsync(
-        string wxId, long amount, CancellationToken cancellationToken = default)
+        string wxId,
+        long amount,
+        CancellationToken cancellationToken = default)
     {
-        if (amount <= 0) return (false, "数量须大于 0");
+        if (amount <= 0) return (false, "数量必须大于 0");
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return (false, "玩家不存在");
         p.Cultivation += amount;
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"已向 {DisplayName(p)} 增加修为 {amount:N0}（当前 {p.Cultivation:N0}）");
+        return (true, $"✅已向 {DisplayName(p)} 增加修为 {amount:N0}，当前 {p.Cultivation:N0}");
     }
 
     public async Task<(bool Ok, string Message)> ClearAllGameDataAsync(CancellationToken cancellationToken = default)
@@ -209,7 +192,7 @@ public sealed class PlayerAdminService(
             await db.Guilds.ExecuteDeleteAsync(cancellationToken);
             await db.Players.ExecuteDeleteAsync(cancellationToken);
             await tx.CommitAsync(cancellationToken);
-            return (true, $"已清空全部游戏数据（原 {playerCount} 名玩家）。群绑定设置未改动。");
+            return (true, $"✅已清空全部游戏数据，原有 {playerCount} 名玩家。群绑定设置未改动。");
         }
         catch (Exception ex)
         {
@@ -219,7 +202,8 @@ public sealed class PlayerAdminService(
     }
 
     public async Task<(bool Ok, string Message)> UpdateProfileAsync(
-        PlayerProfileEditDto edit, CancellationToken cancellationToken = default)
+        PlayerProfileEditDto edit,
+        CancellationToken cancellationToken = default)
     {
         var p = await RequirePlayerAsync(edit.WxId, cancellationToken);
         if (p is null) return (false, "玩家不存在");
@@ -227,7 +211,7 @@ public sealed class PlayerAdminService(
         if (edit.NickName is not null) p.NickName = edit.NickName.Trim();
         if (edit.Level is { } lv)
         {
-            if (lv < 1) return (false, "等级须 ≥ 1");
+            if (lv < 1) return (false, "等级必须 >= 1");
             var max = await endgame.GetMaxLevelAsync(edit.WxId, cancellationToken);
             p.Level = Math.Min(lv, max);
             p.RealmName = config.GetRealmName(p.Level);
@@ -248,34 +232,31 @@ public sealed class PlayerAdminService(
 
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"已更新 {DisplayName(p)} 档案");
+        return (true, $"✅已更新 {DisplayName(p)} 档案");
     }
 
     public IReadOnlyList<(string Key, string Name)> GetAllItemDefinitions() =>
         config.Items.Items.Select(i => (i.Key, i.Name)).ToList();
 
-    private async Task<Infrastructure.Data.Entities.PlayerEntity?> RequirePlayerAsync(
-        string wxId, CancellationToken cancellationToken)
-    {
-        return await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
-    }
+    private async Task<PlayerEntity?> RequirePlayerAsync(string wxId, CancellationToken cancellationToken) =>
+        await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
 
-    private PlayerMemberDto ToDto(Infrastructure.Data.Entities.PlayerEntity p)
+    private PlayerMemberDto ToDtoSafe(PlayerEntity p)
     {
-        long expToNext;
-        long combatPower;
         try
         {
-            expToNext = config.GetExpToNext(p.Level);
-            combatPower = AttributeCalculator.ToSnapshot(p, expToNext, config).CombatPower;
+            var expToNext = config.GetExpToNext(p.Level);
+            var combatPower = AttributeCalculator.ToSnapshot(p, expToNext, config).CombatPower;
+            return ToDto(p, expToNext, combatPower);
         }
         catch
         {
-            expToNext = Math.Max(1, p.Level) * 1000L;
-            combatPower = p.Level * 100L;
+            return ToDto(p, Math.Max(1, p.Level) * 1000L, p.Level * 100L);
         }
+    }
 
-        return new PlayerMemberDto
+    private static PlayerMemberDto ToDto(PlayerEntity p, long expToNext, long combatPower) =>
+        new()
         {
             Id = p.Id,
             WxId = p.WxId,
@@ -297,28 +278,7 @@ public sealed class PlayerAdminService(
             CreatedAt = p.CreatedAt,
             UpdatedAt = p.UpdatedAt
         };
-    }
 
-    private static PlayerMemberDto ToDtoFallback(Infrastructure.Data.Entities.PlayerEntity p, string? note = null) =>
-        new()
-        {
-            Id = p.Id,
-            WxId = p.WxId,
-            NickName = string.IsNullOrWhiteSpace(p.NickName) ? note : p.NickName,
-            Level = p.Level,
-            RealmName = p.RealmName,
-            Cultivation = p.Cultivation,
-            ExpToNext = 0,
-            SpiritStones = p.SpiritStones,
-            SpiritCrystals = p.SpiritCrystals,
-            TianJing = p.TianJing,
-            CombatPower = 0,
-            IsGm = PlayerFlagsHelper.IsGm(p),
-            AfkType = p.AfkType,
-            CreatedAt = p.CreatedAt,
-            UpdatedAt = p.UpdatedAt
-        };
-
-    private static string DisplayName(Infrastructure.Data.Entities.PlayerEntity p) =>
+    private static string DisplayName(PlayerEntity p) =>
         string.IsNullOrWhiteSpace(p.NickName) ? p.WxId : $"{p.NickName}({p.WxId})";
 }

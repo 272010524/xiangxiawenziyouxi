@@ -71,7 +71,7 @@ public static class AttributeCalculator
         long res = c + e;
 
         var levelBonus = p.Level * 10L;
-        hp += levelBonus;
+        hp += p.Level * 40L;
         atk += levelBonus / 2;
         def += levelBonus / 2;
 
@@ -119,10 +119,10 @@ public static class AttributeCalculator
 
         if (!string.IsNullOrEmpty(p.PartnerWxId))
         {
-            var lv = Math.Max(1, p.PartnerBondLevel);
-            hp += lv * 10;
-            atk += lv * 5;
-            def += lv * 5;
+            var (bHp, bAtk, bDef) = CalcPartnerBondBonus(Math.Max(1, p.PartnerBondLevel));
+            hp += bHp;
+            atk += bAtk;
+            def += bDef;
         }
 
         if (!string.IsNullOrEmpty(p.PetsJson))
@@ -178,7 +178,7 @@ public static class AttributeCalculator
         long crit = s + c;
         long res = c + e;
         var levelBonus = p.Level * 10L;
-        hp += levelBonus;
+        hp += p.Level * 40L;
         atk += levelBonus / 2;
         def += levelBonus / 2;
         return (hp, atk, def, hit, dodge, crit, res);
@@ -215,5 +215,13 @@ public static class AttributeCalculator
         var fromMain = (long)((hp / 2.0 + atk + def) * 1.956);
         var fromSecondary = (long)((hit + dodge + crit + res) * 2.0 * 1.956);
         return fromMain + fromSecondary;
+    }
+
+    private static (long Hp, long Atk, long Def) CalcPartnerBondBonus(int level)
+    {
+        if (level <= 1) return (0, 0, 0);
+        if (level == 22) return (154, 60, 60);
+        if (level == 44) return (522, 261, 228);
+        return (level * level / 4L + level * 2L, level * level / 8L + level, level * level / 9L + level);
     }
 }

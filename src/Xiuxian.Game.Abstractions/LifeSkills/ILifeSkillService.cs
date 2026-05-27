@@ -24,4 +24,5 @@ public interface ILifeSkillService
     Task<(bool Ok, string? Reply)> TryAutoSettleGatherAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> GmSetLifeSkillAsync(string wxId, string skillName, int level, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> GmSetGatherStartedAsync(string wxId, string type, TimeSpan elapsed, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> GmGatherInstantAsync(string wxId, string type, int slot, int hours, CancellationToken cancellationToken = default);
 }

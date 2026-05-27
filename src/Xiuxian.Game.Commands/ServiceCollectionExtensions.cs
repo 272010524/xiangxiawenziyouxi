@@ -197,6 +197,14 @@ public static class ServiceCollectionExtensions
         RegisterHandler<GmItemListCommandHandler>(services);
         RegisterHandler<GmLifeSkillCommandHandler>(services);
         RegisterHandler<GmGatherTimeCommandHandler>(services);
+        RegisterHandler<GmHerbInstantCommandHandler>(services);
+        RegisterHandler<GmMineInstantCommandHandler>(services);
+        RegisterHandler<GmFarmInstantCommandHandler>(services);
+        RegisterHandler<GmLilianQuickCommandHandler>(services);
+        RegisterHandler<GmResetHerbBonusHandler>(services);
+        RegisterHandler<GmResetMineBonusHandler>(services);
+        RegisterHandler<GmResetForgeBonusHandler>(services);
+        RegisterHandler<GmResetAlchemyBonusHandler>(services);
         RegisterHandler<ShopListHandler>(services);
         RegisterHandler<WanxianShopHandler>(services);
         RegisterHandler<BuyItemHandler>(services);
