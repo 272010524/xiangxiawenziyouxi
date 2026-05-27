@@ -1,40 +1,48 @@
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Partner;
-using Xiuxian.Game.Content;
 using Xiuxian.Infrastructure.Data;
+using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.Partner;
 
-public sealed class PartnerService(XiuxianDbContext db, GameConfigStore config) : IPartnerService
+public sealed class PartnerService(XiuxianDbContext db) : IPartnerService
 {
     public async Task<string> ShowPartnerAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return "请先【注册】";
-        if (string.IsNullOrEmpty(p.PartnerWxId))
+        var mateName = "无";
+        if (!string.IsNullOrEmpty(p.PartnerWxId))
         {
-            var pending = string.IsNullOrEmpty(p.PendingPartnerFromWxId)
-                ? ""
-                : "\n📩有待处理的结缘请求，发送【同意结缘】";
-            return $"""
-                =====🧙道侣🧙=====
-                👩‍❤‍💋‍👨道侣：无
-                {pending}
-                =================
-                【请求结缘#对方UID】向对方求婚
-                【同意结缘】接受请求
-                """;
+            var mate = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == p.PartnerWxId, cancellationToken);
+            mateName = mate?.NickName ?? p.PartnerWxId;
         }
-        var mate = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == p.PartnerWxId, cancellationToken);
-        var need = config.Partner.BondExpPerLevel * p.PartnerBondLevel;
+        var need = BondNeed(p.PartnerBondLevel);
         return $"""
-            =====🧙我的道侣🧙=====
-            👩‍❤‍💋‍👨道侣：{mate?.NickName ?? p.PartnerWxId} UID{mate?.Id}
-            💒结缘等级：{p.PartnerBondLevel}级 [{p.PartnerBondExp}/{need}]
-            📆结缘自：{p.PartnerSinceDate ?? "-"}
-            💒加成：生命+{p.PartnerBondLevel * config.Partner.StatBonusPerLevel.Hp}
-            =================
-            【双修】【解除结缘#UID】
+            @{p.NickName ?? p.Id.ToString()}
+            ====🧙我的结缘🧙====
+            👩‍❤‍💋‍👨道侣：{mateName}
+            💒结缘等级：{p.PartnerBondLevel}级[{p.PartnerBondExp}/{need}]
+            📆结缘天数：{PartnerDays(p)}天
+            🥰本日双修次数：1次
+            ⏫双修加成:{Math.Max(0, p.PartnerBondLevel - 1)}%
+            🧘共同打坐技能提升:{p.PartnerBondLevel / 2}%
+            ---------------------
+            💒结缘加成:
+            🩸生命：{(p.PartnerBondLevel <= 1 ? "无" : $"+{p.PartnerBondLevel * 20}")}
+            🗡攻击：{(p.PartnerBondLevel <= 1 ? "无" : $"+{p.PartnerBondLevel * 4}")}
+            🛡防御：{(p.PartnerBondLevel <= 1 ? "无" : $"+{p.PartnerBondLevel * 4}")}
+            ---------------------
+            🌹鲜花：0
+            🎀同心结：0
+            💕可用结缘值：{p.PartnerBondExp}
+            ================
+            【@xxx 请求结缘】向异性玩家@玩家，对方答应后即可结为道侣
+            【@xxx 送花】赠送对方鲜花
+            【使用同心结】可以使用同心结
+            【结缘玩法】可查看更多结缘指令
+            【约会】花费100灵晶约会
+            【洞房】增进感情
             """;
     }
 
@@ -42,83 +50,75 @@ public sealed class PartnerService(XiuxianDbContext db, GameConfigStore config) 
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
-        if (!string.IsNullOrEmpty(p.PartnerWxId)) return (false, "已有道侣");
+        if (!string.IsNullOrEmpty(p.PartnerWxId)) return (false, $"@{p.NickName ?? p.Id.ToString()} 你已有道侣，无法再次结缘！");
         var target = await db.Players.FirstOrDefaultAsync(x => x.Id == targetPlayerId, cancellationToken);
-        if (target is null) return (false, "对方不存在（UID见对方【属性】）");
-        if (target.WxId == wxId) return (false, "不能与自己结缘");
-        if (!string.IsNullOrEmpty(target.PartnerWxId)) return (false, "对方已有道侣");
+        if (target is null) return (false, $"@{p.NickName ?? p.Id.ToString()} 对方不存在！");
+        if (!string.IsNullOrEmpty(target.PartnerWxId)) return (false, $"@{p.NickName ?? p.Id.ToString()} 对方已有道侣，无法再次结缘！");
         target.PendingPartnerFromWxId = wxId;
-        target.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"💌已向【{target.NickName ?? target.Id.ToString()}】发送结缘请求，请对方【同意结缘】");
+        return (true, $"@{target.NickName ?? target.Id.ToString()} 收到结缘请求，发送【同意结缘】即可结为道侣");
     }
 
     public async Task<(bool Ok, string Reply)> AcceptPartnerAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
-        if (string.IsNullOrEmpty(p.PendingPartnerFromWxId)) return (false, "没有待处理的结缘请求");
+        if (string.IsNullOrEmpty(p.PendingPartnerFromWxId)) return (false, $"@{p.NickName ?? p.Id.ToString()} 没有待处理的结缘请求");
         var from = await db.Players.FirstOrDefaultAsync(x => x.WxId == p.PendingPartnerFromWxId, cancellationToken);
-        if (from is null) return (false, "请求方已失效");
-        if (!string.IsNullOrEmpty(from.PartnerWxId)) return (false, "对方已有道侣");
-        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        if (from is null) return (false, $"@{p.NickName ?? p.Id.ToString()} 请求方已失效");
+        var avgLevel = Math.Max(1, (p.PartnerBondLevel + from.PartnerBondLevel) / 2);
         p.PartnerWxId = from.WxId;
         from.PartnerWxId = p.WxId;
-        p.PartnerSinceDate = from.PartnerSinceDate = today;
-        p.PartnerBondLevel = from.PartnerBondLevel = 1;
-        p.PartnerBondExp = from.PartnerBondExp = 0;
-        p.PendingPartnerFromWxId = null;
-        from.PendingPartnerFromWxId = null;
-        p.UpdatedAt = from.UpdatedAt = DateTimeOffset.UtcNow;
+        p.PartnerBondLevel = from.PartnerBondLevel = avgLevel;
+        p.PartnerSinceDate = from.PartnerSinceDate = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        p.PendingPartnerFromWxId = from.PendingPartnerFromWxId = null;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"💒与【{from.NickName ?? "仙友"}】结为道侣！");
+        return (true, $"@{from.NickName ?? from.Id.ToString()} 恭喜结缘成功，双方结成道侣！仙路漫漫，从此共相伴！");
     }
 
     public async Task<(bool Ok, string Reply)> DualCultivateAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
-        if (string.IsNullOrEmpty(p.PartnerWxId)) return (false, "尚未结缘");
+        if (string.IsNullOrEmpty(p.PartnerWxId)) return (false, $"@{p.NickName ?? p.Id.ToString()} 尚未结缘");
         var mate = await db.Players.FirstOrDefaultAsync(x => x.WxId == p.PartnerWxId, cancellationToken);
-        if (mate is null) return (false, "道侣数据异常");
-        p.Cultivation += config.Partner.DualCultivateCultivation;
-        mate.Cultivation += config.Partner.DualCultivateCultivation;
-        AddBondExp(p);
-        AddBondExp(mate);
-        p.UpdatedAt = mate.UpdatedAt = DateTimeOffset.UtcNow;
+        if (mate is null) return (false, $"@{p.NickName ?? p.Id.ToString()} 道侣数据异常");
+        var gain = p.Level < 161 ? p.PartnerBondLevel * 2000L : p.PartnerBondLevel * 5000L;
+        p.Cultivation += gain;
+        mate.Cultivation += gain;
+        AddBondExp(p, 10);
+        AddBondExp(mate, 10);
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"💕与道侣双修，修为+{config.Partner.DualCultivateCultivation}，结缘值+{config.Partner.DualCultivateBondExp}");
+        return (true, $"@{p.NickName ?? p.Id.ToString()}\n👩‍❤‍💋‍👨双修成功\n🥗获得修为:{gain}\n💕结缘值+10");
     }
 
     public async Task<(bool Ok, string Reply)> BreakPartnerAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
-        if (string.IsNullOrEmpty(p.PartnerWxId)) return (false, "没有道侣");
+        if (string.IsNullOrEmpty(p.PartnerWxId)) return (false, $"@{p.NickName ?? p.Id.ToString()} 没有道侣");
         var mate = await db.Players.FirstOrDefaultAsync(x => x.WxId == p.PartnerWxId, cancellationToken);
-        ClearPartner(p);
-        if (mate is not null) ClearPartner(mate);
+        p.PartnerWxId = null;
+        p.PartnerSinceDate = null;
+        if (mate is not null)
+        {
+            mate.PartnerWxId = null;
+            mate.PartnerSinceDate = null;
+        }
         await db.SaveChangesAsync(cancellationToken);
-        return (true, "已解除结缘关系。");
+        return (true, $"@{p.NickName ?? p.Id.ToString()} 双方同意解除姻缘，解除成功！");
     }
 
-    private void AddBondExp(Infrastructure.Data.Entities.PlayerEntity p)
+    private static void AddBondExp(PlayerEntity p, int exp)
     {
-        p.PartnerBondExp += config.Partner.DualCultivateBondExp;
-        var need = config.Partner.BondExpPerLevel * p.PartnerBondLevel;
-        while (p.PartnerBondExp >= need && p.PartnerBondLevel < config.Partner.MaxBondLevel)
+        p.PartnerBondExp += exp;
+        while (p.PartnerBondLevel < 200 && p.PartnerBondExp >= BondNeed(p.PartnerBondLevel))
         {
-            p.PartnerBondExp -= need;
+            p.PartnerBondExp -= BondNeed(p.PartnerBondLevel);
             p.PartnerBondLevel++;
-            need = config.Partner.BondExpPerLevel * p.PartnerBondLevel;
         }
     }
-
-    private static void ClearPartner(Infrastructure.Data.Entities.PlayerEntity p)
-    {
-        p.PartnerWxId = null;
-        p.PartnerBondLevel = 1;
-        p.PartnerBondExp = 0;
-        p.PartnerSinceDate = null;
-    }
+    private static int BondNeed(int level) => level >= 200 ? 999_999_999 : 50 + level * 25;
+    private static int PartnerDays(PlayerEntity p) =>
+        DateTime.TryParse(p.PartnerSinceDate, out var d) ? Math.Max(0, (DateTime.UtcNow.Date - d.Date).Days) : 0;
 }

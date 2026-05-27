@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
         RegisterHandler<MoveMapCommandHandler>(services);
         RegisterHandler<LianliCommandHandler>(services);
         RegisterHandler<EndLianliCommandHandler>(services);
+        RegisterHandler<MoveCaveCommandHandler>(services);
         RegisterHandler<DazuoCommandHandler>(services);
         RegisterHandler<EndDazuoCommandHandler>(services);
         RegisterHandler<StatusCommandHandler>(services);
@@ -39,6 +40,7 @@ public static class ServiceCollectionExtensions
         RegisterHandler<AlchemyBagCommandHandler>(services);
         RegisterHandler<ForgeBagCommandHandler>(services);
         RegisterHandler<AlchemyCommandHandler>(services);
+        RegisterHandler<BatchAlchemyCommandHandler>(services);
         RegisterHandler<ForgeCommandHandler>(services);
         RegisterHandler<UsePillCommandHandler>(services);
         RegisterHandler<DungeonListHandler>(services);
@@ -113,6 +115,11 @@ public static class ServiceCollectionExtensions
         RegisterHandler<AcceptPartnerHandler>(services);
         RegisterHandler<DualCultivateHandler>(services);
         RegisterHandler<BreakPartnerHandler>(services);
+        RegisterHandler<PartnerChineseHandler>(services);
+        RegisterHandler<RequestPartnerChineseHandler>(services);
+        RegisterHandler<AcceptPartnerChineseHandler>(services);
+        RegisterHandler<DualCultivateChineseHandler>(services);
+        RegisterHandler<BreakPartnerChineseHandler>(services);
         RegisterHandler<ArenaHelpHandler>(services);
         RegisterHandler<EnterArenaHandler>(services);
         RegisterHandler<LeaveArenaHandler>(services);
@@ -141,6 +148,7 @@ public static class ServiceCollectionExtensions
         RegisterHandler<ContendSpiritVeinHandler>(services);
         RegisterHandler<SpiritVeinLeaderboardHandler>(services);
         RegisterHandler<FarmMenuHandler>(services);
+        RegisterHandler<PlantAllFarmHandler>(services);
         RegisterHandler<HarvestFarmHandler>(services);
         RegisterHandler<ClaimSeedsHandler>(services);
         RegisterHandler<ViewSpecializationHandler>(services);
@@ -187,6 +195,8 @@ public static class ServiceCollectionExtensions
         RegisterHandler<GmSpiritStonesCommandHandler>(services);
         RegisterHandler<GmCultivationCommandHandler>(services);
         RegisterHandler<GmItemListCommandHandler>(services);
+        RegisterHandler<GmLifeSkillCommandHandler>(services);
+        RegisterHandler<GmGatherTimeCommandHandler>(services);
         RegisterHandler<ShopListHandler>(services);
         RegisterHandler<WanxianShopHandler>(services);
         RegisterHandler<BuyItemHandler>(services);

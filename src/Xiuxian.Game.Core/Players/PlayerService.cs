@@ -295,6 +295,18 @@ public sealed class PlayerService(
         return true;
     }
 
+    public async Task<(bool Success, string Reply)> MoveCaveAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (!string.IsNullOrEmpty(p.AfkType))
+            return (false, $"@{p.NickName ?? p.Id.ToString()}\n❌请先结束{p.AfkType}状态");
+        p.CurrentMapId = -100;
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"@{p.NickName ?? p.Id.ToString()}\n🗺成功进入【洞府】\n🧘‍♂可以发送【打坐】进行挂机\n👩‍❤‍💋‍👨结缘后可以【@道侣 邀请打坐】进行双人打坐");
+    }
+
     public async Task<string> FormatAttributesAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);

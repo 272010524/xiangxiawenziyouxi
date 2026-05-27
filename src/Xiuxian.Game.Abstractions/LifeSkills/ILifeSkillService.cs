@@ -13,6 +13,7 @@ public interface ILifeSkillService
     Task<(bool Ok, string Reply)> MineOnceAsync(string wxId, int slot, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> HerbOnceAsync(string wxId, int slot, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> AlchemyAsync(string wxId, int recipeId, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> BatchAlchemyAsync(string wxId, int recipeId, int count, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> ForgeAsync(string wxId, int recipeId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> ForgeByRealmSlotAsync(string wxId, string realmKey, string slotType, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> UsePillAsync(string wxId, int recipeId, CancellationToken cancellationToken = default);
@@ -21,4 +22,6 @@ public interface ILifeSkillService
     Task<(bool Ok, string Reply)> EndMineAfkAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> EndHerbAfkAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string? Reply)> TryAutoSettleGatherAsync(string wxId, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> GmSetLifeSkillAsync(string wxId, string skillName, int level, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> GmSetGatherStartedAsync(string wxId, string type, TimeSpan elapsed, CancellationToken cancellationToken = default);
 }

@@ -10,6 +10,7 @@ public interface IPlayerService
     Task<(bool Success, string? Reply)> TryLevelUpAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Success, string? Reply)> StartAfkAsync(string wxId, string afkType, int? mapId, CancellationToken cancellationToken = default);
     Task<(bool Success, string? Reply)> EndAfkAsync(string wxId, CancellationToken cancellationToken = default);
+    Task<(bool Success, string Reply)> MoveCaveAsync(string wxId, CancellationToken cancellationToken = default);
     Task<bool> MoveMapAsync(string wxId, int mapId, CancellationToken cancellationToken = default);
     Task<string> FormatAttributesAsync(string wxId, CancellationToken cancellationToken = default);
     Task<string> FormatBackpackAsync(string wxId, CancellationToken cancellationToken = default);

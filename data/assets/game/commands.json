@@ -3,6 +3,12 @@
   "note": "auto-generated from ServiceCollectionExtensions RegisterHandler list",
   "commands": [
     {
+      "name": "GM",
+      "handler": "GmGatherTimeCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u4FEE\u4E3A",
       "handler": "GmCultivationCommand",
       "help": "",
@@ -19,7 +25,8 @@
       "handler": "GmGrantItemCommand",
       "help": "",
       "aliases": [
-        "GM\u7269\u54C1"
+        "GM\u7269\u54C1",
+        "GM\u79CD\u5B50"
       ]
     },
     {
@@ -35,6 +42,12 @@
       "aliases": [
         "GM\u7269\u54C1\u5217\u8868"
       ]
+    },
+    {
+      "name": "GM\u751F\u6D3B\u6280\u80FD",
+      "handler": "GmLifeSkillCommand",
+      "help": "",
+      "aliases": []
     },
     {
       "name": "GM\u83DC\u5355",
@@ -65,6 +78,12 @@
     {
       "name": "\u4E00\u952E\u6536\u83B7",
       "handler": "HarvestFarm",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E00\u952E\u79CD\u690D",
+      "handler": "PlantAllFarm",
       "help": "",
       "aliases": []
     },
@@ -454,6 +473,12 @@
       "aliases": []
     },
     {
+      "name": "\u53CC\u4FEE",
+      "handler": "DualCultivateChinese",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u53D1\u8D77\u4EA4\u6613",
       "handler": "CreateTrade",
       "help": "",
@@ -492,6 +517,12 @@
     {
       "name": "\u540C\u610F\u7ED3\u7F18",
       "handler": "AcceptPartner",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u540C\u610F\u7ED3\u7F18",
+      "handler": "AcceptPartnerChinese",
       "help": "",
       "aliases": []
     },
@@ -744,6 +775,12 @@
       "aliases": []
     },
     {
+      "name": "\u6279\u91CF\u70BC\u4E39",
+      "handler": "BatchAlchemyCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u6280\u80FD",
       "handler": "SkillsMenu",
       "help": "",
@@ -808,13 +845,18 @@
       "name": "\u6316\u77FF",
       "handler": "MineAfkCommand",
       "help": "",
-      "aliases": []
+      "aliases": [
+        "\u91C7\u77FF"
+      ]
     },
     {
       "name": "\u6316\u77FF\u533A\u57DF",
       "handler": "MiningAreasCommand",
       "help": "",
-      "aliases": []
+      "aliases": [
+        "\u91C7\u77FF\u533A\u57DF",
+        "\u77FF\u533A"
+      ]
     },
     {
       "name": "\u6392\u4F4D3V3",
@@ -1149,6 +1191,14 @@
       "name": "\u79FB\u52A8\u6316\u77FF",
       "handler": "MoveMineCommand",
       "help": "",
+      "aliases": [
+        "\u79FB\u52A8\u91C7\u77FF"
+      ]
+    },
+    {
+      "name": "\u79FB\u52A8\u6D1E\u5E9C",
+      "handler": "MoveCaveCommand",
+      "help": "",
       "aliases": []
     },
     {
@@ -1212,7 +1262,9 @@
       "name": "\u7ED3\u675F\u5386\u7EC3",
       "handler": "EndLianliCommand",
       "help": "",
-      "aliases": []
+      "aliases": [
+        "\u6B62\u5386\u7EC3"
+      ]
     },
     {
       "name": "\u7ED3\u675F\u6253\u5750",
@@ -1224,13 +1276,25 @@
       "name": "\u7ED3\u675F\u6316\u77FF",
       "handler": "EndMineCommand",
       "help": "",
-      "aliases": []
+      "aliases": [
+        "\u7ED3\u675F\u91C7\u77FF"
+      ]
     },
     {
       "name": "\u7ED3\u675F\u91C7\u836F",
       "handler": "EndHerbCommand",
       "help": "",
       "aliases": []
+    },
+    {
+      "name": "\u7ED3\u7F18",
+      "handler": "PartnerChinese",
+      "help": "",
+      "aliases": [
+        "\u9053\u4FA3",
+        "\u6211\u7684\u7ED3\u7F18",
+        "\u6211\u7684\u9053\u4FA3"
+      ]
     },
     {
       "name": "\u80CC\u5305",
@@ -1306,6 +1370,14 @@
       "aliases": []
     },
     {
+      "name": "\u89E3\u9664\u7ED3\u7F18",
+      "handler": "BreakPartnerChinese",
+      "help": "",
+      "aliases": [
+        "\u89E3\u9664\u59FB\u7F18"
+      ]
+    },
+    {
       "name": "\u8BA4\u8F93",
       "handler": "DuelForfeit",
       "help": "",
@@ -1323,6 +1395,12 @@
     {
       "name": "\u8BF7\u6C42\u7ED3\u7F18",
       "handler": "RequestPartner",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8BF7\u6C42\u7ED3\u7F18",
+      "handler": "RequestPartnerChinese",
       "help": "",
       "aliases": []
     },
@@ -1538,7 +1616,9 @@
       "name": "\u91C7\u836F\u533A\u57DF",
       "handler": "HerbAreasCommand",
       "help": "",
-      "aliases": []
+      "aliases": [
+        "\u836F\u533A"
+      ]
     },
     {
       "name": "\u91CA\u653E\u4ED9\u5974",
@@ -1708,7 +1788,9 @@
       "name": "\u9886\u53D6\u79CD\u5B50",
       "handler": "ClaimSeeds",
       "help": "",
-      "aliases": []
+      "aliases": [
+        "\u7B7E\u5230"
+      ]
     },
     {
       "name": "\u9886\u57DF\u5173",
