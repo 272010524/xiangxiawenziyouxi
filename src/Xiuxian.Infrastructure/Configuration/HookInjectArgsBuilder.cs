@@ -37,7 +37,7 @@ public static class HookInjectArgsBuilder
 
     public static string ToInjectReciveMode(string? mode)
     {
-        var m = (mode ?? HookReceiveModes.Both).Trim().ToLowerInvariant();
+        var m = (mode ?? HookReceiveModes.Tcp).Trim().ToLowerInvariant();
         return m == HookReceiveModes.Http ? HookReceiveModes.Http : HookReceiveModes.Tcp;
     }
 
@@ -69,7 +69,7 @@ public static class HookInjectArgsBuilder
         var inject = fromInject.Trim().ToLowerInvariant();
         if (inject == HookReceiveModes.Tcp &&
             string.Equals(options.ReceiveMode, HookReceiveModes.Http, StringComparison.OrdinalIgnoreCase))
-            options.ReceiveMode = HookReceiveModes.Both;
+            options.ReceiveMode = HookReceiveModes.Tcp;
 
         options.InjectJsonArgs = Build(options);
     }

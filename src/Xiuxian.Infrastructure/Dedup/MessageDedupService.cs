@@ -5,6 +5,10 @@ namespace Xiuxian.Infrastructure.Dedup;
 
 public sealed class MessageDedupService(XiuxianDbContext db)
 {
+    private const int CleanupEveryProcessedMessages = 1000;
+    private static long _processedSinceCleanup;
+    private static DateTimeOffset _lastCleanupAt = DateTimeOffset.MinValue;
+
     public async Task<bool> TryMarkProcessedAsync(string messageId, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(messageId)) return true;
@@ -19,11 +23,34 @@ public sealed class MessageDedupService(XiuxianDbContext db)
         try
         {
             await db.SaveChangesAsync(ct);
+            await CleanupIfDueAsync(ct);
             return true;
         }
         catch
         {
             return false;
+        }
+    }
+
+    private async Task CleanupIfDueAsync(CancellationToken ct)
+    {
+        var processed = Interlocked.Increment(ref _processedSinceCleanup);
+        var now = DateTimeOffset.UtcNow;
+        if (processed % CleanupEveryProcessedMessages != 0 &&
+            now - _lastCleanupAt < TimeSpan.FromHours(6))
+            return;
+
+        _lastCleanupAt = now;
+        var cutoff = now.AddDays(-7);
+        try
+        {
+            await db.MessageDedups
+                .Where(x => x.ReceivedAt < cutoff)
+                .ExecuteDeleteAsync(ct);
+        }
+        catch
+        {
+            // Dedup cleanup must never block message processing.
         }
     }
 }

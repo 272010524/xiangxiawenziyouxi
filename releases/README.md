@@ -19,7 +19,7 @@
 .\scripts\publish.ps1 -SelfContained
 ```
 
-### 推荐启动顺序（v2.19.0+）
+### 推荐启动顺序（v2.19.1+）
 
 1. 启动 `Xiuxian.exe`（日志：`手动 inject 模式`）  
 2. 确认 TCP 已监听（61108 或 61109）  
@@ -32,7 +32,7 @@
 
 ## 版本信息
 
-当前版本见根目录 **`VERSION`**（**2.19.0**）与 `releases/build-info.json`。
+当前版本见根目录 **`VERSION`**（**2.19.1**）与 `releases/build-info.json`。
 
 | 版本段 | 摘要 |
 |--------|------|
@@ -50,4 +50,5 @@
 ## 历史版本归档（仅供参考）
 
 旧发布曾放在 `releases/v2.1.4/` 等子目录。若你曾在子目录里玩过，首次用固定目录发布时，脚本会自动把该目录下的 `data/` 迁到 `releases/data/`。
+
 

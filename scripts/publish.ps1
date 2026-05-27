@@ -132,6 +132,20 @@ if ((Test-Path $dataSrc) -and (Test-Path $cfgSrc) -and -not (Test-Path $cfgDst))
     New-Item -ItemType Directory -Path (Split-Path $cfgDst -Parent) -Force | Out-Null
     Copy-Item -Path $cfgSrc -Destination $cfgDst -Force
 }
+elseif ((Test-Path $cfgSrc) -and (Test-Path $cfgDst)) {
+    # Keep machine-specific paths, but sync safe Hook hot-path defaults that affect duplicate inbound load.
+    try {
+        $srcCfg = Get-Content $cfgSrc -Raw | ConvertFrom-Json
+        $dstCfg = Get-Content $cfgDst -Raw | ConvertFrom-Json
+        if ($srcCfg.Hook -and $dstCfg.Hook -and $srcCfg.Hook.ReceiveMode) {
+            $dstCfg.Hook.ReceiveMode = $srcCfg.Hook.ReceiveMode
+            $dstCfg | ConvertTo-Json -Depth 20 | Set-Content $cfgDst -Encoding UTF8
+        }
+    }
+    catch {
+        Write-Warning "appsettings ReceiveMode sync skipped: $($_.Exception.Message)"
+    }
+}
 
 # 确保 db、logs 目录存在
 foreach ($sub in @("assets\db", "assets\config", "ephemeral\logs")) {

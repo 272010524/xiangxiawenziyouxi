@@ -5,9 +5,9 @@ namespace Xiuxian.Infrastructure.Logging;
 /// <summary>界面日志格式化与截断（完整内容写入文件日志）。</summary>
 public static class LogDisplayHelper
 {
-    public const int MaxUiMessageChars = 480;
+    public const int MaxUiMessageChars = 360;
     /// <summary>Hook 入站/出站时在界面追加 JSON 正文（字节数见 WeChat HookTrafficLogger）。</summary>
-    public const int MaxHookUiDetailChars = 8192;
+    public const int MaxHookUiDetailChars = 200;
 
     public static string FormatForUi(LogEntry entry)
     {

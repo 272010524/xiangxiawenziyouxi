@@ -37,7 +37,7 @@ public sealed class HookInjectArgsBuilderTests
     }
 
     [Fact]
-    public void AlignReceiveMode_WhenInjectTcpButConfigHttp_FixesToBoth()
+    public void AlignReceiveMode_WhenInjectTcpButConfigHttp_FixesToTcp()
     {
         var opts = new HookOptions
         {
@@ -45,7 +45,7 @@ public sealed class HookInjectArgsBuilderTests
             InjectJsonArgs = """{"recivemode":"tcp","tcp_port":61108}"""
         };
         HookInjectArgsBuilder.AlignReceiveModeWithInjectArgs(opts);
-        Assert.Equal(HookReceiveModes.Both, opts.ReceiveMode);
+        Assert.Equal(HookReceiveModes.Tcp, opts.ReceiveMode);
     }
 
     [Fact]

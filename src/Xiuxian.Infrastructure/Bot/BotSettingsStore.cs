@@ -208,7 +208,11 @@ public sealed class BotSettingsStore(DataPaths paths)
     public void NoteSeenChatRoom(string chatRoomId, string? displayName)
     {
         if (!chatRoomId.EndsWith("@chatroom", StringComparison.OrdinalIgnoreCase)) return;
-        lock (_lock) NoteRecentChatRoomLocked(chatRoomId, displayName ?? chatRoomId);
+        bool changed;
+        lock (_lock) changed = NoteSeenChatRoomLocked(chatRoomId, displayName ?? chatRoomId);
+        if (!changed)
+            return;
+
         Save();
         Changed?.Invoke();
     }
@@ -247,6 +251,24 @@ public sealed class BotSettingsStore(DataPaths paths)
         _data.RecentChatRooms.RemoveAll(r => r.Id == chatRoomId);
         _data.RecentChatRooms.Insert(0, new RecentChatRoom { Id = chatRoomId, Name = displayName });
         _data.RecentChatRooms = _data.RecentChatRooms.Take(50).ToList();
+    }
+
+    private bool NoteSeenChatRoomLocked(string chatRoomId, string displayName)
+    {
+        var existing = _data.RecentChatRooms.FirstOrDefault(r =>
+            string.Equals(r.Id, chatRoomId, StringComparison.OrdinalIgnoreCase));
+        if (existing is not null)
+        {
+            var name = string.IsNullOrWhiteSpace(displayName) ? chatRoomId : displayName.Trim();
+            if (existing.Name == name)
+                return false;
+
+            existing.Name = name;
+            return true;
+        }
+
+        NoteRecentChatRoomLocked(chatRoomId, displayName);
+        return true;
     }
 
     private static string NormalizeChatRoomId(string chatRoomId)

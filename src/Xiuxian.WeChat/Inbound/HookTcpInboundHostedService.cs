@@ -12,7 +12,7 @@ using Xiuxian.Infrastructure.Hosting;
 namespace Xiuxian.WeChat.Inbound;
 
 /// <summary>
-/// inject recivemode=tcp 时经 TCP 61108 推送；与 HTTP 5000 并行（ReceiveMode=both）。
+/// inject recivemode=tcp 时经 TCP 61108 推送；默认只启用 TCP 入站以避免双通道重复消息。
 /// </summary>
 public sealed class HookTcpInboundHostedService(
     IServiceScopeFactory scopeFactory,

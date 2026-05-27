@@ -2,6 +2,22 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.1] - 2026-05-27
+
+### 修复
+- 修复长时间 Hook 入站后管理台卡顿：最近群记录不再每条群消息写 `bot_settings.json`，只在新增群或群名变化时落盘并通知 UI。
+- 修复日志页隐藏时仍持续刷新 `LogTextBox` 的问题；无新日志时不再每 180ms 重复重建全文。
+- Hook UI 日志改为只显示摘要，完整报文仅写滚动 hook 日志；移除 HookTrafficLogger 与 Serilog UI sink 的重复广播。
+- 连接状态回调计数改为节流通知，避免高频消息持续触发顶栏刷新。
+- MessageDedups 增加 7 天清理逻辑，避免长期挂机后 SQLite 去重表无限增长。
+
+### 变更
+- 默认 `Hook:ReceiveMode` 从 `both` 调整为 `tcp`，与当前 inject `recivemode=tcp` 保持一致，避免双通道重复入站。
+
+### 验证
+- `dotnet build Xiuxian.sln --no-restore` 通过。
+- `dotnet test Xiuxian.sln --no-restore` 通过：112/112。
+
 ## [2.19.0] - 2026-05-27
 
 ### 新增

@@ -31,7 +31,7 @@ public sealed class LogUiBuffer
         lock (_lock)
         {
             if (_pending.Count == 0)
-                return _lines.Count == 0 ? null : JoinLines();
+                return null;
 
             var n = 0;
             while (_pending.Count > 0 && n < maxBatch)
@@ -44,6 +44,12 @@ public sealed class LogUiBuffer
 
             return JoinLines();
         }
+    }
+
+    public string Snapshot()
+    {
+        lock (_lock)
+            return JoinLines();
     }
 
     private string JoinLines()

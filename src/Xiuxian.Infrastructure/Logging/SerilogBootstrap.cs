@@ -56,6 +56,9 @@ internal sealed class UiBroadcastSink(ILogBroadcaster broadcaster) : Serilog.Cor
                 category = parsed;
         }
 
+        if (category is LogCategory.HookRecv or LogCategory.HookSend)
+            return;
+
         var msg = logEvent.RenderMessage();
         if (logEvent.Exception is not null)
             msg += " | " + logEvent.Exception.Message;

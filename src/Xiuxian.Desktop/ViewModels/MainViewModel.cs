@@ -30,9 +30,10 @@ public sealed partial class MainViewModel : IDisposable
     private readonly Dispatcher _dispatcher;
     private CancellationTokenSource? _logCts;
     private CancellationTokenSource? _statsCts;
-    private readonly LogUiBuffer _logUiBuffer = new(2000);
+    private readonly LogUiBuffer _logUiBuffer = new(500);
     private DispatcherTimer? _logFlushTimer;
     private DispatcherTimer? _connectionUiDebounceTimer;
+    private DispatcherTimer? _botSettingsUiDebounceTimer;
     private HookConnectionStatus _lastUiConnectionStatus = HookConnectionStatus.Unknown;
     private long _lastUiTotalCallbacks = -1;
     private string? _lastUiLastCallbackText;
@@ -133,7 +134,31 @@ public sealed partial class MainViewModel : IDisposable
         RefreshBotSettings();
     }
 
-    private void OnBotSettingsChanged() => _dispatcher.Invoke(RefreshBotSettings);
+    private void OnBotSettingsChanged() => ScheduleBotSettingsUiRefresh();
+
+    private void ScheduleBotSettingsUiRefresh()
+    {
+        void Arm()
+        {
+            _botSettingsUiDebounceTimer ??= new DispatcherTimer(DispatcherPriority.Background, _dispatcher);
+            _botSettingsUiDebounceTimer.Stop();
+            _botSettingsUiDebounceTimer.Interval = TimeSpan.FromSeconds(2);
+            _botSettingsUiDebounceTimer.Tick -= OnBotSettingsUiDebounceTick;
+            _botSettingsUiDebounceTimer.Tick += OnBotSettingsUiDebounceTick;
+            _botSettingsUiDebounceTimer.Start();
+        }
+
+        if (_dispatcher.CheckAccess())
+            Arm();
+        else
+            _dispatcher.BeginInvoke(Arm);
+    }
+
+    private void OnBotSettingsUiDebounceTick(object? sender, EventArgs e)
+    {
+        _botSettingsUiDebounceTimer?.Stop();
+        RefreshBotSettings();
+    }
 
     private void RefreshBotSettings()
     {
@@ -185,6 +210,8 @@ public sealed partial class MainViewModel : IDisposable
         StateChanged?.Invoke();
         if (page == DashboardPage.Members)
             _ = RefreshMembersAsync();
+        else if (page == DashboardPage.Logs)
+            LoadRecentLogsForUi();
     }
 
     public void ClearLogs()
@@ -198,9 +225,24 @@ public sealed partial class MainViewModel : IDisposable
 
     private void FlushLogBufferToUi()
     {
+        if (CurrentPage != DashboardPage.Logs)
+            return;
+
         var text = _logUiBuffer.FlushBatch();
         if (text is not null)
             LogTextUpdated?.Invoke(text);
+    }
+
+    private void LoadRecentLogsForUi()
+    {
+        _dispatcher.Invoke(() =>
+        {
+            _logUiBuffer.Clear();
+            foreach (var entry in _host.LogBroadcaster.GetRecentSnapshot())
+                _logUiBuffer.Enqueue(LogDisplayHelper.FormatForUi(entry));
+            var text = _logUiBuffer.FlushBatch(maxBatch: 500) ?? _logUiBuffer.Snapshot();
+            LogTextUpdated?.Invoke(text);
+        });
     }
 
     public string RefreshInjectCommandText()
@@ -298,7 +340,12 @@ public sealed partial class MainViewModel : IDisposable
     private async Task PumpLogsAsync(CancellationToken cancellationToken)
     {
         await foreach (var entry in _host.LogBroadcaster.SubscribeAsync(cancellationToken))
+        {
+            if (CurrentPage != DashboardPage.Logs)
+                continue;
+
             _logUiBuffer.Enqueue(LogDisplayHelper.FormatForUi(entry));
+        }
     }
 
     private async Task RefreshStatsLoopAsync(CancellationToken cancellationToken)
@@ -345,7 +392,7 @@ public sealed partial class MainViewModel : IDisposable
         {
             CallbackListenUrl = _host.Configuration["Hook:CallbackListenUrl"] ?? "http://127.0.0.1:5000",
             RecvMsgPath = _host.Configuration["Hook:RecvMsgPath"] ?? "/api/recvMsg",
-            ReceiveMode = _host.Configuration["Hook:ReceiveMode"] ?? Infrastructure.Configuration.HookReceiveModes.Both,
+            ReceiveMode = _host.Configuration["Hook:ReceiveMode"] ?? Infrastructure.Configuration.HookReceiveModes.Tcp,
             HookApiBaseUrl = _host.Configuration["Hook:HookApiBaseUrl"] ?? "http://127.0.0.1:19088",
             TcpPort = activeTcp > 0 ? activeTcp : defaultTcp,
             TcpListenAddress = _host.Configuration["Hook:TcpListenAddress"] ?? "127.0.0.1"
@@ -361,6 +408,7 @@ public sealed partial class MainViewModel : IDisposable
         _host.BotSettings.Changed -= OnBotSettingsChanged;
         _logFlushTimer?.Stop();
         _connectionUiDebounceTimer?.Stop();
+        _botSettingsUiDebounceTimer?.Stop();
         _logCts?.Cancel();
         _statsCts?.Cancel();
     }
