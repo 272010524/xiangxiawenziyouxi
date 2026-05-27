@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "areas": [
     {
       "id": 1,
@@ -11,14 +11,14 @@
       "yieldPerHour": 20,
       "useGroupSeparators": true,
       "drops": [
-        { "item": "zhuxueguo", "displayName": "朱血果", "group": "初品聚灵修为丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "julingcao", "displayName": "聚灵草", "group": "初品聚灵修为丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "yinye_cao", "displayName": "银叶草", "group": "初品悟道丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "ningshen_hua", "displayName": "凝神花", "group": "初品悟道丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "yanzhiyun", "displayName": "胭脂云", "group": "初品长春丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "longxiancao", "displayName": "龙涎草", "group": "初品龙虎丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "liulihua", "displayName": "琉璃花", "group": "初品坚韧丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "hunyinguo", "displayName": "魂婴果", "group": "元婴丹:", "min": 0, "max": 3, "perHour": false }
+        { "no": 1, "item": "zhuxueguo", "displayName": "朱血果", "group": "初品聚灵修为丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 2, "item": "julingcao", "displayName": "聚灵草", "group": "初品聚灵修为丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 3, "item": "yinye_cao", "displayName": "银叶草", "group": "初品悟道丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 4, "item": "ningshen_hua", "displayName": "凝神花", "group": "初品悟道丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 5, "item": "yanzhiyun", "displayName": "胭脂云", "group": "初品长春丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 6, "item": "longxiancao", "displayName": "龙涎草", "group": "初品龙虎丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 7, "item": "liulihua", "displayName": "琉璃花", "group": "初品坚韧丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 8, "item": "hunyinguo", "displayName": "魂婴果", "group": "元婴丹:", "grade": "low", "min": 0, "max": 3 }
       ]
     },
     {
@@ -29,14 +29,13 @@
       "appearHint": "中品丹药所需材料",
       "yieldLabel": "灵草收益",
       "yieldPerHour": 20,
-      "useGroupSeparators": false,
       "drops": [
-        { "item": "xiangsi_hongmei", "displayName": "相思红梅", "group": "静灵丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "shuilinglian", "displayName": "水灵莲", "group": "风影丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "yehuo_honglian", "displayName": "业火红莲", "group": "烈阳丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "niepan_cao", "displayName": "涅槃草", "group": "宝玄丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "dixinshen", "displayName": "地心参", "group": "中品聚灵丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "yinlianhua", "displayName": "银莲花", "group": "中品聚灵丹:", "min": 0, "max": 3, "perHour": false }
+        { "no": 9, "item": "xiangsi_hongmei", "displayName": "相思红梅", "group": "静灵丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 10, "item": "shuilinglian", "displayName": "水灵莲", "group": "风影丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 11, "item": "yehuo_honglian", "displayName": "业火红莲", "group": "烈阳丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 12, "item": "niepan_cao", "displayName": "涅槃草", "group": "宝玄丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 13, "item": "dixinshen", "displayName": "地心参", "group": "中品聚灵丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 14, "item": "yinlianhua", "displayName": "银莲花", "group": "中品聚灵丹:", "grade": "low", "min": 0, "max": 3 }
       ]
     },
     {
@@ -47,14 +46,13 @@
       "appearHint": "中品丹药所需材料",
       "yieldLabel": "仙草收益",
       "yieldPerHour": 20,
-      "useGroupSeparators": false,
       "drops": [
-        { "item": "huoqiguo", "displayName": "活气果", "group": "中品感悟丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "bingjingxuelian", "displayName": "冰晶雪莲", "group": "中品感悟丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "lanyancao", "displayName": "蓝焰草", "group": "中品长春丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "tianxin_honglian", "displayName": "天心红莲", "group": "中品龙虎丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "tongtianju", "displayName": "通天菊", "group": "中品坚韧丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "leijie_lingzhi", "displayName": "雷劫灵芝", "group": "避雷丹", "min": 0, "max": 3, "perHour": false }
+        { "no": 15, "item": "huoqiguo", "displayName": "活气果", "group": "中品感悟丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 16, "item": "bingjingxuelian", "displayName": "冰晶雪莲", "group": "中品感悟丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 17, "item": "lanyancao", "displayName": "蓝焰草", "group": "中品长春丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 18, "item": "tianxin_honglian", "displayName": "天心红莲", "group": "中品龙虎丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 19, "item": "tongtianju", "displayName": "通天菊", "group": "中品坚韧丹:", "grade": "low", "min": 0, "max": 3 },
+        { "no": 20, "item": "leijie_lingzhi", "displayName": "雷劫灵芝", "group": "避雷丹:", "grade": "low", "min": 0, "max": 3 }
       ]
     },
     {
@@ -65,14 +63,13 @@
       "appearHint": "上品丹药所需材料",
       "yieldLabel": "灵草收益",
       "yieldPerHour": 20,
-      "useGroupSeparators": false,
       "drops": [
-        { "item": "huanglinghua", "displayName": "凰灵花", "group": "上品培元丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "chilingtianzhi", "displayName": "赤灵天芝", "group": "上品龙元丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "gongdejianlian", "displayName": "功德金莲", "group": "上品耐久丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "bibotianlian", "displayName": "碧波天莲", "group": "上品疾风丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "juqihua", "displayName": "聚气花", "group": "上品聚灵丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "jiuyouxuelian", "displayName": "九幽雪莲", "group": "上品聚灵丹:", "min": 0, "max": 3, "perHour": false }
+        { "no": 21, "item": "huanglinghua", "displayName": "凰灵花", "group": "上品培元丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 22, "item": "chilingtianzhi", "displayName": "赤灵天芝", "group": "上品龙元丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 23, "item": "gongdejianlian", "displayName": "功德金莲", "group": "上品耐久丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 24, "item": "bibotianlian", "displayName": "碧波天莲", "group": "上品疾风丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 25, "item": "juqihua", "displayName": "聚气花", "group": "上品聚灵丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 26, "item": "jiuyouxuelian", "displayName": "九幽雪莲", "group": "上品聚灵丹:", "grade": "high", "min": 0, "max": 3 }
       ]
     },
     {
@@ -81,16 +78,15 @@
       "minLevel": 151,
       "minHerbLevel": 51,
       "appearHint": "上品丹药所需材料",
-      "yieldLabel": "灵草收益",
+      "yieldLabel": "仙草收益",
       "yieldPerHour": 20,
-      "useGroupSeparators": false,
       "drops": [
-        { "item": "jinyangzhi", "displayName": "金阳枝", "group": "上品悟道丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "zhudanhua", "displayName": "朱丹花", "group": "上品悟道丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "biguangteng", "displayName": "碧光藤", "group": "上品长春丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "tianhuojinlian", "displayName": "天火金莲", "group": "上品龙虎丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "fusangshenmu", "displayName": "扶桑神木", "group": "上品坚韧丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "fenghuoliuli", "displayName": "凤火琉璃", "group": "洗髓丹:", "min": 0, "max": 3, "perHour": false }
+        { "no": 27, "item": "jinyangzhi", "displayName": "金阳芝", "group": "上品悟道丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 28, "item": "zhudanhua", "displayName": "朱丹花", "group": "上品悟道丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 29, "item": "biguangteng", "displayName": "碧光藤", "group": "上品长春丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 30, "item": "tianhuojinlian", "displayName": "天火金莲", "group": "上品龙虎丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 31, "item": "fusangshenmu", "displayName": "扶桑神木", "group": "上品坚韧丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 32, "item": "fenghuoliuli", "displayName": "凤火琉璃", "group": "洗髓丹:", "grade": "high", "min": 0, "max": 3 }
       ]
     },
     {
@@ -101,13 +97,13 @@
       "appearHint": "仙、神品丹药所需材料",
       "yieldLabel": "仙草收益",
       "yieldPerHour": 20,
-      "useGroupSeparators": false,
       "drops": [
-        { "item": "hanshanyoulian", "displayName": "寒山幽莲", "group": "仙品培元丹", "min": 0, "max": 3, "perHour": false },
-        { "item": "huanjingteng", "displayName": "幻晶藤", "group": "仙品龙元丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "jinwushenshu", "displayName": "金乌神树", "group": "仙品耐久丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "huanyuejiuxinglian", "displayName": "幻月九星莲", "group": "仙品疾风丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "lingcai_xianlian", "displayName": "灵彩仙莲", "group": "天元培灵丹:", "min": 0, "max": 3, "perHour": false }
+        { "no": 33, "item": "hanshanyoulian", "displayName": "寒山幽莲", "group": "仙品培元丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 34, "item": "huanjingteng", "displayName": "幻晶藤", "group": "仙品龙元丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 35, "item": "jinwushenshu", "displayName": "金乌神树", "group": "仙品耐久丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 36, "item": "huanyuejiuxinglian", "displayName": "幻月九星莲", "group": "仙品疾风丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 37, "item": "lingcai_xianlian", "displayName": "灵彩仙莲", "group": "天元培灵丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 38, "item": "jiuxiao_jiangxue", "displayName": "九霄降雪", "group": "天元培灵丹:", "grade": "high", "min": 0, "max": 3 }
       ]
     },
     {
@@ -116,17 +112,16 @@
       "minLevel": 241,
       "minHerbLevel": 100,
       "appearHint": "仙、神品丹药所需材料",
-      "yieldLabel": "灵草收益",
+      "yieldLabel": "仙草收益",
       "yieldPerHour": 20,
-      "useGroupSeparators": false,
       "drops": [
-        { "item": "lansebianxianhua", "displayName": "蓝色彼岸花", "group": "神品长春丹", "min": 0, "max": 3, "perHour": false },
-        { "item": "tianchi_huaguo", "displayName": "天池花果", "group": "神品龙元丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "putigushu", "displayName": "菩提古树", "group": "神品坚韧丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "xingchen_luxin", "displayName": "星辰露芯", "group": "神品耐久丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "jiyang_tianxiang", "displayName": "极阳天香", "group": "神品耐久丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "hongmeng_shenghua", "displayName": "鸿蒙圣花", "group": "鸿蒙造化丹:", "min": 0, "max": 3, "perHour": false },
-        { "item": "zaohua_qinglian", "displayName": "造化青莲", "group": "鸿蒙造化丹:", "min": 0, "max": 3, "perHour": false }
+        { "no": 39, "item": "lansebianxianhua", "displayName": "蓝色彼岸花", "group": "神品长春丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 40, "item": "tianchi_huaguo", "displayName": "天池花果", "group": "神品龙元丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 41, "item": "putigushu", "displayName": "菩提古树", "group": "神品坚韧丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 42, "item": "xingchen_luxin", "displayName": "星辰露芯", "group": "神品耐久丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 43, "item": "jiyang_tianxiang", "displayName": "极阳天香", "group": "神品耐久丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 44, "item": "hongmeng_shenghua", "displayName": "鸿蒙圣花", "group": "鸿蒙造化丹:", "grade": "high", "min": 0, "max": 3 },
+        { "no": 45, "item": "zaohua_qinglian", "displayName": "造化青莲", "group": "鸿蒙造化丹:", "grade": "high", "min": 0, "max": 3 }
       ]
     }
   ]

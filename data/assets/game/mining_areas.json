@@ -1,52 +1,100 @@
 {
-  "version": 2,
+  "version": 3,
   "areas": [
     {
-      "id": 1, "name": "毒蛇山脉", "minLevel": 61, "minMineLevel": 1,
-      "incomeLabel": "玄铁", "drops": [
-        { "item": "xuanbingtie", "min": 1, "max": 26, "perHour": false, "label": "玄冰铁", "equipLevels": "1-30" },
-        { "item": "qingwengang", "min": 0, "max": 3, "perHour": false, "label": "青纹钢", "equipLevels": "31-60" },
-        { "item": "xingchensha", "min": 0, "max": 3, "perHour": false, "label": "星辰砂", "equipLevels": "61-90" }
+      "id": 1,
+      "name": "毒蛇山脉",
+      "minLevel": 61,
+      "minMineLevel": 1,
+      "appearHint": "觉醒境-化神境装备矿石（1-110）",
+      "yieldLabel": "玄铁收益",
+      "yieldPerHour": 20,
+      "drops": [
+        { "no": 1, "item": "xuanbingtie", "displayName": "玄冰铁", "equipLevels": "1-30", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 2, "item": "qingwengang", "displayName": "青纹钢", "equipLevels": "31-60", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 3, "item": "xingchensha", "displayName": "星辰砂", "equipLevels": "61-90", "grade": "ore", "min": 0, "max": 3 }
       ]
     },
     {
-      "id": 2, "name": "珍源山", "minLevel": 91, "minMineLevel": 11,
-      "incomeLabel": "玄铁", "drops": [
-        { "item": "bingjingtie", "min": 0, "max": 5, "perHour": false, "label": "冰晶铁", "equipLevels": "90-110" },
-        { "item": "wanyantujing", "min": 0, "max": 3, "perHour": false, "label": "万岩土晶", "equipLevels": "111-130" },
-        { "item": "taiyinxuantie", "min": 0, "max": 3, "perHour": false, "label": "太阴玄铁", "equipLevels": "131-150" }
+      "id": 2,
+      "name": "星铁矿区",
+      "minLevel": 91,
+      "minMineLevel": 11,
+      "appearHint": "渡劫境-天仙境装备矿石（111-170）",
+      "yieldLabel": "玄铁收益",
+      "yieldPerHour": 20,
+      "drops": [
+        { "no": 4, "item": "bingjingtie", "displayName": "冰晶铁", "equipLevels": "90-110", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 5, "item": "wanyantujing", "displayName": "万岩土晶", "equipLevels": "111-130", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 6, "item": "taiyinxuantie", "displayName": "太阴玄铁", "equipLevels": "131-150", "grade": "ore", "min": 0, "max": 3 }
       ]
     },
     {
-      "id": 3, "name": "不周山", "minLevel": 131, "minMineLevel": 31,
-      "incomeLabel": "玄铁", "drops": [
-        { "item": "xianleilvj", "min": 0, "max": 2, "perHour": false, "label": "仙泪绿晶", "equipLevels": "151-170" },
-        { "item": "lieyangxuanjing", "min": 0, "max": 2, "perHour": false, "label": "烈阳玄晶", "equipLevels": "171-190" },
-        { "item": "zixuanjing", "min": 0, "max": 2, "perHour": false, "label": "紫玄晶", "equipLevels": "171-190" }
+      "id": 3,
+      "name": "暗窟灵脉",
+      "minLevel": 131,
+      "minMineLevel": 31,
+      "appearHint": "金仙境-天尊境装备矿石（171-200）",
+      "yieldLabel": "玄铁收益",
+      "yieldPerHour": 20,
+      "drops": [
+        { "no": 7, "item": "xianleilvj", "displayName": "仙泪绿晶", "equipLevels": "151-170", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 8, "item": "zixuanjing", "displayName": "紫玄晶", "equipLevels": "171-190", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 9, "item": "lieyangxuanjing", "displayName": "烈阳玄晶", "equipLevels": "171-190", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 10, "item": "shenguangshi", "displayName": "圣光石", "equipLevels": "191-210", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 11, "item": "lanyingshi", "displayName": "蓝萤石", "equipLevels": "191-210", "grade": "ore", "min": 0, "max": 3 }
       ]
     },
     {
-      "id": 4, "name": "灵晶宝山", "minLevel": 161, "minMineLevel": 51,
-      "incomeLabel": "玄铁", "drops": [
-        { "item": "lanyingshi", "min": 0, "max": 2, "perHour": false, "label": "蓝萤石", "equipLevels": "191-210" },
-        { "item": "shenguangshi", "min": 0, "max": 2, "perHour": false, "label": "圣光石", "equipLevels": "191-210" },
-        { "item": "taiyangshenshi", "min": 0, "max": 2, "perHour": false, "label": "太阳神石", "equipLevels": "211-220" }
+      "id": 4,
+      "name": "灵晶宝山",
+      "minLevel": 161,
+      "minMineLevel": 51,
+      "appearHint": "神王境-圣人境装备矿石（201-230）",
+      "yieldLabel": "玄铁收益",
+      "yieldPerHour": 20,
+      "drops": [
+        { "no": 12, "item": "taiyangshenshi", "displayName": "太阳神石", "equipLevels": "211-220", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 13, "item": "moshenxinjing", "displayName": "魔神心晶", "equipLevels": "211-220", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 14, "item": "xingchenyunshi", "displayName": "星辰陨石", "equipLevels": "221-230", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 15, "item": "tianhuogengjin", "displayName": "天火庚金", "equipLevels": "221-230", "grade": "ore", "min": 0, "max": 3 }
       ]
     },
     {
-      "id": 5, "name": "陨石神渊", "minLevel": 191, "minMineLevel": 71,
-      "incomeLabel": "玄铁", "drops": [
-        { "item": "chiyanjing", "min": 0, "max": 2, "perHour": false, "label": "赤炎灵晶", "equipLevels": "231-240" },
-        { "item": "canglanxuyu", "min": 0, "max": 2, "perHour": false, "label": "沧澜玄玉", "equipLevels": "231-240" },
-        { "item": "lanxingshi", "min": 0, "max": 2, "perHour": false, "label": "蓝星石", "equipLevels": "241-250" }
+      "id": 5,
+      "name": "陨石深渊",
+      "minLevel": 191,
+      "minMineLevel": 71,
+      "appearHint": "圣祖境-鸿蒙境装备矿石（231-270）",
+      "yieldLabel": "玄铁收益",
+      "yieldPerHour": 20,
+      "drops": [
+        { "no": 16, "item": "chiyanjing", "displayName": "赤炎灵晶", "equipLevels": "231-240", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 17, "item": "canglanxuyu", "displayName": "沧澜玄玉", "equipLevels": "231-240", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 18, "item": "lanxingshi", "displayName": "蓝星石", "equipLevels": "241-250", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 19, "item": "xingchenlingjing", "displayName": "星辰灵晶", "equipLevels": "241-250", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 20, "item": "dayushenshi", "displayName": "大禹神石", "equipLevels": "241-250", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 21, "item": "longxuejing", "displayName": "龙血晶", "equipLevels": "251-260", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 22, "item": "ziyoumingjing", "displayName": "紫幽冥晶", "equipLevels": "251-260", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 23, "item": "xukongyuntie", "displayName": "虚空陨铁", "equipLevels": "251-260", "grade": "ore", "min": 0, "max": 3 }
       ]
     },
     {
-      "id": 6, "name": "星际矿区", "minLevel": 231, "minMineLevel": 100,
-      "incomeLabel": "玄铁", "drops": [
-        { "item": "chudunshenshi", "min": 0, "max": 2, "perHour": false, "label": "混沌神石", "equipLevels": "261-270" },
-        { "item": "jiuxiaolongyu", "min": 0, "max": 2, "perHour": false, "label": "九霄龙玉", "equipLevels": "261-270" },
-        { "item": "qicaishenshi", "min": 0, "max": 2, "perHour": false, "label": "七彩神石", "equipLevels": "法宝" }
+      "id": 6,
+      "name": "星际矿区",
+      "minLevel": 231,
+      "minMineLevel": 100,
+      "appearHint": "混沌境和法宝装备矿石（261-270）",
+      "yieldLabel": "玄铁收益",
+      "yieldPerHour": 20,
+      "drops": [
+        { "no": 24, "item": "hundunshenshi", "displayName": "混沌神石", "equipLevels": "261-270", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 25, "item": "jiuxiaolongyu", "displayName": "九霄龙玉", "equipLevels": "261-270", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 26, "item": "shikongjiaonang", "displayName": "时空胶囊", "equipLevels": "261-270", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 27, "item": "wucaishenshi", "displayName": "五彩神石", "equipLevels": "261-270", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 28, "item": "qicaishenshi", "displayName": "七彩神石", "equipLevels": "法宝", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 29, "item": "xiantianxirang", "displayName": "先天息壤", "equipLevels": "法宝", "grade": "ore", "min": 0, "max": 3 },
+        { "no": 30, "item": "yuansujingkuang", "displayName": "元素晶矿", "equipLevels": "法宝", "grade": "ore", "min": 0, "max": 3 }
       ]
     }
   ]

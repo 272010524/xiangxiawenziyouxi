@@ -5,10 +5,13 @@ namespace Xiuxian.Game.Core.Mentorship;
 
 internal sealed class MentorshipState
 {
+    public int SchemaVersion { get; set; } = 2;
     public string? MasterWxId { get; set; }
     public List<string> DiscipleWxIds { get; set; } = [];
     public List<string> PendingApprenticeWxIds { get; set; } = [];
     public int Contribution { get; set; }
+    public Dictionary<string, int> LifetimeTeachCounts { get; set; } = new();
+    public string LastMasterChangeDay { get; set; } = "";
 }
 
 internal static class MentorshipStateHelper
@@ -19,7 +22,12 @@ internal static class MentorshipStateHelper
     {
         if (string.IsNullOrWhiteSpace(p.MentorshipJson) || p.MentorshipJson == "{}")
             return new MentorshipState();
-        try { return JsonSerializer.Deserialize<MentorshipState>(p.MentorshipJson, JsonOpts) ?? new(); }
+        try
+        {
+            var state = JsonSerializer.Deserialize<MentorshipState>(p.MentorshipJson, JsonOpts) ?? new();
+            state.SchemaVersion = Math.Max(state.SchemaVersion, 2);
+            return state;
+        }
         catch { return new MentorshipState(); }
     }
 

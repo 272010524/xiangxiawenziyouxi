@@ -1,4 +1,4 @@
-# 仙途修真 · 微信文字游戏后台
+﻿# 仙途修真 · 微信文字游戏后台
 
 C# WPF 桌面程序 + 内置 HTTP 回调服务，对接 Hook（`hook回调与demo`）实现群聊指令与自动回复。
 
@@ -18,10 +18,10 @@ C# WPF 桌面程序 + 内置 HTTP 回调服务，对接 Hook（`hook回调与dem
 
 ```powershell
 cd d:\xiuxian
-.\scripts\publish.ps1 -Version "2.17.12"
+.\scripts\publish.ps1 -Version "2.19.0"
 ```
 
-脚本会：编译 → 发布到 **`releases/`** → 自动 `git commit` + 标签 **`v2.17.12`**（本地存档，不 push）。详见 [`docs/发布流程.md`](docs/发布流程.md)。
+脚本会：编译 → 发布到 **`releases/`** → 自动 `git commit` + 标签 **`v2.19.0`**（本地存档，不 push）。详见 [`docs/发布流程.md`](docs/发布流程.md)。
 
 ### 3. 运行（手动 inject）
 
@@ -76,8 +76,8 @@ src/Xiuxian.Desktop      WPF 主程序（Dark Luxury 管理台：概览/成员/�
 src/Xiuxian.WeChat       Hook 回调 / TCP+HTTP / 发送
 src/Xiuxian.Game.*       游戏模块（Abstractions / Core / Commands / Content）
 src/Xiuxian.Infrastructure  EF、路径、Serilog、连接监控
-data/assets/             配置与 game/*.json（57 个必需玩法表）
-tests/Xiuxian.Game.Tests 单元测试（104 项）
+data/assets/             配置与 game/*.json（58 个必需玩法表）
+tests/Xiuxian.Game.Tests 单元测试（111 项）
 ```
 
 ## 当前进度（摘要）
@@ -92,7 +92,11 @@ tests/Xiuxian.Game.Tests 单元测试（104 项）
 | v2.14–v2.15 | 即时战收敛、指令注册表、游戏日历 Scheduler ✅ |
 | v2.16 | 后台 Tick 配置化、`commands.json` 别名 ✅ |
 | **v2.17** | Hook 收消息修复、安全加固、**默认手动 inject**、关闭周期探测 ✅ |
+| **v2.18** | 生活技能、洞府、种植、结缘、师徒主干批量补齐 ✅ |
+| **v2.19** | 生活技能/炼丹配置化、统一文案表、真实 @ 基础能力、111 项测试 ✅ |
 | 构思缺口 | 见 [docs/06-构思实现差距清单.md](docs/06-构思实现差距清单.md) |
 | 体检与排期 | 见 [docs/07-项目体检与优化方案.md](docs/07-项目体检与优化方案.md) |
 
 变更细节见 [CHANGELOG.md](CHANGELOG.md)。
+
+

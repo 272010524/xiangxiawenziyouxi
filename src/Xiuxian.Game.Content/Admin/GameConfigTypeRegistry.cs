@@ -66,6 +66,7 @@ public static class GameConfigTypeRegistry
             ["trade_market.json"] = ("交易市场", typeof(TradeMarketConfigFile)),
             ["commands.json"] = ("指令注册表", typeof(CommandsConfigFile)),
             ["activity_schedule.json"] = ("游戏日历(广播+日常提醒)", typeof(ActivityScheduleConfigFile)),
+            ["text_templates.json"] = ("统一文案模板", typeof(TextTemplatesConfigFile)),
         };
 
     private static readonly Dictionary<string, string> ExtraDisplayNames = new(StringComparer.OrdinalIgnoreCase);

@@ -11,5 +11,7 @@ public sealed class InboundMessage
     public bool IsGroup { get; init; }
     public int MsgType { get; init; }
     public DateTimeOffset ReceivedAt { get; init; }
+    public IReadOnlyList<string> MentionedWxIds { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> MentionedNames { get; init; } = Array.Empty<string>();
     public string RawJson { get; init; } = "";
 }

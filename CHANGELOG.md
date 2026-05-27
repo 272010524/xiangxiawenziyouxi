@@ -2,6 +2,23 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.0] - 2026-05-27
+
+### 新增
+- **生活技能配置化**：采药、采矿、炼丹配方、经验/收益曲线、成功率、背包页数等迁入 `data/assets/game/*.json`，后台改数值不再需要改代码。
+- **统一文案表**：新增 `text_templates.json`，错误前缀和公共菜单尾部可配置。
+- **真实 @ 基础能力**：入站消息记录 `MentionedWxIds` / `MentionedNames`，结缘请求支持【@对方 请求结缘】。
+- **玩家状态版本化**：`PlayerFlagsJson`、`FarmJson`、`MentorshipJson` 增加 `SchemaVersion` 与后续配图/施肥/打劫/师徒扩展预留字段。
+- **配置快照测试**：补采药 45 点、采矿 30 点、炼丹 40 方、统一文案表和 @ 解析测试。
+
+### 变更
+- 玩法配置表由 **57** 个扩展为 **58** 个。
+- 发布脚本新增 `-ForceGameConfig`，需要整包同步最新玩法 JSON 时可显式覆盖运行目录配置。
+
+### 验证
+- `dotnet build Xiuxian.sln --no-restore` 通过。
+- `dotnet test Xiuxian.sln --no-restore` 通过，111/111。
+
 ## [2.18.0] - 2026-05-27
 
 ### 新增

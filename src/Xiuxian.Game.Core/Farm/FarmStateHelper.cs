@@ -14,8 +14,12 @@ internal sealed class FarmPlot
 
 internal sealed class FarmPlayerState
 {
+    public int SchemaVersion { get; set; } = 2;
     public List<FarmPlot> Plots { get; set; } = [];
     public string? LastSeedClaimDay { get; set; }
+    public Dictionary<string, int> RobbedPercentByDay { get; set; } = new();
+    public Dictionary<string, long> LastRobbedByWxIdUnix { get; set; } = new();
+    public Dictionary<string, long> LastFertilizedByWxIdUnix { get; set; } = new();
 }
 
 internal static class FarmStateHelper
@@ -26,7 +30,12 @@ internal static class FarmStateHelper
     {
         if (string.IsNullOrWhiteSpace(p.FarmJson) || p.FarmJson == "{}")
             return new FarmPlayerState();
-        try { return JsonSerializer.Deserialize<FarmPlayerState>(p.FarmJson, JsonOpts) ?? new(); }
+        try
+        {
+            var state = JsonSerializer.Deserialize<FarmPlayerState>(p.FarmJson, JsonOpts) ?? new();
+            state.SchemaVersion = Math.Max(state.SchemaVersion, 2);
+            return state;
+        }
         catch { return new FarmPlayerState(); }
     }
 

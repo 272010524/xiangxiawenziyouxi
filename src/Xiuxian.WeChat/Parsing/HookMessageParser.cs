@@ -14,6 +14,7 @@ public static partial class HookMessageParser
     };
 
     private static readonly Regex SenderPrefixRegex = new(@"^([\w\-@]+):\s*", RegexOptions.Compiled);
+    private static readonly Regex MentionNameRegex = new(@"@([^\s#，,：:]+)", RegexOptions.Compiled);
 
     /// <summary>从任意 Hook JSON 提取可读的日志摘要（所有消息类型）。</summary>
     public static string DescribeForLog(string rawJson)
@@ -132,6 +133,7 @@ public static partial class HookMessageParser
             messageId = Guid.NewGuid().ToString("N");
         }
 
+        var (mentionedWxIds, mentionedNames) = ExtractMentions(raw, text);
         return new InboundMessage
         {
             MessageId = messageId,
@@ -142,8 +144,91 @@ public static partial class HookMessageParser
             IsGroup = isGroup,
             MsgType = msgType,
             ReceivedAt = DateTimeOffset.UtcNow,
+            MentionedWxIds = mentionedWxIds,
+            MentionedNames = mentionedNames,
             RawJson = raw
         };
+    }
+
+    private static (IReadOnlyList<string> WxIds, IReadOnlyList<string> Names) ExtractMentions(string raw, string text)
+    {
+        var wxIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var names = MentionNameRegex.Matches(text)
+            .Select(x => x.Groups[1].Value.Trim())
+            .Where(x => x.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        try
+        {
+            using var doc = JsonDocument.Parse(raw);
+            CollectMentionWxIds(doc.RootElement, wxIds);
+        }
+        catch
+        {
+            // 宽松解析：Hook 版本不统一，提及信息缺失时允许只保留文本昵称。
+        }
+
+        return (wxIds.ToList(), names);
+    }
+
+    private static void CollectMentionWxIds(JsonElement element, HashSet<string> wxIds)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (var prop in element.EnumerateObject())
+                {
+                    var name = prop.Name.ToLowerInvariant();
+                    if (IsMentionProperty(name))
+                        CollectMentionValue(prop.Value, wxIds);
+                    else
+                        CollectMentionWxIds(prop.Value, wxIds);
+                }
+                break;
+            case JsonValueKind.Array:
+                foreach (var item in element.EnumerateArray())
+                    CollectMentionWxIds(item, wxIds);
+                break;
+        }
+    }
+
+    private static bool IsMentionProperty(string name) =>
+        name is "atuserlist" or "at_user_list" or "atwxids" or "at_wxids" or "wxids" or "atlist" or "at_list"
+        || (name.Contains("at") && (name.Contains("wxid") || name.Contains("userlist")));
+
+    private static void CollectMentionValue(JsonElement value, HashSet<string> wxIds)
+    {
+        switch (value.ValueKind)
+        {
+            case JsonValueKind.String:
+                AddMentionTokens(value.GetString(), wxIds);
+                break;
+            case JsonValueKind.Array:
+                foreach (var item in value.EnumerateArray())
+                    CollectMentionValue(item, wxIds);
+                break;
+            case JsonValueKind.Object:
+                foreach (var key in new[] { "wxid", "userName", "username", "user" })
+                {
+                    if (value.TryGetProperty(key, out var p) && p.ValueKind == JsonValueKind.String)
+                        AddMentionTokens(p.GetString(), wxIds);
+                }
+                foreach (var prop in value.EnumerateObject())
+                    CollectMentionValue(prop.Value, wxIds);
+                break;
+        }
+    }
+
+    private static void AddMentionTokens(string? value, HashSet<string> wxIds)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return;
+        foreach (var token in value.Split([',', ';', ' ', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (token.StartsWith("wxid_", StringComparison.OrdinalIgnoreCase) ||
+                token.Contains("@openim", StringComparison.OrdinalIgnoreCase))
+                wxIds.Add(token);
+        }
     }
 
     private static int? ParseMsgTypeString(string? s)

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "errorPrefix": "❌",
+  "errors": {
+    "needRegister": "请先发送【注册】开始修仙",
+    "areaNotFound": "该区域不存在",
+    "levelTooLow": "修为等级不够，无法到达",
+    "mineLevelTooLow": "采矿等级不够，无法到达",
+    "herbLevelTooLow": "采药等级不够，无法到达",
+    "energyLow": "精力不足",
+    "recipeNotFound": "配方不存在",
+    "alchemyMaterialLow": "所需药材不足",
+    "alchemyBagPageMax": "丹药背包最多为{0}",
+    "forgeBagPageMax": "锻造背包存在最大为锻造背包#{0}",
+    "seedNotFound": "暂无该种子，请及时获取！",
+    "plotFull": "暂无空余灵田，请升级洞府或则收获后再种植！"
+  },
+  "common": {
+    "alchemyBagFooter": "【炼丹#编号】进行炼丹\n【批量炼丹#编号#数量】进行批量炼丹\n【丹药】快速查看已有丹药\n【丹药#编号】使用丹药\n【丹药#编号#数量】批量使用丹药"
+  }
+}

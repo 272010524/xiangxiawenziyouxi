@@ -48,10 +48,21 @@ public sealed class PartnerService(XiuxianDbContext db) : IPartnerService
 
     public async Task<(bool Ok, string Reply)> RequestPartnerAsync(string wxId, long targetPlayerId, CancellationToken cancellationToken = default)
     {
+        var target = await db.Players.FirstOrDefaultAsync(x => x.Id == targetPlayerId, cancellationToken);
+        return await RequestPartnerCoreAsync(wxId, target, cancellationToken);
+    }
+
+    public async Task<(bool Ok, string Reply)> RequestPartnerByWxIdAsync(string wxId, string targetWxId, CancellationToken cancellationToken = default)
+    {
+        var target = await db.Players.FirstOrDefaultAsync(x => x.WxId == targetWxId, cancellationToken);
+        return await RequestPartnerCoreAsync(wxId, target, cancellationToken);
+    }
+
+    private async Task<(bool Ok, string Reply)> RequestPartnerCoreAsync(string wxId, PlayerEntity? target, CancellationToken cancellationToken)
+    {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
         if (!string.IsNullOrEmpty(p.PartnerWxId)) return (false, $"@{p.NickName ?? p.Id.ToString()} 你已有道侣，无法再次结缘！");
-        var target = await db.Players.FirstOrDefaultAsync(x => x.Id == targetPlayerId, cancellationToken);
         if (target is null) return (false, $"@{p.NickName ?? p.Id.ToString()} 对方不存在！");
         if (!string.IsNullOrEmpty(target.PartnerWxId)) return (false, $"@{p.NickName ?? p.Id.ToString()} 对方已有道侣，无法再次结缘！");
         target.PendingPartnerFromWxId = wxId;

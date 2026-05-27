@@ -68,6 +68,7 @@ public sealed class GameConfigStore
     public TradeMarketConfigFile TradeMarket { get; private set; } = new();
     public CommandsConfigFile Commands { get; private set; } = new();
     public ActivityScheduleConfigFile ActivitySchedule { get; private set; } = new();
+    public TextTemplatesConfigFile TextTemplates { get; private set; } = new();
 
     public GameConfigStore(DataPaths paths, ILogger<GameConfigStore> logger)
     {
@@ -139,7 +140,8 @@ public sealed class GameConfigStore
             TradeMarket = await LoadRequiredAsync<TradeMarketConfigFile>("trade_market.json", cancellationToken);
             Commands = await LoadRequiredAsync<CommandsConfigFile>("commands.json", cancellationToken);
             ActivitySchedule = await LoadRequiredAsync<ActivityScheduleConfigFile>("activity_schedule.json", cancellationToken);
-            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 57);
+            TextTemplates = await LoadRequiredAsync<TextTemplatesConfigFile>("text_templates.json", cancellationToken);
+            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 58);
         }
         catch (GameConfigLoadException ex)
         {

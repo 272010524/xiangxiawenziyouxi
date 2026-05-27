@@ -66,7 +66,15 @@ public sealed class RequestPartnerHandler(IPartnerService partner) : ICommandHan
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
     {
         if (!long.TryParse(context.Args.FirstOrDefault(), out var uid))
-            return CommandResult.Reply("用法：【请求结缘#对方UID】");
+        {
+            if (!string.IsNullOrWhiteSpace(context.FirstMentionedWxId))
+            {
+                var (_, byAtReply) = await partner.RequestPartnerByWxIdAsync(context.Message.SenderWxId, context.FirstMentionedWxId, ct);
+                return CommandResult.Reply(byAtReply);
+            }
+
+            return CommandResult.Reply("用法：【@对方 请求结缘】或【请求结缘#对方UID】");
+        }
         var (ok, reply) = await partner.RequestPartnerAsync(context.Message.SenderWxId, uid, ct);
         return CommandResult.Reply(reply);
     }

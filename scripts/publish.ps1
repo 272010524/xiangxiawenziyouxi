@@ -6,6 +6,7 @@ param(
     [switch]$SelfContained,
     [switch]$FrameworkDependent,
     [string]$Runtime = "win-x64",
+    [switch]$ForceGameConfig,
     [switch]$SkipGitArchive
 )
 
@@ -113,11 +114,11 @@ $gameSrc = Join-Path $dataSrc "assets\game"
 $gameDst = Join-Path $dataDst "assets\game"
 if (Test-Path $gameSrc) {
     New-Item -ItemType Directory -Path $gameDst -Force | Out-Null
-    # Do not overwrite existing runtime-tuned configs; only seed missing files.
+    # By default keep runtime-tuned configs; release builds can pass -ForceGameConfig to sync all latest game JSON.
     Get-ChildItem -Path $gameSrc -Recurse -File | ForEach-Object {
         $rel = $_.FullName.Substring($gameSrc.Length).TrimStart('\','/')
         $dst = Join-Path $gameDst $rel
-        if (-not (Test-Path $dst)) {
+        if ($ForceGameConfig -or -not (Test-Path $dst)) {
             New-Item -ItemType Directory -Path (Split-Path $dst -Parent) -Force | Out-Null
             Copy-Item -Path $_.FullName -Destination $dst -Force
         }

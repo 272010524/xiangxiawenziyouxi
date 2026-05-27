@@ -5,6 +5,7 @@ namespace Xiuxian.Game.Core.Players;
 
 public sealed class PlayerFlagsState
 {
+    public int SchemaVersion { get; set; } = 2;
     public bool AfkExtendedHours { get; set; }
     public bool IsGm { get; set; }
     public bool MarchChainActive { get; set; }
@@ -51,6 +52,9 @@ public sealed class PlayerFlagsState
     public long HeavenlyTitleUntilUnix { get; set; }
     public string? HeavenlyTitleKey { get; set; }
     public string? DivineWeaponKey { get; set; }
+    public HashSet<string> SeenItemMediaKeys { get; set; } = [];
+    public HashSet<string> SeenEquipmentMediaKeys { get; set; } = [];
+    public HashSet<string> SeenBossMediaKeys { get; set; } = [];
 }
 
 public sealed class PvpEnemyEntry
@@ -70,7 +74,12 @@ public static class PlayerFlagsHelper
     {
         if (string.IsNullOrWhiteSpace(p.PlayerFlagsJson) || p.PlayerFlagsJson == "{}")
             return new PlayerFlagsState();
-        try { return JsonSerializer.Deserialize<PlayerFlagsState>(p.PlayerFlagsJson, JsonOpts) ?? new(); }
+        try
+        {
+            var state = JsonSerializer.Deserialize<PlayerFlagsState>(p.PlayerFlagsJson, JsonOpts) ?? new();
+            state.SchemaVersion = Math.Max(state.SchemaVersion, 2);
+            return state;
+        }
         catch { return new PlayerFlagsState(); }
     }
 
