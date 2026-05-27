@@ -44,3 +44,7 @@ releases/Xiuxian.*
 !releases/README.md
 !releases/README-RUN.txt
 !releases/v*/RELEASE_NOTES.md
+
+# Local visual/source asset packs are large and managed outside git.
+配图/
+配图.zip
