@@ -25,6 +25,7 @@ Primary truth sources:
 - `tools/Xiuxian.Tools.Doctor/**`
 - `data/assets/game/*.json`
 - `docs/generated/project-stats.*`
+- `docs/contracts/HOOK-RECEIVE-LOGGING-CONTRACT.md`
 
 ## 0. Purpose
 
@@ -51,6 +52,7 @@ Primary truth sources:
 3. `docs/ai/02-RUNTIME-ARCHITECTURE.md`
 4. `docs/ai/03-DOMAIN-DATA-CONFIG.md`
 5. `docs/ai/04-DEVELOPMENT-GOVERNANCE.md`
+6. `docs/contracts/HOOK-RECEIVE-LOGGING-CONTRACT.md`（涉及 Hook/网络连接/接口回调/日志/WPF 连接状态时必读）
 
 ## 4. Task Routing Table
 
@@ -70,6 +72,7 @@ Primary truth sources:
 - `git status --porcelain`
 - `VERSION` 当前版本
 - 目标模块对应的 AI 文档章节
+- 涉及 Hook、网络连接、接口回调、日志、WPF 连接状态前，必须先读 `docs/contracts/HOOK-RECEIVE-LOGGING-CONTRACT.md`
 - 若改 `src/`、`data/assets/`、`scripts/`，最终执行构建/测试/Doctor 门禁
 
 ## 6. Never Trust These Without Verification
@@ -77,6 +80,7 @@ Primary truth sources:
 - 文档中的历史统计数字（必须以 Doctor 或实时扫描为准）
 - `docs/archive/**` 的设计结论
 - 旧阶段报告中的“已完成/未完成”状态
+- 非 Hook/日志任务不得顺手修改 Hook 接收、发送、连接状态、日志链路
 
 ## 7. Document Map
 

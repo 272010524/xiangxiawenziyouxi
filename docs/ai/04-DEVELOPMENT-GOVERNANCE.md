@@ -28,6 +28,7 @@ Primary truth sources:
 - 不直接信任历史文档数字，必须二次扫描或跑 Doctor。
 - 变更 `src/`、`data/assets/`、`scripts/` 后，至少执行 build/test/Doctor。
 - 不改玩法时不要顺手重构业务逻辑。
+- Hook/日志链路是受保护契约：修改前必须确认用户明确授权，并先读 `docs/contracts/HOOK-RECEIVE-LOGGING-CONTRACT.md`。
 
 ## 2. Add A New Command
 
@@ -112,11 +113,14 @@ powershell -ExecutionPolicy Bypass -File .\scripts\smoke-release.ps1
 ## 12. Troubleshooting
 
 ### Hook 收不到消息
+- 先确认是否有明确授权改 Hook/日志链路；无授权仅做排查与结论，不改链路实现
+- 先读 `docs/contracts/HOOK-RECEIVE-LOGGING-CONTRACT.md`
 - 查 `RecvMsgEndpoint` 映射路径与监听地址
 - 查 `HookInboundProcessor` 是否记录入站
 - 查 Hook 配置与 `ReceiveMode` 对齐
 
 ### 收到但不回复
+- 先确认是否有明确授权改 Hook/日志链路；无授权仅定位问题
 - 查 `MessagePipeline` 过滤（自消息/未绑定群）
 - 查 `CommandRouter` 命中与 Handler 注册
 - 查发送器 `IWeChatSender` 与 Hook API 可达性
