@@ -126,6 +126,7 @@ public sealed class ApplicationHost : IAsyncDisposable
         ConnectionState.SetStatus(HookConnectionStatus.CallbackReady);
 
         var hookOpts = _webApp.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<HookOptions>>().Value;
+        await _webApp.Services.GetRequiredService<HookWechatToolsConfigSync>().TryApplyAsync(cancellationToken);
         var recvMode = hookOpts.ReceiveMode;
         var callbackFull = $"{hookOpts.CallbackListenUrl.TrimEnd('/')}{hookOpts.RecvMsgPath}";
         var injectMode = HookInjectArgsBuilder.ReadInjectReciveMode(hookOpts.InjectJsonArgs) ?? "?";

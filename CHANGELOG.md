@@ -2,6 +2,14 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.16] - 2026-05-28
+
+### 修复
+- 修复启动时不会主动同步 WechatTools `config.ini` 的问题；现在 exe 打开后立即把 `RecvMessageMode/RecvHttpUrl/RecvTcp` 写入 Hook 实际配置，避免运行目录已改为 HTTP 但 Hook 仍按旧 TCP 配置回调。
+
+### 验证
+- `dotnet build Xiuxian.sln -c Release` 通过。
+
 ## [2.19.15] - 2026-05-28
 
 ### 修复
