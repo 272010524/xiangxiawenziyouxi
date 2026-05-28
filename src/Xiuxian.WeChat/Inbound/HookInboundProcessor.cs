@@ -43,11 +43,7 @@ public sealed class HookInboundProcessor(
             NoteSeenChatRoom(frame);
 
             var hookOpts = hookOptions.Value;
-            if (HookSelfMessageFilter.ShouldDrop(frame, hookOpts, detailPath))
-                continue;
-
-            var effectiveSelfWxId = HookSelfMessageFilter.ResolveEffectiveSelfWxId(frame, hookOpts);
-            var inbound = HookMessageParser.TryParse(frame, effectiveSelfWxId);
+            var inbound = HookMessageParser.TryParse(frame, selfWxId: null);
             if (inbound is null)
             {
                 var preview = frame.Length > 140 ? $"{frame[..140]}..." : frame;
@@ -60,18 +56,33 @@ public sealed class HookInboundProcessor(
                 continue;
             }
 
+            logBroadcaster.Publish(new LogEntry(
+                DateTimeOffset.UtcNow,
+                LogCategory.HookRecv,
+                "INFO",
+                $"IN parsed | chat:{inbound.ChatId} | group:{inbound.IsGroup} | sender:{inbound.SenderWxId}",
+                inbound.Text));
+
+            if (HookSelfMessageFilter.ShouldDrop(frame, hookOpts, detailPath))
+            {
+                logBroadcaster.Publish(new LogEntry(
+                    DateTimeOffset.UtcNow,
+                    LogCategory.HookRecv,
+                    "INFO",
+                    $"IN recorded; not routed to game because it matches self-message filter | chat:{inbound.ChatId} | sender:{inbound.SenderWxId}",
+                    inbound.Text));
+                continue;
+            }
+
             var exempt = IsExemptCommand(inbound.Text);
             if (!exempt && !botSettings.IsGameChatAllowed(inbound.ChatId, inbound.IsGroup))
             {
-                if (IgnoredGroupLogThrottle.ShouldLog(inbound.ChatId))
-                {
-                    logBroadcaster.Publish(new LogEntry(
-                        DateTimeOffset.UtcNow,
-                        LogCategory.HookRecv,
-                        "INFO",
-                        $"IN recorded; not routed to game because chat is not bound | chat:{inbound.ChatId} | sender:{inbound.SenderWxId}",
-                        inbound.Text));
-                }
+                logBroadcaster.Publish(new LogEntry(
+                    DateTimeOffset.UtcNow,
+                    LogCategory.HookRecv,
+                    "INFO",
+                    $"IN recorded; not routed to game because chat is not bound | chat:{inbound.ChatId} | sender:{inbound.SenderWxId}",
+                    inbound.Text));
 
                 continue;
             }

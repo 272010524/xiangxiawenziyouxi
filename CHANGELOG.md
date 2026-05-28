@@ -2,6 +2,16 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.20] - 2026-05-28
+
+### 修复
+- Hook 入站日志改为“收到即记录、解析即显示”：每条可解析的 Hook 推送都会额外显示 `IN parsed`，包含会话、群聊标记、发送者和文本。
+- 取消非绑定群日志限流；非绑定群每条消息都会显示为 HookRecv，只是不进入游戏指令处理。
+- 自己发出的回调也会先完整显示 HookRecv，再标记为未路由到游戏，避免排查时误以为被屏蔽。
+
+### 验证
+- `dotnet test Xiuxian.sln -c Release` 通过。
+
 ## [2.19.19] - 2026-05-28
 
 ### 修复
