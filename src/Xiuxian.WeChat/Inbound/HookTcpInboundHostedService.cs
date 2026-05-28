@@ -160,8 +160,6 @@ public sealed class HookTcpInboundHostedService(
 
     private async Task HandleClientAsync(TcpClient client, string remote, CancellationToken stoppingToken)
     {
-        connectionState.NotifyTcpClientConnected(remote);
-        _ = sessionCoordinator.OnTcpSessionConnectedAsync(stoppingToken);
         Publish($"TCP client connected: {remote}");
         var buffer = new List<byte>();
         var loggedFirstChunk = false;
@@ -177,6 +175,8 @@ public sealed class HookTcpInboundHostedService(
                 if (!loggedFirstChunk)
                 {
                     loggedFirstChunk = true;
+                    connectionState.NotifyTcpClientConnected(remote);
+                    _ = sessionCoordinator.OnTcpSessionConnectedAsync(stoppingToken);
                     var preview = Convert.ToHexString(chunk.AsSpan(0, Math.Min(read, 48)));
                     Publish($"TCP first packet {read}B hex={preview}");
                 }

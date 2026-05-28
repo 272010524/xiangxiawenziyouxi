@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.23] - 2026-05-28
+
+### Fixed
+- TCP receive status is now marked connected only after real Hook data arrives, not when a diagnostic socket merely opens and closes.
+- Startup diagnostics no longer connect to the inbound TCP listener, avoiding fake "TCP client connected" log entries and misleading callback status.
+
+### Verified
+- `dotnet test Xiuxian.sln -c Release` passed.
+
 ## [2.19.22] - 2026-05-28
 
 ### 修复
