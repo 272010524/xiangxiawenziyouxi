@@ -28,6 +28,8 @@ public sealed class RealtimeCombatService(
     private static readonly ConcurrentDictionary<string, CombatSession> Sessions = new();
     private static readonly ConcurrentDictionary<string, RealtimeBattleResult> BattleResults = new();
     private static readonly CombatSkillHit DefenseSkill = new("defend", "防御", 0);
+    private static readonly ICombatFlowStrategy NormalFlowStrategy = new NormalCombatFlowStrategy();
+    private static readonly ICombatFlowStrategy TeamFlowStrategy = new TeamCombatFlowStrategy();
 
     public Task<RealtimeBattleResult?> ConsumeBattleResultAsync(string wxId, CancellationToken cancellationToken = default)
     {
@@ -697,10 +699,10 @@ public sealed class RealtimeCombatService(
             me.Soul = Math.Max(0, me.Soul - soulCost);
         }
 
-        if (session.Flow == "normal" && !string.Equals(session.WxId, p.WxId, StringComparison.OrdinalIgnoreCase))
-            return "普通副本由队长操作，队员当前无需出手。";
-        if (session.Flow != "normal" && me.HasActedThisRound)
-            return "你本回合已出手，等待其余队友准备。";
+        var flowStrategy = ResolveCombatFlowStrategy(session.Flow);
+        var actorValidation = flowStrategy.ValidateActor(session, p, me);
+        if (!string.IsNullOrWhiteSpace(actorValidation))
+            return actorValidation;
 
         string actionLine;
         long dealtDamage = 0;
@@ -726,7 +728,7 @@ public sealed class RealtimeCombatService(
         if (session.EnemyHp <= 0)
             return await FinishDungeonWinAsync(session, p, skill, dealtDamage, crit, ct);
 
-        if (session.Flow == "normal")
+        if (!flowStrategy.RequireAllAliveMembersActBeforeBossCounter)
         {
             session.DungeonRound++;
             var isFinalTwo = session.DungeonId is 11 or 12;
@@ -843,6 +845,9 @@ public sealed class RealtimeCombatService(
             boss剩余血量🩸{session.EnemyHp}/{session.EnemyMaxHp}{remain}{nextWarn}
             """;
     }
+
+    private static ICombatFlowStrategy ResolveCombatFlowStrategy(string flow)
+        => string.Equals(flow, "normal", StringComparison.OrdinalIgnoreCase) ? NormalFlowStrategy : TeamFlowStrategy;
 
     private async Task<string> FinishDungeonWinAsync(
         CombatSession session,
@@ -1329,5 +1334,29 @@ public sealed class RealtimeCombatService(
         public DateTimeOffset LastCommandAt { get; set; } = DateTimeOffset.MinValue;
         public DateTimeOffset LastBasicAttackAt { get; set; } = DateTimeOffset.MinValue;
         public Dictionary<string, DateTimeOffset> SkillCooldowns { get; } = new();
+    }
+
+    private interface ICombatFlowStrategy
+    {
+        bool RequireAllAliveMembersActBeforeBossCounter { get; }
+        string? ValidateActor(CombatSession session, PlayerEntity actor, DungeonCombatant combatant);
+    }
+
+    private sealed class NormalCombatFlowStrategy : ICombatFlowStrategy
+    {
+        public bool RequireAllAliveMembersActBeforeBossCounter => false;
+
+        public string? ValidateActor(CombatSession session, PlayerEntity actor, DungeonCombatant combatant)
+            => string.Equals(session.WxId, actor.WxId, StringComparison.OrdinalIgnoreCase)
+                ? null
+                : "普通副本由队长操作，队员当前无需出手。";
+    }
+
+    private sealed class TeamCombatFlowStrategy : ICombatFlowStrategy
+    {
+        public bool RequireAllAliveMembersActBeforeBossCounter => true;
+
+        public string? ValidateActor(CombatSession session, PlayerEntity actor, DungeonCombatant combatant)
+            => combatant.HasActedThisRound ? "你本回合已出手，等待其余队友准备。" : null;
     }
 }

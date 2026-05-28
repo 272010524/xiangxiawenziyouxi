@@ -18,10 +18,10 @@ C# WPF 桌面程序 + 内置 HTTP 回调服务，对接 Hook（`hook回调与dem
 
 ```powershell
 cd d:\xiuxian
-.\scripts\publish.ps1 -Version "2.19.1"
+.\scripts\publish.ps1 -Version "x.y.z"
 ```
 
-脚本会：编译 → 发布到 **`releases/`** → 自动 `git commit` + 标签 **`v2.19.1`**（本地存档，不 push）。详见 [`docs/发布流程.md`](docs/发布流程.md)。
+脚本会：编译 → 发布到 **`releases/`** → 自动 `git commit` + 标签 **`vX.Y.Z`**（本地存档，不 push）。详见 [`docs/发布流程.md`](docs/发布流程.md)。
 
 ### 3. 运行（手动 inject）
 

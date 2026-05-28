@@ -21,6 +21,7 @@ public sealed class MessagePipeline(
     IServiceScopeFactory scopeFactory,
     IWeChatSender sender,
     ILogBroadcaster logBroadcaster,
+    IHookPipelineDiagnostics diagnostics,
     IOptions<HookOptions> hookOptions,
     ILogger<MessagePipeline> logger) : IMessagePipeline, IHostedService
 {
@@ -60,6 +61,7 @@ public sealed class MessagePipeline(
             }
             catch (Exception ex)
             {
+                diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "pipeline", "in", "failed", "MessagePipeline", ex.Message));
                 logger.LogError(ex, "处理消息失败 MessageId={MessageId}", message.MessageId);
                 logBroadcaster.Publish(new LogEntry(
                     DateTimeOffset.UtcNow,
@@ -74,7 +76,10 @@ public sealed class MessagePipeline(
     private async Task ProcessOneAsync(InboundMessage message, CancellationToken cancellationToken)
     {
         if (HookSelfMessageFilter.IsSelfSender(message, hookOptions.Value))
+        {
+            diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "filter", "in", "dropped", "MessagePipeline", "self-sender"));
             return;
+        }
 
         using var scope = scopeFactory.CreateScope();
         if (!string.IsNullOrEmpty(message.MessageId))
@@ -111,6 +116,7 @@ public sealed class MessagePipeline(
         }
 
         var result = await router.DispatchAsync(context, cancellationToken);
+        diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "route", "in", result.Handled ? "success" : "miss", "CommandRouter", context.CommandName));
         string? reply = result is { Handled: true, ReplyText: not null } ? result.ReplyText : null;
 
         if (reply is null)
@@ -187,7 +193,10 @@ public sealed class MessagePipeline(
         }
 
         if (reply is not null)
+        {
             await sender.SendAsync(OutboundReplyBuilder.ForPlayer(message, reply), cancellationToken);
+            diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "outbound", "out", "success", "IWeChatSender", reply.Length.ToString()));
+        }
     }
 }
 

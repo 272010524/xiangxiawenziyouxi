@@ -12,6 +12,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddXiuxianWeChat(this IServiceCollection services)
     {
         services.AddSingleton<HookTrafficLogger>();
+        services.AddSingleton<IHookPipelineDiagnostics, HookPipelineDiagnostics>();
         services.AddSingleton<HookInboundProcessor>();
         services.AddSingleton<IMessagePipeline, MessagePipeline>();
         services.AddHostedService(sp => (MessagePipeline)sp.GetRequiredService<IMessagePipeline>());

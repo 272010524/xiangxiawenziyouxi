@@ -14,6 +14,7 @@ public sealed class HookInboundProcessor(
     ILogBroadcaster logBroadcaster,
     ConnectionState connectionState,
     IMessagePipeline pipeline,
+    IHookPipelineDiagnostics diagnostics,
     BotSettingsStore botSettings,
     IOptions<HookOptions> hookOptions)
 {
@@ -39,6 +40,7 @@ public sealed class HookInboundProcessor(
                 "INFO",
                 $"↑ {channel} {detailPath ?? "/"} | {frame.Length}B",
                 null));
+            diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "inbound", "in", "received", channel, $"{detailPath ?? "/"} {frame.Length}B"));
             trafficLogger.LogInbound(frame, channel, detailPath);
             NoteSeenChatRoom(frame);
 
@@ -46,6 +48,7 @@ public sealed class HookInboundProcessor(
             var inbound = HookMessageParser.TryParse(frame, selfWxId: null);
             if (inbound is null)
             {
+                diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "parse", "in", "failed", channel, "message parse failed"));
                 var preview = frame.Length > 140 ? $"{frame[..140]}..." : frame;
                 logBroadcaster.Publish(new LogEntry(
                     DateTimeOffset.UtcNow,
@@ -65,6 +68,7 @@ public sealed class HookInboundProcessor(
 
             if (HookSelfMessageFilter.ShouldDrop(frame, hookOpts, detailPath))
             {
+                diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "filter", "in", "dropped", channel, "self-message"));
                 logBroadcaster.Publish(new LogEntry(
                     DateTimeOffset.UtcNow,
                     LogCategory.HookRecv,
@@ -77,6 +81,7 @@ public sealed class HookInboundProcessor(
             var exempt = IsExemptCommand(inbound.Text);
             if (!exempt && !botSettings.IsGameChatAllowed(inbound.ChatId, inbound.IsGroup))
             {
+                diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "filter", "in", "dropped", channel, "chat not bound"));
                 logBroadcaster.Publish(new LogEntry(
                     DateTimeOffset.UtcNow,
                     LogCategory.HookRecv,
@@ -88,6 +93,7 @@ public sealed class HookInboundProcessor(
             }
 
             await pipeline.EnqueueAsync(inbound, cancellationToken);
+            diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "dispatch", "in", "success", channel, inbound.Text));
         }
     }
 

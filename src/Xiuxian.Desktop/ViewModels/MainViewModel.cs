@@ -13,6 +13,7 @@ using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Hosting;
 using Xiuxian.Infrastructure.Logging;
 using Xiuxian.Infrastructure.Paths;
+using Xiuxian.Game.Abstractions.Pipeline;
 
 namespace Xiuxian.Desktop.ViewModels;
 
@@ -59,6 +60,7 @@ public sealed partial class MainViewModel : IDisposable
     public string SwitchNewGroupInput { get; set; } = "";
     public string LogDirectoryText { get; private set; } = "";
     public string LogFileHintText { get; private set; } = "";
+    public string HookDiagnosticsText { get; private set; } = "诊断初始化中…";
 
     public ObservableCollection<string> RecentGroupOptions { get; } = new();
     public ObservableCollection<string> BoundGroupOptions { get; } = new();
@@ -317,6 +319,7 @@ public sealed partial class MainViewModel : IDisposable
         _lastUiConnectionStatus = s.Status;
         _lastUiTotalCallbacks = s.TotalCallbacks;
         _lastUiLastCallbackText = LastCallbackText;
+        RefreshHookDiagnostics();
 
         ScheduleConnectionUiRefresh(statusChanged ? TimeSpan.FromMilliseconds(0) : TimeSpan.FromMilliseconds(500));
     }
@@ -363,8 +366,12 @@ public sealed partial class MainViewModel : IDisposable
                 _dispatcher.Invoke(() =>
                 {
                     if (RegisteredPlayerCount == count)
+                    {
+                        RefreshHookDiagnostics();
                         return;
+                    }
                     RegisteredPlayerCount = count;
+                    RefreshHookDiagnostics();
                     StateChanged?.Invoke();
                 });
             }
@@ -375,6 +382,19 @@ public sealed partial class MainViewModel : IDisposable
 
             await Task.Delay(TimeSpan.FromSeconds(15), cancellationToken);
         }
+    }
+
+    private void RefreshHookDiagnostics()
+    {
+        var diagnostics = _host.Services?.GetService<IHookPipelineDiagnostics>();
+        if (diagnostics is null)
+        {
+            HookDiagnosticsText = "诊断服务未注册";
+            return;
+        }
+
+        var snapshot = diagnostics.Snapshot();
+        HookDiagnosticsText = $"接收:{snapshot.TotalReceived} 解析失败:{snapshot.TotalParseFailed} 过滤:{snapshot.TotalFiltered} 路由/派发:{snapshot.TotalDispatched} 失败:{snapshot.TotalFailed}";
     }
 
     private async Task<int> QueryPlayerCountAsync(CancellationToken cancellationToken)

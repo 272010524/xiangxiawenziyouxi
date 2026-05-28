@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
 using Xiuxian.WeChat.Inbound;
+using Xiuxian.Game.Abstractions.Pipeline;
 
 
 
@@ -93,6 +94,8 @@ public static class RecvMsgEndpoint
 
 
         var processor = http.RequestServices.GetRequiredService<HookInboundProcessor>();
+        var diagnostics = http.RequestServices.GetService<IHookPipelineDiagnostics>();
+        diagnostics?.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "http", "in", "received", channel, path));
 
         await processor.ProcessAsync(raw, channel, path, http.RequestAborted);
 

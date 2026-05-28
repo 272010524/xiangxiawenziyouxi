@@ -213,6 +213,12 @@
                     </Border>
 
                     <TextBlock x:Name="CallbackHintText" Foreground="{StaticResource Brush.Warning}" FontSize="12" TextWrapping="Wrap" Margin="0,20,0,0" MaxWidth="560"/>
+                    <Border Style="{StaticResource CardBorderStyle}" MaxWidth="560" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Hook 管线诊断" Style="{StaticResource SectionTitleStyle}"/>
+                            <TextBlock x:Name="HookDiagnosticsText" Style="{StaticResource MutedSmallStyle}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
                     <TextBlock x:Name="DataPathsHintText" Style="{StaticResource MutedSmallStyle}" Margin="0,12,0,0" MaxWidth="560"/>
                 </StackPanel>
             </ScrollViewer>

@@ -10,9 +10,9 @@ public sealed class CommandRegistryConsistencyTests
     public void CommandsJson_ContainsAllRegisteredHandlerNames()
     {
         var repo = RepoPaths.FindRepoRoot();
-        var extPath = Path.Combine(repo, "src", "Xiuxian.Game.Commands", "ServiceCollectionExtensions.cs");
+        var extPath = Path.Combine(repo, "src", "Xiuxian.Game.Commands", "Modules", "CommandRegistrationModules.cs");
         var handlersDir = Path.Combine(repo, "src", "Xiuxian.Game.Commands", "Handlers");
-        var typeRe = new Regex(@"RegisterHandler<(\w+Handler)>", RegexOptions.Compiled);
+        var typeRe = new Regex(@"Register<(\w+Handler)>", RegexOptions.Compiled);
         var nameRe = new Regex(@"public\s+(?:override\s+)?string\s+Name\s*=>\s*""([^""]+)""", RegexOptions.Compiled);
         var ctorNameRe = new Regex(@":\s*\w+\([^)]*,\s*""[^""]*"",\s*""([^""]+)""\)", RegexOptions.Compiled);
         var expectedNames = new List<string>();
@@ -45,8 +45,8 @@ public sealed class CommandRegistryConsistencyTests
         var repo = RepoPaths.FindRepoRoot();
         var handlersDir = Path.Combine(repo, "src", "Xiuxian.Game.Commands", "Handlers");
         var aliasesRe = new Regex(@"public\s+IEnumerable<string>\s+Aliases\s*=>\s*(.+?);", RegexOptions.Singleline);
-        var registerRe = new Regex(@"RegisterHandler<(\w+Handler)>", RegexOptions.Compiled);
-        var extPath = Path.Combine(repo, "src", "Xiuxian.Game.Commands", "ServiceCollectionExtensions.cs");
+        var registerRe = new Regex(@"Register<(\w+Handler)>", RegexOptions.Compiled);
+        var extPath = Path.Combine(repo, "src", "Xiuxian.Game.Commands", "Modules", "CommandRegistrationModules.cs");
         var jsonPath = Path.Combine(RepoPaths.FindGameConfigDir(), "commands.json");
         using var doc = JsonDocument.Parse(File.ReadAllText(jsonPath));
         var byHandler = doc.RootElement.GetProperty("commands").EnumerateArray()
@@ -99,8 +99,8 @@ public sealed class CommandRegistryConsistencyTests
     [Fact]
     public void CommandsJson_Count_MatchesDiRegistration()
     {
-        var extPath = Path.Combine(RepoPaths.FindRepoRoot(), "src", "Xiuxian.Game.Commands", "ServiceCollectionExtensions.cs");
-        var registerCount = Regex.Matches(File.ReadAllText(extPath), @"RegisterHandler<\w+Handler>").Count;
+        var extPath = Path.Combine(RepoPaths.FindRepoRoot(), "src", "Xiuxian.Game.Commands", "Modules", "CommandRegistrationModules.cs");
+        var registerCount = Regex.Matches(File.ReadAllText(extPath), @"Register<\w+Handler>").Count;
         var jsonPath = Path.Combine(RepoPaths.FindGameConfigDir(), "commands.json");
         using var doc = JsonDocument.Parse(File.ReadAllText(jsonPath));
         var cmdCount = doc.RootElement.GetProperty("commands").GetArrayLength();

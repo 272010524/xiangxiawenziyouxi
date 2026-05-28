@@ -134,6 +134,8 @@ public partial class MainWindow : Window
             CallbackMetricText.Text = _vm.TotalCallbacksText;
         if (DataPathsHintText is not null)
             DataPathsHintText.Text = _vm.DataPathsHintText;
+        if (HookDiagnosticsText is not null)
+            HookDiagnosticsText.Text = _vm.HookDiagnosticsText;
         CallbackHintText.Text = _vm.CallbackHintText;
         BoundGroupText.Text = _vm.BoundGroupText;
         if (BotSettingsPathText is not null)

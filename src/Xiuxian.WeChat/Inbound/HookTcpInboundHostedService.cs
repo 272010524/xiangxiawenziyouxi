@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Xiuxian.Game.Abstractions.Logging;
+using Xiuxian.Game.Abstractions.Pipeline;
 using Xiuxian.Infrastructure.Configuration;
 using Xiuxian.Infrastructure.Hosting;
 
@@ -23,6 +24,7 @@ public sealed class HookTcpInboundHostedService(
     ConnectionState connectionState,
     HookTrafficLogger trafficLogger,
     HookSessionCoordinator sessionCoordinator,
+    IHookPipelineDiagnostics diagnostics,
     ILogBroadcaster logBroadcaster,
     ILogger<HookTcpInboundHostedService> logger) : BackgroundService
 {
@@ -188,6 +190,7 @@ public sealed class HookTcpInboundHostedService(
                     "INFO",
                     $"TCP raw inbound fragment {read}B @{remote}",
                     rawText));
+                diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "tcp", "in", "received", remote, $"{read}B"));
 
                 HookJsonFrameExtractor.Append(buffer, chunk.AsSpan(0, read));
                 var frames = HookJsonFrameExtractor.ExtractFrames(buffer);

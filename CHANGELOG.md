@@ -2,6 +2,23 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.24] - 2026-05-28
+
+### Added
+- 新增 `tools/Xiuxian.Tools.Doctor`，提供 `check`、`stats`、`validate-commands`、`validate-config`、`validate-files` 统一体检命令，并生成 `docs/generated/project-stats.{json,md}` 与文档自动区域。
+- 新增 Hook 管线诊断模型与 ring buffer（`IHookPipelineDiagnostics` / `HookPipelineDiagnostics`），覆盖 HTTP/TCP 入站、解析过滤、路由与出站阶段，后台首页新增诊断卡展示关键计数。
+- 新增治理测试：命令注册覆盖校验、Hook 诊断 ring buffer 容量与计数校验。
+
+### Changed
+- 命令 DI 注册从 `ServiceCollectionExtensions` 主文件迁移到 `Modules/CommandRegistrationModules.cs`，总入口改为模块聚合，保持命令行为不变。
+- `RealtimeCombatService` 增加副本战斗流策略接口（普通流/团队流），将“谁可出手、何时触发 BOSS 反击”的流程决策抽象化，为后续 golden master 回归铺路。
+- GitHub Actions 增加 `Doctor Check` 门禁步骤。
+
+### Verified
+- `dotnet build Xiuxian.sln -c Release` passed.
+- `dotnet test Xiuxian.sln -c Release --no-build` passed.
+- `dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- check` passed.
+
 ## [2.19.23] - 2026-05-28
 
 ### Fixed
