@@ -37,6 +37,7 @@ public sealed partial class MainViewModel : IDisposable
     private HookConnectionStatus _lastUiConnectionStatus = HookConnectionStatus.Unknown;
     private long _lastUiTotalCallbacks = -1;
     private string? _lastUiLastCallbackText;
+    private string _lastInjectCommandText = "";
 
     public DashboardPage CurrentPage { get; private set; } = DashboardPage.Home;
 
@@ -81,6 +82,7 @@ public sealed partial class MainViewModel : IDisposable
         TcpInboundUrl = $"{tcpAddr}:{tcpPort}（recivemode=tcp 主通道）";
         HookApiUrl = _host.Configuration["Hook:HookApiBaseUrl"] ?? "";
         InjectCommandText = BuildInjectCommand();
+        _lastInjectCommandText = InjectCommandText;
         _host.ConnectionState.Changed += OnConnectionChanged;
         _host.BotSettings.Changed += OnBotSettingsChanged;
         LogDirectoryText = _host.DataPaths.LogsDir;
@@ -292,18 +294,24 @@ public sealed partial class MainViewModel : IDisposable
         TotalCallbacksText = s.TotalCallbacks.ToString();
 
         var tcpPort = _host.Configuration["Hook:TcpPort"] ?? "61108";
+        var activePort = _host.Services?.GetService<HookTcpListenState>()?.ActivePort;
+        var effectivePort = activePort is > 0 ? activePort.Value.ToString() : tcpPort;
         CallbackHintText = s.TotalCallbacks == 0 && s.Status != HookConnectionStatus.Disconnected
-            ? $"尚未收到消息。请先手动 inject 并登录微信，再启动本程序（TCP {tcpPort}）。本程序不会自动注入。"
+            ? $"尚未收到消息。请先手动 inject 并登录微信，再启动本程序（TCP {effectivePort}）。本程序不会自动注入。"
             : s.Status == HookConnectionStatus.FullyConnected
                 ? "消息入站正常。玩家发【菜单】或任意指令后，请在「日志」页查看。"
                 : s.TcpListening
                     ? $"TCP 通道就绪 ({s.TcpEndpoint ?? "—"})。"
                     : "";
 
+        InjectCommandText = BuildInjectCommand();
+        var injectChanged = !string.Equals(InjectCommandText, _lastInjectCommandText, StringComparison.Ordinal);
+        _lastInjectCommandText = InjectCommandText;
+
         var statusChanged = s.Status != _lastUiConnectionStatus;
         var callbacksChanged = s.TotalCallbacks != _lastUiTotalCallbacks;
         var lastCbChanged = LastCallbackText != _lastUiLastCallbackText;
-        if (!statusChanged && !callbacksChanged && !lastCbChanged)
+        if (!statusChanged && !callbacksChanged && !lastCbChanged && !injectChanged)
             return;
 
         _lastUiConnectionStatus = s.Status;

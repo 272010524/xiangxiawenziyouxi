@@ -33,6 +33,12 @@ public sealed class HookInboundProcessor(
             if (string.IsNullOrWhiteSpace(frame))
                 continue;
 
+            logBroadcaster.Publish(new LogEntry(
+                DateTimeOffset.UtcNow,
+                LogCategory.HookRecv,
+                "INFO",
+                $"↑ {channel} {detailPath ?? "/"} | {frame.Length}B",
+                null));
             trafficLogger.LogInbound(frame, channel, detailPath);
             NoteSeenChatRoom(frame);
 
@@ -43,7 +49,16 @@ public sealed class HookInboundProcessor(
             var effectiveSelfWxId = HookSelfMessageFilter.ResolveEffectiveSelfWxId(frame, hookOpts);
             var inbound = HookMessageParser.TryParse(frame, effectiveSelfWxId);
             if (inbound is null)
+            {
+                var preview = frame.Length > 140 ? $"{frame[..140]}..." : frame;
+                logBroadcaster.Publish(new LogEntry(
+                    DateTimeOffset.UtcNow,
+                    LogCategory.HookRecv,
+                    "WARN",
+                    "回调已收到，但消息解析失败（可能是非聊天事件或格式变更）",
+                    preview));
                 continue;
+            }
 
             var exempt = IsExemptCommand(inbound.Text);
             if (!exempt && !botSettings.IsGameChatAllowed(inbound.ChatId, inbound.IsGroup))
