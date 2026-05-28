@@ -8,7 +8,7 @@ public sealed class HookOptions
     public string RecvMsgPath { get; set; } = "/api/recvMsg";
     public string WebSocketPath { get; set; } = "/ws";
     /// <summary>消息入站：both=61108+5000；tcp=仅61108；http=仅5000。</summary>
-    public string ReceiveMode { get; set; } = HookReceiveModes.Tcp;
+    public string ReceiveMode { get; set; } = HookReceiveModes.Http;
     public string HookApiBaseUrl { get; set; } = "http://127.0.0.1:19088";
     public int TcpPort { get; set; } = 61108;
     /// <summary>61108 被微信占用时改听此端口，并提示用新 tcp_port 重新 inject。</summary>

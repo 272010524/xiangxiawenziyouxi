@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.15] - 2026-05-28
+
+### 修复
+- 根据 Hook 文档将默认回调接收模式切换为 HTTP：`recivemode=http`，回调地址保持 `http://127.0.0.1:5000`，由现有通配路由接收 `/主动推送的群聊消息`、`/主动推送的私聊消息` 等 PUT 回调。
+- 保留 TCP 配置作为备用，但不再把主链路依赖在易断开的 TCP 长连接上。
+
+### 验证
+- `dotnet build Xiuxian.sln -c Release` 通过。
+
 ## [2.19.14] - 2026-05-28
 
 ### 修复
