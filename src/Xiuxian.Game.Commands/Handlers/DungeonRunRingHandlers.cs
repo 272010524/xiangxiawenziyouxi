@@ -1,5 +1,6 @@
 using Xiuxian.Game.Abstractions.Commands;
 using Xiuxian.Game.Abstractions.Dungeons;
+using Xiuxian.Game.Abstractions.HardDungeons;
 using Xiuxian.Game.Abstractions.RunRing;
 
 namespace Xiuxian.Game.Commands.Handlers;
@@ -29,11 +30,19 @@ public sealed class EnterDungeonHandler(IDungeonService dungeon) : ICommandHandl
     }
 }
 
-public sealed class StartDungeonChallengeHandler(IDungeonService dungeon) : ICommandHandler
+public sealed class StartDungeonChallengeHandler(
+    IDungeonService dungeon,
+    IHardDungeonService hard) : ICommandHandler
 {
     public string Name => "开始挑战";
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
     {
+        var (hardOk, hardReply) = await hard.FightRoundAsync(context.Message.SenderWxId, cancellationToken);
+        if (hardOk)
+            return CommandResult.Reply(hardReply ?? "");
+        if (!string.Equals(hardReply, "未进入困难副本", StringComparison.Ordinal))
+            return CommandResult.Reply(hardReply ?? "");
+
         var (_, reply) = await dungeon.StartPreparedDungeonChallengeAsync(context.Message.SenderWxId, cancellationToken);
         return CommandResult.Reply(reply ?? "");
     }
