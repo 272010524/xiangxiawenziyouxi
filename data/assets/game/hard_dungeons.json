@@ -1,8 +1,8 @@
 {
   "version": 3,
   "weeklyLimit": 4,
-  "manualResetLimit": 1,
-  "tokenCost": 5,
+  "manualResetLimit": 4,
+  "tokenCost": 6,
   "entryCooldownMinutes": 60,
   "minPartySize": 1,
   "maxPartySize": 3,
@@ -56,7 +56,7 @@
     {
       "id": 3,
       "name": "龙族墓地-叛逆龙族",
-      "minCombatPower": 340000,
+      "minCombatPower": 320000,
       "dropText": "图鉴99-105",
       "codexStart": 99,
       "codexEnd": 105,
@@ -77,8 +77,8 @@
     },
     {
       "id": 4,
-      "name": "域外文明-尊者高达",
-      "minCombatPower": 420000,
+      "name": "域外文明-禁忌高达",
+      "minCombatPower": 400000,
       "dropText": "图鉴106-112",
       "codexStart": 106,
       "codexEnd": 112,
@@ -94,7 +94,7 @@
         { "name": "湮灭机兵", "power": 438000, "level": 114, "codexNo": 109 },
         { "name": "时序机兵", "power": 444000, "level": 115, "codexNo": 110 },
         { "name": "维度机兵", "power": 450000, "level": 116, "codexNo": 111 },
-        { "name": "尊者高达", "power": 458000, "level": 117, "codexNo": 112 }
+        { "name": "尊者高达", "power": 650000, "level": 300, "codexNo": 112, "skills": ["魔神降世"] }
       ]
     }
   ]

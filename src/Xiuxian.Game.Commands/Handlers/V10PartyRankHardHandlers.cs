@@ -140,6 +140,16 @@ public sealed class ResetHardDungeonHandler(IHardDungeonService hard) : ICommand
     }
 }
 
+public sealed class DisbandHardDungeonHandler(IHardDungeonService hard) : ICommandHandler
+{
+    public string Name => "解散困难副本";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        var (_, reply) = await hard.DisbandHardDungeonAsync(context.Message.SenderWxId, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
 public sealed class Rank3v3Handler(IRank3v3Service rank) : ICommandHandler
 {
     public string Name => "排位3V3";

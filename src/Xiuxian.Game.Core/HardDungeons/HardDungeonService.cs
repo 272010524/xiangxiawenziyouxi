@@ -36,12 +36,23 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
             var progress = GetDungeonState(state, dungeon.Id);
             var progressPercent = ToPercent(progress.BossesPassed);
             var claimPercent = progress.Claimed ? 100 : 0;
+            var finalBoss = dungeon.Bosses.LastOrDefault();
+            var finalBossName = finalBoss?.Name ?? "未知";
+            var finalBossPower = finalBoss?.Power ?? GetEntryPower(dungeon);
+            var extra = dungeon.Id switch
+            {
+                3 => "\n💪体质：真龙体\n🌀领域：时空领域",
+                4 => "\n💪体质：天魔圣体\n🌀领域：魔神降世",
+                _ => ""
+            };
             lines.Add($"""
                 {dungeon.Id}.{dungeon.Name}
                 进入条件：战力{GetEntryPower(dungeon)}
+                👹守关BOSS：{finalBossName}
+                👏战斗力：{finalBossPower}{extra}
                 本周进度：{progressPercent}%
                 领取进度：{claimPercent}%
-                掉落物品:{dungeon.DropText}
+                掉落物品:稀有物品及{dungeon.DropText}
                 """);
         }
 
@@ -136,23 +147,12 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
                 return (false, $"队员【{member.NickName ?? member.WxId}】副本令牌不足{config.HardDungeons.TokenCost}");
         }
 
-        foreach (var wx in members.Where(x => !x.StartsWith("baby:", StringComparison.OrdinalIgnoreCase)))
-        {
-            var member = await db.Players.FirstOrDefaultAsync(x => x.WxId == wx, cancellationToken);
-            if (member is null) continue;
-            var inv = InventoryHelper.Parse(member.InventoryJson);
-            inv[DungeonTokenKey] = InventoryHelper.Get(inv, DungeonTokenKey) - config.HardDungeons.TokenCost;
-            if (inv[DungeonTokenKey] <= 0) inv.Remove(DungeonTokenKey);
-            InventoryHelper.Save(member, inv);
-            member.UpdatedAt = DateTimeOffset.UtcNow;
-        }
-
         party.Purpose = "hard_dungeon";
         state.Active = new ActiveBattle { DungeonId = dungeonId };
         SaveState(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"⚔进入【{d.Name}】成功，已消耗每人{config.HardDungeons.TokenCost}个副本令牌\n发送【困难副本挑战】进行本次挑战");
+        return (true, $"⚔进入【{d.Name}】成功\n发送【困难副本挑战】进行本次挑战（击败BOSS后扣除副本令牌）");
     }
 
     public async Task<(bool Ok, string Reply)> FightRoundAsync(string wxId, CancellationToken cancellationToken = default)
@@ -173,6 +173,16 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
         var clearBase = ratio >= 1.35 ? 3 : ratio >= 1.15 ? 2 : 1;
         var clearCount = Math.Min(remain, Random.Shared.Next(clearBase, clearBase + 2));
         clearCount = Math.Max(1, clearCount);
+        foreach (var wx in TeamHelper.ParseMembers(party).Where(x => !x.StartsWith("baby:", StringComparison.OrdinalIgnoreCase)))
+        {
+            var member = await db.Players.FirstOrDefaultAsync(x => x.WxId == wx, cancellationToken);
+            if (member is null) continue;
+            var inv = InventoryHelper.Parse(member.InventoryJson);
+            inv[DungeonTokenKey] = Math.Max(0, InventoryHelper.Get(inv, DungeonTokenKey) - config.HardDungeons.TokenCost);
+            if (inv[DungeonTokenKey] <= 0) inv.Remove(DungeonTokenKey);
+            InventoryHelper.Save(member, inv);
+            member.UpdatedAt = DateTimeOffset.UtcNow;
+        }
         dungeonState.BossesPassed = Math.Min(BossCountPerDungeon, dungeonState.BossesPassed + clearCount);
         dungeonState.CooldownUntilUnix = DateTimeOffset.UtcNow.AddMinutes(config.HardDungeons.EntryCooldownMinutes).ToUnixTimeSeconds();
         state.Active = null;
@@ -257,6 +267,24 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         return (true, $"🌀已重置困难副本进度，本周剩余重置次数{Math.Max(0, config.HardDungeons.ManualResetLimit - state.ManualResetsUsed)}");
+    }
+
+    public async Task<(bool Ok, string Reply)> DisbandHardDungeonAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, "请先【注册】");
+        if (p.PartyId is null) return (false, "当前无困难副本队伍");
+        var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+        if (party is null) return (false, "队伍不存在");
+        if (party.LeaderWxId != wxId) return (false, "仅队长可解散困难副本队伍");
+
+        var state = LoadState(p);
+        state.Active = null;
+        SaveState(p, state);
+        party.Purpose = "general";
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, "🆗已解散困难副本队伍");
     }
 
     private string GetDungeonName(int id) =>

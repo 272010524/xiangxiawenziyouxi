@@ -152,6 +152,7 @@ public static class ServiceCollectionExtensions
         RegisterHandler<EnterHardDungeonHandler>(services);
         RegisterHandler<ClaimHardDungeonHandler>(services);
         RegisterHandler<ResetHardDungeonHandler>(services);
+        RegisterHandler<DisbandHardDungeonHandler>(services);
         RegisterHandler<Rank3v3Handler>(services);
         RegisterHandler<MatchRankHandler>(services);
         RegisterHandler<RankLeaderboardHandler>(services);

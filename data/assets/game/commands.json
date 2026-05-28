@@ -1530,6 +1530,12 @@
       "aliases": []
     },
     {
+      "name": "\u89E3\u6563\u56F0\u96BE\u526F\u672C",
+      "handler": "DisbandHardDungeon",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u89E3\u6563\u961F\u4F0D",
       "handler": "DisbandParty",
       "help": "",
