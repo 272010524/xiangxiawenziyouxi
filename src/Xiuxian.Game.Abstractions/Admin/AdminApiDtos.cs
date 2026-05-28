@@ -27,7 +27,17 @@ public sealed record AdminOverviewDto(
     long TotalCallbacks,
     string? LastCallbackAt,
     string? TcpEndpoint,
-    bool TcpListening);
+    bool TcpListening,
+    string Version,
+    string ProcessStartedAt,
+    string? LastInboundAt,
+    string? LastReplyAt,
+    string? LastFailureAt,
+    int ConsecutiveFailures,
+    string HookPipelineStatus,
+    string ConfigStatus,
+    int CommandRegistryCount,
+    string DoctorLastCheck);
 
 public sealed record BotSettingsDto(
     string SettingsFilePath,

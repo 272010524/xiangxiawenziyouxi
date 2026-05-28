@@ -2,6 +2,31 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.27] - 2026-05-28
+
+### Added
+- 新增阶段 8 验收文档：`docs/08-治理验收与运行加固报告.md` 与 `docs/09-运维与回滚手册.md`。
+- 新增发布冒烟脚本 `scripts/smoke-release.ps1`，覆盖发布目录、版本、命令表、Doctor 体检与异常文件检查。
+- 新增 Doctor 反向失败测试与 Hook 诊断并发/脱敏/失败阶段测试（`tests/Xiuxian.Game.Tests/Governance`）。
+
+### Changed
+- Doctor 增强 `stats --check` 严格校验模式，失败返回非 0；`check` 统一改用该门禁。
+- `validate-commands` 增加 alias 冲突、`commands.json` 数量一致性、ignore 条目必须带理由。
+- `validate-config` 与 `validate-files` 增强错误场景覆盖并保留非 0 退出码门禁。
+- Hook 诊断增加脱敏、连续失败计数、最近成功/失败时间、最后失败阶段，且诊断异常不影响主链路。
+- 管理端概览接口补充运行态健康信息（版本、启动时间、链路状态、命令表数量等）。
+
+### Verified
+- `dotnet restore Xiuxian.sln` passed.
+- `dotnet build Xiuxian.sln -c Release` passed.
+- `dotnet test Xiuxian.sln -c Release` passed.
+- `dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- stats --check` passed.
+- `dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- validate-commands` passed.
+- `dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- validate-config` passed.
+- `dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- validate-files` passed.
+- `dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- check` passed.
+- `powershell -ExecutionPolicy Bypass -File .\\scripts\\smoke-release.ps1` passed.
+
 ## [2.19.26] - 2026-05-28
 
 ### Fixed

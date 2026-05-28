@@ -9,6 +9,7 @@ using Xiuxian.Game.Content;
 using Xiuxian.Infrastructure.Bot;
 using Xiuxian.Infrastructure.Hosting;
 using Xiuxian.Infrastructure.Paths;
+using Xiuxian.Game.Abstractions.Pipeline;
 
 namespace Xiuxian.WeChat.Endpoints;
 
@@ -114,6 +115,8 @@ public static class AdminApiEndpoint
     private static async Task<IResult> GetOverviewAsync(
         IPlayerAdminService admin,
         ConnectionState connection,
+        IHookPipelineDiagnostics diagnostics,
+        GameConfigStore configStore,
         BotSettingsStore botSettings,
         DataPaths paths,
         CancellationToken ct)
@@ -125,6 +128,13 @@ public static class AdminApiEndpoint
             : $"已绑定 {bound.Count} 个群（多群互通、数据共享）";
 
         var (status, label) = MapHookStatus(connection.Status);
+        var snapshot = diagnostics.Snapshot();
+        var commandsJsonPath = Path.Combine(paths.GameConfigDir, "commands.json");
+        var commandCount = TryReadCommandCount(commandsJsonPath);
+        var version = File.Exists(Path.Combine(paths.ExeDirectory, "VERSION"))
+            ? File.ReadAllText(Path.Combine(paths.ExeDirectory, "VERSION")).Trim()
+            : "unknown";
+        var started = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToString("yyyy-MM-dd HH:mm:ss");
         var dto = new AdminOverviewDto(
             count,
             bound.Count,
@@ -136,7 +146,17 @@ public static class AdminApiEndpoint
             connection.TotalCallbacks,
             connection.LastCallbackAt?.ToLocalTime().ToString("HH:mm:ss"),
             connection.TcpEndpoint,
-            connection.TcpListening);
+            connection.TcpListening,
+            version,
+            started,
+            connection.LastCallbackAt?.ToLocalTime().ToString("HH:mm:ss"),
+            snapshot.LastSuccessAt?.ToLocalTime().ToString("HH:mm:ss"),
+            snapshot.LastFailureAt?.ToLocalTime().ToString("HH:mm:ss"),
+            snapshot.ConsecutiveFailures,
+            snapshot.ConsecutiveFailures > 0 ? $"degraded:{snapshot.LastFailureStage}" : "ok",
+            (configStore.Commands?.Commands?.Count ?? 0) > 0 ? "loaded" : "not_loaded",
+            commandCount,
+            "unknown");
 
         return Results.Json(dto);
     }
@@ -334,6 +354,20 @@ public static class AdminApiEndpoint
             HookConnectionStatus.Disconnected => ("disconnected", "已断开"),
             _ => ("unknown", "检测中"),
         };
+
+    private static int TryReadCommandCount(string path)
+    {
+        if (!File.Exists(path)) return -1;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            return doc.RootElement.GetProperty("commands").GetArrayLength();
+        }
+        catch
+        {
+            return -1;
+        }
+    }
 
     private sealed record SetGmRequest(bool IsGm);
     private sealed record SetLevelRequest(int Level);

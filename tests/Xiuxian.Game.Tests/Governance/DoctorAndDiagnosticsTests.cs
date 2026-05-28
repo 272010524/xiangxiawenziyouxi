@@ -28,6 +28,50 @@ public sealed class DoctorAndDiagnosticsTests
     }
 
     [Fact]
+    public void HookPipelineDiagnostics_ShouldHandleConcurrentWrites()
+    {
+        var diagnostics = new HookPipelineDiagnostics(50);
+        Parallel.For(0, 500, i =>
+        {
+            diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "inbound", "in", "received", "parallel", $"evt-{i}"));
+        });
+
+        var snapshot = diagnostics.Snapshot();
+        Assert.True(snapshot.Count <= 50);
+        Assert.Equal(500, snapshot.TotalReceived);
+    }
+
+    [Fact]
+    public void HookPipelineDiagnostics_ShouldMaskSensitiveFields()
+    {
+        var diagnostics = new HookPipelineDiagnostics(10);
+        diagnostics.Record(new HookPipelineEvent(
+            DateTimeOffset.UtcNow,
+            "parse",
+            "in",
+            "failed",
+            "mask",
+            "token=abc openid=o123 authorization=Bearer_1"));
+
+        var evt = diagnostics.Snapshot().Events.Last();
+        Assert.DoesNotContain("abc", evt.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("o123", evt.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void HookPipelineDiagnostics_ShouldTrackFailureStageAndConsecutiveFailures()
+    {
+        var diagnostics = new HookPipelineDiagnostics(10);
+        diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "route", "in", "failed", "router", "oops"));
+        diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "route", "in", "failed", "router", "oops2"));
+
+        var snapshot = diagnostics.Snapshot();
+        Assert.Equal("route", snapshot.LastFailureStage);
+        Assert.Equal(2, snapshot.ConsecutiveFailures);
+        Assert.NotNull(snapshot.LastFailureAt);
+    }
+
+    [Fact]
     public void CommandRegistration_ShouldCoverAllHandlerTypes()
     {
         var repoRoot = FindRepoRoot();

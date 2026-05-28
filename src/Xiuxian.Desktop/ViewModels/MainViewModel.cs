@@ -394,7 +394,9 @@ public sealed partial class MainViewModel : IDisposable
         }
 
         var snapshot = diagnostics.Snapshot();
-        HookDiagnosticsText = $"接收:{snapshot.TotalReceived} 解析失败:{snapshot.TotalParseFailed} 过滤:{snapshot.TotalFiltered} 路由/派发:{snapshot.TotalDispatched} 失败:{snapshot.TotalFailed}";
+        HookDiagnosticsText =
+            $"接收:{snapshot.TotalReceived} 解析失败:{snapshot.TotalParseFailed} 过滤:{snapshot.TotalFiltered} 路由/派发:{snapshot.TotalDispatched} 失败:{snapshot.TotalFailed}\n" +
+            $"最近成功:{snapshot.LastSuccessAt?.ToLocalTime().ToString("HH:mm:ss") ?? "-"} 最近失败:{snapshot.LastFailureAt?.ToLocalTime().ToString("HH:mm:ss") ?? "-"} 连续失败:{snapshot.ConsecutiveFailures} 失败阶段:{snapshot.LastFailureStage ?? "-"}";
     }
 
     private async Task<int> QueryPlayerCountAsync(CancellationToken cancellationToken)

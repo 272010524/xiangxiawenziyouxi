@@ -18,7 +18,11 @@ public sealed record HookPipelineSnapshot(
     long TotalParseFailed,
     long TotalFiltered,
     long TotalDispatched,
-    long TotalFailed);
+    long TotalFailed,
+    DateTimeOffset? LastSuccessAt,
+    DateTimeOffset? LastFailureAt,
+    int ConsecutiveFailures,
+    string? LastFailureStage);
 
 public interface IHookPipelineDiagnostics
 {

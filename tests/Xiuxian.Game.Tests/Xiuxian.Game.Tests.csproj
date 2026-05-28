@@ -19,5 +19,6 @@
     <ProjectReference Include="..\..\src\Xiuxian.Game.Core\Xiuxian.Game.Core.csproj" />
     <ProjectReference Include="..\..\src\Xiuxian.WeChat\Xiuxian.WeChat.csproj" />
     <ProjectReference Include="..\..\src\Xiuxian.Infrastructure\Xiuxian.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\tools\Xiuxian.Tools.Doctor\Xiuxian.Tools.Doctor.csproj" />
   </ItemGroup>
 </Project>
