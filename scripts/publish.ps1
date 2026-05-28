@@ -73,6 +73,14 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 New-Item -ItemType Directory -Path $publishDir -Force | Out-Null
 
+# Single-file releases bundle Xiuxian assemblies into Xiuxian.exe. Remove stale
+# project DLLs left by older framework-dependent builds so old timestamps do not
+# confuse Hook/runtime diagnosis.
+if (-not $FrameworkDependent) {
+    Get-ChildItem -Path $publishDir -File -Filter "Xiuxian*.dll" -ErrorAction SilentlyContinue |
+        Remove-Item -Force
+}
+
 # 仅覆盖程序文件，不删除 data/
 Get-ChildItem -Path $stagingDir -File | ForEach-Object {
     Copy-Item -Path $_.FullName -Destination (Join-Path $publishDir $_.Name) -Force

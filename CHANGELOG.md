@@ -2,6 +2,14 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.14] - 2026-05-28
+
+### 修复
+- 发布单文件 exe 时自动清理 `releases/Xiuxian*.dll` 旧项目程序集，避免 release 目录残留旧 Hook DLL 干扰排查。
+
+### 验证
+- `dotnet build Xiuxian.sln -c Release` 通过。
+
 ## [2.19.13] - 2026-05-28
 
 ### 修复
