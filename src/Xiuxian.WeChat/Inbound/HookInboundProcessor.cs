@@ -67,10 +67,10 @@ public sealed class HookInboundProcessor(
                 {
                     logBroadcaster.Publish(new LogEntry(
                         DateTimeOffset.UtcNow,
-                        LogCategory.Game,
+                        LogCategory.HookRecv,
                         "INFO",
-                        $"⊘ 非绑定群，忽略 | 已绑定:{FormatBoundGroups(botSettings)} | {inbound.Text}",
-                        null));
+                        $"IN recorded; not routed to game because chat is not bound | chat:{inbound.ChatId} | sender:{inbound.SenderWxId}",
+                        inbound.Text));
                 }
 
                 continue;

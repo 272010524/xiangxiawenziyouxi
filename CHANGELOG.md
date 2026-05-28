@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.19] - 2026-05-28
+
+### 修复
+- 非绑定群消息不再在运行日志中显示为 Game 层“忽略”；改为 HookRecv 层“已记录但未路由到游戏”，避免误解为入站日志缺失。
+- 保持业务逻辑不变：个人消息和绑定群可进入游戏指令处理，非绑定群只记录 Hook 入站，不触发机器人响应。
+
+### 验证
+- `dotnet test Xiuxian.sln -c Release` 通过。
+
 ## [2.19.18] - 2026-05-28
 
 ### 修复
