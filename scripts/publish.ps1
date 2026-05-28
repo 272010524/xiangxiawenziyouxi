@@ -139,6 +139,20 @@ elseif ((Test-Path $cfgSrc) -and (Test-Path $cfgDst)) {
         $dstCfg = Get-Content $cfgDst -Raw | ConvertFrom-Json
         if ($srcCfg.Hook -and $dstCfg.Hook -and $srcCfg.Hook.ReceiveMode) {
             $dstCfg.Hook.ReceiveMode = $srcCfg.Hook.ReceiveMode
+            foreach ($name in @(
+                "TcpPort",
+                "TcpFallbackPort",
+                "TcpListenAddress",
+                "EnableTcpListener",
+                "TcpConnectWhenPortBusy",
+                "TcpDualConnect",
+                "HttpCallbackIncludeRecvPath",
+                "InjectJsonArgs"
+            )) {
+                if ($srcCfg.Hook.PSObject.Properties.Name -contains $name) {
+                    $dstCfg.Hook.$name = $srcCfg.Hook.$name
+                }
+            }
             $dstCfg | ConvertTo-Json -Depth 20 | Set-Content $cfgDst -Encoding UTF8
         }
     }

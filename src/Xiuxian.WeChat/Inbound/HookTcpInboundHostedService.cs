@@ -12,7 +12,8 @@ using Xiuxian.Infrastructure.Hosting;
 namespace Xiuxian.WeChat.Inbound;
 
 /// <summary>
-/// inject recivemode=tcp 时经 TCP 61108 推送；默认只启用 TCP 入站以避免双通道重复消息。
+/// Receives Hook messages through TCP. The normal mode is: this process listens,
+/// and the injected Hook connects to the configured tcp_ip/tcp_port.
 /// </summary>
 public sealed class HookTcpInboundHostedService(
     IServiceScopeFactory scopeFactory,
@@ -32,25 +33,18 @@ public sealed class HookTcpInboundHostedService(
         var opts = options.Value;
         if (!opts.EnableTcpListener || !HookReceiveModes.EnablesTcpInbound(opts.ReceiveMode))
         {
-            logBroadcaster.Publish(new LogEntry(
-                DateTimeOffset.UtcNow,
-                LogCategory.System,
-                "INFO",
-                "TCP 61108 未启用（ReceiveMode=http 时仅走 HTTP 5000）",
-                null));
+            Publish("TCP inbound is disabled because ReceiveMode does not enable TCP.");
             return;
         }
 
         var role = HookTcpInboundRoleResolver.Resolve(
-            opts.TcpListenAddress, opts.TcpPort, opts.TcpConnectWhenPortBusy);
-        logBroadcaster.Publish(new LogEntry(
-            DateTimeOffset.UtcNow,
-            LogCategory.System,
-            "INFO",
-            role == HookTcpInboundRole.Listen
-                ? $"TCP 入站：监听 {opts.TcpListenAddress}:{opts.TcpPort}（inject 将连入）"
-                : $"TCP 入站：主动连接 {opts.TcpListenAddress}:{opts.TcpPort}（TcpConnectWhenPortBusy=true）",
-            null));
+            opts.TcpListenAddress,
+            opts.TcpPort,
+            opts.TcpConnectWhenPortBusy);
+
+        Publish(role == HookTcpInboundRole.Listen
+            ? $"TCP inbound will listen on {opts.TcpListenAddress}:{opts.TcpPort}."
+            : $"TCP inbound will connect to {opts.TcpListenAddress}:{opts.TcpPort} because TcpConnectWhenPortBusy=true.");
 
         if (role == HookTcpInboundRole.Listen)
             await RunListenLoopAsync(opts, stoppingToken);
@@ -62,7 +56,6 @@ public sealed class HookTcpInboundHostedService(
     {
         var address = IPAddress.Parse(opts.TcpListenAddress);
         var listenPort = opts.TcpPort;
-        var bindFailStreak = 0;
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -70,51 +63,50 @@ public sealed class HookTcpInboundHostedService(
             try
             {
                 _listener.Start();
-                bindFailStreak = 0;
                 if (listenPort == opts.TcpPort)
                     tcpListenState.SetPrimary(listenPort);
             }
             catch (Exception ex)
             {
-                bindFailStreak++;
                 connectionState.SetTcpListening(false, ex.Message);
-                if (bindFailStreak >= 3 && listenPort == opts.TcpPort &&
-                    opts.TcpFallbackPort > 0 && opts.TcpFallbackPort != opts.TcpPort)
+                _listener.Stop();
+                _listener = null;
+
+                if (listenPort == opts.TcpPort &&
+                    opts.TcpFallbackPort > 0 &&
+                    opts.TcpFallbackPort != opts.TcpPort)
                 {
                     listenPort = opts.TcpFallbackPort;
+                    logger.LogWarning(ex,
+                        "TCP primary port {PrimaryPort} cannot listen; switching to fallback {FallbackPort}",
+                        opts.TcpPort,
+                        listenPort);
+
                     if (tcpListenState.TrySetFallback(listenPort))
                     {
                         await configSync.TryApplyAsync(stoppingToken);
-                        logBroadcaster.Publish(new LogEntry(
-                            DateTimeOffset.UtcNow,
-                            LogCategory.System,
+                        Publish(
+                            $"TCP primary port {opts.TcpPort} is busy; switched inbound listener to fallback port {listenPort}. Re-inject with tcp_port={listenPort}.",
                             "WARN",
-                            $"TCP {opts.TcpPort} 被微信占用，已改听 {listenPort}。请完全退出微信后，用「复制 Inject」中的 tcp_port={listenPort} 重新 inject。",
-                            null));
+                            ex.Message);
                     }
+
                     continue;
                 }
 
-                logBroadcaster.Publish(new LogEntry(
-                    DateTimeOffset.UtcNow,
-                    LogCategory.System,
+                Publish(
+                    $"TCP listen failed on {opts.TcpListenAddress}:{listenPort}; retrying in 5 seconds.",
                     "WARN",
-                    $"TCP {listenPort} 监听失败（{ex.Message}）。5 秒后重试。正确顺序：①完全退出微信 ②启动本程序 ③再 inject",
-                    null));
-                logger.LogWarning(ex, "TCP listen failed on {Port}, retry", listenPort);
-                _listener = null;
+                    ex.Message);
+                logger.LogWarning(ex, "TCP listen failed on {Address}:{Port}, retry", opts.TcpListenAddress, listenPort);
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
                 continue;
             }
 
             connectionState.SetTcpListening(true, $"listen {opts.TcpListenAddress}:{listenPort}");
             logger.LogInformation("TCP listening on {Address}:{Port}", opts.TcpListenAddress, listenPort);
-            logBroadcaster.Publish(new LogEntry(
-                DateTimeOffset.UtcNow,
-                LogCategory.System,
-                "INFO",
-                $"TCP 已监听 {opts.TcpListenAddress}:{listenPort}，等待 inject 连入",
-                null));
+            await configSync.TryApplyAsync(stoppingToken);
+            Publish($"TCP listening on {opts.TcpListenAddress}:{listenPort}; waiting for Hook to connect.");
 
             try
             {
@@ -148,12 +140,7 @@ public sealed class HookTcpInboundHostedService(
             {
                 using var client = new TcpClient();
                 await client.ConnectAsync(opts.TcpListenAddress, opts.TcpPort, stoppingToken);
-                logBroadcaster.Publish(new LogEntry(
-                    DateTimeOffset.UtcNow,
-                    LogCategory.System,
-                    "INFO",
-                    $"TCP 已连接 Hook {endpoint}",
-                    null));
+                Publish($"TCP connected to Hook {endpoint}.");
                 await HandleClientAsync(client, $"connect:{endpoint}", stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -175,12 +162,7 @@ public sealed class HookTcpInboundHostedService(
     {
         connectionState.NotifyTcpClientConnected(remote);
         _ = sessionCoordinator.OnTcpSessionConnectedAsync(stoppingToken);
-        logBroadcaster.Publish(new LogEntry(
-            DateTimeOffset.UtcNow,
-            LogCategory.System,
-            "INFO",
-            $"TCP 客户端已连接 {remote}",
-            null));
+        Publish($"TCP client connected: {remote}");
         var buffer = new List<byte>();
         var loggedFirstChunk = false;
         try
@@ -196,12 +178,7 @@ public sealed class HookTcpInboundHostedService(
                 {
                     loggedFirstChunk = true;
                     var preview = Convert.ToHexString(chunk.AsSpan(0, Math.Min(read, 48)));
-                    logBroadcaster.Publish(new LogEntry(
-                        DateTimeOffset.UtcNow,
-                        LogCategory.System,
-                        "INFO",
-                        $"TCP 首包 {read}B hex={preview}",
-                        null));
+                    Publish($"TCP first packet {read}B hex={preview}");
                 }
 
                 var rawText = Encoding.UTF8.GetString(chunk, 0, read);
@@ -209,7 +186,7 @@ public sealed class HookTcpInboundHostedService(
                     DateTimeOffset.UtcNow,
                     LogCategory.HookRecv,
                     "INFO",
-                    $"TCP 原始入站分片 {read}B @{remote}",
+                    $"TCP raw inbound fragment {read}B @{remote}",
                     rawText));
 
                 HookJsonFrameExtractor.Append(buffer, chunk.AsSpan(0, read));
@@ -223,12 +200,7 @@ public sealed class HookTcpInboundHostedService(
                 if (frames.Count == 0 && buffer.Count > 256)
                 {
                     var preview = Convert.ToHexString(buffer.Take(64).ToArray());
-                    logBroadcaster.Publish(new LogEntry(
-                        DateTimeOffset.UtcNow,
-                        LogCategory.System,
-                        "WARN",
-                        $"TCP 收到 {buffer.Count}B 未能解析 JSON，hex={preview}…",
-                        null));
+                    Publish($"TCP received {buffer.Count}B but could not parse JSON; hex={preview}...", "WARN");
                 }
             }
 
@@ -255,12 +227,7 @@ public sealed class HookTcpInboundHostedService(
         catch (Exception ex)
         {
             logger.LogWarning(ex, "TCP session {Remote} ended", remote);
-            logBroadcaster.Publish(new LogEntry(
-                DateTimeOffset.UtcNow,
-                LogCategory.System,
-                "WARN",
-                $"TCP 会话结束 {remote}: {ex.Message}",
-                null));
+            Publish($"TCP session ended: {remote}", "WARN", ex.Message);
         }
         finally
         {
@@ -273,6 +240,21 @@ public sealed class HookTcpInboundHostedService(
         await using var scope = scopeFactory.CreateAsyncScope();
         var processor = scope.ServiceProvider.GetRequiredService<HookInboundProcessor>();
         await processor.ProcessAsync(raw, "TCP", remote, cancellationToken);
+    }
+
+    private void Publish(string message, string level = "INFO", string? detail = null)
+    {
+        logBroadcaster.Publish(new LogEntry(
+            DateTimeOffset.UtcNow,
+            LogCategory.System,
+            level,
+            message,
+            detail));
+
+        if (level.Equals("WARN", StringComparison.OrdinalIgnoreCase))
+            logger.LogWarning("{Message} {Detail}", message, detail);
+        else
+            logger.LogInformation("{Message} {Detail}", message, detail);
     }
 
     public override void Dispose()
