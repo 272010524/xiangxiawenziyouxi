@@ -2,6 +2,16 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.18] - 2026-05-28
+
+### 修复
+- 修复真实微信 Hook 推送因注入模式与程序接收模式不一致而无日志的问题：程序现在只要启用 TCP 监听，就会始终开启 TCP 兜底接收，同时保留 HTTP 回调入口。
+- 默认 Hook 配置改为 `ReceiveMode=both`，复制 Inject 命令使用 `recivemode=tcp`，避免已注入 Hook 继续按 TCP 推送时程序只开 HTTP 导致真实消息丢失。
+- 运行日志顶部 TCP 文案改为兜底接收，避免误判“发送消息接口”和“收消息回调”存在冲突。
+
+### 验证
+- `dotnet test Xiuxian.sln -c Release` 通过。
+
 ## [2.19.17] - 2026-05-28
 
 ### 修复

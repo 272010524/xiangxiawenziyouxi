@@ -79,7 +79,7 @@ public sealed partial class MainViewModel : IDisposable
         var tcpPort = _host.Configuration["Hook:TcpPort"] ?? "61108";
         var tcpAddr = _host.Configuration["Hook:TcpListenAddress"] ?? "127.0.0.1";
         CallbackUrl = $"{httpBase.TrimEnd('/')}{recvPath}（健康检查）| Hook推送→{httpBase.TrimEnd('/')}/主动推送…";
-        TcpInboundUrl = $"{tcpAddr}:{tcpPort}（recivemode=tcp 主通道）";
+        TcpInboundUrl = $"{tcpAddr}:{tcpPort}（TCP 兜底接收，HTTP 同时可用）";
         HookApiUrl = _host.Configuration["Hook:HookApiBaseUrl"] ?? "";
         InjectCommandText = BuildInjectCommand();
         _lastInjectCommandText = InjectCommandText;

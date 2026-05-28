@@ -31,9 +31,9 @@ public sealed class HookTcpInboundHostedService(
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var opts = options.Value;
-        if (!opts.EnableTcpListener || !HookReceiveModes.EnablesTcpInbound(opts.ReceiveMode))
+        if (!opts.EnableTcpListener)
         {
-            Publish("TCP inbound is disabled because ReceiveMode does not enable TCP.");
+            Publish("TCP inbound is disabled because EnableTcpListener=false.");
             return;
         }
 
