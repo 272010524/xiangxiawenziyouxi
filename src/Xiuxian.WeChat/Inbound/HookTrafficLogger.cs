@@ -14,7 +14,7 @@ public sealed class HookTrafficLogger(
     ILogBroadcaster logBroadcaster,
     ILogger<HookTrafficLogger> logger)
 {
-    public const int MaxUiDetailChars = 200;
+    public const int MaxUiDetailChars = 8000;
     public const int MaxFileBodyChars = 512_000;
 
     public void LogInbound(string raw, string channel, string? detailPath)
@@ -30,7 +30,8 @@ public sealed class HookTrafficLogger(
             DateTimeOffset.UtcNow,
             LogCategory.HookRecv,
             "INFO",
-            headline));
+            headline,
+            LogDisplayHelper.Truncate(raw, MaxUiDetailChars)));
 
         WriteSerilog(nameof(LogCategory.HookRecv), channel, detailPath, raw, headline);
         logger.LogDebug("Hook inbound {Channel}{Path} {Bytes}B", channel, detailPath, raw.Length);

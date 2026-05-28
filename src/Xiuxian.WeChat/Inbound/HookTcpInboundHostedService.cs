@@ -204,6 +204,14 @@ public sealed class HookTcpInboundHostedService(
                         null));
                 }
 
+                var rawText = Encoding.UTF8.GetString(chunk, 0, read);
+                logBroadcaster.Publish(new LogEntry(
+                    DateTimeOffset.UtcNow,
+                    LogCategory.HookRecv,
+                    "INFO",
+                    $"TCP 原始入站分片 {read}B @{remote}",
+                    rawText));
+
                 HookJsonFrameExtractor.Append(buffer, chunk.AsSpan(0, read));
                 var frames = HookJsonFrameExtractor.ExtractFrames(buffer);
                 if (frames.Count == 0 && buffer.Count > 0)

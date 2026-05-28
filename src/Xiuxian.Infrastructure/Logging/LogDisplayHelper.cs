@@ -7,7 +7,7 @@ public static class LogDisplayHelper
 {
     public const int MaxUiMessageChars = 360;
     /// <summary>Hook 入站/出站时在界面追加 JSON 正文（字节数见 WeChat HookTrafficLogger）。</summary>
-    public const int MaxHookUiDetailChars = 200;
+    public const int MaxHookUiDetailChars = 8000;
 
     public static string FormatForUi(LogEntry entry)
     {
