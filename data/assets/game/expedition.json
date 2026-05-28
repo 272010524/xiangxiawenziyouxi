@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "weeklyRunsPerCampaign": 2,
   "tokenItem": "zhengfaling",
   "tokenExtraWeeklyRun": 1,
@@ -14,11 +14,11 @@
       "rewardCultivation": 80000,
       "rewardStones": 30000,
       "bosses": [
-        { "name": "董天王", "power": 2500 },
-        { "name": "法老王", "power": 3500 },
-        { "name": "魔人布欧", "power": 4500 },
-        { "name": "毗湿奴", "power": 5500 },
-        { "name": "八岐大蛇", "power": 8000 }
+        { "name": "董天王", "power": 2500, "domain": "破军阵", "skills": [ "斩舰刀" ], "skillPowerBonus": 1.08 },
+        { "name": "法老王", "power": 3500, "domain": "沙海王庭", "skills": [ "冥河审判" ], "skillPowerBonus": 1.1 },
+        { "name": "魔人布欧", "power": 4500, "domain": "粉碎肉山", "skills": [ "吞噬再生" ], "skillPowerBonus": 1.12 },
+        { "name": "湿婆女", "power": 5500, "domain": "毁灭舞场", "skills": [ "业火轮舞" ], "skillPowerBonus": 1.15 },
+        { "name": "八岐大蛇", "power": 8000, "domain": "八首黄泉", "skills": [ "蛇影乱杀", "黄泉毒雾" ], "skillPowerBonus": 1.2 }
       ]
     },
     {
@@ -28,11 +28,11 @@
       "rewardCultivation": 150000,
       "rewardStones": 60000,
       "bosses": [
-        { "name": "阿瑞斯", "power": 7000 },
-        { "name": "波塞冬", "power": 9000 },
-        { "name": "哈迪斯", "power": 11000 },
-        { "name": "宙斯", "power": 14000 },
-        { "name": "源初宇宙", "power": 20000 }
+        { "name": "阿瑞斯", "power": 7000, "domain": "战争神域", "skills": [ "血矛贯星" ], "skillPowerBonus": 1.12 },
+        { "name": "波塞冬", "power": 9000, "domain": "深海王权", "skills": [ "万潮崩裂" ], "skillPowerBonus": 1.15 },
+        { "name": "哈迪斯", "power": 11000, "domain": "冥府之门", "skills": [ "亡者裁决" ], "skillPowerBonus": 1.18 },
+        { "name": "宙斯", "power": 14000, "domain": "雷霆神座", "skills": [ "天罚雷枪" ], "skillPowerBonus": 1.22 },
+        { "name": "源初宇宙", "power": 20000, "domain": "诸神黄昏", "skills": [ "终焉领域", "星灭" ], "skillPowerBonus": 1.3 }
       ]
     }
   ]

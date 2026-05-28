@@ -1,13 +1,15 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Core.Babies;
 using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Core.Players;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.Team;
 
-internal static class TeamHelper
+public static class TeamHelper
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
@@ -27,6 +29,16 @@ internal static class TeamHelper
         long total = 0;
         foreach (var wx in members)
         {
+            if (wx.StartsWith("baby:", StringComparison.OrdinalIgnoreCase))
+            {
+                var ownerWxId = wx["baby:".Length..];
+                var owner = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == ownerWxId, ct);
+                var baby = owner is null ? null : PlayerFlagsHelper.Load(owner).ImmortalBaby;
+                if (baby?.Active == true)
+                    total += ImmortalBabyMath.Stats(baby, owner).Power;
+                continue;
+            }
+
             var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wx, ct);
             if (p is null) continue;
             total += AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config).CombatPower;

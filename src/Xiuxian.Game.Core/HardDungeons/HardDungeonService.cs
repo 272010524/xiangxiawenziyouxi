@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.HardDungeons;
 using Xiuxian.Game.Content;
-using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Team;
 using Xiuxian.Infrastructure.Data;
@@ -13,61 +13,146 @@ namespace Xiuxian.Game.Core.HardDungeons;
 public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore config) : IHardDungeonService
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
+    private const int BossCountPerDungeon = 7;
+    private const string DungeonTokenKey = "fubenlingpai";
+    private const string RefineStoneKey = "xilian_shi";
+    private const string XianJieFuKey = "xianjie_fu";
+    private const string XianQiOriginKey = "fabao_origin";
+    private const string CodexFragmentKey = "tiandao_fragment";
 
     public async Task<string> ListHardDungeonsAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return "请先【注册】";
-        ResetWeek(p);
-        long power = await GetDisplayPowerAsync(p, cancellationToken);
         var state = LoadState(p);
-        var battle = state.Active is null
-            ? "无进行中战斗"
-            : $"⚔战斗中【{GetDungeonName(state.Active.DungeonId)}】第{state.Active.Round}/{config.HardDungeons.RoundsPerFight}回合 队伍{state.Active.TeamHpPercent}%";
-        var lines = config.HardDungeons.Dungeons.Select(d =>
+        EnsureWeeklyState(state);
+        var activeText = state.Active is null
+            ? "无"
+            : $"【{GetDungeonName(state.Active.DungeonId)}】挑战中";
+
+        var lines = new List<string>();
+        foreach (var dungeon in config.HardDungeons.Dungeons.OrderBy(d => d.Id))
         {
-            var eff = (long)(d.BossPower * d.SkillPowerBonus);
-            var skills = d.Skills.Count > 0 ? $" 技能:{string.Join("/", d.Skills)}" : "";
-            return $"{d.Id}.【{d.Name}】战力{eff} Lv.{d.MinLevel}{skills}";
-        });
+            var progress = GetDungeonState(state, dungeon.Id);
+            var progressPercent = ToPercent(progress.BossesPassed);
+            var claimPercent = progress.Claimed ? 100 : 0;
+            lines.Add($"""
+                {dungeon.Id}.{dungeon.Name}
+                进入条件：战力{GetEntryPower(dungeon)}
+                本周进度：{progressPercent}%
+                领取进度：{claimPercent}%
+                掉落物品:{dungeon.DropText}
+                """);
+        }
+
         return $"""
             =====🧙困难副本🧙=====
-            本周：{state.RunsUsed}/{config.HardDungeons.WeeklyLimit}（需组队1-3人）
-            战力：{power}  {battle}
+            本周剩余重置次数:{Math.Max(0, config.HardDungeons.ManualResetLimit - state.ManualResetsUsed)}
+            当前战斗：{activeText}
             {string.Join("\n", lines)}
-            【进入困难副本#编号】【困难副本挑战】【领取困难副本】
+            ======================
+            【领取困难副本#副本编号】根据完成进度值领取副本奖励
+            【创建困难队伍#编号】准备开启对应编号副本
+            【重置困难副本】重置所有副本进度
+            ❗每个副本有7个boss,单次通过越多boss进度值越高,进入CD1小时,每次消耗5个副本令牌,退出不返还
+            ❗每周一凌晨0:00重置所有副本进度,重置次数需要天机阁兑换,重置次数上限1次
             """;
+    }
+
+    public async Task<(bool Ok, string Reply)> CreateHardPartyAsync(string wxId, int dungeonId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, "请先【注册】");
+        var dungeon = config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == dungeonId);
+        if (dungeon is null) return (false, "困难副本编号不存在");
+
+        PartyEntity party;
+        if (p.PartyId is null)
+        {
+            party = new PartyEntity
+            {
+                LeaderWxId = wxId,
+                Purpose = "hard_dungeon",
+                CreatedAt = DateTimeOffset.UtcNow
+            };
+            TeamHelper.SaveMembers(party, [wxId]);
+            db.Parties.Add(party);
+            await db.SaveChangesAsync(cancellationToken);
+            p.PartyId = party.Id;
+        }
+        else
+        {
+            party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken)
+                ?? throw new InvalidOperationException("队伍数据异常");
+            if (party.LeaderWxId != wxId) return (false, "仅队长可创建困难队伍");
+        }
+
+        party.Purpose = "hard_dungeon";
+        var state = LoadState(p);
+        EnsureWeeklyState(state);
+        state.Active = new ActiveBattle { DungeonId = dungeonId };
+        SaveState(p, state);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+
+        return (true, $"🛡已创建困难队伍，目标【{dungeon.Name}】\n队员到齐后发送【进入困难副本#{dungeonId}】");
     }
 
     public async Task<(bool Ok, string Reply)> EnterHardDungeonAsync(string wxId, int dungeonId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
-        if (p.PartyId is null) return (false, "困难副本需组队，请先【创建队伍】");
+        if (p.PartyId is null) return (false, "困难副本需组队，请先【创建困难队伍#编号】");
         var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
         if (party is null) return (false, "队伍无效");
         if (party.LeaderWxId != wxId) return (false, "仅队长可开启困难副本");
         var members = TeamHelper.ParseMembers(party);
+        if (members.Count > config.HardDungeons.MaxPartySize)
+            return (false, $"困难副本最多{config.HardDungeons.MaxPartySize}人组队");
         if (members.Count < config.HardDungeons.MinPartySize)
             return (false, $"至少{config.HardDungeons.MinPartySize}人组队");
-        ResetWeek(p);
         var state = LoadState(p);
-        if (state.Active is not null) return (false, "已有进行中的困难副本，请【困难副本挑战】");
-        if (state.RunsUsed >= config.HardDungeons.WeeklyLimit)
-            return (false, "本周困难副本次数已用完");
+        EnsureWeeklyState(state);
         var d = config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == dungeonId);
         if (d is null) return (false, "副本不存在");
-        if (p.Level < d.MinLevel) return (false, $"需要 Lv.{d.MinLevel}");
-        var effectiveBoss = (long)(d.BossPower * d.SkillPowerBonus);
+        var progress = GetDungeonState(state, dungeonId);
+        if (progress.BossesPassed >= BossCountPerDungeon)
+            return (false, "该困难副本本周已满进度，请直接【领取困难副本#编号】");
+        if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() < progress.CooldownUntilUnix)
+        {
+            var remain = TimeSpan.FromSeconds(progress.CooldownUntilUnix - DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            return (false, $"该副本仍在CD中，剩余{Math.Max(1, (int)Math.Ceiling(remain.TotalMinutes))}分钟");
+        }
+        var effectiveBoss = GetEntryPower(d);
         var power = await TeamHelper.GetTeamCombatPowerAsync(db, config, party, cancellationToken);
         if (power < effectiveBoss) return (false, $"组队战力不足 {power}/{effectiveBoss}");
+
+        foreach (var wx in members.Where(x => !x.StartsWith("baby:", StringComparison.OrdinalIgnoreCase)))
+        {
+            var member = await db.Players.FirstOrDefaultAsync(x => x.WxId == wx, cancellationToken);
+            if (member is null) continue;
+            var inv = InventoryHelper.Parse(member.InventoryJson);
+            if (InventoryHelper.Get(inv, DungeonTokenKey) < config.HardDungeons.TokenCost)
+                return (false, $"队员【{member.NickName ?? member.WxId}】副本令牌不足{config.HardDungeons.TokenCost}");
+        }
+
+        foreach (var wx in members.Where(x => !x.StartsWith("baby:", StringComparison.OrdinalIgnoreCase)))
+        {
+            var member = await db.Players.FirstOrDefaultAsync(x => x.WxId == wx, cancellationToken);
+            if (member is null) continue;
+            var inv = InventoryHelper.Parse(member.InventoryJson);
+            inv[DungeonTokenKey] = InventoryHelper.Get(inv, DungeonTokenKey) - config.HardDungeons.TokenCost;
+            if (inv[DungeonTokenKey] <= 0) inv.Remove(DungeonTokenKey);
+            InventoryHelper.Save(member, inv);
+            member.UpdatedAt = DateTimeOffset.UtcNow;
+        }
+
         party.Purpose = "hard_dungeon";
-        state.Active = new ActiveBattle { DungeonId = dungeonId, Round = 0, TeamHpPercent = 100 };
+        state.Active = new ActiveBattle { DungeonId = dungeonId };
         SaveState(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        var skillText = d.Skills.Count > 0 ? $"\nBOSS技能：{string.Join("、", d.Skills)}" : "";
-        return (true, $"⚔进入【{d.Name}】！共{config.HardDungeons.RoundsPerFight}回合，发送【困难副本挑战】推进{skillText}");
+        return (true, $"⚔进入【{d.Name}】成功，已消耗每人{config.HardDungeons.TokenCost}个副本令牌\n发送【困难副本挑战】进行本次挑战");
     }
 
     public async Task<(bool Ok, string Reply)> FightRoundAsync(string wxId, CancellationToken cancellationToken = default)
@@ -81,95 +166,119 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
         if (state.Active is null) return (false, "未进入困难副本");
         var d = config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == state.Active.DungeonId);
         if (d is null) return (false, "副本数据异常");
-        state.Active.Round++;
-        var dmg = config.HardDungeons.BossDamagePerRound;
-        state.Active.TeamHpPercent = Math.Max(0, state.Active.TeamHpPercent - dmg);
-        var round = state.Active.Round;
-        var maxRounds = config.HardDungeons.RoundsPerFight;
-        if (state.Active.TeamHpPercent <= 0)
-        {
-            state.Active = null;
-            party.Purpose = "general";
-            SaveState(p, state);
-            p.UpdatedAt = DateTimeOffset.UtcNow;
-            await db.SaveChangesAsync(cancellationToken);
-            return (false, $"💀第{round}回合队伍溃败！副本失败");
-        }
-        if (round < maxRounds)
-        {
-            SaveState(p, state);
-            p.UpdatedAt = DateTimeOffset.UtcNow;
-            await db.SaveChangesAsync(cancellationToken);
-            return (true, $"⚔第{round}/{maxRounds}回合！BOSS反扑-{dmg}% 队伍剩余{state.Active.TeamHpPercent}%");
-        }
-        state.RunsUsed++;
-        var dungeonId = state.Active.DungeonId;
+        var dungeonState = GetDungeonState(state, d.Id);
+        var power = await TeamHelper.GetTeamCombatPowerAsync(db, config, party, cancellationToken);
+        var ratio = power / Math.Max(1d, GetEntryPower(d));
+        var remain = Math.Max(0, BossCountPerDungeon - dungeonState.BossesPassed);
+        var clearBase = ratio >= 1.35 ? 3 : ratio >= 1.15 ? 2 : 1;
+        var clearCount = Math.Min(remain, Random.Shared.Next(clearBase, clearBase + 2));
+        clearCount = Math.Max(1, clearCount);
+        dungeonState.BossesPassed = Math.Min(BossCountPerDungeon, dungeonState.BossesPassed + clearCount);
+        dungeonState.CooldownUntilUnix = DateTimeOffset.UtcNow.AddMinutes(config.HardDungeons.EntryCooldownMinutes).ToUnixTimeSeconds();
         state.Active = null;
         SaveState(p, state);
-        await GrantPendingRewardToPartyAsync(party, dungeonId, cancellationToken);
-        party.Purpose = "general";
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"🏆通关【{d.Name}】！队员可【领取困难副本】");
+        var progressPercent = ToPercent(dungeonState.BossesPassed);
+        return (true, dungeonState.BossesPassed >= BossCountPerDungeon
+            ? $"🏆【{d.Name}】本周进度已达100%\n本次击败{clearCount}个BOSS，当前进度{progressPercent}%\n可发送【领取困难副本#{d.Id}】"
+            : $"⚔本次击败{clearCount}个BOSS，当前进度{progressPercent}%\n进入CD{config.HardDungeons.EntryCooldownMinutes}分钟");
     }
 
-    public async Task<(bool Ok, string Reply)> ClaimHardDungeonAsync(string wxId, CancellationToken cancellationToken = default)
+    public async Task<(bool Ok, string Reply)> ClaimHardDungeonAsync(string wxId, int dungeonId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
-        if (p.PendingHardDungeonId is null) return (false, "没有待领取的困难副本奖励");
-        var d = config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == p.PendingHardDungeonId);
+        var d = config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == dungeonId);
         if (d is null) return (false, "副本数据异常");
-        p.Cultivation += d.Rewards.GetValueOrDefault("cultivation");
-        p.SpiritStones += d.Rewards.GetValueOrDefault("spiritStones");
+
+        var state = LoadState(p);
+        EnsureWeeklyState(state);
+        var progress = GetDungeonState(state, dungeonId);
+        if (progress.BossesPassed < BossCountPerDungeon)
+            return (false, $"当前进度{ToPercent(progress.BossesPassed)}%，尚未达到领取条件");
+        if (progress.Claimed)
+            return (false, "该困难副本本周奖励已领取");
+
+        var reward = BuildReward(d);
+        p.Cultivation += reward.Cultivation;
+        p.Insight += reward.Insight;
+        p.SpiritStones += reward.SpiritStones;
+        p.KunlunFeathers += reward.KunlunReputation;
+
         var inv = InventoryHelper.Parse(p.InventoryJson);
-        foreach (var (k, v) in d.Rewards)
-        {
-            if (k is "cultivation" or "spiritStones") continue;
-            if (v > 0) InventoryHelper.Add(inv, k, (int)v);
-        }
+        InventoryHelper.Add(inv, RefineStoneKey, reward.RefineStones);
+        if (reward.XianjieFu > 0) InventoryHelper.Add(inv, XianJieFuKey, reward.XianjieFu);
+        if (reward.XianQiOrigin > 0) InventoryHelper.Add(inv, XianQiOriginKey, reward.XianQiOrigin);
+        if (reward.CodexFragments > 0) InventoryHelper.Add(inv, CodexFragmentKey, reward.CodexFragments);
+        foreach (var (itemKey, count) in reward.SpecialMaterials)
+            InventoryHelper.Add(inv, itemKey, count);
         InventoryHelper.Save(p, inv);
-        p.PendingHardDungeonId = null;
+
+        progress.Claimed = true;
+        SaveState(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"🎁领取困难副本【{d.Name}】奖励");
+
+        var fragmentLine = reward.XianQiOrigin > 0
+            ? "🎁获得【仙器本源×1】"
+            : $"🎁获得【图鉴{d.CodexStart}-{d.CodexEnd}随机碎片×{reward.CodexFragments}】";
+
+        return (true, $"""
+            🎉获得{d.Name}通关奖励
+            🥗修为增加{reward.Cultivation}
+            🧘‍♂感悟增加{reward.Insight}
+            -----获得物品----
+            🧼灵石×{reward.SpiritStones}
+            🎁洗练石×{reward.RefineStones}
+            🎁昆仑山声望×{reward.KunlunReputation}
+            {(reward.XianjieFu > 0 ? $"🎁仙阶附灵符×{reward.XianjieFu}" : "🎁仙阶附灵符×0")}
+            {fragmentLine}
+            {string.Join("\n", reward.SpecialMaterials.Select(x => $"🎁{config.GetItemName(x.Key)}×{x.Value}"))}
+            """);
     }
 
-    private async Task GrantPendingRewardToPartyAsync(PartyEntity party, int dungeonId, CancellationToken ct)
+    public async Task<(bool Ok, string Reply)> ResetHardDungeonAsync(string wxId, CancellationToken cancellationToken = default)
     {
-        foreach (var wx in TeamHelper.ParseMembers(party))
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, "请先【注册】");
+        var state = LoadState(p);
+        EnsureWeeklyState(state);
+        if (state.ManualResetsUsed >= config.HardDungeons.ManualResetLimit)
+            return (false, "本周重置次数已用完（上限1次）");
+
+        state.ManualResetsUsed++;
+        foreach (var dungeon in config.HardDungeons.Dungeons)
         {
-            var member = await db.Players.FirstOrDefaultAsync(x => x.WxId == wx, ct);
-            if (member is null) continue;
-            member.PendingHardDungeonId = dungeonId;
-            member.UpdatedAt = DateTimeOffset.UtcNow;
+            state.Dungeons[dungeon.Id] = new DungeonProgress();
         }
+        state.Active = null;
+        SaveState(p, state);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"🌀已重置困难副本进度，本周剩余重置次数{Math.Max(0, config.HardDungeons.ManualResetLimit - state.ManualResetsUsed)}");
     }
 
     private string GetDungeonName(int id) =>
         config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == id)?.Name ?? id.ToString();
 
-    private async Task<long> GetDisplayPowerAsync(PlayerEntity p, CancellationToken ct)
+    private static string WeekKey()
     {
-        if (p.PartyId is null)
-            return AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config).CombatPower;
-        var party = await db.Parties.AsNoTracking().FirstOrDefaultAsync(x => x.Id == p.PartyId, ct);
-        return party is null ? 0 : await TeamHelper.GetTeamCombatPowerAsync(db, config, party, ct);
+        var bj = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(8)).DateTime;
+        return $"{bj:yyyy}-W{System.Globalization.ISOWeek.GetWeekOfYear(bj):D2}";
     }
 
-    private static string WeekKey() =>
-        $"{DateTime.UtcNow:yyyy}-W{System.Globalization.ISOWeek.GetWeekOfYear(DateTime.UtcNow):D2}";
-
-    private void ResetWeek(PlayerEntity p)
+    private static bool EnsureWeeklyState(HardDungeonPlayerState state)
     {
-        var state = LoadState(p);
         if (state.Week != WeekKey())
         {
             state.Week = WeekKey();
-            state.RunsUsed = 0;
+            state.ManualResetsUsed = 0;
+            state.Dungeons.Clear();
             state.Active = null;
-            SaveState(p, state);
+            return true;
         }
+        return false;
     }
 
     private static HardDungeonPlayerState LoadState(PlayerEntity p)
@@ -181,7 +290,7 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
             if (state is not null) return state;
             var legacy = JsonSerializer.Deserialize<LegacyWeekly>(p.HardDungeonJson, JsonOpts);
             if (legacy is not null)
-                return new HardDungeonPlayerState { Week = legacy.Week, RunsUsed = legacy.RunsUsed };
+                return new HardDungeonPlayerState { Week = legacy.Week };
         }
         catch { /* ignore */ }
         return new HardDungeonPlayerState();
@@ -193,20 +302,94 @@ public sealed class HardDungeonService(XiuxianDbContext db, GameConfigStore conf
     private sealed class HardDungeonPlayerState
     {
         public string Week { get; set; } = "";
-        public int RunsUsed { get; set; }
+        public int ManualResetsUsed { get; set; }
+        public Dictionary<int, DungeonProgress> Dungeons { get; set; } = new();
         public ActiveBattle? Active { get; set; }
+    }
+
+    private sealed class DungeonProgress
+    {
+        public int BossesPassed { get; set; }
+        public bool Claimed { get; set; }
+        public long CooldownUntilUnix { get; set; }
     }
 
     private sealed class ActiveBattle
     {
         public int DungeonId { get; set; }
-        public int Round { get; set; }
-        public int TeamHpPercent { get; set; } = 100;
     }
 
     private sealed class LegacyWeekly
     {
         public string Week { get; set; } = "";
         public int RunsUsed { get; set; }
+    }
+
+    private DungeonProgress GetDungeonState(HardDungeonPlayerState state, int dungeonId)
+    {
+        if (state.Dungeons.TryGetValue(dungeonId, out var progress))
+            return progress;
+        progress = new DungeonProgress();
+        state.Dungeons[dungeonId] = progress;
+        return progress;
+    }
+
+    private static int ToPercent(int bossesPassed) =>
+        (int)Math.Round(Math.Clamp(bossesPassed, 0, BossCountPerDungeon) * 100d / BossCountPerDungeon, MidpointRounding.AwayFromZero);
+
+    private static long GetEntryPower(HardDungeonDef dungeon) =>
+        dungeon.MinCombatPower > 0 ? dungeon.MinCombatPower : (long)(dungeon.BossPower * dungeon.SkillPowerBonus);
+
+    private RewardBundle BuildReward(HardDungeonDef dungeon)
+    {
+        var spiritStones = dungeon.Rewards.GetValueOrDefault("spiritStones");
+        if (spiritStones <= 0)
+        {
+            spiritStones = dungeon.Id switch
+            {
+                1 => 5_000_000,
+                2 => 6_000_000,
+                3 => 8_000_000,
+                _ => 8_500_000
+            };
+        }
+
+        var reward = new RewardBundle
+        {
+            SpiritStones = spiritStones,
+            Cultivation = dungeon.Rewards.GetValueOrDefault("cultivation", 640_000 + dungeon.Id * 35_000),
+            Insight = dungeon.Rewards.GetValueOrDefault("insight", 1_900_000 + dungeon.Id * 120_000),
+            KunlunReputation = Random.Shared.Next(200, 301),
+            RefineStones = Random.Shared.Next(80, 121),
+            XianjieFu = Random.Shared.Next(0, 3)
+        };
+
+        reward.XianQiOrigin = Random.Shared.NextDouble() < 0.20 ? 1 : 0;
+        reward.CodexFragments = reward.XianQiOrigin > 0
+            ? 0
+            : Enumerable.Range(0, BossCountPerDungeon).Sum(_ => Random.Shared.Next(3, 10));
+
+        var materialPool = new[] { "hongmeng_ziqi", "shenlian_stone", "zhenpan_fragment", "shenge_fragment" };
+        var materialCount = Random.Shared.Next(2, 5);
+        for (var i = 0; i < materialCount; i++)
+        {
+            var key = materialPool[Random.Shared.Next(0, materialPool.Length)];
+            reward.SpecialMaterials[key] = reward.SpecialMaterials.GetValueOrDefault(key) + Random.Shared.Next(1, 4);
+        }
+
+        return reward;
+    }
+
+    private sealed class RewardBundle
+    {
+        public long Cultivation { get; set; }
+        public long Insight { get; set; }
+        public long SpiritStones { get; set; }
+        public int RefineStones { get; set; }
+        public int KunlunReputation { get; set; }
+        public int XianjieFu { get; set; }
+        public int XianQiOrigin { get; set; }
+        public int CodexFragments { get; set; }
+        public Dictionary<string, int> SpecialMaterials { get; set; } = new();
     }
 }

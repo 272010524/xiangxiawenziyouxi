@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Xiuxian.Game.Abstractions.Admin;
 using Xiuxian.Game.Abstractions.Arena;
+using Xiuxian.Game.Abstractions.Babies;
 using Xiuxian.Game.Abstractions.Cave;
 using Xiuxian.Game.Abstractions.Combat;
 using Xiuxian.Game.Abstractions.Constitution;
@@ -44,6 +45,7 @@ using Xiuxian.Game.Abstractions.World;
 using Xiuxian.Game.Abstractions.Xianqi;
 using Xiuxian.Game.Core.Admin;
 using Xiuxian.Game.Core.Arena;
+using Xiuxian.Game.Core.Babies;
 using Xiuxian.Game.Core.Cave;
 using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Core.Constitution;
@@ -139,6 +141,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IExpeditionService, ExpeditionService>();
         services.AddScoped<IPartnerService, PartnerService>();
         services.AddScoped<IArenaService, ArenaService>();
+        services.AddScoped<IImmortalBabyService, ImmortalBabyService>();
         services.AddScoped<ITeamService, TeamService>();
         services.AddScoped<IHardDungeonService, HardDungeonService>();
         services.AddScoped<IRank3v3Service, Rank3v3Service>();

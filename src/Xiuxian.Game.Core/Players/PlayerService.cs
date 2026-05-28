@@ -9,6 +9,7 @@ using Xiuxian.Game.Abstractions.SpiritVein;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Cave;
 using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Core.Constitution;
 using Xiuxian.Game.Core.Economy;
 using Xiuxian.Game.Core.HeartMethods;
 using Xiuxian.Game.Core.Inventory;
@@ -318,6 +319,10 @@ public sealed class PlayerService(
             _ => "平平无奇"
         };
 
+        var domain = ResolveDomainLabel(p);
+        var spiritPower = CalcSpiritPower(snap);
+        var soulPower = CalcSoulPower(p, snap);
+
         return $"""
             =====🧙人物属性🧙=====
             🦋服名：{ZhengfaTexts.ServerName}
@@ -330,6 +335,7 @@ public sealed class PlayerService(
             📈修为：{snap.Cultivation} ({expPct}%)
             🔱灵根：{rootLabel}
             💪体质：{body}
+            🌀领域：{domain}
             📜征伐令：{ParseExpeditionTokens(p.ExpeditionJson)}
             👏战斗力：{snap.CombatPower}
             💹战力排名：{(snap.CombatPower >= 100000 ? "50+" : "100+")}
@@ -341,15 +347,13 @@ public sealed class PlayerService(
             💢暴击：{snap.Crit}
             🪙韧性：{snap.Resilience}
             🧠神识：{p.Insight}
-            ⛳排位：{p.Rank3v3Score}
+            🧿灵力：{spiritPower}
+            🔮魂力：{soulPower}
             🏯仙盟：{guildName}
             🎉魅力：{charmText}
             🪬UID：{PlayerUid.ToDisplay(snap.Id)}
-            ===============
-            【升级】【潜能】【心法】【背包】
             """;
     }
-
     public async Task<string> FormatBackpackAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var snap = await GetByWxIdAsync(wxId, cancellationToken);
@@ -478,6 +482,28 @@ public sealed class PlayerService(
     private static int LevelAttackGain(int level) => Math.Max(2, 2 + level / 32);
 
     private static int LevelDefenseGain(int level) => Math.Max(1, 1 + level / 48);
+
+    private string ResolveDomainLabel(PlayerEntity p)
+    {
+        if (p.ConstitutionKey == config.Constitution.DefaultKey)
+            return "无";
+
+        var state = ConstitutionStateHelper.Load(p);
+        if (!state.DomainEnabled)
+            return "无";
+
+        var def = ConstitutionStateHelper.GetActiveDef(p, config);
+        if (def is null || string.IsNullOrWhiteSpace(def.DomainName))
+            return "无";
+
+        return $"{def.DomainName}{state.DomainLevel}级";
+    }
+
+    private static long CalcSpiritPower(PlayerSnapshot snap) =>
+        Math.Max(500, snap.MaxHp / 10);
+
+    private static long CalcSoulPower(PlayerEntity p, PlayerSnapshot snap) =>
+        Math.Max(0, p.Insight / 10 + snap.Level * 3L + snap.Crit + snap.Resilience);
 
     private string ResolveRootLabel(PlayerEntity p)
     {

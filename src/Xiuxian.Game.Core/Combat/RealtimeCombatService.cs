@@ -3,10 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Combat;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.MapBoss;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Game.Core.Pvp;
 using Xiuxian.Game.Core.RunRing;
+using Xiuxian.Game.Core.Team;
 using Xiuxian.Game.Core.Zhengfa;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
@@ -46,7 +48,7 @@ public sealed class RealtimeCombatService(
             cmd.Equals("普攻", StringComparison.OrdinalIgnoreCase))
             return (true, await ExecuteAttackAsync(session, wxId, null, cancellationToken));
 
-        var skill = ResolveSkillForSession(session, cmd);
+        var skill = ResolveSkillForSession(session, wxId, cmd);
         if (skill is not null)
             return (true, await ExecuteAttackAsync(session, wxId, skill, cancellationToken));
 
@@ -351,6 +353,105 @@ public sealed class RealtimeCombatService(
             """);
     }
 
+    public async Task<(bool Ok, string Reply)> StartDungeonFightAsync(
+        string leaderWxId,
+        long partyId,
+        int dungeonId,
+        CancellationToken cancellationToken = default)
+    {
+        var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == partyId, cancellationToken);
+        if (party is null) return (false, "队伍不存在。");
+        if (party.LeaderWxId != leaderWxId) return (false, "仅队长可开启战斗。");
+
+        var dungeon = config.Dungeons.Dungeons.FirstOrDefault(x => x.Id == dungeonId);
+        if (dungeon is null) return (false, "副本数据异常。");
+
+        var memberWxIds = TeamHelper.ParseMembers(party)
+            .Where(x => !x.StartsWith("baby:", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (memberWxIds.Count == 0) return (false, "队伍没有可参战成员。");
+
+        foreach (var wx in memberWxIds)
+            if (FindSession(wx) is not null)
+                return (false, "队伍中有人正在战斗，无法开始副本。");
+
+        var members = new List<PlayerEntity>();
+        foreach (var wx in memberWxIds)
+        {
+            var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wx, cancellationToken);
+            if (p is not null) members.Add(p);
+        }
+        if (members.Count == 0) return (false, "队伍成员数据异常。");
+
+        var bossHp = ScaledDungeonBossHp(dungeon, members.Count);
+        var bossAtk = Math.Max(100, dungeon.BossPower / 7);
+        var session = new CombatSession
+        {
+            WxId = leaderWxId,
+            Mode = CombatMode.Dungeon,
+            PartyId = party.Id,
+            DungeonId = dungeon.Id,
+            ParticipantWxIds = memberWxIds,
+            EnemyName = DungeonBossName(dungeon),
+            EnemyHp = bossHp,
+            EnemyMaxHp = bossHp,
+            EnemyAtk = bossAtk,
+            EnemyDef = Math.Max(80, dungeon.BossPower / 12),
+            BossSkillName = dungeon.Skills.FirstOrDefault() ?? "樱景幻灭杀",
+            BossSkillPower = dungeon.Skills.Count == 0 ? 1.0 : Math.Max(1.0, dungeon.SkillPowerBonus),
+            FightEndsAt = DateTimeOffset.UtcNow.AddMinutes(30)
+        };
+
+        foreach (var member in members)
+            session.Team[member.WxId] = CreateDungeonCombatant(member);
+
+        foreach (var wx in memberWxIds)
+            Sessions[wx] = session;
+
+        party.Purpose = $"dungeon_active:{dungeon.Id}";
+        await db.SaveChangesAsync(cancellationToken);
+
+        return (true, $"""
+            🚶🏻‍♂来到了首领区域
+            这是一个开阔的战场，仿佛预示着即将到来的决战
+            ================
+            👹{session.EnemyName}
+            🧚‍♂等级：{dungeon.MinLevel + 20}
+            🩸生命：{session.EnemyHp}
+            🗡攻击：{session.EnemyAtk}
+            🛡防御：{session.EnemyDef}
+            🎯命中：{dungeon.MinLevel * 12}
+            💨闪避：{dungeon.MinLevel * 12}
+            💢暴击：{dungeon.MinLevel * 12}
+            🗿韧性：{dungeon.MinLevel * 12}
+            ================
+            @我 A/技能名字 开始战斗
+            """);
+    }
+
+    public Task<string?> GetDungeonCombatStatusAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var session = FindSession(wxId);
+        if (session is not { Mode: CombatMode.Dungeon })
+            return Task.FromResult<string?>(null);
+
+        var remain = session.FightEndsAt is null
+            ? ""
+            : $"\n剩余挑战时间:{Math.Max(0, (int)(session.FightEndsAt.Value - DateTimeOffset.UtcNow).TotalMinutes)}分{Math.Max(0, (session.FightEndsAt.Value - DateTimeOffset.UtcNow).Seconds)}秒";
+        var members = session.Team.Values
+            .Select(x => $"{(x.Dead ? "☠" : "👤")}{x.Name} 🩸{x.Hp}/{x.MaxHp} 🧿{x.Mp}/{x.MaxMp} 🔮{x.Soul}/{x.MaxSoul}");
+        return Task.FromResult<string?>($"""
+            ===🧙队伍状态🧙===
+            队伍目标:【{session.EnemyName}】
+
+            {string.Join("\n", members)}
+            👹BOSS 🩸{session.EnemyHp}/{session.EnemyMaxHp}{remain}
+            ==============
+            【@我 A/技能名字】进行战斗
+            """);
+    }
+
     private CombatSession? FindSession(string wxId) =>
         Sessions.TryGetValue(wxId, out var s) ? s :
         Sessions.Values.FirstOrDefault(x => x.OpponentWxId == wxId);
@@ -364,6 +465,9 @@ public sealed class RealtimeCombatService(
             Sessions.TryRemove(session.WxId, out _);
             return "角色不存在，战斗结束。";
         }
+
+        if (session.Mode == CombatMode.Dungeon)
+            return await ExecuteDungeonAttackAsync(session, p, skill, cancellationToken);
 
         var profile = CombatEngagementProfile.For(session.Mode);
         var now = DateTimeOffset.UtcNow;
@@ -442,6 +546,144 @@ public sealed class RealtimeCombatService(
             敌方剩余血量🩸{session.EnemyHp}/{session.EnemyMaxHp}{enemyMpLine}
             ❗︎回血技能无法回复该战斗时生命{remain}
             """;
+    }
+
+    private async Task<string> ExecuteDungeonAttackAsync(
+        CombatSession session,
+        PlayerEntity p,
+        CombatSkillHit? skill,
+        CancellationToken ct)
+    {
+        if (!session.Team.TryGetValue(p.WxId, out var me))
+            return "你不在当前副本战斗中。";
+        if (me.Dead || me.Hp <= 0)
+            return "☠你已阵亡,无法战斗,等待队友胜利或则队长解散队伍";
+
+        var now = DateTimeOffset.UtcNow;
+        if (session.FightEndsAt is { } end && now > end)
+        {
+            await FinishDungeonFailAsync(session, ct);
+            return "⌛副本挑战超过30分钟，队伍已退出副本。";
+        }
+
+        var profile = CombatEngagementProfile.For(CombatMode.Dungeon);
+        if ((now - me.LastCommandAt).TotalSeconds < profile.CommandCooldownSeconds)
+            return $"⌛指令冷却中，请{(int)(profile.CommandCooldownSeconds - (now - me.LastCommandAt).TotalSeconds)}秒后再发";
+        me.LastCommandAt = now;
+
+        if (skill is null)
+        {
+            if ((now - me.LastBasicAttackAt).TotalSeconds < profile.AttackCooldownSeconds)
+                return $"⌛普攻冷却{profile.AttackCooldownSeconds}秒";
+            me.LastBasicAttackAt = now;
+        }
+        else
+        {
+            if (me.Mp < profile.SkillMpCost)
+                return $"🧿灵力不足，释放【{skill.Name}】需要{profile.SkillMpCost}灵力";
+            var soulCost = Math.Max(10, profile.SkillMpCost / 2);
+            if (me.Soul < soulCost)
+                return $"🔮魂力不足，释放【{skill.Name}】需要{soulCost}魂力";
+            if (me.SkillCooldowns.TryGetValue(skill.Key, out var last) &&
+                (now - last).TotalSeconds < profile.SkillCooldownSeconds)
+                return $"⌛【{skill.Name}】冷却{profile.SkillCooldownSeconds}秒";
+            me.SkillCooldowns[skill.Key] = now;
+            me.Mp = Math.Max(0, me.Mp - profile.SkillMpCost);
+            me.Soul = Math.Max(0, me.Soul - soulCost);
+        }
+
+        var stats = AttributeCalculator.CalcCombatStats(p, config);
+        var turn = CombatTurnResolver.Resolve(stats.Atk, session.EnemyAtk, skill, profile);
+        session.EnemyHp = Math.Max(0, session.EnemyHp - turn.DamageDealt);
+
+        session.DungeonRound++;
+        var bossUsesSkill = session.BossSkillPower > 1 && session.DungeonRound % 4 == 0;
+        var damageTaken = bossUsesSkill
+            ? Math.Max(1, (long)(turn.DamageTaken * session.BossSkillPower))
+            : turn.DamageTaken;
+        me.Hp = Math.Max(0, me.Hp - damageTaken);
+        if (me.Hp <= 0) me.Dead = true;
+
+        if (session.EnemyHp <= 0)
+            return await FinishDungeonWinAsync(session, p, skill, turn.DamageDealt, turn.IsCrit, ct);
+
+        var counter = bossUsesSkill
+            ? $"👹【{session.EnemyName}】受伤之余，怒而反击，使出绝技【{session.BossSkillName}】，对【你】造成🗡{damageTaken}点伤害"
+            : ZhengfaNarratives.EnemyCounter(session.EnemyName, damageTaken);
+        var remain = session.FightEndsAt is null
+            ? ""
+            : $"\n剩余挑战时间:{Math.Max(0, (int)(session.FightEndsAt.Value - now).TotalMinutes)}分{Math.Max(0, (session.FightEndsAt.Value - now).Seconds)}秒";
+        var narr = ZhengfaNarratives.AttackNarrative(session.EnemyName, skill?.Name, turn.IsCrit).TrimEnd();
+        var critMark = turn.IsCrit ? "暴击💢" : "🗡";
+        var deadLine = me.Dead
+            ? "\n❗︎你双手捂住伤口，痛苦呻吟倒下\n虽败犹荣，再战必胜！\n====================\n☠你已阵亡，无法战斗\n💊尽快退出恢复状态再战！"
+            : "";
+
+        if (session.Team.Values.All(x => x.Dead || x.Hp <= 0))
+        {
+            await FinishDungeonFailAsync(session, ct);
+            deadLine += "\n【解散队伍】如全队阵亡时退出副本";
+        }
+
+        return $"""
+            {narr}{critMark}{turn.DamageDealt}点伤害
+            {counter}
+            我方剩余血量🩸{me.Hp}/{me.MaxHp}
+            我方剩余灵力🧿{me.Mp}/{me.MaxMp}
+            我方剩余魂力🔮{me.Soul}/{me.MaxSoul}
+            敌方剩余血量🩸{session.EnemyHp}/{session.EnemyMaxHp}{remain}{deadLine}
+            """;
+    }
+
+    private async Task<string> FinishDungeonWinAsync(
+        CombatSession session,
+        PlayerEntity finisher,
+        CombatSkillHit? skill,
+        long lastDmg,
+        bool isCrit,
+        CancellationToken ct)
+    {
+        RemoveSession(session);
+        foreach (var wx in session.ParticipantWxIds)
+        {
+            var member = await db.Players.FirstOrDefaultAsync(x => x.WxId == wx, ct);
+            if (member is null) continue;
+            member.PendingDungeonId = session.DungeonId;
+            var flags = PlayerFlagsHelper.Load(member);
+            flags.PendingDungeonRewardAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            PlayerFlagsHelper.Save(member, flags);
+            member.UpdatedAt = DateTimeOffset.UtcNow;
+        }
+
+        if (session.PartyId is { } partyId)
+        {
+            var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == partyId, ct);
+            if (party is not null) party.Purpose = $"dungeon_done:{session.DungeonId}";
+        }
+
+        await db.SaveChangesAsync(ct);
+        var narr = ZhengfaNarratives.AttackNarrative(session.EnemyName, skill?.Name, isCrit).TrimEnd();
+        return $"""
+            {narr}{(isCrit ? "暴击💢" : "🗡")}{lastDmg}点伤害
+            敌方剩余血量🩸0/{session.EnemyMaxHp}
+            成功击败了{session.EnemyName}，荣耀满载而归！
+            ====================
+            恭喜顺利通关
+            【领取副本】获取副本奖励
+            【退出队伍】放弃领取奖励直接退出
+            5分钟后自动退出副本
+            """;
+    }
+
+    private async Task FinishDungeonFailAsync(CombatSession session, CancellationToken ct)
+    {
+        RemoveSession(session);
+        if (session.PartyId is { } partyId)
+        {
+            var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == partyId, ct);
+            if (party is not null) party.Purpose = $"dungeon_done:{session.DungeonId}";
+            await db.SaveChangesAsync(ct);
+        }
     }
 
     private async Task<string> FinishWinAsync(
@@ -631,23 +873,77 @@ public sealed class RealtimeCombatService(
     public Task<(bool Ok, string Reply)> ForfeitAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var session = FindSession(wxId);
+        if (session?.Mode == CombatMode.Dungeon)
+        {
+            RemoveSession(session);
+            return Task.FromResult((true, "已退出副本战斗。"));
+        }
         if (session is null || !Sessions.TryRemove(session.WxId, out _))
             return Task.FromResult((false, "当前不在战斗中"));
         return Task.FromResult((true, "已退出战斗。"));
     }
 
-    private CombatSkillHit? ResolveSkillForSession(CombatSession session, string cmd)
+    private CombatSkillHit? ResolveSkillForSession(CombatSession session, string wxId, string cmd)
     {
-        var p = db.Players.AsNoTracking().FirstOrDefault(x => x.WxId == session.WxId);
+        var p = db.Players.AsNoTracking().FirstOrDefault(x => x.WxId == wxId);
+        if (p is null)
+            p = db.Players.AsNoTracking().FirstOrDefault(x => x.WxId == session.WxId);
         if (p is null && session.OpponentWxId is not null)
             p = db.Players.AsNoTracking().FirstOrDefault(x => x.WxId == session.OpponentWxId);
         return p is null ? null : CombatSkillResolver.Resolve(p, cmd, config);
+    }
+
+    private static string DungeonBossName(DungeonDef dungeon) =>
+        string.IsNullOrWhiteSpace(dungeon.BossName) ? dungeon.Name : dungeon.BossName;
+
+    private static long ScaledDungeonBossHp(DungeonDef dungeon, int memberCount)
+    {
+        var hp = (long)(dungeon.BossPower * Math.Max(1.0, dungeon.SkillPowerBonus));
+        for (var i = 2; i <= Math.Max(1, memberCount); i++)
+            hp = (long)(hp * 1.15);
+        return Math.Max(1, hp);
+    }
+
+    private DungeonCombatant CreateDungeonCombatant(PlayerEntity p)
+    {
+        var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
+        var mp = Math.Max(500, snap.MaxHp / 10);
+        var soul = Math.Max(300, p.Insight / 10 + snap.Level * 3L + snap.Crit + snap.Resilience);
+        return new DungeonCombatant
+        {
+            WxId = p.WxId,
+            Name = p.NickName ?? $"UID{p.Id}",
+            Hp = snap.MaxHp,
+            MaxHp = snap.MaxHp,
+            Mp = mp,
+            MaxMp = mp,
+            Soul = soul,
+            MaxSoul = soul
+        };
+    }
+
+    private static void RemoveSession(CombatSession session)
+    {
+        if (session.ParticipantWxIds.Count > 0)
+        {
+            foreach (var wx in session.ParticipantWxIds)
+                Sessions.TryRemove(wx, out _);
+            return;
+        }
+        Sessions.TryRemove(session.WxId, out _);
     }
 
     private sealed class CombatSession
     {
         public string WxId { get; set; } = "";
         public CombatMode Mode { get; set; }
+        public long? PartyId { get; set; }
+        public int DungeonId { get; set; }
+        public List<string> ParticipantWxIds { get; set; } = [];
+        public Dictionary<string, DungeonCombatant> Team { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public int DungeonRound { get; set; }
+        public string BossSkillName { get; set; } = "";
+        public double BossSkillPower { get; set; } = 1.0;
         public int MapId { get; set; }
         public string? OpponentWxId { get; set; }
         public long? OpponentPlayerId { get; set; }
@@ -673,5 +969,21 @@ public sealed class RealtimeCombatService(
         public DateTimeOffset LastBasicAttackAt { get; set; } = DateTimeOffset.MinValue;
         public Dictionary<string, DateTimeOffset> SkillCooldowns { get; } = new();
         public int RunRingMobLevel { get; set; }
+    }
+
+    private sealed class DungeonCombatant
+    {
+        public string WxId { get; set; } = "";
+        public string Name { get; set; } = "";
+        public long Hp { get; set; }
+        public long MaxHp { get; set; }
+        public long Mp { get; set; }
+        public long MaxMp { get; set; }
+        public long Soul { get; set; }
+        public long MaxSoul { get; set; }
+        public bool Dead { get; set; }
+        public DateTimeOffset LastCommandAt { get; set; } = DateTimeOffset.MinValue;
+        public DateTimeOffset LastBasicAttackAt { get; set; } = DateTimeOffset.MinValue;
+        public Dictionary<string, DateTimeOffset> SkillCooldowns { get; } = new();
     }
 }

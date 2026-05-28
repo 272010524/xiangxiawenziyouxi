@@ -8,5 +8,6 @@ public enum CombatMode
     RunRingTaofa,
     XianNu3v3,
     Lundao,
-    Duel
+    Duel,
+    Dungeon
 }

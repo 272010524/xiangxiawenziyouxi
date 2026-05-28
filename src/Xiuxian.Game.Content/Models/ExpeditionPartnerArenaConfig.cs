@@ -25,6 +25,9 @@ public sealed class ExpeditionBoss
 {
     public string Name { get; set; } = "";
     public long Power { get; set; }
+    public string Domain { get; set; } = "";
+    public List<string> Skills { get; set; } = [];
+    public double SkillPowerBonus { get; set; } = 1.0;
 }
 
 public sealed class ArenaConfigFile

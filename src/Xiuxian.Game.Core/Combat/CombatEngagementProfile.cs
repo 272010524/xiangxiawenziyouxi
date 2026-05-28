@@ -18,6 +18,7 @@ public sealed record CombatEngagementProfile(
     {
         CombatMode.RunRingTaofa => new(0.18, 100, 400, 150, 450, 20, 100, 60, 5, 12, 6),
         CombatMode.Boss => new(0.15, 80, 220, 100, 300, 30, 120, 80, 5, 2, 6),
+        CombatMode.Dungeon => new(0.15, 80, 220, 100, 300, 30, 120, 80, 5, 2, 6),
         CombatMode.Arena => new(0.15, 80, 220, 100, 300, 30, 120, 80, 5, 2, 6),
         CombatMode.Duel => new(0.15, 80, 220, 100, 300, 30, 120, 80, 5, 2, 6),
         _ => new(0.15, 80, 220, 100, 300, 30, 120, 80, 5, 2, 6)

@@ -7,6 +7,9 @@ public sealed class HardDungeonsConfigFile
     public int MaxPartySize { get; set; } = 3;
     public int RoundsPerFight { get; set; } = 3;
     public int BossDamagePerRound { get; set; } = 12;
+    public int ManualResetLimit { get; set; } = 1;
+    public int TokenCost { get; set; } = 5;
+    public int EntryCooldownMinutes { get; set; } = 60;
     public List<HardDungeonDef> Dungeons { get; set; } = [];
 }
 
@@ -14,11 +17,26 @@ public sealed class HardDungeonDef
 {
     public int Id { get; set; }
     public string Name { get; set; } = "";
+    public long MinCombatPower { get; set; }
     public long BossPower { get; set; }
     public int MinLevel { get; set; }
+    public string DropText { get; set; } = "";
+    public int CodexStart { get; set; }
+    public int CodexEnd { get; set; }
     public List<string> Skills { get; set; } = [];
     public double SkillPowerBonus { get; set; } = 1.0;
     public Dictionary<string, long> Rewards { get; set; } = new();
+    public List<HardDungeonBossDef> Bosses { get; set; } = [];
+}
+
+public sealed class HardDungeonBossDef
+{
+    public string Name { get; set; } = "";
+    public long Power { get; set; }
+    public int Level { get; set; }
+    public int CodexNo { get; set; }
+    public List<string> Skills { get; set; } = [];
+    public double SkillPowerBonus { get; set; } = 1.3;
 }
 
 public sealed class Rank3v3ConfigFile

@@ -13,6 +13,8 @@ public interface IRealtimeCombatService
     Task<(bool Ok, string Reply)> StartLundaoFightAsync(string wxId, string opponentName, long opponentPower, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> StartWildernessPkFightAsync(string wxId, long targetUid, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> StartDuelFightAsync(string challengerWxId, string targetWxId, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> StartDungeonFightAsync(string leaderWxId, long partyId, int dungeonId, CancellationToken cancellationToken = default);
+    Task<string?> GetDungeonCombatStatusAsync(string wxId, CancellationToken cancellationToken = default);
     Task<bool> IsInCombatAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> ForfeitAsync(string wxId, CancellationToken cancellationToken = default);
 }

@@ -83,6 +83,12 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
+        if (p.PartyId is not null)
+        {
+            var currentParty = await db.Parties.AsNoTracking().FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+            if (currentParty is not null && TeamHelper.ParseMembers(currentParty).Count > 3)
+                return (false, "征伐副本最多3人组队");
+        }
         var camp = config.Expedition.Campaigns.FirstOrDefault(c =>
             c.Key.Equals(campaignKey, StringComparison.OrdinalIgnoreCase) ||
             c.Name == campaignKey);
@@ -114,7 +120,9 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         await db.SaveChangesAsync(cancellationToken);
         var boss = GetBoss(camp, 0);
         var teamNote = p.PartyId is null ? "" : "\n已标记队伍为征伐模式，详见【征伐队伍】";
-        return (true, $"⚔开启【{camp.Name}】！首个BOSS【{boss.Name}】战力{boss.Power}{teamNote}");
+        var skillText = boss.Skills.Count > 0 ? $" 技能:{string.Join("/", boss.Skills)}" : "";
+        var domainText = string.IsNullOrWhiteSpace(boss.Domain) ? "" : $" 领域:{boss.Domain}";
+        return (true, $"⚔开启【{camp.Name}】！首个BOSS【{boss.Name}】战力{BossPower(boss)}{domainText}{skillText}{teamNote}");
     }
 
     public async Task<(bool Ok, string Reply)> FightBossAsync(string wxId, CancellationToken cancellationToken = default)
@@ -130,7 +138,7 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         var boss = GetBoss(camp, state.BossIndex);
         var basePower = await GetEffectivePowerAsync(p, cancellationToken);
         var effectivePower = (long)(basePower * (state.HpPercent / 100.0));
-        if (effectivePower < boss.Power)
+        if (effectivePower < BossPower(boss))
         {
             state.ActiveCampaign = null;
             Save(p, state);
@@ -140,7 +148,7 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
                 if (party is not null && party.LeaderWxId == wxId) party.Purpose = "general";
             }
             await db.SaveChangesAsync(cancellationToken);
-            return (false, $"⚰不敌【{boss.Name}】，征伐结束（战力{effectivePower}/{boss.Power}）");
+            return (false, $"⚰不敌【{boss.Name}】，征伐结束（战力{effectivePower}/{BossPower(boss)}）");
         }
         state.BossIndex++;
         if (state.BossIndex < camp.Bosses.Count)
@@ -149,7 +157,7 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
             Save(p, state);
             await db.SaveChangesAsync(cancellationToken);
             var next = GetBoss(camp, state.BossIndex);
-            return (true, $"✅击败【{boss.Name}】！恢复{config.Expedition.RestHealPercent}%状态\n下一关【{next.Name}】战力{next.Power}");
+            return (true, $"✅击败【{boss.Name}】！恢复{config.Expedition.RestHealPercent}%状态\n下一关【{next.Name}】战力{BossPower(next)}");
         }
         state.PendingClaim = true;
         state.WeeklyRuns[camp.Key] = state.WeeklyRuns.GetValueOrDefault(camp.Key) + 1;
@@ -224,6 +232,9 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
 
     private static ExpeditionBoss GetBoss(ExpeditionCampaign camp, int index) =>
         camp.Bosses[Math.Min(index, camp.Bosses.Count - 1)];
+
+    private static long BossPower(ExpeditionBoss boss) =>
+        (long)(boss.Power * Math.Max(1.0, boss.SkillPowerBonus));
 
     private static string WeekKey() =>
         $"{DateTime.UtcNow:yyyy}-W{System.Globalization.ISOWeek.GetWeekOfYear(DateTime.UtcNow):D2}";

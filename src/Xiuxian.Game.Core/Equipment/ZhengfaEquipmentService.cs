@@ -3,6 +3,7 @@ using Xiuxian.Game.Abstractions.Equipment;
 using Xiuxian.Game.Abstractions.NascentSoul;
 using Xiuxian.Game.Abstractions.RunRing;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Core.Babies;
 using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Players;
@@ -256,6 +257,8 @@ public sealed class ZhengfaEquipmentService(
         if (entry.Locked) return (false, "锁定装备无法熔炼");
         if (data.Equipped.ContainsValue(entry.Id))
             return (false, "请先卸下装备");
+        if (ImmortalBabyMath.IsEquipmentUsedByBaby(p, entry.Id))
+            return (false, "该装备正在仙宝身上，请先【取下仙宝装备#位置】");
         data.Bag.Remove(entry);
         var stones = entry.Attack + entry.Defense + entry.Hp * 2 + 500;
         p.SpiritStones += stones;

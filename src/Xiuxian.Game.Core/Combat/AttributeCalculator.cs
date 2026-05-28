@@ -2,6 +2,7 @@ using System.Text.Json;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Equipment;
+using Xiuxian.Game.Core.Babies;
 using Xiuxian.Game.Core.HeartMethods;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Game.Core.Specialization;
@@ -123,6 +124,20 @@ public static class AttributeCalculator
             hp += bHp;
             atk += bAtk;
             def += bDef;
+        }
+
+        var baby = PlayerFlagsHelper.Load(p).ImmortalBaby;
+        if (baby?.Active == true)
+        {
+            var (babyHp, babyAtk, babyDef) = ImmortalBabyMath.ParentBonus(baby);
+            hp += babyHp;
+            atk += babyAtk;
+            def += babyDef;
+            var family = ImmortalBabyMath.FamilyBonus(baby);
+            hit += family.Hit;
+            dodge += family.Dodge;
+            crit += family.Crit;
+            res += family.Res;
         }
 
         if (!string.IsNullOrEmpty(p.PetsJson))

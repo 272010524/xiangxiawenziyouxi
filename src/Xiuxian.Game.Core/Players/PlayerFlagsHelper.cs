@@ -55,6 +55,38 @@ public sealed class PlayerFlagsState
     public HashSet<string> SeenItemMediaKeys { get; set; } = [];
     public HashSet<string> SeenEquipmentMediaKeys { get; set; } = [];
     public HashSet<string> SeenBossMediaKeys { get; set; } = [];
+    public ImmortalBabyState? ImmortalBaby { get; set; }
+    public long? PendingPartyInviteId { get; set; }
+    public long PendingPartyInviteAtUnix { get; set; }
+    public Dictionary<string, int> DungeonClears { get; set; } = new();
+    public long PendingDungeonRewardAtUnix { get; set; }
+}
+
+public sealed class ImmortalBabyState
+{
+    public bool Active { get; set; }
+    public string Name { get; set; } = "";
+    public string Gender { get; set; } = "";
+    public string FatherWxId { get; set; } = "";
+    public string MotherWxId { get; set; } = "";
+    public string BornAt { get; set; } = "";
+    public int Level { get; set; } = 1;
+    public int Exp { get; set; }
+    public int FamilyLevel { get; set; } = 1;
+    public int FamilyExp { get; set; }
+    public int Potential { get; set; }
+    public int ResetCount { get; set; } = 1;
+    public int PotConstitution { get; set; }
+    public int PotStrength { get; set; }
+    public int PotEndurance { get; set; }
+    public int PotAgility { get; set; }
+    public Dictionary<string, BabyEquipmentRef> Equipment { get; set; } = new();
+}
+
+public sealed class BabyEquipmentRef
+{
+    public string OwnerWxId { get; set; } = "";
+    public int EquipmentId { get; set; }
 }
 
 public sealed class PvpEnemyEntry

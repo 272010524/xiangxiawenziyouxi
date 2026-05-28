@@ -12,7 +12,15 @@ public sealed class DungeonDef
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public long BossPower { get; set; }
+    public long SweepPower { get; set; }
     public int MinLevel { get; set; }
+    public int TokenCost { get; set; } = 1;
+    public string DropText { get; set; } = "";
+    public string BossName { get; set; } = "";
+    public int BossCount { get; set; } = 1;
+    public List<string> Skills { get; set; } = [];
+    public double SkillPowerBonus { get; set; } = 1.0;
+    public bool Completed { get; set; } = true;
     public Dictionary<string, long> Rewards { get; set; } = new();
 }
 

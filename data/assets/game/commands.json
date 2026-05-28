@@ -234,6 +234,48 @@
       ]
     },
     {
+      "name": "\u4ED9\u5B9D",
+      "handler": "ImmortalBaby",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u5B9D\u5C5E\u6027",
+      "handler": "ImmortalBabyAttributes",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u5B9D\u6539\u540D",
+      "handler": "ImmortalBabyRename",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u5B9D\u6F5C\u80FD",
+      "handler": "ImmortalBabyPotential",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u5B9D\u6F5C\u80FD\u6D17\u70B9",
+      "handler": "ImmortalBabyResetPotential",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u5B9D\u7EC4\u961F",
+      "handler": "ImmortalBabyJoinParty",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4ED9\u5B9D\u88C5\u5907",
+      "handler": "ImmortalBabyEquipment",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u4ED9\u76DF",
       "handler": "GuildCommand",
       "help": "",
@@ -401,6 +443,30 @@
       "aliases": []
     },
     {
+      "name": "\u5206\u914D\u4ED9\u5B9D\u4F53\u8D28",
+      "handler": "AllocateImmortalBabyConstitution",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5206\u914D\u4ED9\u5B9D\u529B\u91CF",
+      "handler": "AllocateImmortalBabyStrength",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5206\u914D\u4ED9\u5B9D\u654F\u6377",
+      "handler": "AllocateImmortalBabyAgility",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5206\u914D\u4ED9\u5B9D\u8010\u529B",
+      "handler": "AllocateImmortalBabyEndurance",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5206\u914D\u4F53\u8D28",
       "handler": "AllocateConstitution",
       "help": "",
@@ -448,6 +514,12 @@
     {
       "name": "\u521B\u5EFA\u4ED9\u76DF",
       "handler": "CreateGuild",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u521B\u5EFA\u56F0\u96BE\u961F\u4F0D",
+      "handler": "CreateHardParty",
       "help": "",
       "aliases": []
     },
@@ -535,6 +607,12 @@
       "aliases": []
     },
     {
+      "name": "\u53D6\u4E0B\u4ED9\u5B9D\u88C5\u5907",
+      "handler": "ImmortalBabyUnequip",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u53D6\u6D88\u4EA4\u6613",
       "handler": "CancelTrade",
       "help": "",
@@ -561,6 +639,12 @@
     {
       "name": "\u540C\u610F\u6536\u5F92",
       "handler": "AcceptDisciple",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u540C\u610F\u7EC4\u961F",
+      "handler": "AcceptParty",
       "help": "",
       "aliases": []
     },
@@ -641,6 +725,18 @@
       "aliases": []
     },
     {
+      "name": "\u57F9\u80B2\u4ED9\u5B9D",
+      "handler": "ImmortalBabyTrain",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5929\u4F26\u4E4B\u4E50",
+      "handler": "ImmortalBabyFamilyJoy",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5929\u5EAD\u6218",
       "handler": "HeavenlyCourtMenu",
       "help": "",
@@ -660,6 +756,12 @@
     {
       "name": "\u5929\u5EAD\u653B\u51FB",
       "handler": "HeavenlyAttackPlayer",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5B55\u80B2\u4ED9\u5B9D",
+      "handler": "ImmortalBabyBirth",
       "help": "",
       "aliases": []
     },
@@ -723,6 +825,12 @@
     {
       "name": "\u5F00\u542F\u9644\u7075",
       "handler": "EnableAffix",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5F00\u59CB\u6311\u6218",
+      "handler": "StartDungeonChallenge",
       "help": "",
       "aliases": []
     },
@@ -802,7 +910,9 @@
       "name": "\u6211\u7684\u961F\u4F0D",
       "handler": "MyParty",
       "help": "",
-      "aliases": []
+      "aliases": [
+        "\u961F\u4F0D\u72B6\u6001"
+      ]
     },
     {
       "name": "\u6211\u7684\u9B45\u529B",
@@ -815,6 +925,12 @@
     {
       "name": "\u6253\u5750",
       "handler": "DazuoCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u626B\u8361\u526F\u672C",
+      "handler": "SweepDungeon",
       "help": "",
       "aliases": []
     },
@@ -1414,6 +1530,12 @@
       "aliases": []
     },
     {
+      "name": "\u89E3\u6563\u961F\u4F0D",
+      "handler": "DisbandParty",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u89E3\u9664\u7ED3\u7F18",
       "handler": "BreakPartner",
       "help": "",
@@ -1679,6 +1801,12 @@
     {
       "name": "\u91CD\u65B0\u5339\u914D",
       "handler": "RematchLundao",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u91CD\u7F6E\u56F0\u96BE\u526F\u672C",
+      "handler": "ResetHardDungeon",
       "help": "",
       "aliases": []
     },
