@@ -22,6 +22,7 @@ public sealed class HardDungeonService(
     private const string XianJieFuKey = "xianjie_fu";
     private const string XianQiOriginKey = "fabao_origin";
     private const string CodexFragmentKey = "tiandao_fragment";
+    private const string StarFragmentKey = "xingxiang_fragment";
 
     public async Task<string> ListHardDungeonsAsync(string wxId, CancellationToken cancellationToken = default)
     {
@@ -243,7 +244,7 @@ public sealed class HardDungeonService(
         if (progress.Claimed)
             return (false, "该困难副本本周奖励已领取");
 
-        var reward = BuildReward(d);
+        var reward = BuildReward(d, p.Level);
         p.Cultivation += reward.Cultivation;
         p.Insight += reward.Insight;
         p.SpiritStones += reward.SpiritStones;
@@ -254,6 +255,7 @@ public sealed class HardDungeonService(
         if (reward.XianjieFu > 0) InventoryHelper.Add(inv, XianJieFuKey, reward.XianjieFu);
         if (reward.XianQiOrigin > 0) InventoryHelper.Add(inv, XianQiOriginKey, reward.XianQiOrigin);
         if (reward.CodexFragments > 0) InventoryHelper.Add(inv, CodexFragmentKey, reward.CodexFragments);
+        if (reward.StarFragments > 0) InventoryHelper.Add(inv, StarFragmentKey, reward.StarFragments);
         foreach (var (itemKey, count) in reward.SpecialMaterials)
             InventoryHelper.Add(inv, itemKey, count);
         InventoryHelper.Save(p, inv);
@@ -276,6 +278,7 @@ public sealed class HardDungeonService(
             🎁洗练石×{reward.RefineStones}
             🎁昆仑山声望×{reward.KunlunReputation}
             {(reward.XianjieFu > 0 ? $"🎁仙阶附灵符×{reward.XianjieFu}" : "🎁仙阶附灵符×0")}
+            🎁星相碎片×{reward.StarFragments}
             {fragmentLine}
             {string.Join("\n", reward.SpecialMaterials.Select(x => $"🎁{config.GetItemName(x.Key)}×{x.Value}"))}
             """);
@@ -402,7 +405,7 @@ public sealed class HardDungeonService(
     private static long GetEntryPower(HardDungeonDef dungeon) =>
         dungeon.MinCombatPower > 0 ? dungeon.MinCombatPower : (long)(dungeon.BossPower * dungeon.SkillPowerBonus);
 
-    private RewardBundle BuildReward(HardDungeonDef dungeon)
+    private RewardBundle BuildReward(HardDungeonDef dungeon, int playerLevel)
     {
         var spiritStones = dungeon.Rewards.GetValueOrDefault("spiritStones");
         if (spiritStones <= 0)
@@ -412,31 +415,34 @@ public sealed class HardDungeonService(
                 1 => 5_000_000,
                 2 => 6_000_000,
                 3 => 8_000_000,
-                _ => 8_500_000
+                _ => 10_000_000
             };
         }
+
+        var levelBonus = Math.Max(0, playerLevel - 200) * 5000L;
+        var baseCultivation = Math.Min(800_000, 400_000 + levelBonus);
+        var baseInsight = Math.Min(2_300_000, 1_900_000 + levelBonus);
 
         var reward = new RewardBundle
         {
             SpiritStones = spiritStones,
-            Cultivation = dungeon.Rewards.GetValueOrDefault("cultivation", 640_000 + dungeon.Id * 35_000),
-            Insight = dungeon.Rewards.GetValueOrDefault("insight", 1_900_000 + dungeon.Id * 120_000),
+            Cultivation = dungeon.Rewards.GetValueOrDefault("cultivation", baseCultivation),
+            Insight = dungeon.Rewards.GetValueOrDefault("insight", baseInsight),
             KunlunReputation = Random.Shared.Next(200, 301),
             RefineStones = Random.Shared.Next(80, 121),
-            XianjieFu = Random.Shared.Next(0, 3)
+            XianjieFu = Random.Shared.Next(0, 3),
+            StarFragments = Random.Shared.Next(1, 3)
         };
 
         reward.XianQiOrigin = Random.Shared.NextDouble() < 0.20 ? 1 : 0;
-        reward.CodexFragments = reward.XianQiOrigin > 0
-            ? 0
-            : Enumerable.Range(0, BossCountPerDungeon).Sum(_ => Random.Shared.Next(3, 10));
+        reward.CodexFragments = Enumerable.Range(0, BossCountPerDungeon).Sum(_ => Random.Shared.Next(1, 4));
 
         var materialPool = new[] { "hongmeng_ziqi", "shenlian_stone", "zhenpan_fragment", "shenge_fragment" };
         var materialCount = Random.Shared.Next(2, 5);
         for (var i = 0; i < materialCount; i++)
         {
             var key = materialPool[Random.Shared.Next(0, materialPool.Length)];
-            reward.SpecialMaterials[key] = reward.SpecialMaterials.GetValueOrDefault(key) + Random.Shared.Next(1, 4);
+            reward.SpecialMaterials[key] = reward.SpecialMaterials.GetValueOrDefault(key) + Random.Shared.Next(1, 3);
         }
 
         return reward;
@@ -452,6 +458,7 @@ public sealed class HardDungeonService(
         public int XianjieFu { get; set; }
         public int XianQiOrigin { get; set; }
         public int CodexFragments { get; set; }
+        public int StarFragments { get; set; }
         public Dictionary<string, int> SpecialMaterials { get; set; } = new();
     }
 }

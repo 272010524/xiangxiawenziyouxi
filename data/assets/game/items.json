@@ -56,6 +56,7 @@
     { "key": "hongmeng_box", "name": "鸿蒙宝盒", "type": "chest" },
     { "key": "hongmeng_ziqi", "name": "鸿蒙紫气", "type": "material" },
     { "key": "tiandao_fragment", "name": "天道碎片", "type": "material" },
+    { "key": "xingxiang_fragment", "name": "星相碎片", "type": "material" },
     { "key": "modao_fragment", "name": "魔道碎片", "type": "material" },
     { "key": "shenge", "name": "神格", "type": "material" },
     { "key": "shenge_fragment", "name": "神格碎片", "type": "material" },

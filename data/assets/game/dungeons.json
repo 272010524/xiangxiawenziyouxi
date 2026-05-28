@@ -141,7 +141,7 @@
       "bossPower": 120000,
       "sweepPower": 130000,
       "minLevel": 181,
-      "tokenCost": 4,
+      "tokenCost": 2,
       "dropText": "七品至十品附灵",
       "skills": [ "黄泉创生", "神宫镇魂" ],
       "skillPowerBonus": 1.3,

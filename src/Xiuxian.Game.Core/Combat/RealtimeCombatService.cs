@@ -677,7 +677,9 @@ public sealed class RealtimeCombatService(
             me.Soul = Math.Max(0, me.Soul - soulCost);
         }
 
-        if (me.HasActedThisRound)
+        if (session.Flow == "normal" && !string.Equals(session.WxId, p.WxId, StringComparison.OrdinalIgnoreCase))
+            return "普通副本由队长操作，队员当前无需出手。";
+        if (session.Flow != "normal" && me.HasActedThisRound)
             return "你本回合已出手，等待其余队友准备。";
 
         string actionLine;
@@ -703,6 +705,53 @@ public sealed class RealtimeCombatService(
         session.TurnActions.Add(actionLine);
         if (session.EnemyHp <= 0)
             return await FinishDungeonWinAsync(session, p, skill, dealtDamage, crit, ct);
+
+        if (session.Flow == "normal")
+        {
+            session.DungeonRound++;
+            var isFinalTwo = session.DungeonId is 11 or 12;
+            var normalBossUsesSkill = isFinalTwo &&
+                                session.BossSkillPower > 1 &&
+                                !session.BossSkillTriggered &&
+                                session.DungeonRound % 4 == 0;
+            if (normalBossUsesSkill) session.BossSkillTriggered = true;
+            var normalBossSkillName = normalBossUsesSkill ? session.BossSkillName : "普通攻击";
+            var target = me;
+            var baseTaken = Math.Max(1, session.EnemyAtk / 2 + Random.Shared.Next(profile.CounterDamageMin, profile.CounterDamageMax + 1));
+            var scaledTaken = normalBossUsesSkill ? Math.Max(1, (long)(baseTaken * session.BossSkillPower)) : baseTaken;
+            target.Hp = Math.Max(0, target.Hp - scaledTaken);
+            if (target.Hp <= 0) target.Dead = true;
+
+            foreach (var member in session.Team.Values.Where(x => !x.Dead && x.Hp > 0))
+            {
+                member.HasActedThisRound = false;
+                member.DefendingThisRound = false;
+            }
+
+            if (session.Team.Values.All(x => x.Dead || x.Hp <= 0))
+            {
+                await FinishDungeonFailAsync(session, ct);
+                return "☠全员阵亡，副本挑战失败，队伍已退出副本。";
+            }
+
+            var remainNormal = session.FightEndsAt is null
+                ? ""
+                : $"\n剩余挑战时间:{Math.Max(0, (int)(session.FightEndsAt.Value - now).TotalMinutes)}分{Math.Max(0, (session.FightEndsAt.Value - now).Seconds)}秒";
+            var teamNormal = session.Team.Values.Select(x => $"{x.Name}:🩸{Math.Max(0, x.Hp)}/{x.MaxHp}");
+            var nextWarnNormal = isFinalTwo && !session.BossSkillTriggered && (session.DungeonRound + 1) % 4 == 0
+                ? $"\n‼下回合将发动【{session.BossSkillName}】"
+                : "";
+            session.TurnActions.Clear();
+            return $"""
+                [第{session.DungeonRound}回合]
+                {actionLine}
+                ---------------------
+                【{session.EnemyName}】对【{target.Name}】使出{normalBossSkillName}造成🗡{scaledTaken}伤害
+                ---------------------
+                {string.Join("\n", teamNormal)}
+                boss剩余血量🩸{session.EnemyHp}/{session.EnemyMaxHp}{remainNormal}{nextWarnNormal}
+                """;
+        }
 
         var alive = session.Team.Values.Where(x => !x.Dead && x.Hp > 0).ToList();
         var waiting = alive.Where(x => !x.HasActedThisRound).ToList();
@@ -1228,6 +1277,7 @@ public sealed class RealtimeCombatService(
         public int? FlowDungeonId { get; set; }
         public string? FlowCampaignKey { get; set; }
         public int BossIndex { get; set; }
+        public bool BossSkillTriggered { get; set; }
     }
 
     private sealed class DungeonCombatant

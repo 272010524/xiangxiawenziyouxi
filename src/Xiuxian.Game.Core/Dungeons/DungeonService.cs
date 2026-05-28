@@ -330,24 +330,32 @@ public sealed class DungeonService(
 
     private string GrantReward(PlayerEntity p, DungeonDef d)
     {
-        var cult = d.Rewards.GetValueOrDefault("cultivation");
-        var insight = d.Rewards.GetValueOrDefault("insight");
+        var baseCult = d.Rewards.GetValueOrDefault("cultivation");
+        var baseInsight = d.Rewards.GetValueOrDefault("insight");
+        var cult = baseCult + (long)(p.Level * 200);
+        var insight = baseInsight + (long)(p.Level * 1000);
         var stones = d.Rewards.GetValueOrDefault("spiritStones");
         p.Cultivation += cult;
         p.Insight += insight;
         p.SpiritStones += stones;
 
         var inv = InventoryHelper.Parse(p.InventoryJson);
+        var granted = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach (var (k, v) in d.Rewards)
         {
             if (k is "cultivation" or "insight" or "spiritStones") continue;
-            if (v > 0) InventoryHelper.Add(inv, k, (int)v);
+            if (v > 0)
+            {
+                InventoryHelper.Add(inv, k, (int)v);
+                granted[k] = granted.GetValueOrDefault(k) + (int)v;
+            }
         }
-        AddRandomDungeonDrops(inv, d);
+        AddDefaultDungeonBundle(inv, granted);
+        AddRandomDungeonDrops(inv, d, granted);
         InventoryHelper.Save(p, inv);
 
-        var itemLines = d.Rewards
-            .Where(x => x.Key is not "cultivation" and not "insight" and not "spiritStones" && x.Value > 0)
+        var itemLines = granted
+            .Where(x => x.Value > 0)
             .Select(x => $"🎁{config.GetItemName(x.Key)}×{x.Value}")
             .ToList();
         return $"""
@@ -360,12 +368,41 @@ public sealed class DungeonService(
             """;
     }
 
-    private void AddRandomDungeonDrops(Dictionary<string, int> inv, DungeonDef d)
+    private static string RollHighTierFuling()
     {
-        if (Random.Shared.NextDouble() < 0.12) InventoryHelper.Add(inv, "xianhua", 1);
-        if (d.Id >= 8 && Random.Shared.NextDouble() < 0.18) InventoryHelper.Add(inv, "chest_mid", 1);
-        if (d.Id >= 10 && Random.Shared.NextDouble() < 0.12) InventoryHelper.Add(inv, "chest_high", 1);
-        if (d.Id >= 11 && Random.Shared.NextDouble() < 0.08) InventoryHelper.Add(inv, "heart_scroll", 1);
+        var roll = Random.Shared.NextDouble();
+        if (roll < 0.50) return "bajie_fuling";
+        if (roll < 0.90) return "jiujie_fuling";
+        return "shijie_fuling";
+    }
+
+    private static void AddGrant(Dictionary<string, int> inv, Dictionary<string, int> granted, string key, int count)
+    {
+        if (count <= 0) return;
+        InventoryHelper.Add(inv, key, count);
+        granted[key] = granted.GetValueOrDefault(key) + count;
+    }
+
+    private static void AddDefaultDungeonBundle(Dictionary<string, int> inv, Dictionary<string, int> granted)
+    {
+        AddGrant(inv, granted, "skill_book", 3);
+        AddGrant(inv, granted, "xinfa_canjuan", 3);
+        AddGrant(inv, granted, RollHighTierFuling(), 1);
+
+        var lifeBooks = new[] { "alchemy_book", "forge_book", "herb_book", "mining_book" }
+            .OrderBy(_ => Random.Shared.Next())
+            .Take(3);
+        foreach (var key in lifeBooks)
+            AddGrant(inv, granted, key, 1);
+    }
+
+    private void AddRandomDungeonDrops(Dictionary<string, int> inv, DungeonDef d, Dictionary<string, int> granted)
+    {
+        if (Random.Shared.NextDouble() < 0.10) AddGrant(inv, granted, "xianhua", 1);
+        if (Random.Shared.NextDouble() < 0.20) AddGrant(inv, granted, "chest_low", 1);
+        if (d.Id >= 8 && Random.Shared.NextDouble() < 0.15) AddGrant(inv, granted, "chest_mid", 1);
+        if (d.Id >= 10 && Random.Shared.NextDouble() < 0.10) AddGrant(inv, granted, "chest_high", 1);
+        if (d.Id >= 11 && Random.Shared.NextDouble() < 0.10) AddGrant(inv, granted, "heart_scroll", 1);
     }
 
     private string BuildSoloClearReply(DungeonDef d) =>
