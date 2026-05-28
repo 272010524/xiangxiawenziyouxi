@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.29] - 2026-05-28
+
+### Fixed
+- 修复 Hook TCP 入站端口错位：将默认监听端口恢复为 `61108`（fallback `61109`），并同步 inject 参数端口，避免配置为 `61109` 时与 WechatTools 仍使用 `61108` 造成“有广播无指令入站”。
+
+### Verified
+- `dotnet build Xiuxian.sln -c Release` passed.
+- `dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- check` passed.
+
 ## [2.19.28] - 2026-05-28
 
 ### Fixed
