@@ -11,7 +11,6 @@ $outMd = Join-Path $RepoRoot "docs\09-command-registry.md"
 $entries = @()
 Get-ChildItem $handlersDir -Recurse -Filter "*.cs" | ForEach-Object {
     $text = Get-Content $_.FullName -Raw -Encoding UTF8
-    if ($text -notmatch "ICommandHandler") { return }
     if ($text -match 'public\s+string\s+Name\s*=>\s*"([^"]+)"') {
         $entries += [PSCustomObject]@{
             name    = $Matches[1]

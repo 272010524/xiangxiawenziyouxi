@@ -1,6 +1,6 @@
 # Command registry (auto)
 
-Count: 41
+Count: 42
 
 | Name | Handler |
 |--------|---------|
@@ -36,6 +36,7 @@ Count: 41
 | 突破心法 | V12HeartExpeditionHardHandlers |
 | 我的魅力 | CharmXianNuCombatHandlers |
 | 我的装备 | ZhengfaEquipmentHandlers |
+| 仙宝 | ImmortalBabyHandlers |
 | 仙盟 | GuildDailyLundaoHandlers |
 | 心法 | V11HeartExpeditionHandlers |
 | 选择基础灵根 | ZhengfaOnboardingHandlers |

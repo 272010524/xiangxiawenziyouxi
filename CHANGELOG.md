@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.25] - 2026-05-28
+
+### Fixed
+- 修复发布链路中的命令注册同步回归：`commands.json` 恢复为完整注册清单，避免发布产物出现 0/不完整命令列表。
+- `scripts/Sync-CommandRegistry.ps1` 去除会提前终止脚本的扫描分支，避免后续生成流程被短路。
+
+### Verified
+- `dotnet build Xiuxian.sln -c Release` passed.
+- `dotnet test Xiuxian.sln -c Release` passed.
+- `dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- check` passed.
+
 ## [2.19.24] - 2026-05-28
 
 ### Added
