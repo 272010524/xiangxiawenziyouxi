@@ -30,7 +30,7 @@ public sealed partial class MainViewModel : IDisposable
     private readonly Dispatcher _dispatcher;
     private CancellationTokenSource? _logCts;
     private CancellationTokenSource? _statsCts;
-    private readonly LogUiBuffer _logUiBuffer = new(500);
+    private readonly LogUiBuffer _logUiBuffer = new(5000);
     private DispatcherTimer? _logFlushTimer;
     private DispatcherTimer? _connectionUiDebounceTimer;
     private DispatcherTimer? _botSettingsUiDebounceTimer;
@@ -349,9 +349,6 @@ public sealed partial class MainViewModel : IDisposable
     {
         await foreach (var entry in _host.LogBroadcaster.SubscribeAsync(cancellationToken))
         {
-            if (CurrentPage != DashboardPage.Logs)
-                continue;
-
             _logUiBuffer.Enqueue(LogDisplayHelper.FormatForUi(entry));
         }
     }

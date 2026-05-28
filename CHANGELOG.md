@@ -2,6 +2,16 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.17] - 2026-05-28
+
+### 修复
+- 修复 UI/日志流订阅互相抢走日志的问题：`ChannelLogBroadcaster` 改为真正的多订阅者广播，Hook 入站、Hook 出站和系统诊断会同时送达所有日志消费者。
+- 运行日志页后台持续收集日志，不再因为当前不在日志页而丢弃实时 Hook 消息；界面缓冲从 500 行提升到 5000 行。
+
+### 验证
+- 新增 `ChannelLogBroadcasterTests.Publish_DeliversSameEntryToAllSubscribers`。
+- `dotnet test Xiuxian.sln -c Release` 通过。
+
 ## [2.19.16] - 2026-05-28
 
 ### 修复
