@@ -135,6 +135,7 @@ public static class AdminApiEndpoint
             ? File.ReadAllText(Path.Combine(paths.ExeDirectory, "VERSION")).Trim()
             : "unknown";
         var started = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToString("yyyy-MM-dd HH:mm:ss");
+        var doctorSummary = DoctorStatusReader.ReadSummary(paths, DateTimeOffset.UtcNow);
         var dto = new AdminOverviewDto(
             count,
             bound.Count,
@@ -156,7 +157,7 @@ public static class AdminApiEndpoint
             snapshot.ConsecutiveFailures > 0 ? $"degraded:{snapshot.LastFailureStage}" : "ok",
             (configStore.Commands?.Commands?.Count ?? 0) > 0 ? "loaded" : "not_loaded",
             commandCount,
-            "unknown");
+            doctorSummary);
 
         return Results.Json(dto);
     }

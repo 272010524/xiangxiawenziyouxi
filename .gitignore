@@ -9,6 +9,7 @@
 data/assets/db/*.db
 data/assets/db/*.db-*
 data/assets/logs/
+data/runtime/
 
 # IDE / Cursor（规则与 skill 纳入版本库）
 .idea/

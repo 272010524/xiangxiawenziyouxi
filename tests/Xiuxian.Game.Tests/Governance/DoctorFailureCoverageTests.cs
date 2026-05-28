@@ -1,4 +1,7 @@
 using System.Text;
+using System.Text.Json;
+using Xiuxian.Infrastructure.Hosting;
+using Xiuxian.Infrastructure.Paths;
 using Xiuxian.Tools.Doctor;
 using Xunit;
 
@@ -94,6 +97,80 @@ public sealed class DoctorFailureCoverageTests
         var cmd = new StatsCommand();
         var exit = await cmd.ExecuteAsync(fx.Context, ["--check"], CancellationToken.None);
         Assert.NotEqual(0, exit);
+    }
+
+    [Fact]
+    public async Task Check_ShouldWritePassedStatus_WhenSucceeded()
+    {
+        using var fx = new DoctorFixture();
+        fx.WriteCommandModule(
+            """
+            using Microsoft.Extensions.DependencyInjection;
+            namespace Xiuxian.Game.Commands.Modules;
+            public static class CommandRegistrationModules
+            {
+                public static void RegisterAllModules(IServiceCollection services)
+                {
+                    Register<FooHandler>(services);
+                }
+                private static void Register<T>(IServiceCollection services) {}
+            }
+            """);
+        fx.WriteHandler("FooHandler", "测试", Array.Empty<string>());
+        fx.WriteCommandsJsonCount(1);
+        fx.WriteGameJson("items.json", """{"items":[{"id":"i1","key":"k1"}]}""");
+        await new StatsCommand().ExecuteAsync(fx.Context, Array.Empty<string>(), CancellationToken.None);
+
+        var exit = await new CheckCommand().ExecuteAsync(fx.Context, Array.Empty<string>(), CancellationToken.None);
+        Assert.Equal(0, exit);
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(fx.Root, "data", "runtime", "doctor-last-run.json")));
+        Assert.Equal("passed", doc.RootElement.GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task Check_ShouldWriteFailedStatus_WhenFailed()
+    {
+        using var fx = new DoctorFixture();
+        fx.WriteCommandModule(
+            """
+            using Microsoft.Extensions.DependencyInjection;
+            namespace Xiuxian.Game.Commands.Modules;
+            public static class CommandRegistrationModules
+            {
+                public static void RegisterAllModules(IServiceCollection services)
+                {
+                    Register<FooHandler>(services);
+                }
+                private static void Register<T>(IServiceCollection services) {}
+            }
+            """);
+        fx.WriteHandler("FooHandler", "测试", Array.Empty<string>());
+        fx.WriteCommandsJsonCount(0);
+        fx.WriteGameJson("items.json", """{"items":[{"id":"i1","key":"k1"}]}""");
+        await new StatsCommand().ExecuteAsync(fx.Context, Array.Empty<string>(), CancellationToken.None);
+
+        var exit = await new CheckCommand().ExecuteAsync(fx.Context, Array.Empty<string>(), CancellationToken.None);
+        Assert.NotEqual(0, exit);
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(fx.Root, "data", "runtime", "doctor-last-run.json")));
+        Assert.Equal("failed", doc.RootElement.GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public void DoctorStatusReader_ShouldReturnNotRun_WhenStatusFileMissing()
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "doctor-status-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        try
+        {
+            var paths = new DataPaths(temp);
+            paths.EnsureCreated();
+            var text = DoctorStatusReader.ReadSummary(paths, DateTimeOffset.UtcNow);
+            Assert.Contains("尚未运行", text, StringComparison.Ordinal);
+        }
+        finally
+        {
+            try { Directory.Delete(temp, true); } catch { }
+        }
     }
 
     private sealed class DoctorFixture : IDisposable

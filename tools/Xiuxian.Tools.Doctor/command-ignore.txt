@@ -1,0 +1,2 @@
+# One handler class name per line.
+# Use this list for intentionally unregistered handlers.
