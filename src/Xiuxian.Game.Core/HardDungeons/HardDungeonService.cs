@@ -156,7 +156,20 @@ public sealed class HardDungeonService(
         SaveState(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"⚔进入【{d.Name}】成功\n发送【困难副本挑战】进行本次挑战（击败BOSS后扣除副本令牌）");
+        var firstBoss = d.Bosses.Count == 0 ? null : d.Bosses[Math.Clamp(progress.BossesPassed, 0, d.Bosses.Count - 1)];
+        var bossName = firstBoss?.Name ?? "未知BOSS";
+        var bossPower = firstBoss?.Power ?? GetEntryPower(d);
+        return (true, $"""
+            🚶🏻‍♂宇来到了机械星球，到处都是散发强大威压的高达
+            🗺不久，一个浑身插满利刃的黑色高达朝我方冲来，战斗吧！
+            ====================
+            👹BOSS：{bossName}
+            👏战斗力：{bossPower}
+            ====================
+            【队伍状态】查看血量
+            【开始挑战】队长开启战斗
+            副本剩余时间：60分
+            """);
     }
 
     public async Task<(bool Ok, string Reply)> FightRoundAsync(string wxId, CancellationToken cancellationToken = default)

@@ -55,11 +55,25 @@ public sealed class RealtimeCombatService(
             : dungeon.Bosses;
         if (bossIndex < 0 || bossIndex >= bosses.Count) return (false, "BOSS序号越界");
         var boss = bosses[bossIndex];
+        var title = bossIndex >= bosses.Count - 1 ? "守关BOSS" : "BOSS";
+        var displayName = bossIndex >= bosses.Count - 1 ? boss.Name : $"禁忌·{boss.Name}";
+        var physique = dungeonId switch
+        {
+            3 when bossIndex >= 5 => "真龙体",
+            4 when bossIndex >= 6 => "天魔圣体",
+            _ => ""
+        };
+        var domain = dungeonId switch
+        {
+            3 when bossIndex >= 5 => "时空领域",
+            4 when bossIndex >= 6 => "魔神降世",
+            _ => ""
+        };
         return await StartScriptedDungeonFightAsync(
             leaderWxId,
             party,
             $"困难副本-{dungeon.Name}",
-            boss.Name,
+            displayName,
             boss.Level,
             Math.Max(1, boss.Power),
             boss.Skills.FirstOrDefault() ?? "影魔乱舞",
@@ -69,6 +83,9 @@ public sealed class RealtimeCombatService(
             null,
             bossIndex,
             TimeSpan.FromMinutes(30),
+            title,
+            physique,
+            domain,
             cancellationToken);
     }
 
@@ -105,6 +122,9 @@ public sealed class RealtimeCombatService(
             campaignKey,
             bossIndex,
             TimeSpan.FromMinutes(30),
+            "BOSS",
+            "",
+            boss.Domain,
             cancellationToken);
     }
 
@@ -1146,6 +1166,9 @@ public sealed class RealtimeCombatService(
         string? flowCampaignKey,
         int bossIndex,
         TimeSpan timeout,
+        string bossLabel,
+        string physique,
+        string domain,
         CancellationToken ct)
     {
         var memberWxIds = party is null
@@ -1196,12 +1219,15 @@ public sealed class RealtimeCombatService(
         foreach (var wx in memberWxIds)
             Sessions[wx] = session;
 
+        var physiqueLine = string.IsNullOrWhiteSpace(physique) ? "" : $"\n💪体质：{physique}";
+        var domainLine = string.IsNullOrWhiteSpace(domain) ? "" : $"\n🌀领域：{domain}";
         return (true, $"""
             这是一个开阔的战场，仿佛预示着即将到来的决战
             ================
-            👹{bossName}
+            👹{bossLabel}：{bossName}
             🧚‍♂等级：{bossLevel}
             👏战斗力：{bossPower}
+            {physiqueLine}{domainLine}
             🩸生命：{session.EnemyHp}
             🗡攻击：{session.EnemyAtk}
             🛡防御：{session.EnemyDef}
