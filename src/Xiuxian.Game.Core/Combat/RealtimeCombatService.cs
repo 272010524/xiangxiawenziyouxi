@@ -844,12 +844,19 @@ public sealed class RealtimeCombatService(
             foreach (var wx in session.ParticipantWxIds)
                 BattleResults[wx] = result;
             var narrText = ZhengfaNarratives.AttackNarrative(session.EnemyName, skill?.Name, isCrit).TrimEnd();
+            var remain = session.FightEndsAt is null
+                ? "\n副本剩余时间：无限制"
+                : $"\n副本剩余时间：{Math.Max(0, (int)(session.FightEndsAt.Value - DateTimeOffset.UtcNow).TotalMinutes)}分{Math.Max(0, (session.FightEndsAt.Value - DateTimeOffset.UtcNow).Seconds)}秒";
             return $"""
                 {narrText}{(isCrit ? "暴击💢" : "🗡")}{lastDmg}点伤害
                 ====================
-                当前BOSS击破，全体状态恢复100%
-                【继续挑战】开启下一场战斗
+                结束当前战斗，全体恢复100%状态
+                准备新的战斗吧！
+                ====================
                 【队伍状态】查看血量
+                【开始挑战】队长开启战斗
+                【继续挑战】队长开启下一场战斗
+                {remain}
                 """;
         }
 

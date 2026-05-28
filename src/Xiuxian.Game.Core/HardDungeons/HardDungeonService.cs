@@ -256,6 +256,8 @@ public sealed class HardDungeonService(
         if (reward.XianQiOrigin > 0) InventoryHelper.Add(inv, XianQiOriginKey, reward.XianQiOrigin);
         if (reward.CodexFragments > 0) InventoryHelper.Add(inv, CodexFragmentKey, reward.CodexFragments);
         if (reward.StarFragments > 0) InventoryHelper.Add(inv, StarFragmentKey, reward.StarFragments);
+        foreach (var drop in reward.BossCodexDrops)
+            InventoryHelper.Add(inv, CodexFragmentKey, drop.Count);
         foreach (var (itemKey, count) in reward.SpecialMaterials)
             InventoryHelper.Add(inv, itemKey, count);
         InventoryHelper.Save(p, inv);
@@ -265,9 +267,8 @@ public sealed class HardDungeonService(
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
 
-        var fragmentLine = reward.XianQiOrigin > 0
-            ? "🎁获得【仙器本源×1】"
-            : $"🎁获得【图鉴{d.CodexStart}-{d.CodexEnd}随机碎片×{reward.CodexFragments}】";
+        var xianqiLine = reward.XianQiOrigin > 0 ? "🎁获得【仙器本源×1】" : "🎁获得【仙器本源×0】";
+        var bossCodexLines = string.Join("\n", reward.BossCodexDrops.Select(x => $"🎁获得【{x.BossName}图鉴碎片×{x.Count}】"));
 
         return (true, $"""
             🎉获得{d.Name}通关奖励
@@ -279,7 +280,9 @@ public sealed class HardDungeonService(
             🎁昆仑山声望×{reward.KunlunReputation}
             {(reward.XianjieFu > 0 ? $"🎁仙阶附灵符×{reward.XianjieFu}" : "🎁仙阶附灵符×0")}
             🎁星相碎片×{reward.StarFragments}
-            {fragmentLine}
+            {xianqiLine}
+            🎁图鉴总碎片×{reward.CodexFragments + reward.BossCodexDrops.Sum(x => x.Count)}
+            {bossCodexLines}
             {string.Join("\n", reward.SpecialMaterials.Select(x => $"🎁{config.GetItemName(x.Key)}×{x.Value}"))}
             """);
     }
@@ -435,7 +438,12 @@ public sealed class HardDungeonService(
         };
 
         reward.XianQiOrigin = Random.Shared.NextDouble() < 0.20 ? 1 : 0;
-        reward.CodexFragments = Enumerable.Range(0, BossCountPerDungeon).Sum(_ => Random.Shared.Next(1, 4));
+        reward.CodexFragments = Random.Shared.Next(1, 4);
+        var bossList = dungeon.Bosses.Count == 0
+            ? Enumerable.Range(1, BossCountPerDungeon).Select(i => new HardDungeonBossDef { Name = $"守关BOSS{i}" }).ToList()
+            : dungeon.Bosses;
+        foreach (var boss in bossList.Take(BossCountPerDungeon))
+            reward.BossCodexDrops.Add(new BossCodexDrop(boss.Name, Random.Shared.Next(1, 4)));
 
         var materialPool = new[] { "hongmeng_ziqi", "shenlian_stone", "zhenpan_fragment", "shenge_fragment" };
         var materialCount = Random.Shared.Next(2, 5);
@@ -459,6 +467,9 @@ public sealed class HardDungeonService(
         public int XianQiOrigin { get; set; }
         public int CodexFragments { get; set; }
         public int StarFragments { get; set; }
+        public List<BossCodexDrop> BossCodexDrops { get; set; } = new();
         public Dictionary<string, int> SpecialMaterials { get; set; } = new();
     }
+
+    private sealed record BossCodexDrop(string BossName, int Count);
 }
