@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.26] - 2026-05-28
+
+### Fixed
+- `scripts/CommandRegistrySync` 已适配模块化注册入口（`Modules/CommandRegistrationModules.cs`），发布阶段自动同步 `commands.json` 恢复为完整 309 条。
+- 发布链路与命令注册一致性重新打通，避免模块化后出现“发布时命令表被清空”的问题。
+
+### Verified
+- `dotnet run --project scripts/CommandRegistrySync/CommandRegistrySync.csproj -c Release -- d:\\xiuxian` 输出 309 条。
+- `dotnet build Xiuxian.sln -c Release` passed.
+- `dotnet test Xiuxian.sln -c Release` passed.
+- `dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- check` passed.
+
 ## [2.19.25] - 2026-05-28
 
 ### Fixed

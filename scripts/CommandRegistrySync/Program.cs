@@ -3,11 +3,11 @@ using System.Text.RegularExpressions;
 
 var repoRoot = args.Length > 0 ? args[0] : FindRepoRoot();
 var handlersDir = Path.Combine(repoRoot, "src", "Xiuxian.Game.Commands", "Handlers");
-var extPath = Path.Combine(repoRoot, "src", "Xiuxian.Game.Commands", "ServiceCollectionExtensions.cs");
+var extPath = Path.Combine(repoRoot, "src", "Xiuxian.Game.Commands", "Modules", "CommandRegistrationModules.cs");
 var outJson = Path.Combine(repoRoot, "data", "assets", "game", "commands.json");
 var outMd = Path.Combine(repoRoot, "docs", "09-指令注册表.md");
 
-var registerRe = new Regex(@"RegisterHandler<(\w+Handler)>", RegexOptions.Compiled);
+var registerRe = new Regex(@"Register<(\w+Handler)>", RegexOptions.Compiled);
 var nameRe = new Regex(@"public\s+(?:override\s+)?string\s+Name\s*=>\s*""([^""]+)""", RegexOptions.Compiled);
 var ctorNameRe = new Regex(@":\s*\w+\([^)]*,\s*""[^""]*"",\s*""([^""]+)""\)", RegexOptions.Compiled);
 var aliasesRe = new Regex(@"public\s+IEnumerable<string>\s+Aliases\s*=>\s*(.+?);", RegexOptions.Singleline);
@@ -51,7 +51,7 @@ var sorted = entries.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).Then
 var payload = new
 {
     version = 1,
-    note = "auto-generated from ServiceCollectionExtensions RegisterHandler list",
+    note = "auto-generated from command module Register list",
     commands = sorted.Select(e => new { name = e.Name, handler = e.Handler, help = e.Help, aliases = e.Aliases })
 };
 Directory.CreateDirectory(Path.GetDirectoryName(outJson)!);
@@ -61,7 +61,7 @@ var md = new List<string>
 {
     "# 指令注册表（自动生成）",
     "",
-    $"已注册 Handler：**{sorted.Count}**（与 `RegisterHandler<T>` 一致）",
+    $"已注册 Handler：**{sorted.Count}**（与 `Register<T>` 一致）",
     "",
     "| 指令名 | 别名 | Handler |",
     "|--------|------|---------|"
