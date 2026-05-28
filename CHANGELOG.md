@@ -2,6 +2,16 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.22] - 2026-05-28
+
+### 修复
+- 启动后不再只因为 Hook API 在线就认为入站可用；现在会主动同步 `config.ini`、调用 `wechat_init`，并在可用时刷新 inject，使 exe 更新或重开后自动恢复回调。
+- 默认开启 Hook 健康探测与假死恢复：Hook API 在线但长时间没有入站回调时会自动尝试恢复。
+- 发布脚本会同步这些 Hook 恢复开关到 `releases/data/assets/config/appsettings.json`，避免发布后仍保留旧的关闭配置。
+
+### 验证
+- `dotnet test Xiuxian.sln -c Release` 通过。
+
 ## [2.19.21] - 2026-05-28
 
 ### 修复

@@ -8,12 +8,15 @@ using Xiuxian.Infrastructure.Configuration;
 namespace Xiuxian.Infrastructure.Hosting;
 
 /// <summary>
-/// 仅在进程启动时尝试自动 inject（有限次数），不轮询检测，避免反复探测微信/Hook。
+/// Refreshes the Hook session when the desktop app starts. Hook API being online
+/// only proves outbound sending is available; inbound callbacks can still be stale.
 /// </summary>
 public sealed class HookAutoInjectHostedService(
     IOptions<HookOptions> options,
     HookInjectLauncher launcher,
     IHttpClientFactory httpClientFactory,
+    HookWechatToolsConfigSync configSync,
+    HookSessionCoordinator sessionCoordinator,
     ILogBroadcaster logBroadcaster,
     ILogger<HookAutoInjectHostedService> logger) : BackgroundService
 {
@@ -23,8 +26,11 @@ public sealed class HookAutoInjectHostedService(
             return;
 
         var maxAttempts = Math.Max(1, options.Value.AutoInjectMaxAttempts);
-        Publish($"自动 inject：启动时最多尝试 {maxAttempts} 次（不持续轮询）");
+        Publish($"Hook startup recovery enabled: refresh inject up to {maxAttempts} time(s).");
         await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
+
+        await configSync.TryApplyAsync(stoppingToken);
+        await sessionCoordinator.TryWeChatInitAsync("startup recovery", stoppingToken);
 
         for (var attempt = 1; attempt <= maxAttempts && !stoppingToken.IsCancellationRequested; attempt++)
         {
@@ -33,21 +39,23 @@ public sealed class HookAutoInjectHostedService(
                 var opts = options.Value;
                 if (!HookInjectLauncher.IsWeChatRunning(opts.WeixinExePath))
                 {
-                    Publish($"自动 inject 跳过（{attempt}/{maxAttempts}）：微信未运行");
-                    break;
-                }
-
-                if (await IsHookApiOnlineAsync(stoppingToken))
-                {
-                    Publish($"自动 inject 跳过（{attempt}/{maxAttempts}）：Hook 已在线");
+                    Publish($"Auto inject skipped ({attempt}/{maxAttempts}): WeChat is not running.", "WARN");
                     break;
                 }
 
                 var port = launcher.ResolveActiveTcpPort();
-                if (launcher.TryLaunch(out var error))
-                    Publish($"已自动启动 inject（{attempt}/{maxAttempts}，tcp_port={port}）");
+                var hookOnline = await IsHookApiOnlineAsync(stoppingToken);
+                if (launcher.TryLaunch(out var error, bypassCooldown: attempt == 1))
+                {
+                    Publish($"Auto refreshed inject ({attempt}/{maxAttempts}); HookAPI={(hookOnline ? "online" : "not detected")}; tcp_port={port}.");
+                    await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
+                    await sessionCoordinator.TryWeChatInitAsync("auto refresh inject", stoppingToken);
+                }
                 else
-                    Publish($"自动 inject 失败（{attempt}/{maxAttempts}）：{error}", "WARN");
+                {
+                    Publish($"Auto refresh inject failed ({attempt}/{maxAttempts}): {error}", "WARN");
+                    await sessionCoordinator.TryWeChatInitAsync("startup recovery without inject", stoppingToken);
+                }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -56,6 +64,7 @@ public sealed class HookAutoInjectHostedService(
             catch (Exception ex)
             {
                 logger.LogDebug(ex, "Auto inject attempt failed");
+                Publish($"Auto refresh inject error: {ex.Message}", "WARN");
             }
 
             if (attempt < maxAttempts)
