@@ -199,9 +199,12 @@ public sealed class BotSettingsStore(DataPaths paths)
         if (!isGroup) return true;
         lock (_lock)
         {
-            return _data.BoundChatRooms.Count > 0 &&
-                   _data.BoundChatRooms.Any(b =>
-                       string.Equals(b.Id, chatId, StringComparison.OrdinalIgnoreCase));
+            // Backward-compatible fallback: if no group is bound yet, allow group commands.
+            if (_data.BoundChatRooms.Count == 0)
+                return true;
+
+            return _data.BoundChatRooms.Any(b =>
+                string.Equals(b.Id, chatId, StringComparison.OrdinalIgnoreCase));
         }
     }
 

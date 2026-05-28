@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.28] - 2026-05-28
+
+### Fixed
+- 修复群消息指令全量被拦截的问题：当 `bot_settings.json` 尚未绑定任何群时，回退为允许群消息进入指令链路，避免仅自动广播生效而玩家指令无响应。
+
+### Verified
+- `dotnet build Xiuxian.sln -c Release` passed.
+- `dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- check` passed.
+
 ## [2.19.27] - 2026-05-28
 
 ### Added
