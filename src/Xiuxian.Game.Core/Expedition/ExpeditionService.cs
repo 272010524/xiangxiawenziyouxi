@@ -10,7 +10,10 @@ using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Core.Expedition;
 
-public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore config) : IExpeditionService
+public sealed class ExpeditionService(
+    XiuxianDbContext db,
+    GameConfigStore config,
+    Xiuxian.Game.Abstractions.Combat.IRealtimeCombatService combat) : IExpeditionService
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
@@ -131,40 +134,43 @@ public sealed class ExpeditionService(XiuxianDbContext db, GameConfigStore confi
         if (p is null) return (false, "请先【注册】");
         var state = Load(p);
         if (state.ActiveCampaign is null) return (false, "未开启征伐");
+        var rt = await combat.ConsumeBattleResultAsync(wxId, cancellationToken);
+        if (rt is { Flow: "expedition" })
+        {
+            if (!rt.Win)
+            {
+                state.ActiveCampaign = null;
+                Save(p, state);
+                await db.SaveChangesAsync(cancellationToken);
+                return (false, "☠征伐挑战失败，本次征伐已结束");
+            }
+
+            state.BossIndex++;
+            var activeCamp = config.Expedition.Campaigns.First(c => c.Key == state.ActiveCampaign);
+            if (state.BossIndex >= activeCamp.Bosses.Count)
+            {
+                state.PendingClaim = true;
+                state.WeeklyRuns[state.ActiveCampaign] = state.WeeklyRuns.GetValueOrDefault(state.ActiveCampaign) + 1;
+                Save(p, state);
+                await db.SaveChangesAsync(cancellationToken);
+                return (true, "🏆征伐全部通关，发送【领取征伐】领取奖励");
+            }
+
+            Save(p, state);
+            await db.SaveChangesAsync(cancellationToken);
+            var next = GetBoss(activeCamp, state.BossIndex);
+            return (true, $"✅已击败上一关BOSS，全体状态恢复100%\n【继续挑战】下一关：{next.Name}");
+        }
+
         var camp = config.Expedition.Campaigns.FirstOrDefault(c => c.Key == state.ActiveCampaign);
         if (camp is null) return (false, "征伐数据异常");
         if (state.BossIndex >= camp.Bosses.Count)
             return (false, "已通关，请【领取征伐】");
-        var boss = GetBoss(camp, state.BossIndex);
-        var basePower = await GetEffectivePowerAsync(p, cancellationToken);
-        var effectivePower = (long)(basePower * (state.HpPercent / 100.0));
-        if (effectivePower < BossPower(boss))
-        {
-            state.ActiveCampaign = null;
-            Save(p, state);
-            if (p.PartyId is not null)
-            {
-                var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
-                if (party is not null && party.LeaderWxId == wxId) party.Purpose = "general";
-            }
-            await db.SaveChangesAsync(cancellationToken);
-            return (false, $"⚰不敌【{boss.Name}】，征伐结束（战力{effectivePower}/{BossPower(boss)}）");
-        }
-        state.BossIndex++;
-        if (state.BossIndex < camp.Bosses.Count)
-        {
-            state.HpPercent = Math.Min(100, state.HpPercent + config.Expedition.RestHealPercent);
-            Save(p, state);
-            await db.SaveChangesAsync(cancellationToken);
-            var next = GetBoss(camp, state.BossIndex);
-            return (true, $"✅击败【{boss.Name}】！恢复{config.Expedition.RestHealPercent}%状态\n下一关【{next.Name}】战力{BossPower(next)}");
-        }
-        state.PendingClaim = true;
-        state.WeeklyRuns[camp.Key] = state.WeeklyRuns.GetValueOrDefault(camp.Key) + 1;
-        Save(p, state);
-        await db.SaveChangesAsync(cancellationToken);
-        return (true, $"🏆通关【{camp.Name}】！发送【领取征伐】领取奖励");
+        return await combat.StartExpeditionFightAsync(wxId, state.ActiveCampaign, state.BossIndex, cancellationToken);
     }
+
+    public async Task<(bool Ok, string Reply)> ContinueFightAsync(string wxId, CancellationToken cancellationToken = default) =>
+        await FightBossAsync(wxId, cancellationToken);
 
     public async Task<(bool Ok, string Reply)> ClaimExpeditionAsync(string wxId, CancellationToken cancellationToken = default)
     {

@@ -164,6 +164,7 @@ public static class ServiceCollectionExtensions
         RegisterHandler<ExchangeHeartScrollHandler>(services);
         RegisterHandler<ExpeditionPartyHandler>(services);
         RegisterHandler<HardDungeonFightHandler>(services);
+        RegisterHandler<ContinueChallengeHandler>(services);
         RegisterHandler<UpgradeCaveHandler>(services);
         RegisterHandler<UpgradeSpiritArrayHandler>(services);
         RegisterHandler<SpiritVeinMenuHandler>(services);

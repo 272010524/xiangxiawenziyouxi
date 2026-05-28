@@ -26,7 +26,87 @@ public sealed class RealtimeCombatService(
     private const int BossFightMinutes = 4;
 
     private static readonly ConcurrentDictionary<string, CombatSession> Sessions = new();
+    private static readonly ConcurrentDictionary<string, RealtimeBattleResult> BattleResults = new();
     private static readonly CombatSkillHit DefenseSkill = new("defend", "防御", 0);
+
+    public Task<RealtimeBattleResult?> ConsumeBattleResultAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        if (BattleResults.TryRemove(wxId, out var hit))
+            return Task.FromResult<RealtimeBattleResult?>(hit);
+        return Task.FromResult<RealtimeBattleResult?>(null);
+    }
+
+    public async Task<(bool Ok, string Reply)> StartHardDungeonFightAsync(
+        string leaderWxId,
+        int dungeonId,
+        int bossIndex,
+        CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == leaderWxId, cancellationToken);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (p.PartyId is null) return (false, "请先创建困难队伍");
+        var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+        if (party is null || party.LeaderWxId != leaderWxId) return (false, "仅队长可开启战斗");
+
+        var dungeon = config.HardDungeons.Dungeons.FirstOrDefault(x => x.Id == dungeonId);
+        if (dungeon is null) return (false, "困难副本数据异常");
+        var bosses = dungeon.Bosses.Count == 0
+            ? [new HardDungeonBossDef { Name = dungeon.Name, Power = Math.Max(1, dungeon.MinCombatPower), Level = dungeon.MinLevel }]
+            : dungeon.Bosses;
+        if (bossIndex < 0 || bossIndex >= bosses.Count) return (false, "BOSS序号越界");
+        var boss = bosses[bossIndex];
+        return await StartScriptedDungeonFightAsync(
+            leaderWxId,
+            party,
+            $"困难副本-{dungeon.Name}",
+            boss.Name,
+            boss.Level,
+            Math.Max(1, boss.Power),
+            boss.Skills.FirstOrDefault() ?? "影魔乱舞",
+            boss.SkillPowerBonus <= 0 ? 1.30 : boss.SkillPowerBonus,
+            "hard",
+            dungeonId,
+            null,
+            bossIndex,
+            TimeSpan.FromMinutes(30),
+            cancellationToken);
+    }
+
+    public async Task<(bool Ok, string Reply)> StartExpeditionFightAsync(
+        string leaderWxId,
+        string campaignKey,
+        int bossIndex,
+        CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == leaderWxId, cancellationToken);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        PartyEntity? party = null;
+        if (p.PartyId is not null)
+        {
+            party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+            if (party is not null && party.LeaderWxId != leaderWxId) return (false, "仅队长可开启战斗");
+        }
+
+        var campaign = config.Expedition.Campaigns.FirstOrDefault(x => x.Key == campaignKey);
+        if (campaign is null) return (false, "征伐数据异常");
+        if (bossIndex < 0 || bossIndex >= campaign.Bosses.Count) return (false, "征伐BOSS序号越界");
+        var boss = campaign.Bosses[bossIndex];
+        return await StartScriptedDungeonFightAsync(
+            leaderWxId,
+            party,
+            $"征伐-{campaign.Name}",
+            boss.Name,
+            200 + bossIndex * 8,
+            Math.Max(1, boss.Power),
+            boss.Skills.FirstOrDefault() ?? "影魔乱舞",
+            boss.SkillPowerBonus <= 0 ? 1.20 : boss.SkillPowerBonus,
+            "expedition",
+            null,
+            campaignKey,
+            bossIndex,
+            TimeSpan.FromMinutes(30),
+            cancellationToken);
+    }
 
     public async Task<bool> IsInCombatAsync(string wxId, CancellationToken cancellationToken = default) =>
         await Task.FromResult(FindSession(wxId) is not null);
@@ -704,6 +784,26 @@ public sealed class RealtimeCombatService(
         CancellationToken ct)
     {
         RemoveSession(session);
+        if (session.Flow is "hard" or "expedition")
+        {
+            var result = new RealtimeBattleResult(
+                session.Flow,
+                true,
+                session.BossIndex,
+                session.FlowDungeonId,
+                session.FlowCampaignKey);
+            foreach (var wx in session.ParticipantWxIds)
+                BattleResults[wx] = result;
+            var narrText = ZhengfaNarratives.AttackNarrative(session.EnemyName, skill?.Name, isCrit).TrimEnd();
+            return $"""
+                {narrText}{(isCrit ? "暴击💢" : "🗡")}{lastDmg}点伤害
+                ====================
+                当前BOSS击破，全体状态恢复100%
+                【继续挑战】开启下一场战斗
+                【队伍状态】查看血量
+                """;
+        }
+
         foreach (var wx in session.ParticipantWxIds)
         {
             var member = await db.Players.FirstOrDefaultAsync(x => x.WxId == wx, ct);
@@ -738,6 +838,18 @@ public sealed class RealtimeCombatService(
     private async Task FinishDungeonFailAsync(CombatSession session, CancellationToken ct)
     {
         RemoveSession(session);
+        if (session.Flow is "hard" or "expedition")
+        {
+            var result = new RealtimeBattleResult(
+                session.Flow,
+                false,
+                session.BossIndex,
+                session.FlowDungeonId,
+                session.FlowCampaignKey);
+            foreach (var wx in session.ParticipantWxIds)
+                BattleResults[wx] = result;
+            return;
+        }
         if (session.PartyId is { } partyId)
         {
             var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == partyId, ct);
@@ -964,6 +1076,88 @@ public sealed class RealtimeCombatService(
         return Math.Max(1, hp);
     }
 
+    private async Task<(bool Ok, string Reply)> StartScriptedDungeonFightAsync(
+        string leaderWxId,
+        PartyEntity? party,
+        string sceneName,
+        string bossName,
+        int bossLevel,
+        long bossPower,
+        string bossSkillName,
+        double bossSkillPower,
+        string flow,
+        int? flowDungeonId,
+        string? flowCampaignKey,
+        int bossIndex,
+        TimeSpan timeout,
+        CancellationToken ct)
+    {
+        var memberWxIds = party is null
+            ? new List<string> { leaderWxId }
+            : TeamHelper.ParseMembers(party)
+                .Where(x => !x.StartsWith("baby:", StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        if (memberWxIds.Count == 0) return (false, "队伍没有可参战成员。");
+        if (memberWxIds.Count > 3) return (false, "该玩法最多3人组队");
+        foreach (var wx in memberWxIds)
+            if (FindSession(wx) is not null)
+                return (false, "队伍中有人正在战斗，无法开始。");
+
+        var members = new List<PlayerEntity>();
+        foreach (var wx in memberWxIds)
+        {
+            var mp = await db.Players.FirstOrDefaultAsync(x => x.WxId == wx, ct);
+            if (mp is not null) members.Add(mp);
+        }
+        if (members.Count == 0) return (false, "队伍成员数据异常。");
+
+        var hp = bossPower;
+        for (var i = 2; i <= members.Count; i++)
+            hp = (long)(hp * 1.15);
+        var bossHp = Math.Max(10000, hp * 4);
+        var session = new CombatSession
+        {
+            WxId = leaderWxId,
+            Mode = CombatMode.Dungeon,
+            PartyId = party?.Id,
+            ParticipantWxIds = memberWxIds,
+            EnemyName = bossName,
+            EnemyHp = bossHp,
+            EnemyMaxHp = bossHp,
+            EnemyAtk = Math.Max(1000, bossPower / 8),
+            EnemyDef = Math.Max(800, bossPower / 12),
+            BossSkillName = bossSkillName,
+            BossSkillPower = Math.Max(1.0, bossSkillPower),
+            FightEndsAt = DateTimeOffset.UtcNow.Add(timeout),
+            Flow = flow,
+            FlowDungeonId = flowDungeonId,
+            FlowCampaignKey = flowCampaignKey,
+            BossIndex = bossIndex
+        };
+        foreach (var member in members)
+            session.Team[member.WxId] = CreateDungeonCombatant(member);
+        foreach (var wx in memberWxIds)
+            Sessions[wx] = session;
+
+        return (true, $"""
+            这是一个开阔的战场，仿佛预示着即将到来的决战
+            ================
+            👹{bossName}
+            🧚‍♂等级：{bossLevel}
+            👏战斗力：{bossPower}
+            🩸生命：{session.EnemyHp}
+            🗡攻击：{session.EnemyAtk}
+            🛡防御：{session.EnemyDef}
+            🎯命中：{bossLevel * 22}
+            💨闪避：{bossLevel * 22}
+            💢暴击：{bossLevel * 22}
+            🪙韧性：{bossLevel * 22}
+            ================
+            @我 A/技能名字 开始战斗
+            """);
+    }
+
     private DungeonCombatant CreateDungeonCombatant(PlayerEntity p)
     {
         var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
@@ -1030,6 +1224,10 @@ public sealed class RealtimeCombatService(
         public DateTimeOffset LastBasicAttackAt { get; set; } = DateTimeOffset.MinValue;
         public Dictionary<string, DateTimeOffset> SkillCooldowns { get; } = new();
         public int RunRingMobLevel { get; set; }
+        public string Flow { get; set; } = "normal";
+        public int? FlowDungeonId { get; set; }
+        public string? FlowCampaignKey { get; set; }
+        public int BossIndex { get; set; }
     }
 
     private sealed class DungeonCombatant

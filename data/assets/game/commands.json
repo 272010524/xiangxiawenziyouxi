@@ -1463,6 +1463,12 @@
       ]
     },
     {
+      "name": "\u7EE7\u7EED\u6311\u6218",
+      "handler": "ContinueChallenge",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u80CC\u5305",
       "handler": "BackpackCommand",
       "help": "",

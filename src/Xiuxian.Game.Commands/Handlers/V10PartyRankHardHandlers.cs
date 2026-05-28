@@ -150,6 +150,23 @@ public sealed class DisbandHardDungeonHandler(IHardDungeonService hard) : IComma
     }
 }
 
+public sealed class ContinueChallengeHandler(
+    IHardDungeonService hard,
+    Xiuxian.Game.Abstractions.Expedition.IExpeditionService expedition) : ICommandHandler
+{
+    public string Name => "继续挑战";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        var (hardOk, hardReply) = await hard.ContinueHardDungeonAsync(context.Message.SenderWxId, ct);
+        if (hardOk) return CommandResult.Reply(hardReply);
+
+        var (expOk, expReply) = await expedition.ContinueFightAsync(context.Message.SenderWxId, ct);
+        if (expOk) return CommandResult.Reply(expReply);
+
+        return CommandResult.Reply("当前没有可继续的困难副本/征伐战斗");
+    }
+}
+
 public sealed class Rank3v3Handler(IRank3v3Service rank) : ICommandHandler
 {
     public string Name => "排位3V3";

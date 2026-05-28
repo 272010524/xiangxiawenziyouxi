@@ -2,6 +2,9 @@ namespace Xiuxian.Game.Abstractions.Combat;
 
 public interface IRealtimeCombatService
 {
+    Task<(bool Ok, string Reply)> StartHardDungeonFightAsync(string leaderWxId, int dungeonId, int bossIndex, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> StartExpeditionFightAsync(string leaderWxId, string campaignKey, int bossIndex, CancellationToken cancellationToken = default);
+    Task<RealtimeBattleResult?> ConsumeBattleResultAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Handled, string? Reply)> TryHandleCombatInputAsync(
         string wxId, string inputText, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> StartBossFightAsync(string wxId, CancellationToken cancellationToken = default);
@@ -18,3 +21,10 @@ public interface IRealtimeCombatService
     Task<bool> IsInCombatAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> ForfeitAsync(string wxId, CancellationToken cancellationToken = default);
 }
+
+public sealed record RealtimeBattleResult(
+    string Flow,
+    bool Win,
+    int BossIndex,
+    int? DungeonId = null,
+    string? CampaignKey = null);
