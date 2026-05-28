@@ -60,7 +60,7 @@ public sealed class HookInboundProcessor(
                 DateTimeOffset.UtcNow,
                 LogCategory.HookRecv,
                 "INFO",
-                $"IN parsed | chat:{inbound.ChatId} | group:{inbound.IsGroup} | sender:{inbound.SenderWxId}",
+                FormatReadableMessage(inbound, frame),
                 inbound.Text));
 
             if (HookSelfMessageFilter.ShouldDrop(frame, hookOpts, detailPath))
@@ -69,7 +69,7 @@ public sealed class HookInboundProcessor(
                     DateTimeOffset.UtcNow,
                     LogCategory.HookRecv,
                     "INFO",
-                    $"IN recorded; not routed to game because it matches self-message filter | chat:{inbound.ChatId} | sender:{inbound.SenderWxId}",
+                    $"已记录，不执行游戏命令：机器人自身消息 | {FormatReadableMessage(inbound, frame)}",
                     inbound.Text));
                 continue;
             }
@@ -81,7 +81,7 @@ public sealed class HookInboundProcessor(
                     DateTimeOffset.UtcNow,
                     LogCategory.HookRecv,
                     "INFO",
-                    $"IN recorded; not routed to game because chat is not bound | chat:{inbound.ChatId} | sender:{inbound.SenderWxId}",
+                    $"已记录，不执行游戏命令：群未绑定 | {FormatReadableMessage(inbound, frame)}",
                     inbound.Text));
 
                 continue;
@@ -112,6 +112,86 @@ public sealed class HookInboundProcessor(
         {
             // ignore malformed json for chatroom tracking
         }
+    }
+
+    private static string FormatReadableMessage(Xiuxian.Game.Abstractions.Messages.InboundMessage inbound, string raw)
+    {
+        var chatName = inbound.IsGroup ? TryReadChatRoomName(raw) : inbound.SenderNick;
+        var chatDisplay = FormatNameWithId(chatName, inbound.ChatId);
+        var senderDisplay = FormatNameWithId(inbound.SenderNick, inbound.SenderWxId);
+        var text = NormalizeInline(inbound.Text);
+
+        return inbound.IsGroup
+            ? $"微信消息 | 群聊:{chatDisplay} | 发送人:{senderDisplay} | 内容:{text}"
+            : $"微信消息 | 私聊:{chatDisplay} | 发送人:{senderDisplay} | 内容:{text}";
+    }
+
+    private static string FormatNameWithId(string? name, string id)
+    {
+        if (string.IsNullOrWhiteSpace(name) ||
+            string.Equals(name.Trim(), id, StringComparison.OrdinalIgnoreCase))
+            return id;
+
+        return $"{NormalizeInline(name)}({id})";
+    }
+
+    private static string NormalizeInline(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return "";
+
+        return value.Replace("\r", " ").Replace("\n", " ").Trim();
+    }
+
+    private static string? TryReadChatRoomName(string raw)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(raw);
+            var root = doc.RootElement;
+            return ReadNestedString(root, "sender_profile", "nickName")
+                   ?? ReadNestedString(root, "fromUserProfile", "nickName")
+                   ?? ReadNestedString(root, "chatroom_profile", "nickName")
+                   ?? ReadString(root, "roomName")
+                   ?? ReadString(root, "room_name")
+                   ?? ReadString(root, "chatName")
+                   ?? ReadString(root, "chat_name");
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static string? ReadNestedString(JsonElement root, string obj, string prop)
+    {
+        if (!root.TryGetProperty(obj, out var o))
+            return null;
+
+        if (!o.TryGetProperty(prop, out var p))
+            return null;
+
+        if (p.ValueKind == JsonValueKind.String)
+            return p.GetString();
+
+        if (p.TryGetProperty("String", out var s))
+            return s.GetString();
+
+        return null;
+    }
+
+    private static string? ReadString(JsonElement root, string name)
+    {
+        if (!root.TryGetProperty(name, out var p))
+            return null;
+
+        if (p.ValueKind == JsonValueKind.String)
+            return p.GetString();
+
+        if (p.TryGetProperty("String", out var s))
+            return s.GetString();
+
+        return null;
     }
 
     private static string FormatBoundGroups(BotSettingsStore botSettings)
