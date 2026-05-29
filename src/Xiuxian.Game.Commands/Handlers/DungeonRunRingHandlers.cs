@@ -16,13 +16,19 @@ public sealed class DungeonListHandler(IDungeonService dungeon) : ICommandHandle
     }
 }
 
-public sealed class EnterDungeonHandler(IDungeonService dungeon) : ICommandHandler
+public sealed class EnterDungeonHandler(IDungeonService dungeon, IExpeditionDungeonService expeditionDungeon) : ICommandHandler
 {
     public string Name => "进入副本";
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
     {
         if (!int.TryParse(context.Args.FirstOrDefault(), out var id))
         {
+            var (expOk, expReply) = await expeditionDungeon.TryEnterPreparedAsync(
+                context.Message.SenderWxId, cancellationToken);
+            if (expOk) return CommandResult.Reply(expReply);
+            if (!string.Equals(expReply, "not_expedition_party", StringComparison.Ordinal))
+                return CommandResult.Reply(expReply);
+
             var (_, preparedReply) = await dungeon.EnterPreparedDungeonAsync(context.Message.SenderWxId, cancellationToken);
             return CommandResult.Reply(preparedReply ?? "");
         }

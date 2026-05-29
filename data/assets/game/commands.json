@@ -542,10 +542,12 @@
       "aliases": []
     },
     {
-      "name": "\u521B\u5EFA\u5F81\u4F10\u961F\u4F0D",
+      "name": "\u521B\u5EFA\u5F81\u4F10\u526F\u672C",
       "handler": "CreateExpeditionDungeonParty",
       "help": "",
-      "aliases": []
+      "aliases": [
+        "\u521B\u5EFA\u5F81\u4F10\u961F\u4F0D"
+      ]
     },
     {
       "name": "\u521B\u5EFA\u961F\u4F0D",

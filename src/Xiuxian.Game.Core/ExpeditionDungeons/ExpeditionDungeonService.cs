@@ -45,7 +45,7 @@ public sealed class ExpeditionDungeonService(
                 特殊掉落物品:{config.GetItemName(Cfg.SpecialDropItem)}
                 """;
         });
-        var createCmd = hard ? "创建困难征伐队伍" : "创建征伐队伍";
+        var createCmd = hard ? "创建困难征伐副本" : "创建征伐副本";
         var disbandCmd = hard ? "解散困难征伐副本" : "解散征伐副本";
         var enterCmd = hard ? "进入困难征伐副本" : "进入征伐副本";
         var buyCmd = hard ? "兑换困难征伐次数" : "兑换征伐副本次数";
@@ -103,9 +103,34 @@ public sealed class ExpeditionDungeonService(
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
 
-        var label = hard ? "困难征伐" : "征伐";
-        return (true, $"🛡已创建{label}队伍，目标【{d.Name}】\n队员到齐后队长发送【{(hard ? "进入困难征伐副本" : "进入征伐副本")}#{dungeonId}】");
+        return (true, BuildCreatePartyReply(p, d));
     }
+
+    public async Task<(bool Ok, string Reply)> TryEnterPreparedAsync(
+        string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, "请先【注册】");
+        if (p.PartyId is null) return (false, "not_expedition_party");
+        var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+        if (party is null) return (false, "not_expedition_party");
+        if (party.LeaderWxId != wxId) return (false, "仅队长可【进入副本】");
+        if (!ExpeditionDungeonFlows.TryParsePartyPurpose(party.Purpose, out var hard, out var dungeonId))
+            return (false, "not_expedition_party");
+        return await EnterAsync(wxId, dungeonId, hard, cancellationToken);
+    }
+
+    private string BuildCreatePartyReply(PlayerEntity leader, ExpeditionDungeonDef d) =>
+        $"""
+            🆗队伍创建成功
+            📜当前灵晶：{leader.SpiritCrystals}💰
+            🆓进入副本【{d.DisplayShortName}】需要消费{Cfg.CrystalCostPerEntry}灵晶
+            🚙已开启组队状态
+
+            【进入副本】开始副本
+            【@xxx 邀请组队】@邀请的玩家
+            【我的队伍】查看组队状态
+            """;
 
     public async Task<(bool Ok, string Reply)> EnterAsync(
         string wxId, int dungeonId, bool hard, CancellationToken cancellationToken = default)
@@ -113,7 +138,7 @@ public sealed class ExpeditionDungeonService(
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
         if (p.PartyId is null)
-            return (false, hard ? "请先【创建困难征伐队伍#编号】" : "请先【创建征伐队伍#编号】");
+            return (false, hard ? "请先【创建困难征伐副本#编号】" : "请先【创建征伐副本#编号】");
         var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
         if (party is null) return (false, "队伍无效");
         if (party.LeaderWxId != wxId) return (false, "仅队长可开启征伐副本");
@@ -169,12 +194,18 @@ public sealed class ExpeditionDungeonService(
         await db.SaveChangesAsync(cancellationToken);
 
         var bossPower = tier.Active.BossPower;
+        var line1 = string.IsNullOrWhiteSpace(d.EnterSceneLine1)
+            ? $"🚶🏻‍♂征伐大军列阵，{d.DisplayShortName}之门洞开"
+            : d.EnterSceneLine1;
+        var line2 = string.IsNullOrWhiteSpace(d.EnterSceneLine2)
+            ? $"🗺{d.BossName}威压如山，战意冲霄！"
+            : d.EnterSceneLine2;
         return (true, $"""
-            🚶🏻‍♂征伐大军列阵，{d.Name}之门洞开
-            🗺{d.BossName}威压如山，战意冲霄！
+            {line1}
+            {line2}
             ====================
             👹BOSS：{d.BossName}
-            👏战斗力：{bossPower}
+            👏战斗力：{FormatCombatPowerW(bossPower)}
             ====================
             【队伍状态】查看血量
             【开始挑战】队长开启战斗
@@ -345,9 +376,12 @@ public sealed class ExpeditionDungeonService(
 
     private static string FormatPowerRange(long min, long max)
     {
-        static string F(long v) => v >= 1_000_000 ? $"{v / 10000}W" : v >= 10_000 ? $"{v / 10000}万" : v.ToString();
-        return $"{F(min)}-{F(max)}";
+        if (min == max) return FormatCombatPowerW(min);
+        return $"{FormatCombatPowerW(min)}-{FormatCombatPowerW(max)}";
     }
+
+    internal static string FormatCombatPowerW(long v) =>
+        v >= 1_000_000 ? $"{v / 10000}W" : v >= 10_000 ? $"{v / 10000}万" : v.ToString();
 
     private static string WeekKey()
     {

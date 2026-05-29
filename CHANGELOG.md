@@ -2,6 +2,19 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.31] - 2026-05-29
+
+### Added
+- 征伐副本战斗增强：BOSS 体质/领域/特殊魂技展示，玩家领域战报，组队准备态文案（未准备技能/准备释放防御）。
+- BOSS 特殊魂技每 3 回合预告并单体锁定（如「美杜莎凝视」），下回合高额伤害。
+- 指令对齐：`【创建征伐副本#编号】`、`【进入副本】`（征伐队伍自动识别）。
+
+### Changed
+- 诸神黄昏副本 BOSS 配置为美杜莎（魅神体/红姬欢狱），入场叙事与示例一致。
+
+### Verified
+- `dotnet build Xiuxian.sln -c Release` passed.
+
 ## [2.19.30] - 2026-05-29
 
 ### Added

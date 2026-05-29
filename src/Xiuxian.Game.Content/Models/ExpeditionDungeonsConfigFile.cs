@@ -19,13 +19,23 @@ public sealed class ExpeditionDungeonDef
 {
     public int Id { get; set; }
     public string Name { get; set; } = "";
+    /// <summary>菜单/组队展示用短名，如「诸神黄昏」。</summary>
+    public string ShortName { get; set; } = "";
     public long MinCombatPower { get; set; }
     public string BossName { get; set; } = "";
     public long BossPowerMin { get; set; }
     public long BossPowerMax { get; set; }
     public int BossLevel { get; set; }
+    public string Physique { get; set; } = "";
+    public string Domain { get; set; } = "";
+    public string SpecialSoulSkill { get; set; } = "";
+    public string EnterSceneLine1 { get; set; } = "";
+    public string EnterSceneLine2 { get; set; } = "";
     public List<string> Skills { get; set; } = [];
     public double SkillPowerBonus { get; set; } = 1.25;
     public long RewardCultivation { get; set; }
     public long RewardStones { get; set; }
+
+    public string DisplayShortName =>
+        string.IsNullOrWhiteSpace(ShortName) ? Name : ShortName;
 }

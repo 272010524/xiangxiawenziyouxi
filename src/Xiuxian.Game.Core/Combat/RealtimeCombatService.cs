@@ -7,6 +7,7 @@ using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.MapBoss;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Game.Core.Pvp;
+using Xiuxian.Game.Core.Constitution;
 using Xiuxian.Game.Core.ExpeditionDungeons;
 using Xiuxian.Game.Core.RunRing;
 using Xiuxian.Game.Core.Team;
@@ -89,6 +90,7 @@ public sealed class RealtimeCombatService(
             title,
             physique,
             domain,
+            "",
             cancellationToken);
     }
 
@@ -128,6 +130,7 @@ public sealed class RealtimeCombatService(
             "BOSS",
             "",
             boss.Domain,
+            "",
             cancellationToken);
     }
 
@@ -164,8 +167,9 @@ public sealed class RealtimeCombatService(
             0,
             TimeSpan.FromMinutes(60),
             "BOSS",
-            "",
-            "",
+            dungeon.Physique,
+            dungeon.Domain,
+            dungeon.SpecialSoulSkill,
             cancellationToken);
     }
 
@@ -749,7 +753,8 @@ public sealed class RealtimeCombatService(
         if (isDefense)
         {
             me.DefendingThisRound = true;
-            actionLine = $"【{me.Name}】施展防御，造成0点伤害";
+            me.LastPrepLabel = "准备释放防御";
+            actionLine = $"【{me.Name}】准备释放防御";
         }
         else
         {
@@ -759,6 +764,7 @@ public sealed class RealtimeCombatService(
             crit = turn.IsCrit;
             session.EnemyHp = Math.Max(0, session.EnemyHp - dealtDamage);
             var actionName = skill?.Name ?? "普通攻击";
+            me.LastPrepLabel = skill is null ? "已普攻" : $"准备释放{actionName}";
             actionLine = $"【{me.Name}】对【{session.EnemyName}】使出{actionName}造成{(crit ? "💥" : "🗡")}{dealtDamage}伤害";
         }
 
@@ -815,48 +821,39 @@ public sealed class RealtimeCombatService(
         }
 
         var alive = session.Team.Values.Where(x => !x.Dead && x.Hp > 0).ToList();
-        var waiting = alive.Where(x => !x.HasActedThisRound).ToList();
-        if (waiting.Count > 0)
-        {
-            var prepared = alive.Where(x => x.HasActedThisRound).Select(x => x.Name);
-            return $"""
-                {string.Join("\n", session.TurnActions)}
-                ---------------------
-                已准备：{string.Join("、", prepared)}
-                未准备：{string.Join("、", waiting.Select(x => x.Name))}
-                ❗全员（存活）出手后，BOSS才会反击
-                """;
-        }
+        if (alive.Any(x => !x.HasActedThisRound))
+            return BuildDungeonWaitingReply(session);
 
         session.DungeonRound++;
-        var bossUsesSkill = session.BossSkillPower > 1 && session.DungeonRound % 4 == 0;
-        var bossSkillName = bossUsesSkill ? session.BossSkillName : "普通攻击";
+        var isExpeditionDungeon = ExpeditionDungeonFlows.IsFlow(session.Flow);
         var counterLines = new List<string>();
-        foreach (var target in alive)
-        {
-            var targetEntity = await db.Players.FirstOrDefaultAsync(x => x.WxId == target.WxId, ct);
-            var dodge = targetEntity is null ? 0 : AttributeCalculator.CalcCombatStats(targetEntity, config).Dodge;
-            var evadeRate = Math.Clamp(0.03 + dodge / 12000.0 + (target.DefendingThisRound ? 0.08 : 0.0), 0.03, 0.28);
-            if (Random.Shared.NextDouble() < evadeRate)
-            {
-                counterLines.Add($"【{session.EnemyName}】对【{target.Name}】使出{bossSkillName}，被闪避");
-                continue;
-            }
+        string? nextWarn = null;
 
-            var baseTaken = Math.Max(1, session.EnemyAtk / 2 + Random.Shared.Next(profile.CounterDamageMin, profile.CounterDamageMax + 1));
-            var scaledTaken = bossUsesSkill ? Math.Max(1, (long)(baseTaken * session.BossSkillPower)) : baseTaken;
-            if (target.DefendingThisRound)
-                scaledTaken = Math.Max(1, scaledTaken * 2 / 3);
-            var extra = bossUsesSkill ? Math.Max(0, scaledTaken / 10) : 0;
-            target.Hp = Math.Max(0, target.Hp - scaledTaken - extra);
-            if (target.Hp <= 0) target.Dead = true;
-            counterLines.Add($"【{session.EnemyName}】对【{target.Name}】使出{bossSkillName}造成🗡{scaledTaken}伤害{(extra > 0 ? $",💔额外伤害{extra}" : "")}");
+        if (isExpeditionDungeon
+            && !string.IsNullOrWhiteSpace(session.PendingBossTargetWxId)
+            && session.Team.TryGetValue(session.PendingBossTargetWxId, out var specialTarget)
+            && !specialTarget.Dead
+            && specialTarget.Hp > 0)
+        {
+            var specialName = string.IsNullOrWhiteSpace(session.BossSpecialSoulSkill)
+                ? session.BossSkillName
+                : session.BossSpecialSoulSkill;
+            await AppendBossHitLineAsync(session, specialTarget, specialName, session.BossSkillPower * 1.45, profile, counterLines, ct);
+            session.PendingBossTargetWxId = null;
+        }
+        else
+        {
+            var bossUsesSkill = session.BossSkillPower > 1 && session.DungeonRound % 4 == 0;
+            var bossSkillName = bossUsesSkill ? session.BossSkillName : "普通攻击";
+            foreach (var target in alive)
+                await AppendBossHitLineAsync(session, target, bossSkillName, bossUsesSkill ? session.BossSkillPower : 1.0, profile, counterLines, ct);
         }
 
         foreach (var member in session.Team.Values.Where(x => !x.Dead && x.Hp > 0))
         {
             member.HasActedThisRound = false;
             member.DefendingThisRound = false;
+            member.LastPrepLabel = null;
         }
 
         var roundActions = session.TurnActions.ToList();
@@ -867,13 +864,28 @@ public sealed class RealtimeCombatService(
             return "☠全员阵亡，副本挑战失败，队伍已退出副本。";
         }
 
+        if (isExpeditionDungeon && session.DungeonRound % 3 == 0)
+        {
+            var candidates = session.Team.Values.Where(x => !x.Dead && x.Hp > 0).ToList();
+            if (candidates.Count > 0)
+            {
+                var marked = candidates[Random.Shared.Next(candidates.Count)];
+                session.PendingBossTargetWxId = marked.WxId;
+                var skillLabel = string.IsNullOrWhiteSpace(session.BossSpecialSoulSkill)
+                    ? session.BossSkillName
+                    : session.BossSpecialSoulSkill;
+                nextWarn = $"\n‼下回合将对【{marked.Name}】发动【{skillLabel}】";
+            }
+        }
+        else if (!isExpeditionDungeon && (session.DungeonRound + 1) % 4 == 0)
+        {
+            nextWarn = $"\n‼下回合将对【所有人】发动【{session.BossSkillName}】";
+        }
+
         var remain = session.FightEndsAt is null
             ? ""
-            : $"\n剩余挑战时间:{Math.Max(0, (int)(session.FightEndsAt.Value - now).TotalMinutes)}分{Math.Max(0, (session.FightEndsAt.Value - now).Seconds)}秒";
+            : $"\n剩余时间:{Math.Max(0, (int)(session.FightEndsAt.Value - now).TotalMinutes)}分{Math.Max(0, (session.FightEndsAt.Value - now).Seconds)}秒";
         var teamLines = session.Team.Values.Select(x => $"{x.Name}:🩸{Math.Max(0, x.Hp)}/{x.MaxHp}");
-        var nextWarn = (session.DungeonRound + 1) % 4 == 0
-            ? $"\n‼下回合将对【所有人】发动【{session.BossSkillName}】"
-            : "";
         return $"""
             [第{session.DungeonRound}回合]
             {string.Join("\n", roundActions)}
@@ -881,8 +893,58 @@ public sealed class RealtimeCombatService(
             {string.Join("\n", counterLines)}
             ---------------------
             {string.Join("\n", teamLines)}
-            boss剩余血量🩸{session.EnemyHp}/{session.EnemyMaxHp}{remain}{nextWarn}
+            boss剩余血量🩸{session.EnemyHp}/{session.EnemyMaxHp}{remain}{nextWarn ?? ""}
             """;
+    }
+
+    private string BuildDungeonWaitingReply(CombatSession session)
+    {
+        var alive = session.Team.Values.Where(x => !x.Dead && x.Hp > 0).ToList();
+        var statusLines = new List<string>();
+        foreach (var c in alive)
+        {
+            if (!c.HasActedThisRound)
+                statusLines.Add($"【{c.Name}】未准备技能");
+            else if (!string.IsNullOrWhiteSpace(c.LastPrepLabel))
+                statusLines.Add($"【{c.Name}】{c.LastPrepLabel}");
+            else
+                statusLines.Add($"【{c.Name}】已出手");
+        }
+
+        return $"""
+            {string.Join("\n", session.TurnActions)}
+            ---------------------
+            {string.Join("\n", statusLines)}
+            ❗全员（存活）出手后，BOSS才会反击
+            """;
+    }
+
+    private async Task AppendBossHitLineAsync(
+        CombatSession session,
+        DungeonCombatant target,
+        string bossSkillName,
+        double powerScale,
+        CombatEngagementProfile profile,
+        List<string> counterLines,
+        CancellationToken ct)
+    {
+        var targetEntity = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == target.WxId, ct);
+        var dodge = targetEntity is null ? 0 : AttributeCalculator.CalcCombatStats(targetEntity, config).Dodge;
+        var evadeRate = Math.Clamp(0.03 + dodge / 12000.0 + (target.DefendingThisRound ? 0.08 : 0.0), 0.03, 0.28);
+        if (Random.Shared.NextDouble() < evadeRate)
+        {
+            counterLines.Add($"【{session.EnemyName}】对【{target.Name}】使出{bossSkillName}，被闪避");
+            return;
+        }
+
+        var baseTaken = Math.Max(1, session.EnemyAtk / 2 + Random.Shared.Next(profile.CounterDamageMin, profile.CounterDamageMax + 1));
+        var scaledTaken = Math.Max(1, (long)(baseTaken * powerScale));
+        if (target.DefendingThisRound)
+            scaledTaken = Math.Max(1, scaledTaken * 2 / 3);
+        var extra = powerScale > 1.2 ? Math.Max(0, scaledTaken / 10) : 0;
+        target.Hp = Math.Max(0, target.Hp - scaledTaken - extra);
+        if (target.Hp <= 0) target.Dead = true;
+        counterLines.Add($"【{session.EnemyName}】对【{target.Name}】使出{bossSkillName}造成🗡{scaledTaken}伤害{(extra > 0 ? $",💔额外伤害{extra}" : "")}");
     }
 
     private static ICombatFlowStrategy ResolveCombatFlowStrategy(string flow)
@@ -1222,6 +1284,7 @@ public sealed class RealtimeCombatService(
         string bossLabel,
         string physique,
         string domain,
+        string specialSoulSkill,
         CancellationToken ct)
     {
         var memberWxIds = party is null
@@ -1244,10 +1307,19 @@ public sealed class RealtimeCombatService(
         }
         if (members.Count == 0) return (false, "队伍成员数据异常。");
 
+        var isExpeditionDungeon = ExpeditionDungeonFlows.IsFlow(flow);
         var hp = bossPower;
         for (var i = 2; i <= members.Count; i++)
             hp = (long)(hp * 1.15);
-        var bossHp = Math.Max(10000, hp * 4);
+        var bossHp = isExpeditionDungeon
+            ? Math.Max(10000, (long)(bossPower * 9.56))
+            : Math.Max(10000, hp * 4);
+        var bossAtk = isExpeditionDungeon
+            ? Math.Max(1000, bossPower / 5)
+            : Math.Max(1000, bossPower / 8);
+        var bossDef = isExpeditionDungeon
+            ? Math.Max(800, bossPower / 5)
+            : Math.Max(800, bossPower / 12);
         var session = new CombatSession
         {
             WxId = leaderWxId,
@@ -1257,10 +1329,11 @@ public sealed class RealtimeCombatService(
             EnemyName = bossName,
             EnemyHp = bossHp,
             EnemyMaxHp = bossHp,
-            EnemyAtk = Math.Max(1000, bossPower / 8),
-            EnemyDef = Math.Max(800, bossPower / 12),
+            EnemyAtk = bossAtk,
+            EnemyDef = bossDef,
             BossSkillName = bossSkillName,
             BossSkillPower = Math.Max(1.0, bossSkillPower),
+            BossSpecialSoulSkill = specialSoulSkill,
             FightEndsAt = DateTimeOffset.UtcNow.Add(timeout),
             Flow = flow,
             FlowDungeonId = flowDungeonId,
@@ -1274,13 +1347,21 @@ public sealed class RealtimeCombatService(
 
         var physiqueLine = string.IsNullOrWhiteSpace(physique) ? "" : $"\n💪体质：{physique}";
         var domainLine = string.IsNullOrWhiteSpace(domain) ? "" : $"\n🌀领域：{domain}";
+        var specialLine = string.IsNullOrWhiteSpace(specialSoulSkill) ? "" : $"\n🚀特殊魂技：{specialSoulSkill}";
+        var powerText = isExpeditionDungeon
+            ? ExpeditionDungeonService.FormatCombatPowerW(bossPower)
+            : bossPower.ToString();
+        var playerDomainLines = isExpeditionDungeon
+            ? string.Join("\n", members.Select(m => $"🌀【{m.NickName ?? m.WxId}】领域：{ResolvePlayerDomainLabel(m)}"))
+            : "";
+        var domainBlock = string.IsNullOrWhiteSpace(playerDomainLines) ? "" : $"\n{playerDomainLines}\n";
         return (true, $"""
             这是一个开阔的战场，仿佛预示着即将到来的决战
             ================
             👹{bossLabel}：{bossName}
+            👏战斗力：{powerText}
+            {physiqueLine}{domainLine}{specialLine}
             🧚‍♂等级：{bossLevel}
-            👏战斗力：{bossPower}
-            {physiqueLine}{domainLine}
             🩸生命：{session.EnemyHp}
             🗡攻击：{session.EnemyAtk}
             🛡防御：{session.EnemyDef}
@@ -1288,9 +1369,18 @@ public sealed class RealtimeCombatService(
             💨闪避：{bossLevel * 22}
             💢暴击：{bossLevel * 22}
             🪙韧性：{bossLevel * 22}
-            ================
+            ================{domainBlock}
             @我 A/技能名字 开始战斗
             """);
+    }
+
+    private string ResolvePlayerDomainLabel(PlayerEntity p)
+    {
+        var state = ConstitutionStateHelper.Load(p);
+        if (!state.DomainEnabled) return "未开启";
+        var def = ConstitutionStateHelper.GetActiveDef(p, config);
+        if (def is null || string.IsNullOrWhiteSpace(def.DomainName)) return "无";
+        return $"{def.DomainName}{state.DomainLevel}级";
     }
 
     private DungeonCombatant CreateDungeonCombatant(PlayerEntity p)
@@ -1333,6 +1423,8 @@ public sealed class RealtimeCombatService(
         public List<string> TurnActions { get; } = [];
         public int DungeonRound { get; set; }
         public string BossSkillName { get; set; } = "";
+        public string BossSpecialSoulSkill { get; set; } = "";
+        public string? PendingBossTargetWxId { get; set; }
         public double BossSkillPower { get; set; } = 1.0;
         public int MapId { get; set; }
         public string? OpponentWxId { get; set; }
@@ -1379,6 +1471,7 @@ public sealed class RealtimeCombatService(
         public bool Dead { get; set; }
         public bool HasActedThisRound { get; set; }
         public bool DefendingThisRound { get; set; }
+        public string? LastPrepLabel { get; set; }
         public DateTimeOffset LastCommandAt { get; set; } = DateTimeOffset.MinValue;
         public DateTimeOffset LastBasicAttackAt { get; set; } = DateTimeOffset.MinValue;
         public Dictionary<string, DateTimeOffset> SkillCooldowns { get; } = new();

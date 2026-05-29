@@ -19,11 +19,12 @@ public sealed class HardExpeditionDungeonListHandler(IExpeditionDungeonService s
 
 public sealed class CreateExpeditionDungeonPartyHandler(IExpeditionDungeonService svc) : ICommandHandler
 {
-    public string Name => "创建征伐队伍";
+    public string Name => "创建征伐副本";
+    public IEnumerable<string> Aliases => ["创建征伐队伍"];
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
     {
         if (!int.TryParse(context.Args.FirstOrDefault(), out var id))
-            return CommandResult.Reply("用法：【创建征伐队伍#编号】");
+            return CommandResult.Reply("用法：【创建征伐副本#编号】");
         var (_, reply) = await svc.CreatePartyAsync(context.Message.SenderWxId, id, hard: false, ct);
         return CommandResult.Reply(reply);
     }
