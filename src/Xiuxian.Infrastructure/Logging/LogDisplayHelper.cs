@@ -2,23 +2,18 @@ using Xiuxian.Game.Abstractions.Logging;
 
 namespace Xiuxian.Infrastructure.Logging;
 
-/// <summary>界面日志格式化与截断（完整内容写入文件日志）。</summary>
+/// <summary>界面日志格式化与截断（完整 Hook 原文仅进文件日志，见 Hook:LogRawPayload）。</summary>
 public static class LogDisplayHelper
 {
     public const int MaxUiMessageChars = 360;
-    /// <summary>Hook 入站/出站时在界面追加 JSON 正文（字节数见 WeChat HookTrafficLogger）。</summary>
-    public const int MaxHookUiDetailChars = 8000;
+
+    /// <summary>UI 禁止展示 Hook raw/Detail；完整报文见 data/ephemeral/logs/hook-*.log（需 Hook:LogRawPayload=true）。</summary>
+    public const int MaxHookUiDetailChars = 0;
 
     public static string FormatForUi(LogEntry entry)
     {
         var msg = Truncate(entry.Message, MaxUiMessageChars);
-        var line = $"[{entry.Timestamp.ToLocalTime():HH:mm:ss.fff}] [{entry.Category}] {entry.Level} | {msg}";
-        var detailLimit = entry.Category is LogCategory.HookRecv or LogCategory.HookSend
-            ? MaxHookUiDetailChars
-            : 0;
-        if (detailLimit > 0 && !string.IsNullOrEmpty(entry.Detail))
-            line += Environment.NewLine + Truncate(entry.Detail, detailLimit);
-        return line;
+        return $"[{entry.Timestamp.ToLocalTime():HH:mm:ss.fff}] [{entry.Category}] {entry.Level} | {msg}";
     }
 
     public static string Truncate(string? text, int max)

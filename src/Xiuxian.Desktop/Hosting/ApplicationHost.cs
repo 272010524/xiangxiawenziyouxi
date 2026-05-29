@@ -44,7 +44,9 @@ public sealed class ApplicationHost : IAsyncDisposable
 
         LoadConfiguration();
 
-        LogBroadcaster = new ChannelLogBroadcaster();
+        var uiMaxEntries = Configuration.GetSection(LoggingOptions.SectionName).GetValue<int?>(nameof(LoggingOptions.UiMaxEntries)) ?? 500;
+        uiMaxEntries = Math.Clamp(uiMaxEntries, 100, 2000);
+        LogBroadcaster = new ChannelLogBroadcaster(Math.Max(ChannelLogBroadcaster.DefaultRecentCap, uiMaxEntries + 100));
         Log.Logger = SerilogBootstrap.CreateLogger(DataPaths, LogBroadcaster);
 
         BotSettings = new BotSettingsStore(DataPaths);

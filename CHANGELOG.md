@@ -2,6 +2,19 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.36] - 2026-05-29
+
+### Fixed
+- 运行日志 UI：Hook 原始 JSON/Detail 不再进入界面；非日志页不再堆积 `_pending`；环形缓冲默认 500 条；TextBox 增量追加替代周期性全文重建。
+- TCP raw fragment 仅写 Debug/文件，不再推送到 UI 广播。
+- `ChannelLogBroadcaster` 最近条目降至 600 并剥离 Hook `Detail` 大字段。
+
+### Added
+- 配置 `Logging:UiMaxEntries`（默认 500）、`Hook:LogRawPayload`（默认 false，排查时可开完整 Hook 文件日志）。
+
+### Verified
+- `dotnet build Xiuxian.sln -c Release` passed.
+
 ## [2.19.35] - 2026-05-29
 
 ### Added

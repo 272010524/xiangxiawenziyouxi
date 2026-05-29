@@ -7,15 +7,22 @@ namespace Xiuxian.Infrastructure.Logging;
 
 public sealed class ChannelLogBroadcaster : ILogBroadcaster
 {
-    private const int MaxRecentEntries = 10_000;
+    /// <summary>内存中保留的最近条目（供打开日志页快照；不含大体积 Detail）。</summary>
+    public const int DefaultRecentCap = 600;
 
     private readonly ConcurrentDictionary<Guid, Channel<LogEntry>> _subscribers = new();
     private readonly ConcurrentQueue<LogEntry> _recent = new();
+    private readonly int _maxRecentEntries;
+
+    public ChannelLogBroadcaster(int maxRecentEntries = DefaultRecentCap) =>
+        _maxRecentEntries = Math.Max(100, maxRecentEntries);
 
     public void Publish(LogEntry entry)
     {
+        entry = SanitizeForMemory(entry);
+
         _recent.Enqueue(entry);
-        while (_recent.Count > MaxRecentEntries && _recent.TryDequeue(out _))
+        while (_recent.Count > _maxRecentEntries && _recent.TryDequeue(out _))
         {
         }
 
@@ -26,15 +33,20 @@ public sealed class ChannelLogBroadcaster : ILogBroadcaster
         }
     }
 
-    public IReadOnlyList<LogEntry> GetRecentSnapshot()
+    public IReadOnlyList<LogEntry> GetRecentSnapshot(int maxEntries = 500)
     {
-        return _recent.ToArray();
+        var cap = Math.Max(1, maxEntries);
+        var all = _recent.ToArray();
+        if (all.Length <= cap)
+            return all;
+
+        return all.AsSpan(all.Length - cap).ToArray();
     }
 
     public async IAsyncEnumerable<LogEntry> SubscribeAsync([EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var id = Guid.NewGuid();
-        var channel = Channel.CreateBounded<LogEntry>(new BoundedChannelOptions(10_000)
+        var channel = Channel.CreateBounded<LogEntry>(new BoundedChannelOptions(1000)
         {
             FullMode = BoundedChannelFullMode.DropOldest,
             SingleReader = true,
@@ -52,5 +64,16 @@ public sealed class ChannelLogBroadcaster : ILogBroadcaster
             _subscribers.TryRemove(id, out _);
             channel.Writer.TryComplete();
         }
+    }
+
+    private static LogEntry SanitizeForMemory(LogEntry entry)
+    {
+        if (entry.Category is not (LogCategory.HookRecv or LogCategory.HookSend))
+            return entry;
+
+        if (entry.Detail is null)
+            return entry;
+
+        return entry with { Detail = null };
     }
 }

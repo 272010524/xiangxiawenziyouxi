@@ -372,7 +372,7 @@
                     <StackPanel>
                         <TextBlock Text="运行日志" Style="{StaticResource PageTitleStyle}"/>
                         <TextBlock Style="{StaticResource MutedSmallStyle}" Margin="0,6,0,0"
-                                   Text="Hook 入站/出站消息；完整 JSON 见 data/ephemeral/logs/ · 滚离顶部后暂停自动跟随"/>
+                                   Text="仅显示最近 500 条微信消息摘要；完整 Hook 报文见 data/ephemeral/logs/（Hook:LogRawPayload）· 滚离顶部后暂停跟随"/>
                         <TextBlock x:Name="LogPathText" Style="{StaticResource MutedSmallStyle}" Margin="0,4,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">

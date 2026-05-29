@@ -183,13 +183,7 @@ public sealed class HookTcpInboundHostedService(
                     Publish($"TCP first packet {read}B hex={preview}");
                 }
 
-                var rawText = Encoding.UTF8.GetString(chunk, 0, read);
-                logBroadcaster.Publish(new LogEntry(
-                    DateTimeOffset.UtcNow,
-                    LogCategory.HookRecv,
-                    "INFO",
-                    $"TCP raw inbound fragment {read}B @{remote}",
-                    rawText));
+                logger.LogDebug("TCP raw inbound fragment {Bytes}B @{Remote}", read, remote);
                 diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "tcp", "in", "received", remote, $"{read}B"));
 
                 HookJsonFrameExtractor.Append(buffer, chunk.AsSpan(0, read));
@@ -252,7 +246,7 @@ public sealed class HookTcpInboundHostedService(
             LogCategory.System,
             level,
             message,
-            detail));
+            null));
 
         if (level.Equals("WARN", StringComparison.OrdinalIgnoreCase))
             logger.LogWarning("{Message} {Detail}", message, detail);

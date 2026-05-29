@@ -12,7 +12,9 @@ using Xiuxian.Desktop.Logging;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Hosting;
 using Xiuxian.Infrastructure.Logging;
+using Xiuxian.Infrastructure.Configuration;
 using Xiuxian.Infrastructure.Paths;
+using Microsoft.Extensions.Configuration;
 using Xiuxian.Game.Abstractions.Pipeline;
 
 namespace Xiuxian.Desktop.ViewModels;
@@ -31,7 +33,9 @@ public sealed partial class MainViewModel : IDisposable
     private readonly Dispatcher _dispatcher;
     private CancellationTokenSource? _logCts;
     private CancellationTokenSource? _statsCts;
-    private readonly LogUiBuffer _logUiBuffer = new(5000);
+    private readonly int _uiMaxLogEntries;
+    private readonly LogUiBuffer _logUiBuffer;
+    private volatile bool _captureUiLogs;
     private DispatcherTimer? _logFlushTimer;
     private DispatcherTimer? _connectionUiDebounceTimer;
     private DispatcherTimer? _botSettingsUiDebounceTimer;
@@ -70,12 +74,15 @@ public sealed partial class MainViewModel : IDisposable
     public event Action? MembersUiChanged;
     public event Action? ConfigStateChanged;
     public event Action<string>? LogTextUpdated;
+    public event Action<IReadOnlyList<string>>? LogLinesPrepended;
     public event Action? LogsCleared;
 
     public MainViewModel(ApplicationHost host, Dispatcher dispatcher)
     {
         _host = host;
         _dispatcher = dispatcher;
+        _uiMaxLogEntries = ReadUiMaxLogEntries(host.Configuration);
+        _logUiBuffer = new LogUiBuffer(_uiMaxLogEntries);
         var httpBase = _host.Configuration["Hook:CallbackListenUrl"] ?? "http://127.0.0.1:5000";
         var recvPath = _host.Configuration["Hook:RecvMsgPath"] ?? "/api/recvMsg";
         var tcpPort = _host.Configuration["Hook:TcpPort"] ?? "61108";
@@ -210,12 +217,17 @@ public sealed partial class MainViewModel : IDisposable
 
     public void NavigateTo(DashboardPage page)
     {
+        var wasLogs = CurrentPage == DashboardPage.Logs;
         CurrentPage = page;
+        SetUiLogCapture(page == DashboardPage.Logs);
+        if (!wasLogs && page == DashboardPage.Logs)
+            LoadRecentLogsForUi();
+        else if (wasLogs && page != DashboardPage.Logs)
+            _logUiBuffer.DiscardPending();
+
         StateChanged?.Invoke();
         if (page == DashboardPage.Members)
             _ = RefreshMembersAsync();
-        else if (page == DashboardPage.Logs)
-            LoadRecentLogsForUi();
     }
 
     public void ClearLogs()
@@ -229,12 +241,12 @@ public sealed partial class MainViewModel : IDisposable
 
     private void FlushLogBufferToUi()
     {
-        if (CurrentPage != DashboardPage.Logs)
+        if (!_captureUiLogs)
             return;
 
-        var text = _logUiBuffer.FlushBatch();
-        if (text is not null)
-            LogTextUpdated?.Invoke(text);
+        var lines = _logUiBuffer.FlushBatchIncremental();
+        if (lines is { Count: > 0 })
+            LogLinesPrepended?.Invoke(lines);
     }
 
     private void LoadRecentLogsForUi()
@@ -242,11 +254,27 @@ public sealed partial class MainViewModel : IDisposable
         _dispatcher.Invoke(() =>
         {
             _logUiBuffer.Clear();
-            foreach (var entry in _host.LogBroadcaster.GetRecentSnapshot())
+            var snapshot = _host.LogBroadcaster.GetRecentSnapshot(_uiMaxLogEntries);
+            foreach (var entry in snapshot)
                 _logUiBuffer.Enqueue(LogDisplayHelper.FormatForUi(entry));
-            var text = _logUiBuffer.FlushBatch(maxBatch: 500) ?? _logUiBuffer.Snapshot();
-            LogTextUpdated?.Invoke(text);
+
+            _logUiBuffer.FlushBatchIncremental(maxBatch: _uiMaxLogEntries);
+            LogTextUpdated?.Invoke(_logUiBuffer.Snapshot());
         });
+    }
+
+    private void SetUiLogCapture(bool capture)
+    {
+        _captureUiLogs = capture;
+        if (!capture)
+            _logUiBuffer.DiscardPending();
+    }
+
+    private static int ReadUiMaxLogEntries(IConfiguration configuration)
+    {
+        if (int.TryParse(configuration["Logging:UiMaxEntries"], out var n) && n > 0)
+            return Math.Clamp(n, 100, 2000);
+        return 500;
     }
 
     public string RefreshInjectCommandText()
@@ -352,6 +380,9 @@ public sealed partial class MainViewModel : IDisposable
     {
         await foreach (var entry in _host.LogBroadcaster.SubscribeAsync(cancellationToken))
         {
+            if (!_captureUiLogs)
+                continue;
+
             _logUiBuffer.Enqueue(LogDisplayHelper.FormatForUi(entry));
         }
     }

@@ -1,20 +1,22 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Serilog.Context;
 using SerilogLog = Serilog.Log;
 using Xiuxian.Game.Abstractions.Logging;
+using Xiuxian.Infrastructure.Configuration;
 using Xiuxian.Infrastructure.Logging;
 using Xiuxian.WeChat.Parsing;
 
 namespace Xiuxian.WeChat.Inbound;
 
 /// <summary>
-/// Records Hook traffic. The UI receives a short summary only; full payloads go to the rolling Hook log.
+/// Hook 文件日志 + 出站 UI 摘要。入站 UI 摘要由 <see cref="HookInboundProcessor"/> 统一输出；完整 payload 见 hook-*.log。
 /// </summary>
 public sealed class HookTrafficLogger(
     ILogBroadcaster logBroadcaster,
+    IOptions<HookOptions> hookOptions,
     ILogger<HookTrafficLogger> logger)
 {
-    public const int MaxUiDetailChars = 8000;
     public const int MaxFileBodyChars = 512_000;
 
     public void LogInbound(string raw, string channel, string? detailPath)
@@ -24,16 +26,9 @@ public sealed class HookTrafficLogger(
 
         var pathSuffix = string.IsNullOrEmpty(detailPath) ? "" : $" {detailPath}";
         var summary = HookMessageParser.DescribeForLog(raw);
-        var headline = $"IN {channel}{pathSuffix} | {raw.Length}B | {summary}";
+        var headline = BuildInboundHeadline(channel, pathSuffix, raw.Length, summary);
 
-        logBroadcaster.Publish(new LogEntry(
-            DateTimeOffset.UtcNow,
-            LogCategory.HookRecv,
-            "INFO",
-            headline,
-            LogDisplayHelper.Truncate(raw, MaxUiDetailChars)));
-
-        WriteSerilog(nameof(LogCategory.HookRecv), channel, detailPath, raw, headline);
+        WriteFileLog(nameof(LogCategory.HookRecv), channel, detailPath, raw, headline);
         logger.LogDebug("Hook inbound {Channel}{Path} {Bytes}B", channel, detailPath, raw.Length);
     }
 
@@ -46,20 +41,32 @@ public sealed class HookTrafficLogger(
             headline));
 
         if (!string.IsNullOrEmpty(body))
-            WriteSerilog(nameof(LogCategory.HookSend), "OUT", null, body, headline);
+            WriteFileLog(nameof(LogCategory.HookSend), "OUT", null, body, headline);
     }
 
-    private static void WriteSerilog(string categoryName, string channel, string? path, string raw, string headline)
+    private static string BuildInboundHeadline(string channel, string pathSuffix, int bytes, string contentSummary) =>
+        $"微信消息 | 来源:{channel}{pathSuffix} | {bytes}B | 内容摘要:{LogDisplayHelper.Truncate(contentSummary, 280)}";
+
+    private void WriteFileLog(string categoryName, string channel, string? path, string raw, string headline)
     {
-        var fileBody = LogDisplayHelper.Truncate(raw, MaxFileBodyChars);
         using (LogContext.PushProperty("Category", categoryName))
         {
-            SerilogLog.Information(
-                "{Headline}\n--- Hook body ({Channel}{Path}) ---\n{HookBody}",
-                headline,
-                channel,
-                path ?? "",
-                fileBody);
+            if (hookOptions.Value.LogRawPayload)
+            {
+                var fileBody = LogDisplayHelper.Truncate(raw, MaxFileBodyChars);
+                SerilogLog.Information(
+                    "{Headline}\n--- Hook body ({Channel}{Path}) ---\n{HookBody}",
+                    headline,
+                    channel,
+                    path ?? "",
+                    fileBody);
+            }
+            else
+            {
+                SerilogLog.Information(
+                    "{Headline} | 文件摘要模式（完整 payload 需 Hook:LogRawPayload=true）",
+                    headline);
+            }
         }
     }
 }

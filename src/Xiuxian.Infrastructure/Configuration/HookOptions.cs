@@ -44,4 +44,6 @@ public sealed class HookOptions
     public string? WeixinExePath { get; set; }
     public string? InjectDllPath { get; set; }
     public string? InjectJsonArgs { get; set; }
+    /// <summary>为 true 时 Hook 文件日志写入完整 raw payload；默认仅摘要（排查时可手动开启）。</summary>
+    public bool LogRawPayload { get; set; }
 }

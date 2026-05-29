@@ -31,7 +31,7 @@ public static class LogStreamEndpoint
         http.Response.ContentType = "text/event-stream; charset=utf-8";
 
         var snapshot = broadcaster is ChannelLogBroadcaster channel
-            ? channel.GetRecentSnapshot()
+            ? channel.GetRecentSnapshot(maxEntries: 500)
             : Array.Empty<LogEntry>();
 
         await WriteEventAsync(http, "snapshot", snapshot.Count, cancellationToken);

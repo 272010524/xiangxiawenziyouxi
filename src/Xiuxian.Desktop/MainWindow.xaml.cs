@@ -22,6 +22,7 @@ public partial class MainWindow : Window
         _vm.MembersUiChanged += OnMembersUiChanged;
         _vm.ConfigStateChanged += OnConfigStateChanged;
         _vm.LogTextUpdated += OnLogTextUpdated;
+        _vm.LogLinesPrepended += OnLogLinesPrepended;
         _vm.LogsCleared += OnLogsCleared;
         MembersGrid.ItemsSource = _vm.Members;
         GrantItemCombo.ItemsSource = _vm.ItemOptions;
@@ -39,45 +40,36 @@ public partial class MainWindow : Window
 
     private void OnLogTextUpdated(string text) => Dispatcher.Invoke(() =>
     {
-        var preserveSelection = LogTextBox.IsKeyboardFocusWithin && LogTextBox.SelectionLength > 0;
-        var selStart = LogTextBox.SelectionStart;
-        var selLength = LogTextBox.SelectionLength;
-
-        double scrollRatio = 0;
-        var hadScroll = LogScrollViewer.ExtentHeight > LogScrollViewer.ViewportHeight + 1;
-        if (!_logFollowNewest && hadScroll)
-        {
-            var range = LogScrollViewer.ExtentHeight - LogScrollViewer.ViewportHeight;
-            scrollRatio = range > 0 ? LogScrollViewer.VerticalOffset / range : 0;
-        }
-
         LogTextBox.Text = text;
+        LogTextBox.SelectionStart = 0;
+        LogTextBox.SelectionLength = 0;
+        ScrollLogToTopIfFollowing();
+    });
 
-        if (preserveSelection)
-        {
-            LogTextBox.SelectionStart = Math.Min(selStart, LogTextBox.Text.Length);
-            LogTextBox.SelectionLength = selLength;
-        }
-        else
-        {
-            LogTextBox.SelectionStart = 0;
-            LogTextBox.SelectionLength = 0;
-        }
+    private void OnLogLinesPrepended(IReadOnlyList<string> lines) => Dispatcher.Invoke(() =>
+    {
+        if (lines.Count == 0)
+            return;
+
+        var block = string.Join(Environment.NewLine, lines);
+        LogTextBox.Text = LogTextBox.Text.Length == 0
+            ? block
+            : block + Environment.NewLine + LogTextBox.Text;
+
+        LogTextBox.SelectionStart = 0;
+        LogTextBox.SelectionLength = 0;
+        ScrollLogToTopIfFollowing();
+    });
+
+    private void ScrollLogToTopIfFollowing()
+    {
+        if (!_logFollowNewest)
+            return;
 
         _suppressLogScrollTrack = true;
-        LogScrollViewer.UpdateLayout();
-        if (_logFollowNewest)
-        {
-            LogScrollViewer.ScrollToTop();
-        }
-        else if (hadScroll)
-        {
-            var range = LogScrollViewer.ExtentHeight - LogScrollViewer.ViewportHeight;
-            LogScrollViewer.ScrollToVerticalOffset(scrollRatio * Math.Max(0, range));
-        }
-
+        LogScrollViewer.ScrollToTop();
         _suppressLogScrollTrack = false;
-    });
+    }
 
     private void OnLogsCleared() => Dispatcher.Invoke(() =>
     {
@@ -478,6 +470,7 @@ public partial class MainWindow : Window
         _vm.MembersUiChanged -= OnMembersUiChanged;
         _vm.ConfigStateChanged -= OnConfigStateChanged;
         _vm.LogTextUpdated -= OnLogTextUpdated;
+        _vm.LogLinesPrepended -= OnLogLinesPrepended;
         _vm.LogsCleared -= OnLogsCleared;
         _vm.Dispose();
         base.OnClosed(e);

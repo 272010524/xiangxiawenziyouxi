@@ -5,6 +5,7 @@ using Xiuxian.Game.Abstractions.Pipeline;
 using Xiuxian.Infrastructure.Bot;
 using Xiuxian.Infrastructure.Configuration;
 using Xiuxian.Infrastructure.Hosting;
+using Xiuxian.Infrastructure.Logging;
 using Xiuxian.WeChat.Parsing;
 
 namespace Xiuxian.WeChat.Inbound;
@@ -34,12 +35,6 @@ public sealed class HookInboundProcessor(
             if (string.IsNullOrWhiteSpace(frame))
                 continue;
 
-            logBroadcaster.Publish(new LogEntry(
-                DateTimeOffset.UtcNow,
-                LogCategory.HookRecv,
-                "INFO",
-                $"↑ {channel} {detailPath ?? "/"} | {frame.Length}B",
-                null));
             diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "inbound", "in", "received", channel, $"{detailPath ?? "/"} {frame.Length}B"));
             trafficLogger.LogInbound(frame, channel, detailPath);
             NoteSeenChatRoom(frame);
@@ -49,22 +44,14 @@ public sealed class HookInboundProcessor(
             if (inbound is null)
             {
                 diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "parse", "in", "failed", channel, "message parse failed"));
-                var preview = frame.Length > 140 ? $"{frame[..140]}..." : frame;
                 logBroadcaster.Publish(new LogEntry(
                     DateTimeOffset.UtcNow,
                     LogCategory.HookRecv,
                     "WARN",
-                    "回调已收到，但消息解析失败（可能是非聊天事件或格式变更）",
-                    preview));
+                    $"{FormatReadableMessage(inbound: null, frame, channel)} | 状态:解析失败 | {HookMessageParser.DescribeForLog(frame)}",
+                    null));
                 continue;
             }
-
-            logBroadcaster.Publish(new LogEntry(
-                DateTimeOffset.UtcNow,
-                LogCategory.HookRecv,
-                "INFO",
-                FormatReadableMessage(inbound, frame),
-                inbound.Text));
 
             if (HookSelfMessageFilter.ShouldDrop(frame, hookOpts, detailPath))
             {
@@ -73,8 +60,8 @@ public sealed class HookInboundProcessor(
                     DateTimeOffset.UtcNow,
                     LogCategory.HookRecv,
                     "INFO",
-                    $"已记录，不执行游戏命令：机器人自身消息 | {FormatReadableMessage(inbound, frame)}",
-                    inbound.Text));
+                    $"{FormatReadableMessage(inbound, frame, channel)} | 状态:过滤(自身消息)",
+                    null));
                 continue;
             }
 
@@ -86,11 +73,18 @@ public sealed class HookInboundProcessor(
                     DateTimeOffset.UtcNow,
                     LogCategory.HookRecv,
                     "INFO",
-                    $"已记录，不执行游戏命令：群未绑定 | {FormatReadableMessage(inbound, frame)}",
-                    inbound.Text));
+                    $"{FormatReadableMessage(inbound, frame, channel)} | 状态:未绑定",
+                    null));
 
                 continue;
             }
+
+            logBroadcaster.Publish(new LogEntry(
+                DateTimeOffset.UtcNow,
+                LogCategory.HookRecv,
+                "INFO",
+                $"{FormatReadableMessage(inbound, frame, channel)} | 状态:已派发",
+                null));
 
             await pipeline.EnqueueAsync(inbound, cancellationToken);
             diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "dispatch", "in", "success", channel, inbound.Text));
@@ -120,16 +114,22 @@ public sealed class HookInboundProcessor(
         }
     }
 
-    private static string FormatReadableMessage(Xiuxian.Game.Abstractions.Messages.InboundMessage inbound, string raw)
+    private static string FormatReadableMessage(
+        Xiuxian.Game.Abstractions.Messages.InboundMessage? inbound,
+        string raw,
+        string channel)
     {
+        if (inbound is null)
+            return $"微信消息 | 来源:{channel} | {raw.Length}B";
+
         var chatName = inbound.IsGroup ? TryReadChatRoomName(raw) : inbound.SenderNick;
         var chatDisplay = FormatNameWithId(chatName, inbound.ChatId);
         var senderDisplay = FormatNameWithId(inbound.SenderNick, inbound.SenderWxId);
-        var text = NormalizeInline(inbound.Text);
+        var text = LogDisplayHelper.Truncate(NormalizeInline(inbound.Text), 200);
 
         return inbound.IsGroup
-            ? $"微信消息 | 群聊:{chatDisplay} | 发送人:{senderDisplay} | 内容:{text}"
-            : $"微信消息 | 私聊:{chatDisplay} | 发送人:{senderDisplay} | 内容:{text}";
+            ? $"微信消息 | 来源:{channel} | 群:{chatDisplay} | 发送人:{senderDisplay} | 内容摘要:{text}"
+            : $"微信消息 | 来源:{channel} | 私聊:{chatDisplay} | 发送人:{senderDisplay} | 内容摘要:{text}";
     }
 
     private static string FormatNameWithId(string? name, string id)
