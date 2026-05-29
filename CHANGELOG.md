@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.33] - 2026-05-29
+
+### Changed
+- 征伐副本改为**全自动推演**：队长【开始挑战】一次回复完整战报，队员无需 `@我 A/技能` 逐条出手。
+- BOSS 技能轮换、领域、石化等逻辑内置 `ExpeditionDungeonDefaults`，JSON 可只保留编号/战力/奖励等基础字段。
+
+### Added
+- `ExpeditionDungeonAutoCombatRunner`：按队员已学技能自动选招，多回合模拟至胜负。
+
+### Verified
+- `dotnet build Xiuxian.sln -c Release` passed.
+
 ## [2.19.32] - 2026-05-29
 
 ### Added

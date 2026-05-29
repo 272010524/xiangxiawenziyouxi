@@ -12,8 +12,7 @@ namespace Xiuxian.Game.Core.ExpeditionDungeons;
 
 public sealed class ExpeditionDungeonService(
     XiuxianDbContext db,
-    GameConfigStore config,
-    Xiuxian.Game.Abstractions.Combat.IRealtimeCombatService combat) : IExpeditionDungeonService
+    GameConfigStore config) : IExpeditionDungeonService
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
@@ -59,8 +58,9 @@ public sealed class ExpeditionDungeonService(
             【{createCmd}#编号】准备开启对应编号副本
             【{disbandCmd}】解散队伍
             【{enterCmd}#编号】队长开启挑战（消耗{Cfg.CrystalCostPerEntry}灵晶💰，开始不退还）
+            【开始挑战】队长一键自动推演完整战报（队员无需发送技能）
             【{buyCmd}】天晶💎兑换本周挑战次数（上限{Cfg.WeeklyRunLimit}次）
-            ❗每个副本最高挑战{Cfg.MaxRunsPerDungeonPerWeek}次,进入CD{Cfg.EntryCooldownMinutes}小时限制
+            ❗每个副本最高挑战{Cfg.MaxRunsPerDungeonPerWeek}次,进入CD{Cfg.EntryCooldownMinutes}分钟限制
             ❗每周一凌晨0:00重置所有副本进度与次数
             """;
     }
@@ -128,6 +128,7 @@ public sealed class ExpeditionDungeonService(
             🚙已开启组队状态
 
             【进入副本】开始副本
+            【开始挑战】队长一键自动推演战报
             【@xxx 邀请组队】@邀请的玩家
             【我的队伍】查看组队状态
             """;
@@ -208,7 +209,7 @@ public sealed class ExpeditionDungeonService(
             👏战斗力：{FormatCombatPowerW(bossPower)}
             ====================
             【队伍状态】查看血量
-            【开始挑战】队长开启战斗
+            【开始挑战】队长一键自动推演战报（队员无需单独出手）
             副本剩余时间：60分
             """);
     }
@@ -227,53 +228,43 @@ public sealed class ExpeditionDungeonService(
         if (tier.Active is null)
             return (false, hard ? "未进入困难征伐副本" : "未进入征伐副本");
 
-        var flow = ExpeditionDungeonFlows.ForTier(hard);
-        var rt = await combat.ConsumeBattleResultAsync(wxId, cancellationToken);
-        if (rt is { Flow: var f } && string.Equals(f, flow, StringComparison.Ordinal))
+        var d = FindDungeon(tier.Active.DungeonId, hard);
+        if (d is null) return (false, "副本数据异常");
+        var bossPower = tier.Active.BossPower > 0 ? tier.Active.BossPower : RollBossPower(d);
+        var prog = GetDungeonProgress(tier, d.Id);
+
+        var (win, replay) = await ExpeditionDungeonAutoCombatRunner.SimulateAsync(
+            db, config, party, d, bossPower, hard, cancellationToken);
+
+        tier.Active = null;
+        prog.CooldownUntilUnix = DateTimeOffset.UtcNow.AddMinutes(Cfg.EntryCooldownMinutes).ToUnixTimeSeconds();
+        SaveState(p, state);
+
+        if (!win)
         {
-            var d = FindDungeon(tier.Active.DungeonId, hard);
-            if (d is null) return (false, "副本数据异常");
-            var prog = GetDungeonProgress(tier, d.Id);
-
-            if (!rt.Win)
-            {
-                tier.Active = null;
-                prog.CooldownUntilUnix = DateTimeOffset.UtcNow.AddMinutes(Cfg.EntryCooldownMinutes).ToUnixTimeSeconds();
-                SaveState(p, state);
-                await db.SaveChangesAsync(cancellationToken);
-                return (false, $"☠挑战失败，队伍已退出，进入CD{Cfg.EntryCooldownMinutes}分钟（灵晶不退还）");
-            }
-
-            prog.RunsThisWeek++;
-            prog.CooldownUntilUnix = DateTimeOffset.UtcNow.AddMinutes(Cfg.EntryCooldownMinutes).ToUnixTimeSeconds();
-            tier.Active = null;
-            SaveState(p, state);
-
-            var lootLines = await DistributeRandomLootAsync(party, d, hard, cancellationToken);
-            await GrantBaseRewardsAsync(party, d, cancellationToken);
             p.UpdatedAt = DateTimeOffset.UtcNow;
             await db.SaveChangesAsync(cancellationToken);
+            return (false, $"""
+                {replay}
 
-            var remainDungeon = Cfg.MaxRunsPerDungeonPerWeek - prog.RunsThisWeek;
-            return (true, $"""
-                🏆击败【{d.BossName}】！
-                {string.Join("\n", lootLines)}
-                本周该副本还可挑战{Math.Max(0, remainDungeon)}次
-                CD{Cfg.EntryCooldownMinutes}分钟后可再次【{(hard ? "进入困难征伐副本" : "进入征伐副本")}#{d.Id}】
+                ☠挑战失败，队伍已退出，进入CD{Cfg.EntryCooldownMinutes}分钟（灵晶不退还）
                 """);
         }
 
-        var d2 = FindDungeon(tier.Active.DungeonId, hard);
-        if (d2 is null) return (false, "副本数据异常");
-        var bossPower = tier.Active.BossPower > 0 ? tier.Active.BossPower : RollBossPower(d2);
-        tier.Active.BossPower = bossPower;
-        SaveState(p, state);
+        prog.RunsThisWeek++;
+        var lootLines = await DistributeRandomLootAsync(party, d, hard, cancellationToken);
+        await GrantBaseRewardsAsync(party, d, cancellationToken);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
 
-        var (ok, reply) = await combat.StartExpeditionDungeonFightAsync(
-            wxId, tier.Active.DungeonId, bossPower, hard, cancellationToken);
-        if (!ok) return (false, reply);
-        return (true, $"⚔征伐副本开战\n{reply}");
+        var remainDungeon = Cfg.MaxRunsPerDungeonPerWeek - prog.RunsThisWeek;
+        return (true, $"""
+            {replay}
+
+            {string.Join("\n", lootLines)}
+            本周该副本还可挑战{Math.Max(0, remainDungeon)}次
+            CD{Cfg.EntryCooldownMinutes}分钟后可再次【{(hard ? "进入困难征伐副本" : "进入征伐副本")}#{d.Id}】
+            """);
     }
 
     public Task<(bool Ok, string Reply)> ContinueAsync(string wxId, bool hard, CancellationToken cancellationToken = default) =>
@@ -365,8 +356,11 @@ public sealed class ExpeditionDungeonService(
         return list;
     }
 
-    private ExpeditionDungeonDef? FindDungeon(int id, bool hard) =>
-        GetDungeonList(hard).FirstOrDefault(x => x.Id == id);
+    private ExpeditionDungeonDef? FindDungeon(int id, bool hard)
+    {
+        var src = GetDungeonList(hard).FirstOrDefault(x => x.Id == id);
+        return src is null ? null : ExpeditionDungeonDefaults.Enrich(ExpeditionDungeonDefaults.Clone(src), hard);
+    }
 
     private List<ExpeditionDungeonDef> GetDungeonList(bool hard) =>
         hard ? Cfg.HardDungeons : Cfg.Dungeons;
