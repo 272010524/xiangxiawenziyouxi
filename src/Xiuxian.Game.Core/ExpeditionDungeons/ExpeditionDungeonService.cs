@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.ExpeditionDungeons;
 using Xiuxian.Game.Content;
@@ -15,23 +14,21 @@ public sealed class ExpeditionDungeonService(
     GameConfigStore config,
     Xiuxian.Game.Abstractions.Combat.IRealtimeCombatService combat) : IExpeditionDungeonService
 {
-    private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
-
     private ExpeditionDungeonsConfigFile Cfg => config.ExpeditionDungeons;
 
     public async Task<string> ListAsync(string wxId, bool hard, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return "请先【注册】";
-        var state = LoadState(p);
-        EnsureWeeklyState(state);
-        var tier = GetTierState(state, hard);
+        var state = ExpeditionDungeonStateHelper.Load(p);
+        ExpeditionDungeonStateHelper.EnsureWeekly(state);
+        var tier = ExpeditionDungeonStateHelper.GetTier(state, hard);
         var dungeons = GetDungeonList(hard);
         var remainRuns = Math.Max(0, Cfg.WeeklyRunLimit + tier.BonusWeeklyRuns - tier.WeeklyRunsUsed);
         var title = hard ? "困难征伐副本" : "征伐副本";
         var lines = dungeons.OrderBy(d => d.Id).Select(d =>
         {
-            var prog = GetDungeonProgress(tier, d.Id);
+            var prog = ExpeditionDungeonStateHelper.GetProgress(tier, d.Id);
             var cd = prog.CooldownUntilUnix > DateTimeOffset.UtcNow.ToUnixTimeSeconds()
                 ? $" CD{Math.Max(1, (int)Math.Ceiling(TimeSpan.FromSeconds(prog.CooldownUntilUnix - DateTimeOffset.UtcNow.ToUnixTimeSeconds()).TotalMinutes))}分"
                 : "";
@@ -95,11 +92,11 @@ public sealed class ExpeditionDungeonService(
         }
 
         party.Purpose = ExpeditionDungeonFlows.PartyPurpose(hard, dungeonId);
-        var state = LoadState(p);
-        EnsureWeeklyState(state);
-        var tier = GetTierState(state, hard);
-        tier.Active = new ActiveRun { DungeonId = dungeonId };
-        SaveState(p, state);
+        var state = ExpeditionDungeonStateHelper.Load(p);
+        ExpeditionDungeonStateHelper.EnsureWeekly(state);
+        var tier = ExpeditionDungeonStateHelper.GetTier(state, hard);
+        tier.Active = new ExpeditionDungeonStateHelper.ExpeditionActiveRun { DungeonId = dungeonId };
+        ExpeditionDungeonStateHelper.Save(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
 
@@ -150,10 +147,10 @@ public sealed class ExpeditionDungeonService(
 
         var d = FindDungeon(dungeonId, hard);
         if (d is null) return (false, "副本不存在");
-        var state = LoadState(p);
-        EnsureWeeklyState(state);
-        var tier = GetTierState(state, hard);
-        var prog = GetDungeonProgress(tier, dungeonId);
+        var state = ExpeditionDungeonStateHelper.Load(p);
+        ExpeditionDungeonStateHelper.EnsureWeekly(state);
+        var tier = ExpeditionDungeonStateHelper.GetTier(state, hard);
+        var prog = ExpeditionDungeonStateHelper.GetProgress(tier, dungeonId);
 
         var maxRuns = Cfg.WeeklyRunLimit + tier.BonusWeeklyRuns;
         if (tier.WeeklyRunsUsed >= maxRuns)
@@ -187,9 +184,13 @@ public sealed class ExpeditionDungeonService(
         }
 
         tier.WeeklyRunsUsed++;
-        tier.Active = new ActiveRun { DungeonId = dungeonId, BossPower = RollBossPower(d) };
+        tier.Active = new ExpeditionDungeonStateHelper.ExpeditionActiveRun
+        {
+            DungeonId = dungeonId,
+            BossPower = RollBossPower(d)
+        };
         party.Purpose = ExpeditionDungeonFlows.PartyPurpose(hard, dungeonId);
-        SaveState(p, state);
+        ExpeditionDungeonStateHelper.Save(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
 
@@ -223,8 +224,8 @@ public sealed class ExpeditionDungeonService(
         var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
         if (party is null || party.LeaderWxId != wxId) return (false, "仅队长可推进战斗");
 
-        var state = LoadState(p);
-        var tier = GetTierState(state, hard);
+        var state = ExpeditionDungeonStateHelper.Load(p);
+        var tier = ExpeditionDungeonStateHelper.GetTier(state, hard);
         if (tier.Active is null)
             return (false, hard ? "未进入困难征伐副本" : "未进入征伐副本");
 
@@ -232,43 +233,32 @@ public sealed class ExpeditionDungeonService(
         var rt = await combat.ConsumeBattleResultAsync(wxId, cancellationToken);
         if (rt is { Flow: var f } && string.Equals(f, flow, StringComparison.Ordinal))
         {
-            var d = FindDungeon(tier.Active.DungeonId, hard);
-            if (d is null) return (false, "副本数据异常");
-            var prog = GetDungeonProgress(tier, d.Id);
-
             if (!rt.Win)
             {
+                var dFail = FindDungeon(tier.Active.DungeonId, hard);
+                if (dFail is not null)
+                {
+                    var progFail = ExpeditionDungeonStateHelper.GetProgress(tier, dFail.Id);
+                    progFail.CooldownUntilUnix = DateTimeOffset.UtcNow.AddMinutes(Cfg.EntryCooldownMinutes).ToUnixTimeSeconds();
+                }
                 tier.Active = null;
-                prog.CooldownUntilUnix = DateTimeOffset.UtcNow.AddMinutes(Cfg.EntryCooldownMinutes).ToUnixTimeSeconds();
-                SaveState(p, state);
+                ExpeditionDungeonStateHelper.Save(p, state);
                 await db.SaveChangesAsync(cancellationToken);
                 return (false, $"☠挑战失败，队伍已退出，进入CD{Cfg.EntryCooldownMinutes}分钟（灵晶不退还）");
             }
 
-            prog.RunsThisWeek++;
-            prog.CooldownUntilUnix = DateTimeOffset.UtcNow.AddMinutes(Cfg.EntryCooldownMinutes).ToUnixTimeSeconds();
-            tier.Active = null;
-            SaveState(p, state);
+            if (rt.RewardsSettled && !string.IsNullOrWhiteSpace(rt.VictorySummary))
+                return (true, rt.VictorySummary);
 
-            var lootLines = await DistributeRandomLootAsync(party, d, hard, cancellationToken);
-            await GrantBaseRewardsAsync(party, d, cancellationToken);
-            p.UpdatedAt = DateTimeOffset.UtcNow;
-            await db.SaveChangesAsync(cancellationToken);
-
-            var remainDungeon = Cfg.MaxRunsPerDungeonPerWeek - prog.RunsThisWeek;
-            return (true, $"""
-                🏆击败【{d.BossName}】！
-                {string.Join("\n", lootLines)}
-                本周该副本还可挑战{Math.Max(0, remainDungeon)}次
-                CD{Cfg.EntryCooldownMinutes}分钟后可再次【{(hard ? "进入困难征伐副本" : "进入征伐副本")}#{d.Id}】
-                """);
+            return (true, "🏆征伐副本已通关（奖励已在最后一击战报中发放）");
         }
 
         var d2 = FindDungeon(tier.Active.DungeonId, hard);
         if (d2 is null) return (false, "副本数据异常");
         var bossPower = tier.Active.BossPower > 0 ? tier.Active.BossPower : RollBossPower(d2);
         tier.Active.BossPower = bossPower;
-        SaveState(p, state);
+        tier.Active.FightStartedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        ExpeditionDungeonStateHelper.Save(p, state);
         await db.SaveChangesAsync(cancellationToken);
 
         var (ok, reply) = await combat.StartExpeditionDungeonFightAsync(
@@ -289,9 +279,9 @@ public sealed class ExpeditionDungeonService(
         if (party is null) return (false, "队伍不存在");
         if (party.LeaderWxId != wxId) return (false, "仅队长可解散");
 
-        var state = LoadState(p);
-        GetTierState(state, hard).Active = null;
-        SaveState(p, state);
+        var state = ExpeditionDungeonStateHelper.Load(p);
+        ExpeditionDungeonStateHelper.GetTier(state, hard).Active = null;
+        ExpeditionDungeonStateHelper.Save(p, state);
         party.Purpose = "general";
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
@@ -302,57 +292,20 @@ public sealed class ExpeditionDungeonService(
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】");
-        var state = LoadState(p);
-        EnsureWeeklyState(state);
-        var tier = GetTierState(state, hard);
+        var state = ExpeditionDungeonStateHelper.Load(p);
+        ExpeditionDungeonStateHelper.EnsureWeekly(state);
+        var tier = ExpeditionDungeonStateHelper.GetTier(state, hard);
         if (tier.WeeklyRunsUsed <= 0)
             return (false, "本周尚无已消耗次数，无需兑换");
         if (p.TianJing < Cfg.TianJingCostPerExtraRun)
             return (false, $"天晶不足，需要{Cfg.TianJingCostPerExtraRun}💎");
         p.TianJing -= Cfg.TianJingCostPerExtraRun;
         tier.WeeklyRunsUsed = Math.Max(0, tier.WeeklyRunsUsed - 1);
-        SaveState(p, state);
+        ExpeditionDungeonStateHelper.Save(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         var remain = Math.Max(0, Cfg.WeeklyRunLimit + tier.BonusWeeklyRuns - tier.WeeklyRunsUsed);
         return (true, $"📜天晶兑换成功，本周剩余征伐副本次数{remain}次");
-    }
-
-    private async Task<List<string>> DistributeRandomLootAsync(
-        PartyEntity party, ExpeditionDungeonDef dungeon, bool hard, CancellationToken ct)
-    {
-        var members = await LoadHumanMembersAsync(party, ct);
-        if (members.Count == 0) return ["（无队员获得掉宝）"];
-        var winner = members[Random.Shared.Next(members.Count)];
-        var lines = new List<string> { $"🎲【随机掉宝】{winner.NickName ?? winner.WxId} 获得分配权" };
-
-        if (Random.Shared.NextDouble() < Cfg.SpecialDropChance)
-        {
-            var inv = InventoryHelper.Parse(winner.InventoryJson);
-            InventoryHelper.Add(inv, Cfg.SpecialDropItem, 1);
-            InventoryHelper.Save(winner, inv);
-            lines.Add($"🎁【{config.GetItemName(Cfg.SpecialDropItem)}×1】");
-        }
-        else
-        {
-            var inv = InventoryHelper.Parse(winner.InventoryJson);
-            InventoryHelper.Add(inv, "xilian_shi", Random.Shared.Next(3, 8));
-            InventoryHelper.Save(winner, inv);
-            lines.Add("🎁洗练石×若干");
-        }
-
-        winner.UpdatedAt = DateTimeOffset.UtcNow;
-        return lines;
-    }
-
-    private async Task GrantBaseRewardsAsync(PartyEntity party, ExpeditionDungeonDef dungeon, CancellationToken ct)
-    {
-        foreach (var member in await LoadHumanMembersAsync(party, ct))
-        {
-            member.Cultivation += dungeon.RewardCultivation;
-            member.SpiritStones += dungeon.RewardStones;
-            member.UpdatedAt = DateTimeOffset.UtcNow;
-        }
     }
 
     private async Task<List<PlayerEntity>> LoadHumanMembersAsync(PartyEntity party, CancellationToken ct)
@@ -387,75 +340,4 @@ public sealed class ExpeditionDungeonService(
     internal static string FormatCombatPowerW(long v) =>
         v >= 1_000_000 ? $"{v / 10000}W" : v >= 10_000 ? $"{v / 10000}万" : v.ToString();
 
-    private static string WeekKey()
-    {
-        var bj = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(8)).DateTime;
-        return $"{bj:yyyy}-W{System.Globalization.ISOWeek.GetWeekOfYear(bj):D2}";
-    }
-
-    private static bool EnsureWeeklyState(ExpeditionDungeonPlayerState state)
-    {
-        if (state.Week != WeekKey())
-        {
-            state.Week = WeekKey();
-            state.Normal = new TierState();
-            state.Hard = new TierState();
-            return true;
-        }
-        return false;
-    }
-
-    private static TierState GetTierState(ExpeditionDungeonPlayerState state, bool hard) =>
-        hard ? state.Hard : state.Normal;
-
-    private static DungeonProgress GetDungeonProgress(TierState tier, int dungeonId)
-    {
-        if (!tier.Dungeons.TryGetValue(dungeonId, out var prog))
-        {
-            prog = new DungeonProgress();
-            tier.Dungeons[dungeonId] = prog;
-        }
-        return prog;
-    }
-
-    private static ExpeditionDungeonPlayerState LoadState(PlayerEntity p)
-    {
-        if (string.IsNullOrWhiteSpace(p.ExpeditionDungeonJson)) return new ExpeditionDungeonPlayerState();
-        try
-        {
-            return JsonSerializer.Deserialize<ExpeditionDungeonPlayerState>(p.ExpeditionDungeonJson, JsonOpts)
-                ?? new ExpeditionDungeonPlayerState();
-        }
-        catch { return new ExpeditionDungeonPlayerState(); }
-    }
-
-    private static void SaveState(PlayerEntity p, ExpeditionDungeonPlayerState s) =>
-        p.ExpeditionDungeonJson = JsonSerializer.Serialize(s, JsonOpts);
-
-    private sealed class ExpeditionDungeonPlayerState
-    {
-        public string Week { get; set; } = "";
-        public TierState Normal { get; set; } = new();
-        public TierState Hard { get; set; } = new();
-    }
-
-    private sealed class TierState
-    {
-        public int WeeklyRunsUsed { get; set; }
-        public int BonusWeeklyRuns { get; set; }
-        public Dictionary<int, DungeonProgress> Dungeons { get; set; } = new();
-        public ActiveRun? Active { get; set; }
-    }
-
-    private sealed class DungeonProgress
-    {
-        public int RunsThisWeek { get; set; }
-        public long CooldownUntilUnix { get; set; }
-    }
-
-    private sealed class ActiveRun
-    {
-        public int DungeonId { get; set; }
-        public long BossPower { get; set; }
-    }
 }

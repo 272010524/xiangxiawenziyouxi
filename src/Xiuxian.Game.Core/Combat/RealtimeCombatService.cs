@@ -951,22 +951,28 @@ public sealed class RealtimeCombatService(
         RemoveSession(session);
         if (session.Flow is "hard" or "expedition" or ExpeditionDungeonFlows.Normal or ExpeditionDungeonFlows.Hard)
         {
+            string? victorySummary = null;
+            if (session.Flow is ExpeditionDungeonFlows.Normal or ExpeditionDungeonFlows.Hard)
+                victorySummary = await ExpeditionDungeonRunCompletion.CompleteVictoryAsync(
+                    db, config, session, finisher, ct);
+
             var result = new RealtimeBattleResult(
                 session.Flow,
                 true,
                 session.BossIndex,
                 session.FlowDungeonId,
-                session.FlowCampaignKey);
+                session.FlowCampaignKey,
+                RewardsSettled: victorySummary is not null,
+                VictorySummary: victorySummary);
             foreach (var wx in session.ParticipantWxIds)
                 BattleResults[wx] = result;
             var narrText = ZhengfaNarratives.AttackNarrative(session.EnemyName, skill?.Name, isCrit).TrimEnd();
-            if (session.Flow is ExpeditionDungeonFlows.Normal or ExpeditionDungeonFlows.Hard)
+            if (victorySummary is not null)
             {
                 return $"""
                     {narrText}{(isCrit ? "暴击💢" : "🗡")}{lastDmg}点伤害
                     ====================
-                    🏆击败{session.EnemyName}！
-                    【开始挑战】结算本次征伐副本奖励
+                    {victorySummary}
                     """;
             }
             var remain = session.FightEndsAt is null
@@ -1345,6 +1351,20 @@ public sealed class RealtimeCombatService(
             ExpeditionDungeonCombatEngine.InitSession(session, expDef);
         }
 
+        if (isExpeditionDungeon)
+        {
+            var leader = members.FirstOrDefault(m => m.WxId == leaderWxId);
+            if (leader is not null)
+            {
+                var st = ExpeditionDungeonStateHelper.Load(leader);
+                var hardTier = string.Equals(flow, ExpeditionDungeonFlows.Hard, StringComparison.Ordinal);
+                var tier = ExpeditionDungeonStateHelper.GetTier(st, hardTier);
+                if (tier.Active?.FightStartedAtUnix > 0)
+                    session.ExpeditionFightStartedAt = DateTimeOffset.FromUnixTimeSeconds(tier.Active.FightStartedAtUnix);
+            }
+            session.ExpeditionFightStartedAt ??= DateTimeOffset.UtcNow;
+        }
+
         foreach (var member in members)
         {
             var c = CreateDungeonCombatant(member);
@@ -1356,13 +1376,17 @@ public sealed class RealtimeCombatService(
             Sessions[wx] = session;
 
         var physiqueLine = string.IsNullOrWhiteSpace(physique) ? "" : $"\n💪体质：{physique}";
-        var domainLine = string.IsNullOrWhiteSpace(domain) ? "" : $"\n🌀领域：{domain}";
+        var domainLine = string.IsNullOrWhiteSpace(domain)
+            ? ""
+            : isExpeditionDungeon
+                ? $"\n🌀领域：{domain}2级（魂技下回合生效）"
+                : $"\n🌀领域：{domain}";
         var specialLine = string.IsNullOrWhiteSpace(specialSoulSkill) ? "" : $"\n🚀特殊魂技：{specialSoulSkill}";
         var powerText = isExpeditionDungeon
             ? ExpeditionDungeonService.FormatCombatPowerW(bossPower)
             : bossPower.ToString();
         var playerDomainLines = isExpeditionDungeon
-            ? string.Join("\n", members.Select(m => $"🌀【{m.NickName ?? m.WxId}】领域：{ResolvePlayerDomainLabel(m)}"))
+            ? string.Join("\n", members.Select(m => $"🌀【{m.NickName ?? m.WxId}】领域：{ResolveExpeditionPlayerDomainLabel(m)}（本回合生效）"))
             : "";
         var domainBlock = string.IsNullOrWhiteSpace(playerDomainLines) ? "" : $"\n{playerDomainLines}\n";
         return (true, $"""
@@ -1391,6 +1415,16 @@ public sealed class RealtimeCombatService(
         var def = ConstitutionStateHelper.GetActiveDef(p, config);
         if (def is null || string.IsNullOrWhiteSpace(def.DomainName)) return "无";
         return $"{def.DomainName}{state.DomainLevel}级";
+    }
+
+    private string ResolveExpeditionPlayerDomainLabel(PlayerEntity p)
+    {
+        var state = ConstitutionStateHelper.Load(p);
+        if (!state.DomainEnabled) return "未开启";
+        var def = ConstitutionStateHelper.GetActiveDef(p, config);
+        if (def is null || string.IsNullOrWhiteSpace(def.DomainName)) return "无";
+        var level = Math.Max(2, state.DomainLevel);
+        return $"{def.DomainName}{level}级";
     }
 
     private DungeonCombatant CreateDungeonCombatant(PlayerEntity p)

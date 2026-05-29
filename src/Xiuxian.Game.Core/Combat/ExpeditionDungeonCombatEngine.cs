@@ -88,7 +88,7 @@ internal static class ExpeditionDungeonCombatEngine
         var stats = AttributeCalculator.CalcCombatStats(p, config);
         var atk = stats.Atk;
         if (me.DomainActive && !string.IsNullOrWhiteSpace(me.DomainName))
-            atk = (long)(atk * ConstitutionStateHelper.GetCombatPowerMultiplier(p, config));
+            atk = (long)(atk * ConstitutionStateHelper.GetCombatPowerMultiplier(p, config, minDomainLevel: 2));
 
         var turn = CombatTurnResolver.Resolve(atk, session.EnemyAtk, skill, profile);
         session.EnemyHp = Math.Max(0, session.EnemyHp - turn.DamageDealt);

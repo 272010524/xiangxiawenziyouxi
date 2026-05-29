@@ -32,13 +32,18 @@ internal static class ConstitutionStateHelper
         config.Constitution.Constitutions.FirstOrDefault(c => c.Key == p.ConstitutionKey)
         ?? config.Constitution.Constitutions.FirstOrDefault(c => c.Key == config.Constitution.DefaultKey);
 
-    public static double GetCombatPowerMultiplier(PlayerEntity p, GameConfigStore config)
+    public static double GetCombatPowerMultiplier(PlayerEntity p, GameConfigStore config) =>
+        GetCombatPowerMultiplier(p, config, minDomainLevel: 0);
+
+    /// <param name="minDomainLevel">征伐副本等场景可强制按至少 N 级领域结算（如 2 级）。</param>
+    public static double GetCombatPowerMultiplier(PlayerEntity p, GameConfigStore config, int minDomainLevel)
     {
         var state = Load(p);
         if (!state.DomainEnabled) return 1.0;
         var def = GetActiveDef(p, config);
         if (def is null) return 1.0;
-        var domainBonus = state.DomainLevel >= 2
+        var effectiveLevel = Math.Max(state.DomainLevel, minDomainLevel);
+        var domainBonus = effectiveLevel >= 2
             ? def.DomainLevel2BonusPercent
             : def.DomainLevel1BonusPercent;
         var skillBonus = 0;

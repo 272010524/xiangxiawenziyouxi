@@ -29,4 +29,6 @@ public sealed record RealtimeBattleResult(
     bool Win,
     int BossIndex,
     int? DungeonId = null,
-    string? CampaignKey = null);
+    string? CampaignKey = null,
+    bool RewardsSettled = false,
+    string? VictorySummary = null);

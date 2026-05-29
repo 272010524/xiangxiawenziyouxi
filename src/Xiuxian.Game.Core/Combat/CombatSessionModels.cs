@@ -40,6 +40,8 @@ internal sealed class CombatSession
     public long RewardCult { get; set; }
     public long RewardStones { get; set; }
     public DateTimeOffset? FightEndsAt { get; set; }
+    /// <summary>征伐副本开战时刻（通关耗时）。</summary>
+    public DateTimeOffset? ExpeditionFightStartedAt { get; set; }
     public DateTimeOffset LastCommandAt { get; set; } = DateTimeOffset.MinValue;
     public DateTimeOffset LastBasicAttackAt { get; set; } = DateTimeOffset.MinValue;
     public Dictionary<string, DateTimeOffset> SkillCooldowns { get; } = new();
