@@ -371,8 +371,20 @@
       "aliases": []
     },
     {
+      "name": "\u5151\u6362\u56F0\u96BE\u5F81\u4F10\u6B21\u6570",
+      "handler": "BuyHardExpeditionDungeonRun",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5151\u6362\u5929\u6676",
       "handler": "ExchangeTianJing",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5151\u6362\u5F81\u4F10\u526F\u672C\u6B21\u6570",
+      "handler": "BuyExpeditionDungeonRun",
       "help": "",
       "aliases": []
     },
@@ -518,8 +530,20 @@
       "aliases": []
     },
     {
+      "name": "\u521B\u5EFA\u56F0\u96BE\u5F81\u4F10\u961F\u4F0D",
+      "handler": "CreateHardExpeditionDungeonParty",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u521B\u5EFA\u56F0\u96BE\u961F\u4F0D",
       "handler": "CreateHardParty",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u521B\u5EFA\u5F81\u4F10\u961F\u4F0D",
+      "handler": "CreateExpeditionDungeonParty",
       "help": "",
       "aliases": []
     },
@@ -693,6 +717,18 @@
       "aliases": []
     },
     {
+      "name": "\u56F0\u96BE\u5F81\u4F10\u526F\u672C",
+      "handler": "HardExpeditionDungeonList",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u56F0\u96BE\u5F81\u4F10\u526F\u672C\u6311\u6218",
+      "handler": "HardExpeditionDungeonFight",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u56FE\u7247\u7B7E\u5230",
       "handler": "ImageSignIn",
       "help": "",
@@ -847,6 +883,18 @@
       "aliases": [
         "\u5F81\u4F10\u73A9\u6CD5"
       ]
+    },
+    {
+      "name": "\u5F81\u4F10\u526F\u672C",
+      "handler": "ExpeditionDungeonList",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5F81\u4F10\u526F\u672C\u6311\u6218",
+      "handler": "ExpeditionDungeonFight",
+      "help": "",
+      "aliases": []
     },
     {
       "name": "\u5F81\u4F10\u6311\u6218",
@@ -1542,6 +1590,18 @@
       "aliases": []
     },
     {
+      "name": "\u89E3\u6563\u56F0\u96BE\u5F81\u4F10\u526F\u672C",
+      "handler": "DisbandHardExpeditionDungeon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u89E3\u6563\u5F81\u4F10\u526F\u672C",
+      "handler": "DisbandExpeditionDungeon",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u89E3\u6563\u961F\u4F0D",
       "handler": "DisbandParty",
       "help": "",
@@ -1689,6 +1749,18 @@
     {
       "name": "\u8FDB\u5165\u56F0\u96BE\u526F\u672C",
       "handler": "EnterHardDungeon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8FDB\u5165\u56F0\u96BE\u5F81\u4F10\u526F\u672C",
+      "handler": "EnterHardExpeditionDungeon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8FDB\u5165\u5F81\u4F10\u526F\u672C",
+      "handler": "EnterExpeditionDungeon",
       "help": "",
       "aliases": []
     },

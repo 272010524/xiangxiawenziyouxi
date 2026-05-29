@@ -90,6 +90,7 @@
     { "key": "shengxiao_monkey_frag", "name": "生肖·申猴碎片", "type": "material" },
     { "key": "shengxiao_rooster_frag", "name": "生肖·酉鸡碎片", "type": "material" },
     { "key": "shengxiao_dog_frag", "name": "生肖·戌狗碎片", "type": "material" },
-    { "key": "shengxiao_pig_frag", "name": "生肖·亥猪碎片", "type": "material" }
+    { "key": "shengxiao_pig_frag", "name": "生肖·亥猪碎片", "type": "material" },
+    { "key": "denglin_dianfeng", "name": "登临巅峰的一切", "type": "special" }
   ]
 }

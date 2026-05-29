@@ -1,6 +1,7 @@
 using Xiuxian.Game.Abstractions.Commands;
 using Xiuxian.Game.Abstractions.Combat;
 using Xiuxian.Game.Abstractions.Dungeons;
+using Xiuxian.Game.Abstractions.ExpeditionDungeons;
 using Xiuxian.Game.Abstractions.HardDungeons;
 using Xiuxian.Game.Abstractions.Rank;
 using Xiuxian.Game.Abstractions.Team;
@@ -152,6 +153,7 @@ public sealed class DisbandHardDungeonHandler(IHardDungeonService hard) : IComma
 
 public sealed class ContinueChallengeHandler(
     IHardDungeonService hard,
+    IExpeditionDungeonService expeditionDungeon,
     Xiuxian.Game.Abstractions.Expedition.IExpeditionService expedition) : ICommandHandler
 {
     public string Name => "继续挑战";
@@ -159,6 +161,12 @@ public sealed class ContinueChallengeHandler(
     {
         var (hardOk, hardReply) = await hard.ContinueHardDungeonAsync(context.Message.SenderWxId, ct);
         if (hardOk) return CommandResult.Reply(hardReply);
+
+        var (expDungOk, expDungReply) = await expeditionDungeon.ContinueAsync(context.Message.SenderWxId, hard: false, ct);
+        if (expDungOk) return CommandResult.Reply(expDungReply);
+
+        var (hardExpOk, hardExpReply) = await expeditionDungeon.ContinueAsync(context.Message.SenderWxId, hard: true, ct);
+        if (hardExpOk) return CommandResult.Reply(hardExpReply);
 
         var (expOk, expReply) = await expedition.ContinueFightAsync(context.Message.SenderWxId, ct);
         if (expOk) return CommandResult.Reply(expReply);

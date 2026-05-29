@@ -2,6 +2,16 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.30] - 2026-05-29
+
+### Added
+- 新增征伐副本玩法（2 个副本：东征、诸神黄昏）：组队、灵晶入场、BOSS 随机战力、击败后随机掉宝分配、每周次数与 CD。
+- 新增困难征伐副本（指令在征伐副本基础上加「困难」前缀），独立进度与更高战力门槛。
+- 配置 `data/assets/game/expedition_dungeons.json`，特殊掉落「登临巅峰的一切」。
+
+### Verified
+- `dotnet build Xiuxian.sln -c Release` passed.
+
 ## [2.19.29] - 2026-05-28
 
 ### Fixed

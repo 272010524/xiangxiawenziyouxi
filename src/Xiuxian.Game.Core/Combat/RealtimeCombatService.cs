@@ -7,6 +7,7 @@ using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.MapBoss;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Game.Core.Pvp;
+using Xiuxian.Game.Core.ExpeditionDungeons;
 using Xiuxian.Game.Core.RunRing;
 using Xiuxian.Game.Core.Team;
 using Xiuxian.Game.Core.Zhengfa;
@@ -127,6 +128,44 @@ public sealed class RealtimeCombatService(
             "BOSS",
             "",
             boss.Domain,
+            cancellationToken);
+    }
+
+    public async Task<(bool Ok, string Reply)> StartExpeditionDungeonFightAsync(
+        string leaderWxId,
+        int dungeonId,
+        long bossPower,
+        bool hard,
+        CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == leaderWxId, cancellationToken);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (p.PartyId is null) return (false, "请先创建征伐队伍");
+        var party = await db.Parties.FirstOrDefaultAsync(x => x.Id == p.PartyId, cancellationToken);
+        if (party is null || party.LeaderWxId != leaderWxId) return (false, "仅队长可开启战斗");
+
+        var list = hard ? config.ExpeditionDungeons.HardDungeons : config.ExpeditionDungeons.Dungeons;
+        var dungeon = list.FirstOrDefault(x => x.Id == dungeonId);
+        if (dungeon is null) return (false, "征伐副本数据异常");
+        var flow = ExpeditionDungeonFlows.ForTier(hard);
+        var title = hard ? "困难征伐副本" : "征伐副本";
+        return await StartScriptedDungeonFightAsync(
+            leaderWxId,
+            party,
+            $"{title}-{dungeon.Name}",
+            dungeon.BossName,
+            dungeon.BossLevel,
+            Math.Max(1, bossPower),
+            dungeon.Skills.FirstOrDefault() ?? "神魔乱舞",
+            dungeon.SkillPowerBonus <= 0 ? 1.25 : dungeon.SkillPowerBonus,
+            flow,
+            dungeonId,
+            null,
+            0,
+            TimeSpan.FromMinutes(60),
+            "BOSS",
+            "",
+            "",
             cancellationToken);
     }
 
@@ -858,7 +897,7 @@ public sealed class RealtimeCombatService(
         CancellationToken ct)
     {
         RemoveSession(session);
-        if (session.Flow is "hard" or "expedition")
+        if (session.Flow is "hard" or "expedition" or ExpeditionDungeonFlows.Normal or ExpeditionDungeonFlows.Hard)
         {
             var result = new RealtimeBattleResult(
                 session.Flow,
@@ -869,6 +908,15 @@ public sealed class RealtimeCombatService(
             foreach (var wx in session.ParticipantWxIds)
                 BattleResults[wx] = result;
             var narrText = ZhengfaNarratives.AttackNarrative(session.EnemyName, skill?.Name, isCrit).TrimEnd();
+            if (session.Flow is ExpeditionDungeonFlows.Normal or ExpeditionDungeonFlows.Hard)
+            {
+                return $"""
+                    {narrText}{(isCrit ? "暴击💢" : "🗡")}{lastDmg}点伤害
+                    ====================
+                    🏆击败{session.EnemyName}！
+                    【开始挑战】结算本次征伐副本奖励
+                    """;
+            }
             var remain = session.FightEndsAt is null
                 ? "\n副本剩余时间：无限制"
                 : $"\n副本剩余时间：{Math.Max(0, (int)(session.FightEndsAt.Value - DateTimeOffset.UtcNow).TotalMinutes)}分{Math.Max(0, (session.FightEndsAt.Value - DateTimeOffset.UtcNow).Seconds)}秒";
@@ -919,7 +967,7 @@ public sealed class RealtimeCombatService(
     private async Task FinishDungeonFailAsync(CombatSession session, CancellationToken ct)
     {
         RemoveSession(session);
-        if (session.Flow is "hard" or "expedition")
+        if (session.Flow is "hard" or "expedition" or ExpeditionDungeonFlows.Normal or ExpeditionDungeonFlows.Hard)
         {
             var result = new RealtimeBattleResult(
                 session.Flow,

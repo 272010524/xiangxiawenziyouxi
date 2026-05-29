@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "weeklyRunLimit": 4,
+  "tianJingCostPerExtraRun": 20,
+  "crystalCostPerEntry": 300,
+  "entryCooldownMinutes": 60,
+  "maxRunsPerDungeonPerWeek": 7,
+  "minPartySize": 1,
+  "maxPartySize": 3,
+  "specialDropItem": "denglin_dianfeng",
+  "specialDropChance": 0.12,
+  "dungeons": [
+    {
+      "id": 1,
+      "name": "东征-伐东方蛮夷流芳",
+      "minCombatPower": 600000,
+      "bossName": "亚非神魔",
+      "bossPowerMin": 600000,
+      "bossPowerMax": 1000000,
+      "bossLevel": 150,
+      "skills": ["神魔乱舞"],
+      "skillPowerBonus": 1.25,
+      "rewardCultivation": 500000,
+      "rewardStones": 800000
+    },
+    {
+      "id": 2,
+      "name": "诸神黄昏-征万界神魔独尊",
+      "minCombatPower": 1000000,
+      "bossName": "诸天神魔",
+      "bossPowerMin": 1000000,
+      "bossPowerMax": 2000000,
+      "bossLevel": 180,
+      "skills": ["诸神黄昏", "万界独尊"],
+      "skillPowerBonus": 1.35,
+      "rewardCultivation": 900000,
+      "rewardStones": 1500000
+    }
+  ],
+  "hardDungeons": [
+    {
+      "id": 1,
+      "name": "困难东征-伐东方蛮夷流芳",
+      "minCombatPower": 900000,
+      "bossName": "亚非神魔·灭世",
+      "bossPowerMin": 900000,
+      "bossPowerMax": 1500000,
+      "bossLevel": 170,
+      "skills": ["神魔乱舞", "灭世一击"],
+      "skillPowerBonus": 1.4,
+      "rewardCultivation": 800000,
+      "rewardStones": 1200000
+    },
+    {
+      "id": 2,
+      "name": "困难诸神黄昏-征万界神魔独尊",
+      "minCombatPower": 1500000,
+      "bossName": "诸天神魔·终焉",
+      "bossPowerMin": 1500000,
+      "bossPowerMax": 2800000,
+      "bossLevel": 200,
+      "skills": ["诸神黄昏", "终焉领域"],
+      "skillPowerBonus": 1.5,
+      "rewardCultivation": 1400000,
+      "rewardStones": 2200000
+    }
+  ]
+}

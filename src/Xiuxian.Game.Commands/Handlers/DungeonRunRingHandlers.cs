@@ -1,5 +1,6 @@
 using Xiuxian.Game.Abstractions.Commands;
 using Xiuxian.Game.Abstractions.Dungeons;
+using Xiuxian.Game.Abstractions.ExpeditionDungeons;
 using Xiuxian.Game.Abstractions.HardDungeons;
 using Xiuxian.Game.Abstractions.RunRing;
 
@@ -32,7 +33,8 @@ public sealed class EnterDungeonHandler(IDungeonService dungeon) : ICommandHandl
 
 public sealed class StartDungeonChallengeHandler(
     IDungeonService dungeon,
-    IHardDungeonService hard) : ICommandHandler
+    IHardDungeonService hard,
+    IExpeditionDungeonService expeditionDungeon) : ICommandHandler
 {
     public string Name => "开始挑战";
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
@@ -42,6 +44,18 @@ public sealed class StartDungeonChallengeHandler(
             return CommandResult.Reply(hardReply ?? "");
         if (!string.Equals(hardReply, "未进入困难副本", StringComparison.Ordinal))
             return CommandResult.Reply(hardReply ?? "");
+
+        var (expOk, expReply) = await expeditionDungeon.FightRoundAsync(context.Message.SenderWxId, hard: false, cancellationToken);
+        if (expOk)
+            return CommandResult.Reply(expReply ?? "");
+        if (!string.Equals(expReply, "未进入征伐副本", StringComparison.Ordinal))
+            return CommandResult.Reply(expReply ?? "");
+
+        var (hardExpOk, hardExpReply) = await expeditionDungeon.FightRoundAsync(context.Message.SenderWxId, hard: true, cancellationToken);
+        if (hardExpOk)
+            return CommandResult.Reply(hardExpReply ?? "");
+        if (!string.Equals(hardExpReply, "未进入困难征伐副本", StringComparison.Ordinal))
+            return CommandResult.Reply(hardExpReply ?? "");
 
         var (_, reply) = await dungeon.StartPreparedDungeonChallengeAsync(context.Message.SenderWxId, cancellationToken);
         return CommandResult.Reply(reply ?? "");

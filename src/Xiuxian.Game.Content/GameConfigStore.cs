@@ -40,6 +40,7 @@ public sealed class GameConfigStore
     public ArenaConfigFile Arena { get; private set; } = new();
     public PartnerConfigFile Partner { get; private set; } = new();
     public HardDungeonsConfigFile HardDungeons { get; private set; } = new();
+    public ExpeditionDungeonsConfigFile ExpeditionDungeons { get; private set; } = new();
     public Rank3v3ConfigFile Rank3v3 { get; private set; } = new();
     public HeartMethodsConfigFile HeartMethods { get; private set; } = new();
     public CaveConfigFile Cave { get; private set; } = new();
@@ -112,6 +113,7 @@ public sealed class GameConfigStore
             Arena = await LoadRequiredAsync<ArenaConfigFile>("arena.json", cancellationToken);
             Partner = await LoadRequiredAsync<PartnerConfigFile>("partner.json", cancellationToken);
             HardDungeons = await LoadRequiredAsync<HardDungeonsConfigFile>("hard_dungeons.json", cancellationToken);
+            ExpeditionDungeons = await LoadRequiredAsync<ExpeditionDungeonsConfigFile>("expedition_dungeons.json", cancellationToken);
             Rank3v3 = await LoadRequiredAsync<Rank3v3ConfigFile>("rank_3v3.json", cancellationToken);
             HeartMethods = await LoadRequiredAsync<HeartMethodsConfigFile>("heart_methods.json", cancellationToken);
             Cave = await LoadRequiredAsync<CaveConfigFile>("cave_config.json", cancellationToken);
@@ -141,7 +143,7 @@ public sealed class GameConfigStore
             Commands = await LoadRequiredAsync<CommandsConfigFile>("commands.json", cancellationToken);
             ActivitySchedule = await LoadRequiredAsync<ActivityScheduleConfigFile>("activity_schedule.json", cancellationToken);
             TextTemplates = await LoadRequiredAsync<TextTemplatesConfigFile>("text_templates.json", cancellationToken);
-            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 58);
+            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 59);
         }
         catch (GameConfigLoadException ex)
         {

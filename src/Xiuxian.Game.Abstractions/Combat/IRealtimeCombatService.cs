@@ -4,6 +4,8 @@ public interface IRealtimeCombatService
 {
     Task<(bool Ok, string Reply)> StartHardDungeonFightAsync(string leaderWxId, int dungeonId, int bossIndex, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> StartExpeditionFightAsync(string leaderWxId, string campaignKey, int bossIndex, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> StartExpeditionDungeonFightAsync(
+        string leaderWxId, int dungeonId, long bossPower, bool hard, CancellationToken cancellationToken = default);
     Task<RealtimeBattleResult?> ConsumeBattleResultAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Handled, string? Reply)> TryHandleCombatInputAsync(
         string wxId, string inputText, CancellationToken cancellationToken = default);
