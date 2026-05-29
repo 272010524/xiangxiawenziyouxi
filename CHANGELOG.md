@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.34] - 2026-05-29
+
+### Changed
+- 征伐副本恢复**回合制手动战斗**：队长【开始挑战】仅开战；全员需 `@我` 发【A】/技能名，全员出手后 BOSS 反击。
+- 撤销 v2.19.33 一次性自动推演整局战报方案；保留 `ExpeditionDungeonDefaults` 内置 BOSS 轮换（JSON 可只配基础字段）。
+
+### Removed
+- `ExpeditionDungeonAutoCombatRunner`。
+
+### Verified
+- `dotnet build Xiuxian.sln -c Release` passed.
+
 ## [2.19.33] - 2026-05-29
 
 ### Changed

@@ -148,8 +148,9 @@ public sealed class RealtimeCombatService(
         if (party is null || party.LeaderWxId != leaderWxId) return (false, "仅队长可开启战斗");
 
         var list = hard ? config.ExpeditionDungeons.HardDungeons : config.ExpeditionDungeons.Dungeons;
-        var dungeon = list.FirstOrDefault(x => x.Id == dungeonId);
-        if (dungeon is null) return (false, "征伐副本数据异常");
+        var src = list.FirstOrDefault(x => x.Id == dungeonId);
+        if (src is null) return (false, "征伐副本数据异常");
+        var dungeon = ExpeditionDungeonDefaults.Enrich(ExpeditionDungeonDefaults.Clone(src), hard);
         var flow = ExpeditionDungeonFlows.ForTier(hard);
         var title = hard ? "困难征伐副本" : "征伐副本";
         return await StartScriptedDungeonFightAsync(
@@ -1336,6 +1337,11 @@ public sealed class RealtimeCombatService(
                 ? config.ExpeditionDungeons.HardDungeons
                 : config.ExpeditionDungeons.Dungeons;
             expDef = list.FirstOrDefault(x => x.Id == fid);
+            if (expDef is not null)
+            {
+                var hardTier = string.Equals(flow, ExpeditionDungeonFlows.Hard, StringComparison.Ordinal);
+                expDef = ExpeditionDungeonDefaults.Enrich(ExpeditionDungeonDefaults.Clone(expDef), hardTier);
+            }
             ExpeditionDungeonCombatEngine.InitSession(session, expDef);
         }
 
