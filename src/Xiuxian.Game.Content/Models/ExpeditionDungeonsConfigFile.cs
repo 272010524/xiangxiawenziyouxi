@@ -35,6 +35,7 @@ public sealed class ExpeditionDungeonDef
     public double SkillPowerBonus { get; set; } = 1.25;
     public long RewardCultivation { get; set; }
     public long RewardStones { get; set; }
+    public List<ExpeditionBossSkillPlan> BossSkillRotation { get; set; } = [];
 
     public string DisplayShortName =>
         string.IsNullOrWhiteSpace(ShortName) ? Name : ShortName;

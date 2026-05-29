@@ -2,6 +2,19 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.32] - 2026-05-29
+
+### Added
+- 征伐副本深度回合制：BOSS 技能轮换（美杜莎凝视石化 3 回合、魅惑之吻、心相乐舞、平A），第 2 回合起预告下回合行动。
+- 玩家领域：镜花水月（20% 本回合敌方攻击无效化）、魂力维持领域（不足自动关闭）。
+- 负面状态免疫：石化/致盲期间不再叠加魅惑等效果；石化玩家 BOSS#A 确认准备。
+
+### Changed
+- 美杜莎副本 `bossSkillRotation` 配置化；新增体质「镜花水月体」。
+
+### Verified
+- `dotnet build Xiuxian.sln -c Release` passed.
+
 ## [2.19.31] - 2026-05-29
 
 ### Added

@@ -44,6 +44,15 @@
       "enterSceneLine1": "🚶🏻‍♂宇来到了诸神决战之地，登临巅峰，称霸诸天，在此一举",
       "enterSceneLine2": "🗺夕阳缓缓落下，角落处一方神明淡漠朝你走来，战斗吧！",
       "skills": ["诸神黄昏", "万界独尊"],
+      "bossSkillRotation": [
+        { "name": "普通攻击", "type": "normal", "powerScale": 1.0 },
+        { "name": "普通攻击", "type": "normal", "powerScale": 1.0 },
+        { "name": "美杜莎凝视", "type": "single_debuff", "debuff": "petrify", "powerScale": 1.35 },
+        { "name": "魅惑之吻", "type": "multi_attack", "powerScale": 1.2 },
+        { "name": "魅惑之吻", "type": "multi_attack", "powerScale": 1.2 },
+        { "name": "心相乐舞", "type": "multi_attack_extra_hp", "powerScale": 1.4, "extraMaxHpLossPercent": 30 },
+        { "name": "普通攻击", "type": "normal", "powerScale": 1.0 }
+      ],
       "skillPowerBonus": 1.35,
       "rewardCultivation": 900000,
       "rewardStones": 1500000

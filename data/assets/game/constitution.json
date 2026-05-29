@@ -65,6 +65,17 @@
       ]
     },
     {
+      "key": "jinghua",
+      "name": "镜花水月体",
+      "desc": "镜花水月，乱敌攻势",
+      "domainName": "镜花水月",
+      "domainLevel1BonusPercent": 6,
+      "domainLevel2BonusPercent": 12,
+      "divineSkills": [
+        { "key": "huanying", "name": "幻影步", "minDomainLevel": 1, "powerBonusPercent": 6, "learnCultivation": 100000, "learnInsight": 6000 }
+      ]
+    },
+    {
       "key": "zhouling",
       "name": "咒灵体",
       "desc": "魂力咒杀",
