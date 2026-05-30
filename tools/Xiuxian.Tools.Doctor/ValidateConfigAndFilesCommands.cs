@@ -21,6 +21,7 @@ internal sealed class ValidateConfigCommand : IDoctorCommand
                 CollectItemIds(doc.RootElement, knownItemIds);
                 ValidateNode(doc.RootElement, file, report, "$");
                 ValidateSchemaVersion(doc.RootElement, file, report);
+                ValidateDraftStatus(doc.RootElement, file, report);
             }
             catch (Exception ex)
             {
@@ -107,6 +108,19 @@ internal sealed class ValidateConfigCommand : IDoctorCommand
 
             ValidateNode(p.Value, file, report, $"{path}.{p.Name}");
         }
+    }
+
+    private static void ValidateDraftStatus(JsonElement root, string file, DoctorReport report)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return;
+        if (!root.TryGetProperty("status", out var status) || status.ValueKind != JsonValueKind.String)
+            return;
+        if (!string.Equals(status.GetString(), "draft", StringComparison.OrdinalIgnoreCase))
+            return;
+        report.AddWarning(
+            "config-draft",
+            file,
+            "status=draft: not loaded by GameConfigStore; not production truth until status=active and registered in GameConfigStore");
     }
 
     private static void ValidateSchemaVersion(JsonElement root, string file, DoctorReport report)

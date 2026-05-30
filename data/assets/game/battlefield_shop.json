@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "status": "draft",
+  "description": "战功阁兑换（阶段12草案）",
+  "currency": "battlefieldMerit",
+  "entries": [
+    {
+      "id": 1,
+      "name": "昆仑贡献×200",
+      "costMerit": 200,
+      "rewardType": "kunlunContribution",
+      "rewardAmount": 200
+    },
+    {
+      "id": 2,
+      "name": "灵晶×100",
+      "costMerit": 400,
+      "rewardType": "spiritCrystal",
+      "rewardAmount": 100
+    },
+    {
+      "id": 3,
+      "name": "初品灵宠",
+      "costMerit": 200,
+      "rewardType": "randomPet",
+      "rewardPoolTag": "pet_basic"
+    },
+    {
+      "id": 4,
+      "name": "中品灵宠",
+      "costMerit": 400,
+      "rewardType": "randomPet",
+      "rewardPoolTag": "pet_mid"
+    },
+    {
+      "id": 5,
+      "name": "上品灵宠",
+      "costMerit": 800,
+      "rewardType": "randomPet",
+      "rewardPoolTag": "pet_upper",
+      "minRankId": 8,
+      "failMessage": "兑换上品灵宠需要游击仙将及以上"
+    },
+    {
+      "id": 6,
+      "name": "仙品灵宠",
+      "costMerit": 2000,
+      "rewardType": "randomPet",
+      "rewardPoolTag": "pet_immortal",
+      "minRankId": 12,
+      "failMessage": "兑换仙品灵宠需要虎威神将及以上"
+    },
+    {
+      "id": 7,
+      "name": "灭世灵宠",
+      "costMerit": 10000,
+      "rewardType": "randomPet",
+      "rewardPoolTag": "pet_destroy",
+      "minRankId": 14,
+      "failMessage": "兑换灭世灵宠需要万界兵马大元帅"
+    },
+    {
+      "id": 8,
+      "name": "仙级武将",
+      "costMerit": 3000,
+      "rewardType": "randomGeneral",
+      "rewardPoolTag": "general_immortal",
+      "minRankId": 13,
+      "failMessage": "兑换仙级武将需要冠军侯及以上"
+    },
+    {
+      "id": 9,
+      "name": "神级武将",
+      "costMerit": 10000,
+      "rewardType": "randomGeneral",
+      "rewardPoolTag": "general_divine",
+      "minRankId": 14,
+      "failMessage": "兑换神级武将需要万界兵马大元帅"
+    }
+  ]
+}

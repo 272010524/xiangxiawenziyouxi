@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "status": "draft",
+  "description": "昆仑山修炼室（阶段12 schema，数值待平衡）",
+  "entryCrystalCost": 30,
+  "crystalPerHour": 30,
+  "maxHoursPerSession": 24,
+  "minBillableHours": 1,
+  "roomCultivationMultiplier": 2.0,
+  "dualCultivationMultiplier": 1.5,
+  "dualRequiresPartner": true,
+  "dualAutoDelayTokenAfterHours": 12,
+  "redNameBlocked": true,
+  "baseExpUsesHighestMapRate": true,
+  "baseExpMapMultiplierNote": "客户要求：修炼室基础经验=最高地图2倍 — 公式 Q-KL-11",
+  "inheritsCaveBonuses": true,
+  "commands": {
+    "menu": "昆仑山修炼",
+    "enter": "移动修炼室",
+    "start": "修炼#{hours}",
+    "stop": "结束修炼",
+    "inviteDual": "邀请双人修炼",
+    "acceptDual": "同意修炼",
+    "stopDual": "结束双人修炼",
+    "claimDual": "领取双人修炼"
+  }
+}

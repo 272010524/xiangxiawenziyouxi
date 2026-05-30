@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "status": "draft",
+  "description": "昆仑试炼段位（独立公平3V3，阶段18）",
+  "dailyOpenHour": 14,
+  "dailyCloseHour": 24,
+  "matchMaxMinutes": 5,
+  "reviveSeconds": 6,
+  "moveSeconds": 6,
+  "killBuffPercentPerKill": 2,
+  "trueDiscipleOneTimeReward": {
+    "grantType": "hongmengXianqi",
+    "amount": 3
+  },
+  "fairStatsTemplateId": "trial_chaos_1m",
+  "ranks": [
+    { "id": 1, "name": "奴仆", "maxStage": 5, "starsPerStage": 5 },
+    { "id": 2, "name": "杂役", "maxStage": 5, "starsPerStage": 5 },
+    { "id": 3, "name": "学徒", "maxStage": 5, "starsPerStage": 5 },
+    { "id": 4, "name": "外门弟子", "maxStage": 5, "starsPerStage": 5 },
+    { "id": 5, "name": "外门首席", "maxStage": 5, "starsPerStage": 5 },
+    { "id": 6, "name": "内门学徒", "maxStage": 5, "starsPerStage": 5 },
+    { "id": 7, "name": "内门弟子", "maxStage": 5, "starsPerStage": 5 },
+    { "id": 8, "name": "内门首席", "maxStage": 5, "starsPerStage": 5 },
+    { "id": 9, "name": "真传弟子", "maxStage": 5, "starsPerStage": 5 }
+  ],
+  "buildSelectCommand": "试炼选择#{spiritRoot}#{domain}#{primaryAttribute}",
+  "stateMachineNote": "独立 Trial* 状态，禁止与 Battlefield 共用"
+}

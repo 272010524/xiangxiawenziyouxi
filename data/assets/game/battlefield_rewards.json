@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "status": "draft",
+  "description": "征伐战场周/赛季奖励（仅客户已确认示例 + 占位，未接运行时）",
+  "weeklyClaimSchedule": "Mon 00:00 Asia/Shanghai",
+  "seasonClaimSchedule": "SeasonEndNextDay 00:00 Asia/Shanghai",
+  "seasonRewardDefaultMultiplier": 3,
+  "weeklyClaimMinRankId": 3,
+  "seasonClaimMinRankId": 3,
+  "seasonClaimMinStars": 2,
+  "rewardsByRankId": {
+    "3": {
+      "weekly": {
+        "kunlunReputation": 50,
+        "battlefieldMerit": 50
+      },
+      "season": {
+        "kunlunReputation": 0,
+        "battlefieldMerit": 0,
+        "inheritRankId": 1,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
+    "12": {
+      "weekly": {
+        "kunlunReputation": 200,
+        "battlefieldMerit": 1000,
+        "contractAdvanceStone": 6
+      },
+      "season": {
+        "kunlunReputation": 600,
+        "battlefieldMerit": 3000,
+        "contractAdvanceStone": 18,
+        "inheritRankId": 6,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
+    "13": {
+      "weekly": {
+        "kunlunReputation": 300,
+        "battlefieldMerit": 1500,
+        "contractAdvanceStone": 8
+      },
+      "season": {
+        "kunlunReputation": 900,
+        "battlefieldMerit": 4500,
+        "contractAdvanceStone": 24,
+        "inheritRankId": 7,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
+    "14": {
+      "weekly": {
+        "kunlunReputation": 400,
+        "battlefieldMerit": 2000,
+        "contractAdvanceStone": 10
+      },
+      "season": {
+        "kunlunReputation": 1200,
+        "battlefieldMerit": 6000,
+        "contractAdvanceStone": 30,
+        "inheritRankId": 8,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    }
+  },
+  "placeholderRankIds": [4, 5, 6, 7, 8, 9, 10, 11]
+}

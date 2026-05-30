@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "status": "draft",
+  "description": "昆仑山贡献兑换（扩展 kunlun.json exchange，阶段12 schema）",
+  "currency": "kunlunContribution",
+  "entries": [
+    {
+      "id": 1,
+      "name": "昆仑山声望宝箱",
+      "cost": 1500,
+      "grantType": "item",
+      "grantKey": "kunlun_box",
+      "grantCount": 1
+    },
+    {
+      "id": 2,
+      "name": "昆仑山心法真解",
+      "cost": 3000,
+      "grantType": "item",
+      "grantKey": "xinfa_zhenjie",
+      "grantCount": 1
+    },
+    {
+      "id": 3,
+      "name": "仙器器灵",
+      "cost": 10000,
+      "grantType": "item",
+      "grantKey": "xinfa_zhenjie",
+      "grantKeyNote": "placeholder until 仙器器灵 item defined",
+      "grantCount": 1
+    },
+    {
+      "id": 4,
+      "name": "道果",
+      "cost": 20000,
+      "grantType": "item",
+      "grantKey": "dao_guo",
+      "grantCount": 1
+    },
+    {
+      "id": 5,
+      "name": "鸿蒙仙气",
+      "cost": 30000,
+      "grantType": "item",
+      "grantKey": "dao_guo",
+      "grantKeyNote": "placeholder until 鸿蒙仙气 item defined",
+      "grantCount": 1
+    }
+  ]
+}
