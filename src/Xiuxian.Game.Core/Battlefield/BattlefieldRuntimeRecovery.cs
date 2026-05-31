@@ -36,6 +36,7 @@ public static class BattlefieldRuntimeRecovery
 
             aux.ActiveCombatId = null;
             aux.CombatLocked = false;
+            aux.BattlefieldChatId = null;
             aux.QueuedSlotKey = null;
             aux.TeamId = null;
             aux.TeamSlot = 0;

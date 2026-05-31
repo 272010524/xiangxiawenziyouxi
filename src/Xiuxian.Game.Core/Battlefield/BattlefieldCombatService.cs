@@ -15,7 +15,7 @@ public sealed class BattlefieldCombatService(
     BattlefieldMatchStateStore matchStore,
     BattlefieldCombatStateStore combatStore,
     IBattlefieldCombatRandom random,
-    BattlefieldCombatReportSender reportSender) : IBattlefieldCombatService
+    BattlefieldReportDispatchService reportDispatch) : IBattlefieldCombatService
 {
     private static readonly HashSet<string> AllowedDuringCombat = new(StringComparer.Ordinal)
     {
@@ -53,11 +53,16 @@ public sealed class BattlefieldCombatService(
         return (false, "");
     }
 
-    public async Task<(bool Ok, string Reply)> MoveBattlefieldAsync(string wxId, CancellationToken cancellationToken = default)
+    public async Task<(bool Ok, string Reply)> MoveBattlefieldAsync(
+        string wxId, string? sourceChatId = null, CancellationToken cancellationToken = default)
     {
+        await BindBattlefieldChatAsync(wxId, sourceChatId, cancellationToken);
         var combat = combatStore.GetCombatByWxId(wxId);
         if (combat is null) return await TryPreBattleMoveAsync(wxId, cancellationToken);
-        return HandleCombatMove(wxId, combat);
+        var move = HandleCombatMove(wxId, combat);
+        if (move.Ok)
+            BindParticipantChat(combat, wxId, sourceChatId);
+        return move;
     }
 
     public async Task<(bool Ok, string Reply)> ReviveAsync(string wxId, CancellationToken cancellationToken = default)
@@ -158,9 +163,29 @@ public sealed class BattlefieldCombatService(
                 Attack = Math.Max(1, s.CombatPower / 10),
                 CombatPower = s.CombatPower,
                 BattlefieldRankId = s.BattlefieldRankId,
-                Phase = BattlefieldParticipantPhase.Prepare
+                Phase = BattlefieldParticipantPhase.Prepare,
+                ChatId = m.Snapshot?.ChatId
             });
         }
+    }
+
+    private async Task BindBattlefieldChatAsync(string wxId, string? sourceChatId, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(sourceChatId)) return;
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, ct);
+        if (p is null) return;
+        var aux = BattlefieldStateHelper.LoadAux(p);
+        BattlefieldMatchChatBinding.BindAux(aux, sourceChatId);
+        BattlefieldStateHelper.SaveAux(p, aux);
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static void BindParticipantChat(BattlefieldCombatInstance combat, string wxId, string? sourceChatId)
+    {
+        var part = combat.Participants.FirstOrDefault(x => x.WxId == wxId);
+        if (part is null || part.IsAi) return;
+        if (!string.IsNullOrWhiteSpace(sourceChatId))
+            part.ChatId = sourceChatId;
     }
 
     private async Task<(bool Ok, string Reply)> TryPreBattleMoveAsync(string wxId, CancellationToken ct)
@@ -489,7 +514,19 @@ public sealed class BattlefieldCombatService(
 
         combatStore.SaveCombat(combat);
         await db.SaveChangesAsync();
-        await reportSender.DeliverAsync(combat.PendingReports, CancellationToken.None);
+        var dispatchEntries = combat.Participants
+            .Where(p => !p.IsAi && p.WxId is not null && combat.PendingReports.ContainsKey(p.WxId))
+            .Select(p => (p.WxId!, p.ChatId, combat.PendingReports[p.WxId!]))
+            .ToList();
+        reportDispatch.EnqueueFromSettlement(dispatchEntries);
+        try
+        {
+            await reportDispatch.ProcessPendingAsync(CancellationToken.None);
+        }
+        catch
+        {
+            // 结算已完成；投递失败由重试队列处理
+        }
         ClearMatchRefs(combat);
         combatStore.RemoveCombat(combat.CombatId);
     }
@@ -643,6 +680,7 @@ public sealed class BattlefieldCombatService(
             aux.TeamId = null;
             aux.CombatLocked = false;
             aux.ActiveCombatId = null;
+            aux.BattlefieldChatId = null;
             BattlefieldStateHelper.SaveAux(p, aux);
         }
     }

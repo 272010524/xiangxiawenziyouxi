@@ -14,6 +14,7 @@ public sealed class BattlefieldParticipantSnapshot
     public long Soul { get; set; }
     public string Domain { get; set; } = "";
     public int BattlefieldRankId { get; set; }
+    public string? ChatId { get; set; }
 }
 
 public sealed class BattlefieldTeamState
@@ -52,4 +53,5 @@ public sealed class BattlefieldQueueEntry
     public int WinStreak { get; set; }
     public int LoseStreak { get; set; }
     public DateTimeOffset QueuedAt { get; set; }
+    public string? ChatId { get; set; }
 }

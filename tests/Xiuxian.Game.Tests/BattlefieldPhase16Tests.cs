@@ -183,9 +183,8 @@ public sealed class BattlefieldPhase16Tests
             services.AddScoped<BattlefieldAiPlayerFactory>();
             services.AddSingleton<BattlefieldCombatStateStore>();
             services.AddSingleton<IBattlefieldCombatRandom, SystemBattlefieldCombatRandom>();
-            services.AddScoped<BattlefieldCombatReportSender>();
+            BattlefieldCombatTestServices.AddCombatStack(services);
             services.AddScoped<BattlefieldMatchService>();
-            services.AddScoped<BattlefieldCombatService>();
             services.AddScoped<IBattlefieldMatchService>(sp => sp.GetRequiredService<BattlefieldMatchService>());
             services.AddScoped<IBattlefieldCombatService>(sp => sp.GetRequiredService<BattlefieldCombatService>());
             services.AddScoped<IBattlefieldActivityGuard, BattlefieldActivityGuardFacade>();

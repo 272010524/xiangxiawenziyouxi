@@ -145,7 +145,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IBattlefieldCombatRandom, SystemBattlefieldCombatRandom>();
         services.AddScoped<BattlefieldAiPlayerFactory>();
         services.AddScoped<BattlefieldMatchService>();
+        services.AddSingleton<BattlefieldPendingReportStore>();
         services.AddScoped<BattlefieldCombatReportSender>();
+        services.AddScoped<BattlefieldReportDispatchService>();
+        services.AddHostedService<BattlefieldReportDispatchHostedService>();
         services.AddScoped<BattlefieldCombatService>();
         services.AddScoped<IBattlefieldMatchService>(sp => sp.GetRequiredService<BattlefieldMatchService>());
         services.AddScoped<IBattlefieldCombatService>(sp => sp.GetRequiredService<BattlefieldCombatService>());

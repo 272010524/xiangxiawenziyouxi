@@ -133,6 +133,13 @@ public sealed class BattlefieldCombatRulesConfig
     public double MidDivineSkillMultiplier { get; set; } = 1.40;
     public double HighDivineSkillMultiplier { get; set; } = 1.50;
     public Dictionary<string, string> SkillMultiplierTypes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public BattlefieldReportDispatchConfig ReportDispatch { get; set; } = new();
+}
+
+public sealed class BattlefieldReportDispatchConfig
+{
+    public int MaxRetryCount { get; set; } = 3;
+    public int RetryIntervalSeconds { get; set; } = 30;
 }
 
 public sealed class BattlefieldScheduleConfig

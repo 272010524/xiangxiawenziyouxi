@@ -122,6 +122,39 @@
     "skill2Multiplier": 1.30,
     "midDivineSkillMultiplier": 1.40,
     "highDivineSkillMultiplier": 1.50,
-    "skillMultiplierTypes": {}
+    "reportDispatch": {
+      "maxRetryCount": 3,
+      "retryIntervalSeconds": 30
+    },
+    "skillMultiplierTypes": {
+      "xukong": "elementalRootSkill1",
+      "jingji": "elementalRootSkill1",
+      "fanyun": "elementalRootSkill1",
+      "lieyan": "elementalRootSkill1",
+      "tuliu": "elementalRootSkill1",
+      "qilin": "mutatedRootSkill1",
+      "yingsha2": "mutatedRootSkill1",
+      "shenhui": "mutatedRootSkill1",
+      "xiubaixue": "mutatedRootSkill1",
+      "luoxuan": "mutatedRootSkill1",
+      "yujian": "skill2",
+      "xueyue": "skill2",
+      "longyin": "skill2",
+      "huanzhu": "skill2",
+      "tianhuan": "skill2",
+      "huichun": "skill2",
+      "lingfeng": "midDivineSkill",
+      "qianshou": "midDivineSkill",
+      "juhua": "midDivineSkill",
+      "fushou": "midDivineSkill",
+      "taiyang": "midDivineSkill",
+      "huanying": "midDivineSkill",
+      "yingsha": "midDivineSkill",
+      "wuwoyidao": "highDivineSkill",
+      "shenle": "highDivineSkill",
+      "huichunshu": "highDivineSkill",
+      "zhenqian": "highDivineSkill",
+      "molong": "highDivineSkill"
+    }
   }
 }

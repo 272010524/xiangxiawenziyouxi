@@ -20,7 +20,8 @@ public sealed class BattlefieldMatchService(
     private BattlefieldScheduleConfig Schedule => config.BattlefieldRules.Schedule;
     private TimeZoneInfo Tz => BattlefieldSchedule.ResolveTimeZone(Schedule);
 
-    public async Task<(bool Ok, string Reply)> StartMatchAsync(string wxId, CancellationToken cancellationToken = default)
+    public async Task<(bool Ok, string Reply)> StartMatchAsync(
+        string wxId, string? sourceChatId = null, CancellationToken cancellationToken = default)
     {
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return (false, BattlefieldTexts.NeedRegister);
@@ -45,7 +46,9 @@ public sealed class BattlefieldMatchService(
         aux.QueuedSlotKey = slot.SlotKey;
         aux.TeamId = null;
         aux.TeamSlot = 0;
+        BattlefieldMatchChatBinding.BindAux(aux, sourceChatId);
         BattlefieldStateHelper.SaveAux(p, aux);
+        var boundChat = BattlefieldMatchChatBinding.ResolveChatId(aux, sourceChatId);
         store.Enqueue(slot.SlotKey, new BattlefieldQueueEntry
         {
             WxId = wxId,
@@ -53,7 +56,8 @@ public sealed class BattlefieldMatchService(
             BattlefieldRankId = p.BattlefieldRankId,
             WinStreak = aux.WinStreak,
             LoseStreak = aux.LoseStreak,
-            QueuedAt = clock.UtcNow
+            QueuedAt = clock.UtcNow,
+            ChatId = boundChat
         });
         await SaveAsync(p, cancellationToken);
         var timeLabel = BattlefieldSchedule.FormatLocalTime(slot.StartUtc, Tz);
@@ -81,7 +85,8 @@ public sealed class BattlefieldMatchService(
         return (true, "✅已取消战场匹配");
     }
 
-    public async Task<(bool Ok, string Reply)> CreateTeamAsync(string wxId, CancellationToken cancellationToken = default)
+    public async Task<(bool Ok, string Reply)> CreateTeamAsync(
+        string wxId, string? sourceChatId = null, CancellationToken cancellationToken = default)
     {
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return (false, BattlefieldTexts.NeedRegister);
@@ -94,8 +99,9 @@ public sealed class BattlefieldMatchService(
         if (slot is not null && BattlefieldSchedule.IsLocked(clock.UtcNow, slot))
             return (false, "❌无法解散，战斗即将开始，挂机有封号风险");
 
+        BattlefieldMatchChatBinding.BindAux(aux, sourceChatId);
         var teamId = Guid.NewGuid().ToString("N")[..12];
-        var snap = ToParticipant(p, 1, true);
+        var snap = ToParticipant(p, 1, true, BattlefieldMatchChatBinding.ResolveChatId(aux, sourceChatId));
         var team = new BattlefieldTeamState
         {
             Id = teamId,
@@ -153,7 +159,8 @@ public sealed class BattlefieldMatchService(
             """);
     }
 
-    public async Task<(bool Ok, string Reply)> AcceptTeamAsync(string wxId, CancellationToken cancellationToken = default)
+    public async Task<(bool Ok, string Reply)> AcceptTeamAsync(
+        string wxId, string? sourceChatId = null, CancellationToken cancellationToken = default)
     {
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return (false, BattlefieldTexts.NeedRegister);
@@ -173,12 +180,13 @@ public sealed class BattlefieldMatchService(
         if (string.IsNullOrEmpty(aux.QueuedSlotKey) || aux.QueuedSlotKey != team.SlotKey)
             return (false, "❌请先匹配同场次战场");
 
+        BattlefieldMatchChatBinding.BindAux(aux, sourceChatId);
         var nextSlot = team.Members.Count + 1;
         team.Members.Add(new BattlefieldTeamMember
         {
             Slot = nextSlot,
             WxId = wxId,
-            Snapshot = ToParticipant(p, nextSlot, false)
+            Snapshot = ToParticipant(p, nextSlot, false, BattlefieldMatchChatBinding.ResolveChatId(aux, sourceChatId))
         });
         store.SaveTeam(team);
         aux.TeamId = team.Id;
@@ -355,7 +363,23 @@ public sealed class BattlefieldMatchService(
         match.TeamA.Locked = match.TeamB.Locked = true;
         match.TeamA.Side = "A";
         match.TeamB.Side = "B";
+        RefreshMemberChatIds(match.TeamA);
+        RefreshMemberChatIds(match.TeamB);
         store.SaveMatch(match);
+    }
+
+    private void RefreshMemberChatIds(BattlefieldTeamState team)
+    {
+        foreach (var m in team.Members.Where(x => x.WxId is not null))
+        {
+            var p = db.Players.AsNoTracking().FirstOrDefault(x => x.WxId == m.WxId);
+            if (p is null) continue;
+            var aux = BattlefieldStateHelper.LoadAux(p);
+            var chat = BattlefieldMatchChatBinding.ResolveChatId(aux, m.Snapshot?.ChatId);
+            if (m.Snapshot is null) continue;
+            if (!string.IsNullOrEmpty(chat))
+                m.Snapshot.ChatId = chat;
+        }
     }
 
     private List<BattlefieldTeamState> BuildTeamsForSlot(string slotKey)
@@ -394,7 +418,7 @@ public sealed class BattlefieldMatchService(
                 {
                     Slot = slotNum++,
                     WxId = q.WxId,
-                    Snapshot = ToParticipant(p, slotNum - 1, slotNum == 1)
+                    Snapshot = ToParticipant(p, slotNum - 1, slotNum == 1, q.ChatId)
                 });
             }
             FillAi(team);
@@ -442,7 +466,7 @@ public sealed class BattlefieldMatchService(
             Id = Guid.NewGuid().ToString("N")[..12],
             LeaderWxId = solo.WxId,
             SlotKey = slotKey,
-            Members = [new BattlefieldTeamMember { Slot = 1, WxId = solo.WxId, Snapshot = ToParticipant(p, 1, true) }]
+            Members = [new BattlefieldTeamMember { Slot = 1, WxId = solo.WxId, Snapshot = ToParticipant(p, 1, true, solo.ChatId) }]
         };
         FillAi(team);
         return team;
@@ -486,7 +510,7 @@ public sealed class BattlefieldMatchService(
         return $"{s.Slot}.{cap}{s.DisplayName}{ai} {s.RealmName} 战力{s.CombatPower} 生命{s.Hp} 灵力{s.Spirit} 魂力{s.Soul} 领域{s.Domain}";
     }
 
-    private BattlefieldParticipantSnapshot ToParticipant(PlayerEntity p, int slot, bool captain)
+    private BattlefieldParticipantSnapshot ToParticipant(PlayerEntity p, int slot, bool captain, string? chatId)
     {
         var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
         return new BattlefieldParticipantSnapshot
@@ -502,7 +526,8 @@ public sealed class BattlefieldMatchService(
             Spirit = snap.CombatPower / 2,
             Soul = snap.CombatPower / 4,
             Domain = "—",
-            BattlefieldRankId = p.BattlefieldRankId
+            BattlefieldRankId = p.BattlefieldRankId,
+            ChatId = chatId
         };
     }
 

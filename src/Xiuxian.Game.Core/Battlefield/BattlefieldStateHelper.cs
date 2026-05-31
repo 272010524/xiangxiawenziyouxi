@@ -25,6 +25,8 @@ public sealed class BattlefieldAuxState
     public bool EntryConsumed { get; set; }
     public string? ActiveCombatId { get; set; }
     public bool CombatLocked { get; set; }
+    /// <summary>本次征伐战场匹配/组队/进场来源群（结算战报优先投递）。</summary>
+    public string? BattlefieldChatId { get; set; }
 }
 
 public sealed class BattlefieldRecordEntry

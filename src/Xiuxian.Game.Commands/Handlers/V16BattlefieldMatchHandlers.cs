@@ -8,7 +8,7 @@ public sealed class StartBattlefieldMatchHandler(IBattlefieldMatchService match)
     public string Name => "匹配战场";
     public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
     {
-        var (ok, reply) = await match.StartMatchAsync(ctx.Message.SenderWxId, ct);
+        var (ok, reply) = await match.StartMatchAsync(ctx.Message.SenderWxId, ctx.Message.ChatId, ct);
         return CommandResult.Reply(reply);
     }
 }
@@ -28,7 +28,7 @@ public sealed class CreateBattlefieldTeamHandler(IBattlefieldMatchService match)
     public string Name => "创建战场队伍";
     public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
     {
-        var (ok, reply) = await match.CreateTeamAsync(ctx.Message.SenderWxId, ct);
+        var (ok, reply) = await match.CreateTeamAsync(ctx.Message.SenderWxId, ctx.Message.ChatId, ct);
         return CommandResult.Reply(reply);
     }
 }
@@ -51,7 +51,7 @@ public sealed class AcceptBattlefieldTeamHandler(IBattlefieldMatchService match)
     public string Name => "同意战场";
     public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
     {
-        var (ok, reply) = await match.AcceptTeamAsync(ctx.Message.SenderWxId, ct);
+        var (ok, reply) = await match.AcceptTeamAsync(ctx.Message.SenderWxId, ctx.Message.ChatId, ct);
         return CommandResult.Reply(reply);
     }
 }

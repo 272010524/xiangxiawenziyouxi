@@ -8,7 +8,7 @@ public sealed class MoveBattlefieldHandler(IBattlefieldCombatService combat) : I
     public string Name => "移动战场";
     public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
     {
-        var (ok, reply) = await combat.MoveBattlefieldAsync(ctx.Message.SenderWxId, ct);
+        var (ok, reply) = await combat.MoveBattlefieldAsync(ctx.Message.SenderWxId, ctx.Message.ChatId, ct);
         return CommandResult.Reply(reply);
     }
 }

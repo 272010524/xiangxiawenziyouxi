@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.42] - 2026-05-31
+
+### Added
+- 阶段 17B：匹配/组队/移动时绑定 `BattlefieldChatId`；战报优先投递匹配群。
+- `BattlefieldPendingReportStore` + `BattlefieldReportDispatchService` 持久化重试队列（`data/ephemeral/battlefield_pending_reports.json`）。
+- `combat.skillMultiplierTypes` 初版映射；`scripts/smoke-battlefield-combat.ps1`；`BattlefieldPhase17BTests`。
+- 文档 `docs/19-征伐战场实时战斗实机验收报告.md`。
+
+### Changed
+- Doctor：校验 `reportDispatch`、`skillMultiplierTypes` 与废弃规则。
+- 文档 `docs/18` 更新已映射/待确认清单。
+
 ## [2.19.41] - 2026-05-31
 
 ### Added

@@ -234,10 +234,8 @@ public sealed class BattlefieldPhase171Tests
             services.AddSingleton(config);
             services.AddSingleton(db);
             services.AddLogging();
-            services.AddSingleton<Abstractions.Players.IPlayerActivityService, FakePlayerActivityService>();
+            BattlefieldCombatTestServices.AddCombatStack(services);
             services.AddSingleton<Abstractions.WeChat.IWeChatSender, FakeWeChatSender>();
-            services.AddScoped<BattlefieldCombatReportSender>();
-            services.AddScoped<BattlefieldCombatService>();
             var sp = services.BuildServiceProvider();
             return new CombatFixture(conn, sp);
         }
