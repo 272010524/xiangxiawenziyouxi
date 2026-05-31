@@ -582,6 +582,12 @@
       ]
     },
     {
+      "name": "\u521B\u5EFA\u6218\u573A\u961F\u4F0D",
+      "handler": "CreateBattlefieldTeam",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u521B\u5EFA\u961F\u4F0D",
       "handler": "CreateParty",
       "help": "",
@@ -596,6 +602,12 @@
     {
       "name": "\u52A0\u5165\u4ED9\u76DF",
       "handler": "JoinGuild",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5339\u914D\u6218\u573A",
+      "handler": "StartBattlefieldMatch",
       "help": "",
       "aliases": []
     },
@@ -677,6 +689,12 @@
       "aliases": []
     },
     {
+      "name": "\u53D6\u6D88\u5339\u914D\u6218\u573A",
+      "handler": "CancelBattlefieldMatch",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5408\u6210\u7075\u5BA0",
       "handler": "MergePet",
       "help": "",
@@ -691,6 +709,12 @@
     {
       "name": "\u540C\u610F\u51B3\u6597",
       "handler": "DuelAccept",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u540C\u610F\u6218\u573A",
+      "handler": "AcceptBattlefieldTeam",
       "help": "",
       "aliases": []
     },
@@ -971,6 +995,12 @@
       "aliases": []
     },
     {
+      "name": "\u6211\u65B9\u6218\u573A",
+      "handler": "FriendlyBattlefieldIntel",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u6211\u7684\u4EA4\u6613",
       "handler": "MyTrades",
       "help": "",
@@ -1005,6 +1035,12 @@
       ]
     },
     {
+      "name": "\u6218\u524D\u6570\u636E",
+      "handler": "PreBattleData",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u6218\u529F\u5151\u6362",
       "handler": "MeritExchange",
       "help": "",
@@ -1037,6 +1073,12 @@
     {
       "name": "\u6218\u573A\u8BB0\u5F55",
       "handler": "BattlefieldRecords",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6218\u573A\u961F\u4F0D",
+      "handler": "ShowBattlefieldTeam",
       "help": "",
       "aliases": []
     },
@@ -1213,6 +1255,12 @@
     {
       "name": "\u653B\u5360\u5929\u5EAD",
       "handler": "EnterHeavenlyCourt",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u654C\u65B9\u6218\u573A",
+      "handler": "EnemyBattlefieldIntel",
       "help": "",
       "aliases": []
     },
@@ -1732,6 +1780,12 @@
       "aliases": []
     },
     {
+      "name": "\u89E3\u6563\u6218\u573A\u961F\u4F0D",
+      "handler": "DisbandBattlefieldTeam",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u89E3\u6563\u961F\u4F0D",
       "handler": "DisbandParty",
       "help": "",
@@ -1862,6 +1916,12 @@
       "aliases": []
     },
     {
+      "name": "\u8E22\u51FA\u73A9\u5BB6",
+      "handler": "KickBattlefieldMember",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u8F6E\u9053",
       "handler": "LundaoCommand",
       "help": "",
@@ -1909,6 +1969,12 @@
     {
       "name": "\u9000\u51FA\u4ED9\u76DF",
       "handler": "LeaveGuild",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9000\u51FA\u6218\u573A\u961F\u4F0D",
+      "handler": "LeaveBattlefieldTeam",
       "help": "",
       "aliases": []
     },
@@ -1985,6 +2051,14 @@
       "handler": "DaoFruitMenu",
       "help": "",
       "aliases": []
+    },
+    {
+      "name": "\u9080\u8BF7\u6218\u573A\u7EC4\u961F",
+      "handler": "InviteBattlefieldTeam",
+      "help": "",
+      "aliases": [
+        "\u9080\u8BF7\u6218\u573A"
+      ]
     },
     {
       "name": "\u9080\u8BF7\u7EC4\u961F",

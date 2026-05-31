@@ -2,6 +2,21 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.39] - 2026-05-31
+
+### Added
+- 阶段 16：征伐战场匹配/组队/AI 补位（`BattlefieldMatchService`、`BattlefieldMatchHostedService`、12 条新命令）。
+- 战前展示：`我方战场` / `敌方战场` / `战前数据`；可测试场次调度 `BattlefieldSchedule`。
+- 行为锁：已匹配时阻止副本组队等对战活动（历练/修炼/挖矿/采药/钓鱼/探索白名单保留）。
+
+### Changed
+- `battlefield_rules.json` v3：挂机惩罚、补偿、每周 70 次、AI 配置、赛程时间窗。
+- `kunlun_trial_ranks.json` draft：每天 3 次、领域编号 1～13（修正重复 9）。
+- 客户确认项从 `docs/15` 迁入已确认（阶段 16 范围）。
+
+### Verified
+- `dotnet test` 179 通过；Doctor validate-config/check 通过。
+
 ## [2.19.38] - 2026-05-31
 
 ### Fixed

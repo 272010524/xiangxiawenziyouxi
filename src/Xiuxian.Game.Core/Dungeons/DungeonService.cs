@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Xiuxian.Game.Abstractions.Battlefield;
 using Xiuxian.Game.Abstractions.Combat;
 using Xiuxian.Game.Abstractions.Daily;
 using Xiuxian.Game.Abstractions.Dungeons;
@@ -19,7 +20,8 @@ public sealed class DungeonService(
     GameConfigStore config,
     IDailyService daily,
     IRunRingService runRing,
-    IRealtimeCombatService combat) : IDungeonService
+    IRealtimeCombatService combat,
+    IBattlefieldActivityGuard battlefieldGuard) : IDungeonService
 {
     private const int PageSize = 3;
     private const int RewardClaimSeconds = 300;
@@ -84,6 +86,8 @@ public sealed class DungeonService(
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "请先【注册】。");
+        var (blocked, blockMsg) = battlefieldGuard.TryBlockCombatActivity(wxId);
+        if (blocked) return (false, blockMsg);
         ResetDailyIfNeeded(p);
         if (p.PartyId is not null)
             return (false, "@你\n❌创建失败\n❌你已经拥有副本队伍");

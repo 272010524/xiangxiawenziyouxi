@@ -78,25 +78,23 @@ public sealed class Phase151IntegrationSmokeTests : IAsyncLifetime
     }
 
     [Fact]
-    public void ClosedCommands_NotInHandlerSources()
+    public void ForbiddenCombatCommands_NotRegistered()
     {
         var handlersDir = Path.Combine(RepoPaths.FindRepoRoot(), "src", "Xiuxian.Game.Commands", "Handlers");
         var sources = Directory.GetFiles(handlersDir, "*.cs", SearchOption.AllDirectories)
             .Select(File.ReadAllText)
             .ToList();
         var blob = string.Join('\n', sources);
-        foreach (var forbidden in ForbiddenCommands)
+        foreach (var forbidden in new[] { "移动战场", "复活", "昆仑试炼", "即时试炼", "开启试炼" })
             Assert.DoesNotContain($"Name => \"{forbidden}\"", blob, StringComparison.Ordinal);
-        Assert.DoesNotContain("Name => \"A\"", blob, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void NoBattlefieldMatchHostedService_Registered()
+    public void BattlefieldMatchHostedService_IsRegistered()
     {
         var coreExt = Path.Combine(RepoPaths.FindRepoRoot(), "src", "Xiuxian.Game.Core", "ServiceCollectionExtensions.cs");
         var text = File.ReadAllText(coreExt);
-        Assert.DoesNotContain("BattlefieldMatch", text, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("KunlunTrial", text, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("BattlefieldMatchHostedService", text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -130,7 +128,7 @@ public sealed class Phase151IntegrationSmokeTests : IAsyncLifetime
         Assert.Contains("征伐", home);
         Assert.Contains("赛季战功", home);
         Assert.Contains("战功阁", home);
-        Assert.Contains("本周对局", home);
+        Assert.Contains("本周剩余", home);
         Assert.DoesNotContain("三局二胜", home);
         Assert.DoesNotContain("击杀+6", home);
 

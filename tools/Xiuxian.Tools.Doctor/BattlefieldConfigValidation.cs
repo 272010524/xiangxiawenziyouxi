@@ -6,6 +6,11 @@ internal static class BattlefieldConfigValidation
 {
     public static void ValidateActive(JsonElement root, string file, string gameRoot, DoctorReport report, HashSet<string> itemKeys)
     {
+        if (file.EndsWith("battlefield_rules.json", StringComparison.OrdinalIgnoreCase))
+        {
+            ValidateRules(root, file, report);
+            return;
+        }
         if (!file.EndsWith("battlefield_ranks.json", StringComparison.OrdinalIgnoreCase) &&
             !file.EndsWith("battlefield_rewards.json", StringComparison.OrdinalIgnoreCase) &&
             !file.EndsWith("battlefield_shop.json", StringComparison.OrdinalIgnoreCase) &&
@@ -107,6 +112,59 @@ internal static class BattlefieldConfigValidation
 
     private static int GetInt(JsonElement o, string name) =>
         o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
+
+    private static void ValidateRules(JsonElement root, string file, DoctorReport report)
+    {
+        if (root.TryGetProperty("status", out var st) &&
+            string.Equals(st.GetString(), "draft", StringComparison.OrdinalIgnoreCase))
+            return;
+        if (GetInt(root, "meritPerPlayerKill") != 3)
+            report.AddError("battlefield-rules", file, "meritPerPlayerKill must be 3");
+        if (GetInt(root, "battleDurationMinutes") != 8)
+            report.AddError("battlefield-rules", file, "battleDurationMinutes must be 8");
+        if (GetInt(root, "weeklyMatchLimit") != 70)
+            report.AddError("battlefield-rules", file, "weeklyMatchLimit must be 70");
+        if (!root.TryGetProperty("schedule", out var sch) || sch.ValueKind != JsonValueKind.Object)
+        {
+            report.AddError("battlefield-rules", file, "schedule object required");
+            return;
+        }
+        if (GetInt(sch, "slotIntervalMinutes") != 15)
+            report.AddError("battlefield-rules", file, "schedule.slotIntervalMinutes must be 15");
+        if (GetInt(sch, "dailyOpenHour") != 10 || GetInt(sch, "dailyCloseHour") != 22)
+            report.AddError("battlefield-rules", file, "schedule open window must be 10:00-22:00");
+        if (GetInt(sch, "lockBeforeStartMinutes") != 3)
+            report.AddError("battlefield-rules", file, "lockBeforeStartMinutes must be 3");
+        if (GetInt(sch, "ownTeamVisibleBeforeStartMinutes") != 3)
+            report.AddError("battlefield-rules", file, "ownTeamVisibleBeforeStartMinutes must be 3");
+        if (GetInt(sch, "enemyTeamVisibleBeforeStartMinutes") != 2)
+            report.AddError("battlefield-rules", file, "enemyTeamVisibleBeforeStartMinutes must be 2");
+        if (GetInt(sch, "moveBeforeStartMinutes") != 1)
+            report.AddError("battlefield-rules", file, "moveBeforeStartMinutes must be 1");
+        if (!root.TryGetProperty("afk", out var afk) || !afk.TryGetProperty("penalties", out var pens))
+        {
+            report.AddError("battlefield-rules", file, "afk.penalties required");
+            return;
+        }
+        var p1 = pens.EnumerateArray().FirstOrDefault(e => GetInt(e, "strikeCount") == 1);
+        var p2 = pens.EnumerateArray().FirstOrDefault(e => GetInt(e, "strikeCount") == 2);
+        if (p1.ValueKind == JsonValueKind.Undefined || GetInt(p1, "extraMeritPenalty") != 200 || GetInt(p1, "banDays") != 1)
+            report.AddError("battlefield-rules", file, "afk strike 1 must be -200 merit and ban 1 day");
+        if (p2.ValueKind == JsonValueKind.Undefined || GetInt(p2, "extraMeritPenalty") != 500 || GetInt(p2, "banDays") != 7)
+            report.AddError("battlefield-rules", file, "afk strike 2 must be -500 merit and ban 7 days");
+        if (!root.TryGetProperty("ai", out var ai) || !ai.TryGetProperty("enabled", out var en) || !en.GetBoolean())
+            report.AddError("battlefield-rules", file, "ai.enabled must be true");
+        if (ai.TryGetProperty("powerVariancePercent", out var pv) && (pv.GetInt32() < 1 || pv.GetInt32() > 50))
+            report.AddError("battlefield-rules", file, "ai.powerVariancePercent out of range");
+        if (ai.TryGetProperty("rankDifficultyScale", out var scale))
+        {
+            for (var i = 1; i <= 14; i++)
+            {
+                if (!scale.TryGetProperty(i.ToString(), out _))
+                    report.AddError("battlefield-rules", file, $"ai.rankDifficultyScale missing rank {i}");
+            }
+        }
+    }
 
     private static void ValidateShop(JsonElement root, string file, DoctorReport report, HashSet<string> itemKeys)
     {

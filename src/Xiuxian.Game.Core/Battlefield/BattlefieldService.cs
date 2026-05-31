@@ -20,20 +20,27 @@ public sealed class BattlefieldService(XiuxianDbContext db, GameConfigStore conf
         if (p is null) return BattlefieldTexts.NeedRegister;
         var rank = GetRank(p.BattlefieldRankId);
         var rankLine = FormatRankLine(p, rank);
+        var aux = BattlefieldStateHelper.LoadAux(p);
+        BattlefieldStateHelper.EnsureWeeklyEntries(aux, DateTimeOffset.UtcNow, config.BattlefieldRules.WeeklyMatchLimit);
         var weeklyLimit = config.BattlefieldRules.WeeklyMatchLimit;
+        var remain = BattlefieldStateHelper.WeeklyRemaining(aux, weeklyLimit);
+        var status = BattlefieldStateHelper.IsMatchActive(aux) ? "已匹配/组队" : "空闲";
         return $"""
             =====⚔征伐战场⚔=====
             {rankLine}
             🎖赛季战功：{p.SeasonBattlefieldMerit}
             🏛战功阁可用：{p.BattlefieldMerit}
-            📅本周对局：0/{weeklyLimit}（匹配暂未开放）
+            📅本周剩余：{remain}/{weeklyLimit}
+            状态：{status}
             单场8分钟 · 击杀+3战功 · 胜方30击杀结束
             =================
+            【匹配战场】【取消匹配战场】【创建战场队伍】【战场队伍】
+            【我方战场】【敌方战场】【战前数据】
             【战场规则】【战场指令】【战场记录】
             【领取战场周奖励】【领取战场赛季奖励】【领取战场补偿】
             【战功阁】【战功兑换#编号】
             【消除挂机惩罚】
-            （匹配与即时战斗暂未开放）
+            （即时战斗暂未开放）
             """;
     }
 
@@ -55,9 +62,10 @@ public sealed class BattlefieldService(XiuxianDbContext db, GameConfigStore conf
             =====战场指令=====
             【战场】【战场规则】【战场指令】【战场记录】
             【领取战场周奖励】【领取战场赛季奖励】【领取战场补偿】
-            【战功阁】【战功兑换#编号】
-            【消除挂机惩罚】
-            匹配/组队/移动/复活等战斗指令：暂未开放
+            【匹配战场】【取消匹配战场】【创建战场队伍】【同意战场】
+            【战场队伍】【我方战场】【敌方战场】【战前数据】
+            【战功阁】【战功兑换#编号】【消除挂机惩罚】
+            移动/复活/技能等战斗指令：暂未开放
             """);
 
     public async Task<string> ShowRecordsAsync(string wxId, CancellationToken cancellationToken = default)

@@ -1,38 +1,83 @@
 {
-  "version": 2,
+  "version": 3,
   "status": "active",
-  "description": "征伐战场规则草案（客户 2026-05 修订；未接入运行时）",
+  "description": "征伐战场规则（阶段16 匹配/组队；战斗结算阶段17）",
   "entryCommand": "战场",
   "entryDisplayName": "征伐战场",
-  "deletedLegacyMode": "拳皇模式已删除",
-  "helpCommands": ["战场规则", "战场指令"],
   "entryMinCombatPower": 100000,
   "weeklyMatchLimit": 70,
+  "weeklyResetDayOfWeek": "Monday",
+  "weeklyResetHour": 0,
+  "weeklyEntryDeductOn": "firstMoveBattlefield",
+  "weeklyEntryDeductNote": "阶段16不实际扣除；阶段17移动战场或挂机判定时扣1次",
   "matchFormat": "realtimeRespawnKill",
-  "matchFormatNote": "由旧 bestOf3 改为实时复活击杀制；5分钟/8分钟时长待确认",
+  "bestOf3Removed": true,
   "winByTotalKills": 30,
   "battleDurationMinutes": 8,
   "meritPerPlayerKill": 3,
-  "matchFormat": "realtimeRespawnKill",
-  "bestOf3Removed": true,
-  "pendingConfirm": {
-    "afkExtraPenaltyExamples": ["-300", "-600"],
-    "compensationStreakClearOnClaim": "default_clear"
+  "schedule": {
+    "timeZoneId": "China Standard Time",
+    "dailyOpenHour": 10,
+    "dailyCloseHour": 22,
+    "slotIntervalMinutes": 15,
+    "registrationMinutesBeforeStart": 15,
+    "registrationCloseMinutesBeforeStart": 2,
+    "lockBeforeStartMinutes": 3,
+    "ownTeamVisibleBeforeStartMinutes": 3,
+    "enemyTeamVisibleBeforeStartMinutes": 2,
+    "moveBeforeStartMinutes": 1,
+    "autoEnterBeforeStartMinutes": 1
   },
-  "prepareLockMinutesBeforeStart": 3,
-  "preBattleDataMinutesBeforeStart": 2,
-  "combatCommandMinutesBeforeStart": 1,
+  "compensation": {
+    "winOrLoseStreak": 5,
+    "itemKey": "guyongling",
+    "itemCount": 5,
+    "dailyClaimLimit": 1,
+    "clearStreakOnClaim": true,
+    "cannotReclaimSameDayAfterNewStreak": true
+  },
+  "afk": {
+    "enterTimeoutSeconds": 60,
+    "noAttackTimeoutSeconds": 30,
+    "aiTakeover": true,
+    "unbanCrystalCost": 188,
+    "unbanMonthlyLimit": 1,
+    "penalties": [
+      { "strikeCount": 1, "extraMeritPenalty": 200, "banDays": 1 },
+      { "strikeCount": 2, "extraMeritPenalty": 500, "banDays": 7 }
+    ]
+  },
+  "ai": {
+    "enabled": true,
+    "powerVariancePercent": 10,
+    "winStreakHarderAt": 3,
+    "loseStreakEasierAt": 4,
+    "rankDifficultyScale": {
+      "1": 0.85,
+      "2": 0.88,
+      "3": 0.92,
+      "4": 0.95,
+      "5": 0.98,
+      "6": 1.0,
+      "7": 1.02,
+      "8": 1.05,
+      "9": 1.08,
+      "10": 1.1,
+      "11": 1.12,
+      "12": 1.15,
+      "13": 1.18,
+      "14": 1.2
+    }
+  },
+  "teamMaxSize": 3,
+  "matchPowerProximity": true,
+  "helpCommands": ["战场规则", "战场指令"],
   "friendlyIntelCommand": "我方战场",
   "enemyIntelCommand": "敌方战场",
+  "preBattleDataCommand": "战前数据",
   "moveBattlefieldCommand": "移动战场",
   "reviveCommand": "复活",
   "reviveSeconds": 6,
-  "moveAfterReviveSeconds": 6,
-  "invincibleSecondsAfterRevive": 10,
-  "invincibleBreaksOnAttack": true,
-  "afkEnterTimeoutSeconds": 60,
-  "afkNoAttackTimeoutSeconds": 30,
-  "afkAiTakeover": true,
   "meritFields": {
     "seasonBattlefieldMerit": "本赛季累计展示",
     "battlefieldMerit": "战功阁可用、可消费、可继承"
@@ -48,14 +93,8 @@
     "loserHasTopMvp": false
   },
   "oneVsThreeDeprecated": true,
-  "oneVsThreeReplacedBy": "topMvp",
   "negativeMeritBanThreshold": -500,
   "negativeMeritBanDays": 7,
   "negativeMeritResetCrystalCost": 100,
-  "negativeMeritResetCrystalType": "boundTianJing",
-  "afkUnbanCrystalCost": 188,
-  "afkUnbanMonthlyLimit": 1,
-  "compensationWinOrLoseStreak": 5,
-  "compensationItemKey": "guyongling",
-  "compensationItemCount": 5
+  "negativeMeritResetCrystalType": "boundTianJing"
 }

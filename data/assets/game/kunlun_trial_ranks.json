@@ -1,7 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "status": "draft",
-  "description": "昆仑试炼段位（独立公平3V3，阶段18）",
+  "description": "昆仑试炼段位（独立公平3V3，阶段18；阶段16仅更新草案）",
+  "dailyAttempts": 3,
+  "dailyAttemptsNote": "客户确认：每天3次（非每周）",
   "dailyOpenHour": 14,
   "dailyCloseHour": 24,
   "matchMaxMinutes": 5,
@@ -13,6 +15,21 @@
     "amount": 3
   },
   "fairStatsTemplateId": "trial_chaos_1m",
+  "domains": [
+    { "id": 1, "name": "金" },
+    { "id": 2, "name": "木" },
+    { "id": 3, "name": "水" },
+    { "id": 4, "name": "火" },
+    { "id": 5, "name": "土" },
+    { "id": 6, "name": "风" },
+    { "id": 7, "name": "雷" },
+    { "id": 8, "name": "冰" },
+    { "id": 9, "name": "光" },
+    { "id": 10, "name": "暗" },
+    { "id": 11, "name": "时空" },
+    { "id": 12, "name": "混沌" },
+    { "id": 13, "name": "鸿蒙" }
+  ],
   "ranks": [
     { "id": 1, "name": "奴仆", "maxStage": 5, "starsPerStage": 5 },
     { "id": 2, "name": "杂役", "maxStage": 5, "starsPerStage": 5 },

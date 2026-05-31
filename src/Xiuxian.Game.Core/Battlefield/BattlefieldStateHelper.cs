@@ -16,6 +16,13 @@ public sealed class BattlefieldAuxState
     public string? CompensationClaimDate { get; set; }
     public int AfkCount { get; set; }
     public DateTimeOffset? BannedUntil { get; set; }
+    public string? QueuedSlotKey { get; set; }
+    public string? TeamId { get; set; }
+    public int TeamSlot { get; set; }
+    public string? PendingInviteTeamId { get; set; }
+    public int WeeklyEntriesUsed { get; set; }
+    public string? WeeklyEntriesResetKey { get; set; }
+    public bool EntryConsumed { get; set; }
 }
 
 public sealed class BattlefieldRecordEntry
@@ -49,6 +56,32 @@ public static class BattlefieldStateHelper
         $"{ISOWeek.GetYear(DateTime.UtcNow)}-W{ISOWeek.GetWeekOfYear(DateTime.UtcNow):D2}";
 
     public static string TodayKey() => DateTime.UtcNow.ToString("yyyy-MM-dd");
+
+    public static string MondayWeekKey(DateTimeOffset utcNow)
+    {
+        var local = utcNow.ToOffset(TimeSpan.FromHours(8));
+        var day = local.Date;
+        var diff = ((int)day.DayOfWeek + 6) % 7;
+        var monday = day.AddDays(-diff);
+        return monday.ToString("yyyy-MM-dd");
+    }
+
+    public static void EnsureWeeklyEntries(BattlefieldAuxState aux, DateTimeOffset utcNow, int weeklyLimit)
+    {
+        var key = MondayWeekKey(utcNow);
+        if (!string.Equals(aux.WeeklyEntriesResetKey, key, StringComparison.Ordinal))
+        {
+            aux.WeeklyEntriesResetKey = key;
+            aux.WeeklyEntriesUsed = 0;
+            aux.EntryConsumed = false;
+        }
+    }
+
+    public static int WeeklyRemaining(BattlefieldAuxState aux, int weeklyLimit) =>
+        Math.Max(0, weeklyLimit - aux.WeeklyEntriesUsed);
+
+    public static bool IsMatchActive(BattlefieldAuxState aux) =>
+        !string.IsNullOrEmpty(aux.QueuedSlotKey) || !string.IsNullOrEmpty(aux.TeamId);
 
     public static void EnsureDefaults(PlayerEntity p)
     {
