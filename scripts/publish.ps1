@@ -123,10 +123,12 @@ $gameDst = Join-Path $dataDst "assets\game"
 if (Test-Path $gameSrc) {
     New-Item -ItemType Directory -Path $gameDst -Force | Out-Null
     # By default keep runtime-tuned configs; release builds can pass -ForceGameConfig to sync all latest game JSON.
+    $alwaysSyncGameFiles = @("commands.json")
     Get-ChildItem -Path $gameSrc -Recurse -File | ForEach-Object {
         $rel = $_.FullName.Substring($gameSrc.Length).TrimStart('\','/')
         $dst = Join-Path $gameDst $rel
-        if ($ForceGameConfig -or -not (Test-Path $dst)) {
+        $fileName = Split-Path $rel -Leaf
+        if ($ForceGameConfig -or -not (Test-Path $dst) -or ($alwaysSyncGameFiles -contains $fileName)) {
             New-Item -ItemType Directory -Path (Split-Path $dst -Parent) -Force | Out-Null
             Copy-Item -Path $_.FullName -Destination $dst -Force
         }

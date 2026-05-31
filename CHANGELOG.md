@@ -2,6 +2,11 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.38] - 2026-05-31
+
+### Fixed
+- 发布脚本始终同步 `commands.json` 到 `releases/data`（避免冒烟时发布包命令数落后仓库）。
+
 ## [2.19.37] - 2026-05-31
 
 ### Added
