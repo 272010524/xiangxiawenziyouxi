@@ -71,7 +71,7 @@ public sealed class KunlunPhase13Tests : IAsyncLifetime
     {
         var p = await SeedPlayerAsync();
         var inv = InventoryHelper.Parse(p.InventoryJson);
-        InventoryHelper.Add(inv, "lingcao", 5);
+        InventoryHelper.Add(inv, "zaohua_qinglian", 5);
         InventoryHelper.Save(p, inv);
         await _db.SaveChangesAsync();
         var (ok, reply) = await _kunlun.DonateMaterialAsync("wx-kl", "herb", 39, 2);

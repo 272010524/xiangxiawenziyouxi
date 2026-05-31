@@ -92,4 +92,5 @@ public sealed class BattlefieldRulesConfigFile
     public string CompensationItemKey { get; set; } = "guyongling";
     public int CompensationItemCount { get; set; } = 5;
     public int AfkUnbanCrystalCost { get; set; } = 188;
+    public int WeeklyMatchLimit { get; set; } = 70;
 }

@@ -20,11 +20,13 @@ public sealed class BattlefieldService(XiuxianDbContext db, GameConfigStore conf
         if (p is null) return BattlefieldTexts.NeedRegister;
         var rank = GetRank(p.BattlefieldRankId);
         var rankLine = FormatRankLine(p, rank);
+        var weeklyLimit = config.BattlefieldRules.WeeklyMatchLimit;
         return $"""
             =====⚔征伐战场⚔=====
             {rankLine}
             🎖赛季战功：{p.SeasonBattlefieldMerit}
             🏛战功阁可用：{p.BattlefieldMerit}
+            📅本周对局：0/{weeklyLimit}（匹配暂未开放）
             单场8分钟 · 击杀+3战功 · 胜方30击杀结束
             =================
             【战场规则】【战场指令】【战场记录】

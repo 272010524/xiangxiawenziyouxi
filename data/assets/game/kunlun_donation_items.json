@@ -36,7 +36,7 @@
             { "listIndex": 1, "label": "灵草", "feathersPerUnit": 1, "dailyLimit": 100, "itemKey": "lingcao" },
             { "listIndex": 2, "label": "仙草", "feathersPerUnit": 5, "dailyLimit": 20, "itemKey": "xiancao" },
             { "listIndex": 3, "label": "灵仙彩莲", "feathersPerUnit": 10, "dailyLimit": 20, "itemKey": "lingxian_cailian" },
-            { "listIndex": 39, "label": "朱血果", "feathersPerUnit": 10, "dailyLimit": 20, "itemKey": "lingcao" }
+            { "listIndex": 39, "label": "造化青莲", "feathersPerUnit": 10, "dailyLimit": 20, "itemKey": "zaohua_qinglian" }
           ]
         }
       ]

@@ -68,6 +68,7 @@
     { "key": "pill_shenji_jingling", "name": "神级静灵丹", "type": "pill" },
     { "key": "pill_shenji_pojun", "name": "神级破军丹", "type": "pill" },
     { "key": "lingxian_cailian", "name": "灵仙彩莲", "type": "herb" },
+    { "key": "zaohua_qinglian", "name": "造化青莲", "type": "herb" },
     { "key": "totem_fragment", "name": "图腾碎片", "type": "material" },
     { "key": "pet_chaos_beast_6", "name": "六阶灵宠混沌兽", "type": "material" },
     { "key": "qibao_miaoshu", "name": "七宝妙树", "type": "material" },

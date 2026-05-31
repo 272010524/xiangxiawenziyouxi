@@ -2,6 +2,20 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.37] - 2026-05-31
+
+### Added
+- 阶段 15.1 本地集成冒烟：`Phase151IntegrationSmokeTests`（昆仑山/战场基础/未开放命令门禁）。
+- 验收文档 `docs/17-阶段13-15本地冒烟验收报告.md`。
+
+### Fixed
+- 昆仑山药材捐献第 39 项改为 **造化青莲**（`zaohua_qinglian`），并补 `items.json` 条目。
+- 征伐战场主页显示 **本周对局 0/70**（匹配暂未开放）。
+- `smoke-release.ps1` 期望命令数更新为 **346**，并校验发布包内 `commands.json`、禁止 `doctor-last-run.json` 入包。
+
+### Verified
+- `dotnet build` / `dotnet test` 170 通过；Doctor `validate-commands`、`validate-config`、`check`、`stats --check` 通过（draft 仅 WARN）。
+
 ## [2.19.36] - 2026-05-29
 
 ### Fixed

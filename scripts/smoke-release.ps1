@@ -16,7 +16,15 @@ $commandsPath = Join-Path $root "data\assets\game\commands.json"
 if (-not (Test-Path $commandsPath)) { throw "commands.json 不存在: $commandsPath" }
 $commands = Get-Content $commandsPath -Raw | ConvertFrom-Json
 $cmdCount = @($commands.commands).Count
-if ($cmdCount -ne 309) { throw "commands.json 数量异常: $cmdCount (期望 309)" }
+if ($cmdCount -ne 346) { throw "commands.json 数量异常: $cmdCount (期望 346)" }
+
+$releaseCommands = Join-Path $releasePath "data\assets\game\commands.json"
+if (-not (Test-Path $releaseCommands)) { throw "发布包 commands.json 缺失: $releaseCommands" }
+$releaseCmdCount = @((Get-Content $releaseCommands -Raw | ConvertFrom-Json).commands).Count
+if ($releaseCmdCount -ne 346) { throw "发布包 commands.json 数量异常: $releaseCmdCount (期望 346)" }
+
+$doctorLastRun = Join-Path $releasePath "data\ephemeral\doctor-last-run.json"
+if (Test-Path $doctorLastRun) { throw "发布包不应包含运行态 doctor-last-run.json" }
 
 $configPath = Join-Path $root "data\assets\config\appsettings.json"
 if (-not (Test-Path $configPath)) { throw "核心配置不存在: $configPath" }

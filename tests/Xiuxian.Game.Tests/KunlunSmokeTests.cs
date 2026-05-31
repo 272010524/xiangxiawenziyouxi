@@ -64,10 +64,12 @@ public sealed class KunlunSmokeTests : IAsyncLifetime
         Assert.Contains("灵草", await _kunlun.ShowDonateCategoryAsync("wx-smoke", "herb", 1));
 
         var inv = InventoryHelper.Parse((await _db.Players.FirstAsync(x => x.WxId == "wx-smoke")).InventoryJson);
-        InventoryHelper.Add(inv, "lingcao", 30);
+        InventoryHelper.Add(inv, "zaohua_qinglian", 30);
         InventoryHelper.Save(await _db.Players.FirstAsync(x => x.WxId == "wx-smoke"), inv);
         await _db.SaveChangesAsync();
 
+        var herbPage = await _kunlun.ShowDonateCategoryAsync("wx-smoke", "herb", 1);
+        Assert.Contains("39.造化青莲", herbPage);
         Assert.True((await _kunlun.DonateMaterialAsync("wx-smoke", "herb", 39, 2)).Ok);
         var inv2 = InventoryHelper.Parse((await _db.Players.FirstAsync(x => x.WxId == "wx-smoke")).InventoryJson);
         InventoryHelper.Add(inv2, "lingcao", 50);
