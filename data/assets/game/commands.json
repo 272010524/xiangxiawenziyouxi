@@ -126,6 +126,32 @@
       ]
     },
     {
+      "name": "\u4E00\u952E\u6350\u732E\u4E39\u836F",
+      "handler": "BatchDonatePill",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E00\u952E\u6350\u732E\u77FF\u77F3",
+      "handler": "BatchDonateOre",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E00\u952E\u6350\u732E\u836F\u6750",
+      "handler": "BatchDonateHerbOne",
+      "help": "",
+      "aliases": [
+        "\u4E00\u952E\u5377\u9009\u836F\u6750"
+      ]
+    },
+    {
+      "name": "\u4E00\u952E\u6350\u732E\u88C5\u5907",
+      "handler": "BatchDonateEquipment",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u4E00\u952E\u6536\u83B7",
       "handler": "HarvestFarm",
       "help": "",
@@ -325,6 +351,12 @@
     {
       "name": "\u4F7F\u7528\u5F81\u4F10\u4EE4",
       "handler": "UseExpeditionToken",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4F7F\u7528\u6606\u4ED1\u5C71\u58F0\u671B\u5B9D\u7BB1",
+      "handler": "UseKunlunReputationChest",
       "help": "",
       "aliases": []
     },
@@ -973,6 +1005,42 @@
       ]
     },
     {
+      "name": "\u6218\u529F\u5151\u6362",
+      "handler": "MeritExchange",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6218\u529F\u9601",
+      "handler": "MeritShop",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6218\u573A",
+      "handler": "BattlefieldMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6218\u573A\u6307\u4EE4",
+      "handler": "BattlefieldCommandsHelp",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6218\u573A\u89C4\u5219",
+      "handler": "BattlefieldRules",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6218\u573A\u8BB0\u5F55",
+      "handler": "BattlefieldRecords",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u6253\u5750",
       "handler": "DazuoCommand",
       "help": "",
@@ -1075,6 +1143,30 @@
       ]
     },
     {
+      "name": "\u6350\u732E\u4E39\u836F",
+      "handler": "DonatePill",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6350\u732E\u77FF\u77F3",
+      "handler": "DonateOre",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6350\u732E\u836F\u6750",
+      "handler": "DonateHerb",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6350\u732E\u88C5\u5907",
+      "handler": "DonateEquipment",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u6392\u4F4D3V3",
       "handler": "Rank3v3",
       "help": "",
@@ -1171,6 +1263,12 @@
       "aliases": []
     },
     {
+      "name": "\u6606\u4ED1\u5C71\u4E39\u836F",
+      "handler": "KunlunPillPage",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u6606\u4ED1\u5C71\u5151\u6362",
       "handler": "KunlunExchange",
       "help": "",
@@ -1179,6 +1277,30 @@
     {
       "name": "\u6606\u4ED1\u5C71\u6350\u732E",
       "handler": "KunlunDonate",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6606\u4ED1\u5C71\u6350\u732E",
+      "handler": "KunlunDonateMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6606\u4ED1\u5C71\u77FF\u77F3",
+      "handler": "KunlunOrePage",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6606\u4ED1\u5C71\u836F\u6750",
+      "handler": "KunlunHerbPage",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6606\u4ED1\u5C71\u88C5\u5907",
+      "handler": "KunlunEquipmentPage",
       "help": "",
       "aliases": []
     },
@@ -1266,6 +1388,12 @@
     {
       "name": "\u6D1E\u5E9C",
       "handler": "CaveCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6D88\u9664\u6302\u673A\u60E9\u7F5A",
+      "handler": "ClearBattlefieldAfk",
       "help": "",
       "aliases": []
     },
@@ -2037,8 +2165,32 @@
       "aliases": []
     },
     {
+      "name": "\u9886\u53D6\u6218\u573A\u5468\u5956\u52B1",
+      "handler": "ClaimBattlefieldWeekly",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u6218\u573A\u8865\u507F",
+      "handler": "ClaimBattlefieldCompensation",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u6218\u573A\u8D5B\u5B63\u5956\u52B1",
+      "handler": "ClaimBattlefieldSeason",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u9886\u53D6\u65E5\u5E38",
       "handler": "ClaimDaily",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u6606\u4ED1\u5C71",
+      "handler": "ClaimKunlunWeekly",
       "help": "",
       "aliases": []
     },

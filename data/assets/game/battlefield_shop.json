@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "status": "draft",
-  "description": "战功阁兑换（阶段12草案）",
+  "status": "active",
+  "description": "战功阁兑换（阶段15）",
   "currency": "battlefieldMerit",
   "entries": [
     {

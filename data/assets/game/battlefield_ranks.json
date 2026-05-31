@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "status": "draft",
-  "description": "征伐战场段位定义（阶段12草案，未接入 GameConfigStore）",
+  "status": "active",
+  "description": "征伐战场段位定义（阶段15）",
   "entryMinCombatPower": 100000,
   "ranks": [
     {
@@ -38,8 +38,8 @@
       "isProtectionTier": true,
       "starsFrozen": false,
       "weeklyRewardEligible": true,
-      "seasonRewardEligible": false,
-      "seasonRewardMultiplier": 0,
+      "seasonRewardEligible": true,
+      "seasonRewardMultiplier": 1,
       "weeklyClaimMinRankId": 3,
       "seasonClaimMinRankId": 3,
       "seasonClaimMinStars": 2
@@ -71,8 +71,9 @@
     },
     {
       "id": 6,
-      "name": "校尉",
-      "aliases": ["校蔚"],
+      "name": "校蔚",
+      "key": "xiaowei",
+      "aliases": ["校尉"],
       "useStage": true,
       "maxStage": 4,
       "starsPerStage": 5,
@@ -86,7 +87,7 @@
       "name": "天门守将",
       "aliases": ["守门天将"],
       "useStage": true,
-      "maxStage": 5,
+      "maxStage": 4,
       "starsPerStage": 5,
       "isProtectionTier": false,
       "weeklyRewardEligible": true,

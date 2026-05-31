@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "status": "active",
+  "pools": {
+    "pet_basic": ["baihu"],
+    "pet_mid": ["jiuweihu", "pixiu"],
+    "pet_upper": ["bifang"],
+    "pet_immortal": ["bifang"],
+    "pet_destroy": ["bifang"],
+    "general_immortal": ["guyongling"],
+    "general_divine": ["guyongling"]
+  }
+}

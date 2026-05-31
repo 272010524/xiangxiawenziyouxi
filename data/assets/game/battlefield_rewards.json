@@ -1,33 +1,115 @@
 {
-  "version": 1,
-  "status": "draft",
-  "description": "征伐战场周/赛季奖励（仅客户已确认示例 + 占位，未接运行时）",
-  "weeklyClaimSchedule": "Mon 00:00 Asia/Shanghai",
-  "seasonClaimSchedule": "SeasonEndNextDay 00:00 Asia/Shanghai",
+  "version": 2,
+  "status": "active",
+  "weeklyClaimSchedule": "Mon 00:00",
+  "seasonClaimSchedule": "SeasonEnd",
   "seasonRewardDefaultMultiplier": 3,
   "weeklyClaimMinRankId": 3,
   "seasonClaimMinRankId": 3,
   "seasonClaimMinStars": 2,
   "rewardsByRankId": {
+    "1": { "weekly": null, "season": { "inheritRankId": 1, "inheritStage": 1, "inheritStars": 1 } },
+    "2": { "weekly": null, "season": { "inheritRankId": 1, "inheritStage": 1, "inheritStars": 1 } },
     "3": {
-      "weekly": {
-        "kunlunReputation": 50,
-        "battlefieldMerit": 50
-      },
+      "weekly": { "kunlunReputation": 50, "battlefieldMerit": 50 },
       "season": {
-        "kunlunReputation": 0,
-        "battlefieldMerit": 0,
+        "kunlunReputation": 50,
+        "battlefieldMerit": 50,
         "inheritRankId": 1,
         "inheritStage": 1,
         "inheritStars": 1
       }
     },
+    "4": {
+      "weekly": { "kunlunReputation": 80, "battlefieldMerit": 300, "contractAdvanceStone": 2 },
+      "season": {
+        "kunlunReputation": 240,
+        "battlefieldMerit": 900,
+        "contractAdvanceStone": 6,
+        "inheritRankId": 2,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
+    "5": {
+      "weekly": { "kunlunReputation": 80, "battlefieldMerit": 300, "contractAdvanceStone": 2 },
+      "season": {
+        "kunlunReputation": 240,
+        "battlefieldMerit": 900,
+        "contractAdvanceStone": 6,
+        "inheritRankId": 3,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
+    "6": {
+      "weekly": { "kunlunReputation": 100, "battlefieldMerit": 400, "contractAdvanceStone": 3 },
+      "season": {
+        "kunlunReputation": 300,
+        "battlefieldMerit": 1200,
+        "contractAdvanceStone": 9,
+        "inheritRankId": 4,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
+    "7": {
+      "weekly": { "kunlunReputation": 100, "battlefieldMerit": 500, "contractAdvanceStone": 3 },
+      "season": {
+        "kunlunReputation": 300,
+        "battlefieldMerit": 1500,
+        "contractAdvanceStone": 9,
+        "inheritRankId": 4,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
+    "8": {
+      "weekly": { "kunlunReputation": 100, "battlefieldMerit": 600, "contractAdvanceStone": 4 },
+      "season": {
+        "kunlunReputation": 300,
+        "battlefieldMerit": 1800,
+        "contractAdvanceStone": 12,
+        "inheritRankId": 5,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
+    "9": {
+      "weekly": { "kunlunReputation": 120, "battlefieldMerit": 700, "contractAdvanceStone": 4 },
+      "season": {
+        "kunlunReputation": 360,
+        "battlefieldMerit": 2100,
+        "contractAdvanceStone": 12,
+        "inheritRankId": 5,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
+    "10": {
+      "weekly": { "kunlunReputation": 150, "battlefieldMerit": 800, "contractAdvanceStone": 4 },
+      "season": {
+        "kunlunReputation": 450,
+        "battlefieldMerit": 2400,
+        "contractAdvanceStone": 12,
+        "inheritRankId": 5,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
+    "11": {
+      "weekly": { "kunlunReputation": 180, "battlefieldMerit": 900, "contractAdvanceStone": 5 },
+      "season": {
+        "kunlunReputation": 540,
+        "battlefieldMerit": 2700,
+        "contractAdvanceStone": 15,
+        "inheritRankId": 5,
+        "inheritStage": 1,
+        "inheritStars": 1
+      }
+    },
     "12": {
-      "weekly": {
-        "kunlunReputation": 200,
-        "battlefieldMerit": 1000,
-        "contractAdvanceStone": 6
-      },
+      "weekly": { "kunlunReputation": 200, "battlefieldMerit": 1000, "contractAdvanceStone": 6 },
       "season": {
         "kunlunReputation": 600,
         "battlefieldMerit": 3000,
@@ -38,11 +120,7 @@
       }
     },
     "13": {
-      "weekly": {
-        "kunlunReputation": 300,
-        "battlefieldMerit": 1500,
-        "contractAdvanceStone": 8
-      },
+      "weekly": { "kunlunReputation": 300, "battlefieldMerit": 1500, "contractAdvanceStone": 8 },
       "season": {
         "kunlunReputation": 900,
         "battlefieldMerit": 4500,
@@ -53,11 +131,7 @@
       }
     },
     "14": {
-      "weekly": {
-        "kunlunReputation": 400,
-        "battlefieldMerit": 2000,
-        "contractAdvanceStone": 10
-      },
+      "weekly": { "kunlunReputation": 400, "battlefieldMerit": 2000, "contractAdvanceStone": 10 },
       "season": {
         "kunlunReputation": 1200,
         "battlefieldMerit": 6000,
@@ -67,6 +141,5 @@
         "inheritStars": 1
       }
     }
-  },
-  "placeholderRankIds": [4, 5, 6, 7, 8, 9, 10, 11]
+  }
 }
