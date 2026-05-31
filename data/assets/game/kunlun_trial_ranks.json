@@ -1,7 +1,15 @@
 {
-  "version": 2,
+  "version": 3,
   "status": "draft",
-  "description": "昆仑试炼段位（独立公平3V3，阶段18；阶段16仅更新草案）",
+  "description": "昆仑试炼段位（独立公平3V3，阶段18；阶段16.1同步试炼积分口径）",
+  "trialMerit": {
+    "fieldName": "trialMerit",
+    "displayName": "试炼战功",
+    "winAdd": true,
+    "loseDeduct": false,
+    "afkDeductOnly": true,
+    "note": "客户2026-05确认：赢了加、输了不扣、只有挂机才扣；与征伐战场战功无关"
+  },
   "dailyAttempts": 3,
   "dailyAttemptsNote": "客户确认：每天3次（非每周）",
   "dailyOpenHour": 14,
