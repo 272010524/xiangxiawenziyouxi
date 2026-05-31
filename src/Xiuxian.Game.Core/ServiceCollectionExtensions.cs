@@ -145,12 +145,14 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IBattlefieldCombatRandom, SystemBattlefieldCombatRandom>();
         services.AddScoped<BattlefieldAiPlayerFactory>();
         services.AddScoped<BattlefieldMatchService>();
+        services.AddScoped<BattlefieldCombatReportSender>();
         services.AddScoped<BattlefieldCombatService>();
         services.AddScoped<IBattlefieldMatchService>(sp => sp.GetRequiredService<BattlefieldMatchService>());
         services.AddScoped<IBattlefieldCombatService>(sp => sp.GetRequiredService<BattlefieldCombatService>());
         services.AddScoped<IBattlefieldActivityGuard, BattlefieldActivityGuardFacade>();
         services.AddHostedService<BattlefieldMatchHostedService>();
         services.AddHostedService<BattlefieldCombatHostedService>();
+        services.AddHostedService<BattlefieldRuntimeRecoveryHostedService>();
         services.AddScoped<Abstractions.Battlefield.IBattlefieldService, Battlefield.BattlefieldService>();
         services.AddScoped<IMapBossService, MapBossService>();
         services.AddScoped<IPetService, PetService>();

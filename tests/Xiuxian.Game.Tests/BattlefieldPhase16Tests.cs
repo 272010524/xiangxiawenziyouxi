@@ -177,9 +177,13 @@ public sealed class BattlefieldPhase16Tests
             services.AddSingleton(config);
             services.AddSingleton(db);
             services.AddSingleton<Abstractions.Combat.IRealtimeCombatService, FakeCombat>();
+            services.AddLogging();
+            services.AddSingleton<Abstractions.Players.IPlayerActivityService, FakePlayerActivityService>();
+            services.AddSingleton<Abstractions.WeChat.IWeChatSender, FakeWeChatSender>();
             services.AddScoped<BattlefieldAiPlayerFactory>();
             services.AddSingleton<BattlefieldCombatStateStore>();
             services.AddSingleton<IBattlefieldCombatRandom, SystemBattlefieldCombatRandom>();
+            services.AddScoped<BattlefieldCombatReportSender>();
             services.AddScoped<BattlefieldMatchService>();
             services.AddScoped<BattlefieldCombatService>();
             services.AddScoped<IBattlefieldMatchService>(sp => sp.GetRequiredService<BattlefieldMatchService>());

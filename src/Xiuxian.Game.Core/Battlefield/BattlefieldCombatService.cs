@@ -14,7 +14,8 @@ public sealed class BattlefieldCombatService(
     IBattlefieldClock clock,
     BattlefieldMatchStateStore matchStore,
     BattlefieldCombatStateStore combatStore,
-    IBattlefieldCombatRandom random) : IBattlefieldCombatService
+    IBattlefieldCombatRandom random,
+    BattlefieldCombatReportSender reportSender) : IBattlefieldCombatService
 {
     private static readonly HashSet<string> AllowedDuringCombat = new(StringComparer.Ordinal)
     {
@@ -488,6 +489,7 @@ public sealed class BattlefieldCombatService(
 
         combatStore.SaveCombat(combat);
         await db.SaveChangesAsync();
+        await reportSender.DeliverAsync(combat.PendingReports, CancellationToken.None);
         ClearMatchRefs(combat);
         combatStore.RemoveCombat(combat.CombatId);
     }
@@ -593,10 +595,16 @@ public sealed class BattlefieldCombatService(
             player.BattlefieldMerit += line.MeritTotal;
             player.SeasonBattlefieldMerit += line.MeritTotal;
         }
+        var mvpTag = line.IsTopMvp ? "顶级MVP" :
+            line.IsWinMvp ? "胜方MVP" :
+            line.IsLoseMvp ? "败方MVP" : "";
+        var afkTag = line.WasAfk ? "挂机" : "";
         aux.Records.Insert(0, new BattlefieldRecordEntry
         {
             At = clock.UtcNow,
-            Summary = $"{(line.Won ? "胜" : "负")} 积分{line.MeritTotal:+0;-#} 击杀{line.MeritKills / CombatRules.KillMerit} 输出{line.OutputShare:P0}"
+            Summary =
+                $"{(line.Won ? "胜" : "负")} 积分{line.MeritTotal:+0;-#} 击败{line.MeritKills} 击杀{line.MeritKills / CombatRules.KillMerit} " +
+                $"输出{line.OutputShare:P0} 承伤{line.TankShare:P0}{mvpTag}{afkTag}"
         });
         if (aux.Records.Count > 20) aux.Records.RemoveAt(aux.Records.Count - 1);
         aux.QueuedSlotKey = null;

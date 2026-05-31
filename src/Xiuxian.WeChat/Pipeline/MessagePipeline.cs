@@ -134,14 +134,18 @@ public sealed class MessagePipeline(
         if (reply is null && bfCombat is not null)
         {
             var bfInput = InboundTextNormalizer.ExtractBossCombatInput(normalized) ?? normalized;
-            if (await bfCombat.IsInBattlefieldCombatAsync(message.SenderWxId, cancellationToken) ||
-                (await bfCombat.IsCombatLockedAsync(message.SenderWxId, cancellationToken) &&
-                 bfCombat.LooksLikeBattlefieldCombatInput(bfInput)))
+            var inBfCombat = await bfCombat.IsInBattlefieldCombatAsync(message.SenderWxId, cancellationToken);
+            if (inBfCombat && bfCombat.LooksLikeBattlefieldCombatInput(bfInput))
             {
                 var (bfHandled, bfReply) = await bfCombat.TryHandleCombatInputAsync(
                     message.SenderWxId, bfInput, cancellationToken);
                 if (bfHandled)
                     reply = bfReply ?? "";
+            }
+            else if (!inBfCombat && bfCombat.LooksLikeBattlefieldCombatInput(bfInput))
+            {
+                // 非征伐战斗状态：不交给副本/竞技场解析「A」或战场技能形指令
+                reply = "";
             }
         }
 

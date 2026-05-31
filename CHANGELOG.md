@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.41] - 2026-05-31
+
+### Added
+- 阶段 17.1：`BattlefieldRuntimeRecovery` 启动清理战斗/匹配残留并返还未结算扣次；`BattlefieldPhase171Tests` 集成冒烟。
+- 战报投递：`BattlefieldCombatReportSender` 经 `lastChatId` + `IWeChatSender` 发送（失败不影响结算）。
+- 文档 `docs/18-征伐战场技能倍率映射清单.md`。
+
+### Changed
+- Pipeline：仅进程内征伐战斗状态处理 `A`/技能形输入，避免误触发竞技场。
+- Doctor：`battlefield_rules` 校验 `combat` 全字段及废弃 `bestOf3`/`killMerit≠3`。
+- 文档 13/15/16/17：移除失败扣战功/击杀+6 主口径；Q-BF-02 标为已实现。
+
 ## [2.19.40] - 2026-05-31
 
 ### Added
