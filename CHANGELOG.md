@@ -2,6 +2,11 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.45] - 2026-05-31
+
+### Fixed
+- 新增 `HookOrphanTcpRecoveryHostedService`：每 10s 检测「Hook API 在线但 TCP 未连入」，20s 后即触发 config 脉冲 + inject（不等待 60s 周期探测）。
+
 ## [2.19.44] - 2026-05-31
 
 ### Fixed
