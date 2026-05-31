@@ -34,12 +34,6 @@ public static class BattlefieldCombatActionParser
             return true;
         }
 
-        if (t.Length is > 0 and <= 24 && !t.StartsWith('【'))
-        {
-            action = new BattlefieldCombatAction { SkillCommand = t };
-            return true;
-        }
-
         return false;
     }
 

@@ -2,6 +2,14 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.48] - 2026-05-31
+
+### Fixed
+- P0 群聊回复：默认不再 @ 玩家、不走 `send_at_text`；`ReplyTextNormalizer` 剥离 Handler 正文行首 `@`。
+- 空/空白 `reply` 不再发送，杜绝单独 `@我` / `@昵称` 空消息。
+- 非实时战斗状态不再误判战场输入；移除任意短文本当技能的解析规则。
+- 菜单别名：`征伐战场` / `战场主页` → `战场`。
+
 ## [2.19.47] - 2026-05-31
 
 ### Fixed

@@ -17,6 +17,9 @@ public sealed class HookWeChatSender(
 {
     public async Task SendAsync(OutboundMessage message, CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(message.Text))
+            return;
+
         var chunks = SplitMessage(message.Text, options.Value.MaxMessageLength);
         var client = httpClientFactory.CreateClient("HookApi");
         var baseUrl = options.Value.HookApiBaseUrl.TrimEnd('/');

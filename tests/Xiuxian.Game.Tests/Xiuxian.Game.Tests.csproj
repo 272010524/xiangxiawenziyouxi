@@ -15,6 +15,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Xiuxian.Game.Commands\Xiuxian.Game.Commands.csproj" />
     <ProjectReference Include="..\..\src\Xiuxian.Game.Content\Xiuxian.Game.Content.csproj" />
     <ProjectReference Include="..\..\src\Xiuxian.Game.Core\Xiuxian.Game.Core.csproj" />
     <ProjectReference Include="..\..\src\Xiuxian.WeChat\Xiuxian.WeChat.csproj" />

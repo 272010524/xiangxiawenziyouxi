@@ -129,7 +129,9 @@ public sealed class MessagePipeline(
 
         var result = await router.DispatchAsync(context, cancellationToken);
         diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "route", "in", result.Handled ? "success" : "miss", "CommandRouter", context.CommandName));
-        string? reply = result is { Handled: true, ReplyText: not null } ? result.ReplyText : null;
+        string? reply = result is { Handled: true, ReplyText: var routedText } && !string.IsNullOrWhiteSpace(routedText)
+            ? routedText
+            : null;
 
         if (reply is null && bfCombat is not null)
         {
@@ -139,13 +141,8 @@ public sealed class MessagePipeline(
             {
                 var (bfHandled, bfReply) = await bfCombat.TryHandleCombatInputAsync(
                     message.SenderWxId, bfInput, cancellationToken);
-                if (bfHandled)
-                    reply = bfReply ?? "";
-            }
-            else if (!inBfCombat && bfCombat.LooksLikeBattlefieldCombatInput(bfInput))
-            {
-                // 非征伐战斗状态：不交给副本/竞技场解析「A」或战场技能形指令
-                reply = "";
+                if (bfHandled && !string.IsNullOrWhiteSpace(bfReply))
+                    reply = bfReply;
             }
         }
 
@@ -222,7 +219,7 @@ public sealed class MessagePipeline(
             }
         }
 
-        if (reply is not null)
+        if (!string.IsNullOrWhiteSpace(reply))
         {
             await sender.SendAsync(OutboundReplyBuilder.ForPlayer(message, reply), cancellationToken);
             diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "outbound", "out", "success", "IWeChatSender", reply.Length.ToString()));

@@ -19,10 +19,14 @@ internal sealed class FakePlayerActivityService : IPlayerActivityService
 
 internal sealed class FakeWeChatSender : IWeChatSender
 {
-    public List<OutboundMessage> Sent { get; } = [];
+    public List<(OutboundMessage Message, string SendPath)> Sent { get; } = [];
+
     public Task SendAsync(OutboundMessage message, CancellationToken cancellationToken = default)
     {
-        Sent.Add(message);
+        if (string.IsNullOrWhiteSpace(message.Text))
+            return Task.CompletedTask;
+
+        Sent.Add((message, OutboundSendMode.ResolvePath(message)));
         return Task.CompletedTask;
     }
 }

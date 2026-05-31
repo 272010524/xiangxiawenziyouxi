@@ -34,7 +34,7 @@ public sealed class BattlefieldPhase17BTests
         combat.Outcome = BattlefieldCombatOutcome.TeamAWins;
         await fx.Combat.SettleCombatForTestsAsync(combat);
         Assert.Single(sender.Sent);
-        Assert.Equal(MatchGroup, sender.Sent[0].ChatId);
+        Assert.Equal(MatchGroup, sender.Sent[0].Message.ChatId);
     }
 
     [Fact]
