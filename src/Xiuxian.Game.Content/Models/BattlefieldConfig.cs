@@ -99,11 +99,40 @@ public sealed class BattlefieldRulesConfigFile
     public BattlefieldCompensationRulesConfig Compensation { get; set; } = new();
     public BattlefieldAfkRulesConfig Afk { get; set; } = new();
     public BattlefieldAiRulesConfig Ai { get; set; } = new();
+    public BattlefieldCombatRulesConfig Combat { get; set; } = new();
 
     public int CompensationWinOrLoseStreak => Compensation.WinOrLoseStreak;
     public string CompensationItemKey => Compensation.ItemKey;
     public int CompensationItemCount => Compensation.ItemCount;
     public int AfkUnbanCrystalCost => Afk.UnbanCrystalCost;
+}
+
+public sealed class BattlefieldCombatRulesConfig
+{
+    public int MatchDurationMinutes { get; set; } = 8;
+    public int KillMerit { get; set; } = 3;
+    public int FailureBaseMerit { get; set; }
+    public int WinMeritLow { get; set; } = 150;
+    public int WinMeritHigh { get; set; } = 200;
+    public int WinMeritMinRankIdForHigh { get; set; } = 12;
+    public int GlobalAttackIntervalSeconds { get; set; } = 6;
+    public int BasicAttackCooldownSeconds { get; set; } = 15;
+    public int MoveDurationSeconds { get; set; } = 6;
+    public int ReviveDurationSeconds { get; set; } = 6;
+    public int ReviveInvincibleSeconds { get; set; } = 10;
+    public int AfkNoEnterSeconds { get; set; } = 60;
+    public int AfkNoAttackSeconds { get; set; } = 30;
+    public double TopMvpDamageShare { get; set; } = 0.70;
+    public int MaxStarsGainPerBattle { get; set; } = 3;
+    public int WinKillLimit { get; set; } = 30;
+    public int MvpStreakRequired { get; set; } = 3;
+    public double BasicAttackMultiplier { get; set; } = 1.0;
+    public double ElementalRootSkill1Multiplier { get; set; } = 1.10;
+    public double MutatedRootSkill1Multiplier { get; set; } = 1.20;
+    public double Skill2Multiplier { get; set; } = 1.30;
+    public double MidDivineSkillMultiplier { get; set; } = 1.40;
+    public double HighDivineSkillMultiplier { get; set; } = 1.50;
+    public Dictionary<string, string> SkillMultiplierTypes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 }
 
 public sealed class BattlefieldScheduleConfig

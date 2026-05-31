@@ -2,6 +2,21 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.40] - 2026-05-31
+
+### Added
+- 阶段 17A：征伐战场实时战斗一期（`BattlefieldCombatService`、移动战场、复活、平A/技能、AI 托管、战功/星级/MVP 结算、战报与战场记录）。
+- `battlefield_rules.json` v4：`combat` 段（6s 攻击频率、15s 平A CD、失败 0 战功、挂机惩罚等）。
+- 命令：`移动战场`、`复活`、`A`；战斗输入兼容 `BOSS#A`、`@机器人A`、技能名及 `#编号` 指定。
+
+### Changed
+- 战功：胜利 +150/+200；失败不扣；击杀 +3；挂机 -200/-500（双战功字段同步扣）。
+- 行为锁：移动战场后非战场指令返回「正在战斗中」；`BattlefieldActivityGuardFacade` 统一匹配/战斗门禁。
+- 文档 `docs/13`、`15`、`17` 同步客户最新战斗口径。
+
+### Verified
+- `BattlefieldPhase17Tests` + 全量测试；Doctor `combat` 字段校验。
+
 ## [2.19.39] - 2026-05-31
 
 ### Added

@@ -40,7 +40,7 @@ public sealed class BattlefieldService(XiuxianDbContext db, GameConfigStore conf
             【领取战场周奖励】【领取战场赛季奖励】【领取战场补偿】
             【战功阁】【战功兑换#编号】
             【消除挂机惩罚】
-            （即时战斗暂未开放）
+            【移动战场】【复活】战斗中：A / 技能名 / A#编号 / 技能名#编号
             """;
     }
 
@@ -49,7 +49,7 @@ public sealed class BattlefieldService(XiuxianDbContext db, GameConfigStore conf
             =====战场规则=====
             · 实时复活击杀制，取消三局二胜
             · 单场8分钟，胜方累计30击杀结束
-            · 每击败1人+3战功（可多次累计）
+            · 每击败1人+3战功；失败不扣战功，仅挂机扣战功
             · 赛季战功展示；战功阁战功可消费并跨赛季保留
             · 累计胜方MVP第3次：结算额外+1星
             · 累计败方MVP第3次：结算免除扣星
@@ -65,7 +65,9 @@ public sealed class BattlefieldService(XiuxianDbContext db, GameConfigStore conf
             【匹配战场】【取消匹配战场】【创建战场队伍】【同意战场】
             【战场队伍】【我方战场】【敌方战场】【战前数据】
             【战功阁】【战功兑换#编号】【消除挂机惩罚】
-            移动/复活/技能等战斗指令：暂未开放
+            【移动战场】【复活】
+            平A：A / A#编号 / BOSS#A / @机器人A
+            技能：技能名 / 技能名#编号 / BOSS#技能名 / @机器人技能名
             """);
 
     public async Task<string> ShowRecordsAsync(string wxId, CancellationToken cancellationToken = default)

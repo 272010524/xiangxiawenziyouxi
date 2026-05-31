@@ -85,4 +85,10 @@ public sealed class BattlefieldMatchStateStore
         lock (_lock)
             return _teams.Values.Where(t => t.SlotKey == slotKey).ToList();
     }
+
+    public IReadOnlyList<BattlefieldMatchInstance> GetAllMatches()
+    {
+        lock (_lock)
+            return _matches.Values.ToList();
+    }
 }

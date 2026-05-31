@@ -85,7 +85,7 @@ public sealed class Phase151IntegrationSmokeTests : IAsyncLifetime
             .Select(File.ReadAllText)
             .ToList();
         var blob = string.Join('\n', sources);
-        foreach (var forbidden in new[] { "移动战场", "复活", "昆仑试炼", "即时试炼", "开启试炼" })
+        foreach (var forbidden in new[] { "昆仑试炼", "即时试炼", "开启试炼" })
             Assert.DoesNotContain($"Name => \"{forbidden}\"", blob, StringComparison.Ordinal);
     }
 
@@ -139,7 +139,8 @@ public sealed class Phase151IntegrationSmokeTests : IAsyncLifetime
         Assert.Contains("70%", rules);
 
         var cmds = await _bf.ShowCommandsAsync();
-        Assert.Contains("暂未开放", cmds);
+        Assert.Contains("移动战场", cmds);
+        Assert.Contains("复活", cmds);
     }
 
     [Theory]

@@ -110,6 +110,15 @@ public static class BattlefieldSchedule
     public static bool CanViewEnemyTeam(DateTimeOffset utcNow, BattlefieldSlotInfo slot) =>
         utcNow >= slot.EnemyTeamVisibleUtc && utcNow < slot.StartUtc;
 
+    public static bool CanMoveBeforeStart(DateTimeOffset utcNow, BattlefieldSlotInfo slot) =>
+        utcNow >= slot.MovePhaseUtc && utcNow < slot.StartUtc;
+
+    public static int SecondsUntilMoveWindow(DateTimeOffset utcNow, BattlefieldSlotInfo slot)
+    {
+        if (utcNow >= slot.MovePhaseUtc) return 0;
+        return Math.Max(0, (int)Math.Ceiling((slot.MovePhaseUtc - utcNow).TotalSeconds));
+    }
+
     public static string FormatLocalTime(DateTimeOffset utc, TimeZoneInfo tz)
     {
         var local = ToLocal(utc, tz);

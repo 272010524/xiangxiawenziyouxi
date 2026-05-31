@@ -1,6 +1,6 @@
 # Command registry (auto)
 
-Count: 44
+Count: 47
 
 | Name | Handler |
 |--------|---------|
@@ -22,6 +22,7 @@ Count: 44
 | 历练 | AfkCommandHandlers |
 | 灵根 | V16SpiritRootDaoFruitHandlers |
 | 跑环讨伐 | RunRingRaidHandlers |
+| 匹配战场 | V16BattlefieldMatchHandlers |
 | 潜能 | PotentialNascentPvpHandlers |
 | 切换绑定 | SwitchBindGroupCommand |
 | 商城列表 | ShopTokenPvpHandlers |
@@ -42,7 +43,9 @@ Count: 44
 | 心法 | V11HeartExpeditionHandlers |
 | 选择基础灵根 | ZhengfaOnboardingHandlers |
 | 移动地图 | MoveMapCommand |
+| 移动战场 | V17BattlefieldCombatHandlers |
 | 怎么玩 | PlayGuideCommand |
+| 战场 | V15BattlefieldHandlers |
 | 镇倭塔 | V07TowerTreasureKunlunHandlers |
 | 征伐 | V09ExpeditionPartnerArenaHandlers |
 | 征伐副本 | V20ExpeditionDungeonHandlers |

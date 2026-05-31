@@ -3,6 +3,12 @@
   "note": "auto-generated from command module Register list",
   "commands": [
     {
+      "name": "A",
+      "handler": "BattlefieldBasicAttack",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM",
       "handler": "GmGatherTimeCommand",
       "help": "",
@@ -825,6 +831,12 @@
       "aliases": []
     },
     {
+      "name": "\u590D\u6D3B",
+      "handler": "BattlefieldRevive",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5929\u4F26\u4E4B\u4E50",
       "handler": "ImmortalBabyFamilyJoy",
       "help": "",
@@ -1576,6 +1588,12 @@
     {
       "name": "\u79FB\u52A8\u5730\u56FE",
       "handler": "MoveMapCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u79FB\u52A8\u6218\u573A",
+      "handler": "MoveBattlefield",
       "help": "",
       "aliases": []
     },

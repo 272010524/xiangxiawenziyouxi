@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Xiuxian.Game.Abstractions.Battlefield;
 using Xiuxian.Game.Abstractions.Commands;
 using Xiuxian.Game.Abstractions.Combat;
 using Xiuxian.Game.Abstractions.Guild;
@@ -115,9 +116,34 @@ public sealed class MessagePipeline(
                 await activity.NoteActivityAsync(message.SenderWxId, message.ChatId, cancellationToken);
         }
 
+        var bfCombat = scope.ServiceProvider.GetService<IBattlefieldCombatService>();
+        if (bfCombat is not null && !string.IsNullOrEmpty(command) &&
+            await bfCombat.IsCombatLockedAsync(message.SenderWxId, cancellationToken) &&
+            !bfCombat.IsAllowedCommandDuringCombat(command))
+        {
+            await sender.SendAsync(
+                OutboundReplyBuilder.ForPlayer(message, "⚔正在战斗中，无效指令"),
+                cancellationToken);
+            return;
+        }
+
         var result = await router.DispatchAsync(context, cancellationToken);
         diagnostics.Record(new HookPipelineEvent(DateTimeOffset.UtcNow, "route", "in", result.Handled ? "success" : "miss", "CommandRouter", context.CommandName));
         string? reply = result is { Handled: true, ReplyText: not null } ? result.ReplyText : null;
+
+        if (reply is null && bfCombat is not null)
+        {
+            var bfInput = InboundTextNormalizer.ExtractBossCombatInput(normalized) ?? normalized;
+            if (await bfCombat.IsInBattlefieldCombatAsync(message.SenderWxId, cancellationToken) ||
+                (await bfCombat.IsCombatLockedAsync(message.SenderWxId, cancellationToken) &&
+                 bfCombat.LooksLikeBattlefieldCombatInput(bfInput)))
+            {
+                var (bfHandled, bfReply) = await bfCombat.TryHandleCombatInputAsync(
+                    message.SenderWxId, bfInput, cancellationToken);
+                if (bfHandled)
+                    reply = bfReply ?? "";
+            }
+        }
 
         if (reply is null)
         {

@@ -23,6 +23,8 @@ public sealed class BattlefieldAuxState
     public int WeeklyEntriesUsed { get; set; }
     public string? WeeklyEntriesResetKey { get; set; }
     public bool EntryConsumed { get; set; }
+    public string? ActiveCombatId { get; set; }
+    public bool CombatLocked { get; set; }
 }
 
 public sealed class BattlefieldRecordEntry

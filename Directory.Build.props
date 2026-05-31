@@ -1,9 +1,9 @@
 <Project>
   <PropertyGroup>
-    <Version>2.19.38</Version>
-    <AssemblyVersion>2.19.38.0</AssemblyVersion>
-    <FileVersion>2.19.38.0</FileVersion>
-    <InformationalVersion>2.19.38</InformationalVersion>
+    <Version>2.19.40</Version>
+    <AssemblyVersion>2.19.40.0</AssemblyVersion>
+    <FileVersion>2.19.40.0</FileVersion>
+    <InformationalVersion>2.19.40</InformationalVersion>
     <Product>Xiuxian</Product>
     <Company>Xiuxian</Company>
   </PropertyGroup>

@@ -1,10 +1,10 @@
 ﻿{
   "tool": "Xiuxian.Tools.Doctor",
-  "generatedAtUtc": "2026-05-31T03:39:02.0203269\u002B00:00",
-  "version": "2.19.39",
-  "commandRegistrations": 358,
-  "commandHandlerTypes": 358,
-  "testCount": 102,
+  "generatedAtUtc": "2026-05-31T05:04:36.2054849\u002B00:00",
+  "version": "2.19.40",
+  "commandRegistrations": 361,
+  "commandHandlerTypes": 361,
+  "testCount": 110,
   "testProjectCount": 1,
   "configFileCount": 69
 }
