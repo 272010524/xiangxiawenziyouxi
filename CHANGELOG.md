@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.43] - 2026-05-29
+
+### Fixed
+- Hook 收消息：自动 inject 现等待 TCP 监听器就绪（含 61108→61109 回退）后再启动，避免 inject 指向错误端口。
+- TCP 主端口被占切换备用端口后，若开启 `AutoStartInject` 则自动 re-inject 并同步 `config.ini`。
+- Hook API 刚上线 / 假死急救 re-inject 前强制同步 WechatTools `config.ini`。
+
 ## [2.19.42] - 2026-05-31
 
 ### Added

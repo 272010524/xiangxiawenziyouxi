@@ -21,6 +21,7 @@ public sealed class HookTcpInboundHostedService(
     IOptions<HookOptions> options,
     HookTcpListenState tcpListenState,
     HookWechatToolsConfigSync configSync,
+    HookInjectLauncher injectLauncher,
     ConnectionState connectionState,
     HookTrafficLogger trafficLogger,
     HookSessionCoordinator sessionCoordinator,
@@ -91,6 +92,7 @@ public sealed class HookTcpInboundHostedService(
                             $"TCP primary port {opts.TcpPort} is busy; switched inbound listener to fallback port {listenPort}. Re-inject with tcp_port={listenPort}.",
                             "WARN",
                             ex.Message);
+                        await TryAutoReInjectAfterFallbackAsync(stoppingToken);
                     }
 
                     continue;
@@ -237,6 +239,28 @@ public sealed class HookTcpInboundHostedService(
         await using var scope = scopeFactory.CreateAsyncScope();
         var processor = scope.ServiceProvider.GetRequiredService<HookInboundProcessor>();
         await processor.ProcessAsync(raw, "TCP", remote, cancellationToken);
+    }
+
+    private async Task TryAutoReInjectAfterFallbackAsync(CancellationToken stoppingToken)
+    {
+        if (!options.Value.AutoStartInject)
+            return;
+
+        if (!HookInjectLauncher.IsWeChatRunning(options.Value.WeixinExePath))
+        {
+            Publish("TCP fallback: WeChat not running; manual re-inject required.", "WARN");
+            return;
+        }
+
+        await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
+        var port = tcpListenState.ActivePort;
+        if (injectLauncher.TryLaunch(out var error, bypassCooldown: true))
+        {
+            Publish($"Auto re-inject after TCP fallback (tcp_port={port}).");
+            await sessionCoordinator.TryWeChatInitAsync("TCP fallback re-inject", stoppingToken);
+        }
+        else
+            Publish($"Auto re-inject after TCP fallback failed: {error}", "WARN");
     }
 
     private void Publish(string message, string level = "INFO", string? detail = null)

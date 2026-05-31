@@ -14,12 +14,15 @@ namespace Xiuxian.Infrastructure.Hosting;
 public sealed class HookAutoInjectHostedService(
     IOptions<HookOptions> options,
     HookInjectLauncher launcher,
+    HookTcpListenState tcpListenState,
     IHttpClientFactory httpClientFactory,
     HookWechatToolsConfigSync configSync,
     HookSessionCoordinator sessionCoordinator,
     ILogBroadcaster logBroadcaster,
     ILogger<HookAutoInjectHostedService> logger) : BackgroundService
 {
+    private const int TcpListenerWaitSeconds = 60;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!options.Value.AutoStartInject)
@@ -28,6 +31,10 @@ public sealed class HookAutoInjectHostedService(
         var maxAttempts = Math.Max(1, options.Value.AutoInjectMaxAttempts);
         Publish($"Hook startup recovery enabled: refresh inject up to {maxAttempts} time(s).");
         await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
+
+        var listenerReady = await WaitForTcpListenerReadyAsync(stoppingToken);
+        if (!listenerReady)
+            Publish($"Auto inject: TCP listener not ready after {TcpListenerWaitSeconds}s; using configured TcpPort.", "WARN");
 
         await configSync.TryApplyAsync(stoppingToken);
         await sessionCoordinator.TryWeChatInitAsync("startup recovery", stoppingToken);
@@ -85,6 +92,26 @@ public sealed class HookAutoInjectHostedService(
         {
             return false;
         }
+    }
+
+    private async Task<bool> WaitForTcpListenerReadyAsync(CancellationToken stoppingToken)
+    {
+        if (!options.Value.EnableTcpListener)
+            return true;
+
+        for (var i = 0; i < TcpListenerWaitSeconds && !stoppingToken.IsCancellationRequested; i++)
+        {
+            if (tcpListenState.ActivePort > 0)
+            {
+                var portNote = tcpListenState.UsingFallback ? " (fallback)" : "";
+                Publish($"TCP listener ready on port {tcpListenState.ActivePort}{portNote}; proceeding with inject.");
+                return true;
+            }
+
+            await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
+        }
+
+        return tcpListenState.ActivePort > 0;
     }
 
     private void Publish(string message, string level = "INFO") =>

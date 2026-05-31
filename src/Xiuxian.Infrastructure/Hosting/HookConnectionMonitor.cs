@@ -15,6 +15,7 @@ public sealed class HookConnectionMonitor(
     IOptions<HookOptions> options,
     ConnectionState state,
     HookSessionCoordinator sessionCoordinator,
+    HookWechatToolsConfigSync configSync,
     HookInjectLauncher injectLauncher,
     ILogBroadcaster logBroadcaster,
     ILogger<HookConnectionMonitor> logger) : BackgroundService
@@ -84,7 +85,10 @@ public sealed class HookConnectionMonitor(
                 CanAttemptStaleRecovery())
                 await RecoverStaleConnectionAsync(stoppingToken);
             else if (!_hookWasOnline)
+            {
+                await configSync.TryApplyAsync(stoppingToken);
                 await sessionCoordinator.TryWeChatInitAsync("Hook 刚上线", stoppingToken);
+            }
         }
         else
         {
@@ -167,6 +171,8 @@ public sealed class HookConnectionMonitor(
                 null));
             return;
         }
+
+        await configSync.TryApplyAsync(cancellationToken);
 
         if (injectLauncher.TryLaunch(out var error, bypassCooldown: true))
         {
