@@ -45,7 +45,9 @@ $bad = Get-ChildItem $releasePath -Recurse -File | Where-Object {
 }
 if ($bad.Count -gt 0) { throw "发布包包含可疑备份文件: $($bad[0].FullName)" }
 
-dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -- check
+dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -c Release -- stats
+if ($LASTEXITCODE -ne 0) { throw "Doctor stats 未通过" }
+dotnet run --project tools/Xiuxian.Tools.Doctor/Xiuxian.Tools.Doctor.csproj -c Release -- check
 if ($LASTEXITCODE -ne 0) { throw "Doctor check 未通过" }
 
 Write-Host "Smoke release passed: $releasePath (version $version, commands=$cmdCount)" -ForegroundColor Green
