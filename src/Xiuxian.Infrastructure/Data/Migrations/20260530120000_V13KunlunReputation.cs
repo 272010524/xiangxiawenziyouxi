@@ -1,9 +1,12 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace Xiuxian.Infrastructure.Data.Migrations;
 
+[DbContext(typeof(XiuxianDbContext))]
 [Migration("20260530120000_V13KunlunReputation")]
 public partial class V13KunlunReputation : Migration
 {
@@ -41,10 +44,7 @@ public partial class V13KunlunReputation : Migration
                 table.PrimaryKey("PK_KunlunServerStates", x => x.Id);
             });
 
-        migrationBuilder.InsertData(
-            table: "KunlunServerStates",
-            columns: ["Id", "TotalContribution"],
-            values: [1, 0L]);
+        migrationBuilder.Sql("INSERT INTO \"KunlunServerStates\" (\"Id\", \"TotalContribution\") VALUES (1, 0);");
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)

@@ -99,17 +99,18 @@ internal sealed class DatabaseMigrateHostedService(
 {
 
     public async Task StartAsync(CancellationToken cancellationToken)
-
     {
-
         await using var scope = sp.CreateAsyncScope();
-
         var db = scope.ServiceProvider.GetRequiredService<XiuxianDbContext>();
+
+        var pending = (await db.Database.GetPendingMigrationsAsync(cancellationToken)).ToList();
+        if (pending.Count > 0)
+            logger.LogInformation("Applying {Count} pending migration(s): {Ids}", pending.Count, string.Join(", ", pending));
 
         await db.Database.MigrateAsync(cancellationToken);
 
-        logger.LogInformation("数据库已就绪");
-
+        var applied = await db.Database.GetAppliedMigrationsAsync(cancellationToken);
+        logger.LogInformation("数据库已就绪，当前迁移版本 {MigrationId}", applied.LastOrDefault() ?? "(none)");
     }
 
 

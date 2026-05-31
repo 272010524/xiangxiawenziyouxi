@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.47] - 2026-05-31
+
+### Fixed
+- 修复昆仑山/征伐战场两条数据库迁移未被 EF 发现（缺少 `[DbContext]` 特性），导致 `Players.BattlefieldJson` 等列缺失、群内指令全部处理失败。
+- 昆仑山迁移 `InsertData` 改为原生 SQL，避免过期 ModelSnapshot 导致迁移应用崩溃。
+- 启动时日志输出待应用迁移 ID 与当前版本，便于排查。
+
 ## [2.19.46] - 2026-05-31
 
 ### Changed

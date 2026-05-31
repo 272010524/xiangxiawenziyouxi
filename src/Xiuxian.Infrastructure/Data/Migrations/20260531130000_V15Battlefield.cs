@@ -1,9 +1,12 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace Xiuxian.Infrastructure.Data.Migrations;
 
+[DbContext(typeof(XiuxianDbContext))]
 [Migration("20260531130000_V15Battlefield")]
 public partial class V15Battlefield : Migration
 {
