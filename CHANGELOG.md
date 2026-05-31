@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.46] - 2026-05-31
+
+### Changed
+- 默认 `AutoStartInject=false`（手动 inject）：打开 exe **不再**自动启动微信/inject.exe。
+- 启动会话恢复始终运行：sync config.ini、探测 Hook API、`wechat_init`、TCP 配置脉冲；手动模式下绝不调用 inject。
+- 孤儿 TCP / 假死急救：仅 `AutoStartInject=true` 时才尝试 re-inject。
+
 ## [2.19.45] - 2026-05-31
 
 ### Fixed

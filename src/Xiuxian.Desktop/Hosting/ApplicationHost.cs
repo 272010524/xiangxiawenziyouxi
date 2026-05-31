@@ -109,8 +109,7 @@ public sealed class ApplicationHost : IAsyncDisposable
         builder.Services.AddSingleton<HookSessionCoordinator>();
         builder.Services.AddHostedService<HookConnectionMonitor>();
         builder.Services.AddHostedService<HookOrphanTcpRecoveryHostedService>();
-        if (Configuration.GetValue("Hook:AutoStartInject", false))
-            builder.Services.AddHostedService<HookAutoInjectHostedService>();
+        builder.Services.AddHostedService<HookAutoInjectHostedService>();
 
         _webApp = builder.Build();
         ConnectionState = _webApp.Services.GetRequiredService<ConnectionState>();

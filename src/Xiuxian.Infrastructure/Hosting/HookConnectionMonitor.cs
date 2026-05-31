@@ -164,8 +164,12 @@ public sealed class HookConnectionMonitor(
             LogCategory.System,
             "WARN",
             orphan
-                ? $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入本程序已 {idleSeconds}s，尝试刷新 config + re-inject（tcp_port={port}）"
-                : $"Hook 假死急救：已 {idleSeconds}s 无回调，强制 re-inject（tcp_port={port}）",
+                ? options.Value.AutoStartInject
+                    ? $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入本程序已 {idleSeconds}s，尝试刷新 config + re-inject（tcp_port={port}）"
+                    : $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入已 {idleSeconds}s，刷新 config（手动 inject 模式，不启动微信）"
+                : options.Value.AutoStartInject
+                    ? $"Hook 假死急救：已 {idleSeconds}s 无回调，强制 re-inject（tcp_port={port}）"
+                    : $"Hook 假死急救：已 {idleSeconds}s 无回调，刷新 config + wechat_init（手动 inject 模式）",
             null));
 
         state.ResetForStaleRecovery("假死急救：等待 re-inject 后恢复回调");
@@ -188,25 +192,37 @@ public sealed class HookConnectionMonitor(
         if (orphan)
             await configSync.TryForceTcpReconnectAsync(cancellationToken);
 
-        if (injectLauncher.TryLaunch(out var error, bypassCooldown: true))
+        if (options.Value.AutoStartInject)
         {
-            logBroadcaster.Publish(new LogEntry(
-                DateTimeOffset.UtcNow,
-                LogCategory.System,
-                "INFO",
-                $"Hook 假死急救：已强制启动 inject（tcp_port={port}）",
-                null));
-            await sessionCoordinator.TryWeChatInitAsync("假死急救 re-inject", cancellationToken, bypassCooldown: true);
+            if (injectLauncher.TryLaunch(out var error, bypassCooldown: true))
+            {
+                logBroadcaster.Publish(new LogEntry(
+                    DateTimeOffset.UtcNow,
+                    LogCategory.System,
+                    "INFO",
+                    $"Hook 假死急救：已强制启动 inject（tcp_port={port}）",
+                    null));
+            }
+            else
+            {
+                logBroadcaster.Publish(new LogEntry(
+                    DateTimeOffset.UtcNow,
+                    LogCategory.System,
+                    "WARN",
+                    $"Hook 假死急救：inject 失败 — {error}。请用界面「复制 Inject 命令」手动执行，或配置 Hook:InjectExePath。",
+                    null));
+            }
         }
         else
         {
-            await sessionCoordinator.TryWeChatInitAsync("假死急救（无 inject）", cancellationToken, bypassCooldown: true);
             logBroadcaster.Publish(new LogEntry(
                 DateTimeOffset.UtcNow,
                 LogCategory.System,
                 "WARN",
-                $"Hook 假死急救：inject 失败 — {error}。请用界面「复制 Inject 命令」手动执行，或配置 Hook:InjectExePath。",
+                "手动 inject 模式：未自动启动微信/inject。若仍无回调，请用「复制 Inject 命令」重新 inject。",
                 null));
         }
+
+        await sessionCoordinator.TryWeChatInitAsync("假死急救", cancellationToken, bypassCooldown: true);
     }
 }

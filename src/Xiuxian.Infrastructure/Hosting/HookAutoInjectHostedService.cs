@@ -8,8 +8,8 @@ using Xiuxian.Infrastructure.Configuration;
 namespace Xiuxian.Infrastructure.Hosting;
 
 /// <summary>
-/// Refreshes the Hook session when the desktop app starts. Hook API being online
-/// only proves outbound sending is available; inbound callbacks can still be stale.
+/// 启动时恢复 Hook 入站会话：同步 config.ini、探测 Hook API、wechat_init。
+/// AutoStartInject=true 时额外启动 inject.exe；手动 inject 模式绝不启动微信/inject。
 /// </summary>
 public sealed class HookAutoInjectHostedService(
     IOptions<HookOptions> options,
@@ -27,20 +27,58 @@ public sealed class HookAutoInjectHostedService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (!options.Value.AutoStartInject)
-            return;
-
+        var autoInject = options.Value.AutoStartInject;
         var maxAttempts = Math.Max(1, options.Value.AutoInjectMaxAttempts);
-        Publish($"Hook startup recovery enabled: refresh inject up to {maxAttempts} time(s).");
+
+        Publish(autoInject
+            ? $"Hook startup: auto inject enabled (up to {maxAttempts} attempt(s))."
+            : "Hook startup: manual inject mode — will NOT launch WeChat or inject.exe.");
+
         await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
 
         var listenerReady = await WaitForTcpListenerReadyAsync(stoppingToken);
         if (!listenerReady)
-            Publish($"Auto inject: TCP listener not ready after {TcpListenerWaitSeconds}s; using configured TcpPort.", "WARN");
+            Publish($"TCP listener not ready after {TcpListenerWaitSeconds}s; using configured TcpPort.", "WARN");
 
         await configSync.TryApplyAsync(stoppingToken);
+
+        var hookOnline = await IsHookApiOnlineAsync(stoppingToken);
+        Publish(hookOnline
+            ? "Hook API detected online."
+            : "Hook API not detected yet; complete manual inject when ready.", hookOnline ? "INFO" : "WARN");
+
         await sessionCoordinator.TryWeChatInitAsync("startup recovery", stoppingToken);
 
+        if (autoInject)
+            await RunAutoInjectLoopAsync(maxAttempts, stoppingToken);
+        else
+            await RunManualSessionRecoveryAsync(maxAttempts, stoppingToken);
+    }
+
+    private async Task RunManualSessionRecoveryAsync(int maxAttempts, CancellationToken stoppingToken)
+    {
+        for (var attempt = 1; attempt <= maxAttempts && !stoppingToken.IsCancellationRequested; attempt++)
+        {
+            if (await WaitForInboundReadyAsync(stoppingToken))
+            {
+                Publish("Hook inbound verified: receiving messages.");
+                return;
+            }
+
+            Publish($"Hook inbound not ready ({attempt}/{maxAttempts}); refreshing TCP config (manual inject, no auto launch).", "WARN");
+            await configSync.TryForceTcpReconnectAsync(stoppingToken);
+            await sessionCoordinator.TryWeChatInitAsync("manual session recovery", stoppingToken, bypassCooldown: true);
+
+            if (attempt < maxAttempts)
+                await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
+        }
+
+        if (!await WaitForInboundReadyAsync(stoppingToken))
+            Publish("仍未收到回调。请确认已手动 inject 且 tcp_port 与界面「复制 Inject」一致。", "WARN");
+    }
+
+    private async Task RunAutoInjectLoopAsync(int maxAttempts, CancellationToken stoppingToken)
+    {
         for (var attempt = 1; attempt <= maxAttempts && !stoppingToken.IsCancellationRequested; attempt++)
         {
             try
@@ -70,7 +108,7 @@ public sealed class HookAutoInjectHostedService(
                 if (await WaitForInboundReadyAsync(stoppingToken))
                 {
                     Publish("Hook inbound verified: TCP connected or callback received.");
-                    break;
+                    return;
                 }
 
                 Publish($"Hook inbound not ready after attempt {attempt}/{maxAttempts}; TCP client not connected.", "WARN");
@@ -128,7 +166,7 @@ public sealed class HookAutoInjectHostedService(
             if (tcpListenState.ActivePort > 0)
             {
                 var portNote = tcpListenState.UsingFallback ? " (fallback)" : "";
-                Publish($"TCP listener ready on port {tcpListenState.ActivePort}{portNote}; proceeding with inject.");
+                Publish($"TCP listener ready on port {tcpListenState.ActivePort}{portNote}.");
                 return true;
             }
 

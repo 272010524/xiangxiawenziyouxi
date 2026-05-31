@@ -34,9 +34,9 @@ Primary truth sources:
 - TCP 接收端口：`127.0.0.1:61108`（fallback `61109`）
 - Hook API 发送端口：`http://127.0.0.1:19088`
 - 默认 `ReceiveMode`：`both`
-- `AutoStartInject`：当前默认值为 `true`（自动 inject 开关启用）
+- `AutoStartInject`：当前默认值为 **`false`**（手动 inject；本程序不启动微信/inject.exe）
 - `EnableHookApiProbe`：当前默认值为 `true`（周期探测启用）
-- `EnableStaleRecovery`：当前默认值为 `true`（假死重连启用）
+- `EnableStaleRecovery`：当前默认值为 `true`（无 inject 时仅 config 脉冲 + wechat_init）
 
 > 契约要点：以上为当前可用状态，后续非授权任务不得改动这些连接链路开关与端口。
 
@@ -118,8 +118,8 @@ Primary truth sources:
 - 当前 Hook 接收回调已恢复正常
 - 当前日志记录已恢复正常
 - 当前 WPF 连接状态显示已恢复正常
-- **启动时序**：`HookAutoInjectHostedService` 须等 `HookTcpListenState.ActivePort > 0` 再 inject；61108 被占回退 61109 时会自动 re-inject（`AutoStartInject=true`）
-- **孤儿 TCP**：Hook API 在线但 TCP 从未连入本程序时，约 20s 内触发 `config.ini` 强制刷新 + re-inject（`EnableStaleRecovery=true`）
+- **启动时序**：手动 inject 模式下仅 sync config + 探测 Hook API + wechat_init，**禁止**启动 inject.exe/微信；`AutoStartInject=true` 时才自动 inject
+- **孤儿 TCP**：Hook API 在线但 TCP 从未连入本程序时，约 20s 内 `HookOrphanTcpRecoveryHostedService` 触发 config 脉冲 + wechat_init（手动模式不 inject）
 - 当前不需要继续改 Hook/日志链路
 - 后续开发默认将该链路视为稳定基线
 

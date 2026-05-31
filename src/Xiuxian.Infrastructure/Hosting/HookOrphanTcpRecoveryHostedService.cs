@@ -7,8 +7,7 @@ using Xiuxian.Infrastructure.Configuration;
 namespace Xiuxian.Infrastructure.Hosting;
 
 /// <summary>
-/// Hook API 在线但 TCP 从未连入本程序时，以短周期触发 config 脉冲 + wechat_init + inject。
-/// 弥补 HookConnectionMonitor 60s 探测间隔导致的恢复过慢。
+/// Hook API 在线但 TCP 从未连入本程序时，以短周期触发 config 脉冲 + wechat_init（手动 inject 时不启动 inject）。
 /// </summary>
 public sealed class HookOrphanTcpRecoveryHostedService(
     IOptions<HookOptions> options,
@@ -70,17 +69,20 @@ public sealed class HookOrphanTcpRecoveryHostedService(
         _recoveryAttempts++;
         var port = injectLauncher.ResolveActiveTcpPort();
 
+        var autoInject = options.Value.AutoStartInject;
         logBroadcaster.Publish(new LogEntry(
             DateTimeOffset.UtcNow,
             LogCategory.System,
             "WARN",
-            $"Hook 入站孤儿连接（{_recoveryAttempts}）：Hook API 在线但 TCP 未连入已 {(int)idle.TotalSeconds}s，刷新 config + inject（tcp_port={port}）",
+            autoInject
+                ? $"Hook 入站孤儿连接（{_recoveryAttempts}）：Hook API 在线但 TCP 未连入已 {(int)idle.TotalSeconds}s，刷新 config + inject（tcp_port={port}）"
+                : $"Hook 入站孤儿连接（{_recoveryAttempts}）：Hook API 在线但 TCP 未连入已 {(int)idle.TotalSeconds}s，刷新 config（手动 inject，不启动微信）",
             null));
 
         await configSync.TryApplyAsync(stoppingToken);
         await configSync.TryForceTcpReconnectAsync(stoppingToken);
 
-        if (HookInjectLauncher.IsWeChatRunning(options.Value.WeixinExePath))
+        if (autoInject && HookInjectLauncher.IsWeChatRunning(options.Value.WeixinExePath))
         {
             if (injectLauncher.TryLaunch(out var error, bypassCooldown: _recoveryAttempts == 1))
             {
