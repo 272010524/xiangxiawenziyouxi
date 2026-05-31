@@ -133,7 +133,7 @@ public sealed class KunlunDonateHandler(IKunlunService kunlun) : ICommandHandler
     {
         if (!int.TryParse(context.Args.FirstOrDefault(), out var units))
             return CommandResult.Reply("用法：【昆仑山捐献#倍数】");
-        var (ok, reply) = await kunlun.DonateAsync(context.Message.SenderWxId, units, ct);
+        var (ok, reply) = await kunlun.DonateCrystalsAsync(context.Message.SenderWxId, units, ct);
         return CommandResult.Reply(reply);
     }
 }

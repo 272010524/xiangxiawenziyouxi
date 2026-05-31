@@ -61,6 +61,18 @@ public sealed class PlayerEntity
     public string? TowerDailyDate { get; set; }
     public string TreasuresJson { get; set; } = "";
     public int KunlunFeathers { get; set; }
+    /// <summary>昆仑山声望（0～80000）。</summary>
+    public int KunlunReputation { get; set; }
+    /// <summary>JSON: categoryKey_listIndex -> donated today.</summary>
+    public string KunlunDonationDailyJson { get; set; } = "{}";
+    /// <summary>ISO week key e.g. 2026-W22 when weekly reward claimed.</summary>
+    public string? KunlunWeeklyClaimIsoWeek { get; set; }
+    public int BattlefieldRankId { get; set; } = 1;
+    public int BattlefieldStage { get; set; } = 1;
+    public int BattlefieldStars { get; set; } = 1;
+    public int BattlefieldMerit { get; set; }
+    public int SeasonBattlefieldMerit { get; set; }
+    public string BattlefieldJson { get; set; } = "{}";
     public int MaxMapUnlocked { get; set; } = 1;
     public string CodexJson { get; set; } = "{}";
     public string PetsJson { get; set; } = "";

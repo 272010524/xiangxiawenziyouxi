@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "status": "draft",
-  "description": "昆仑山捐献条目（阶段12 schema 样例，完整列表待客户映射 items.json）",
+  "status": "active",
   "dailyResetHour": 0,
   "defaultDailyLimit": 20,
+  "equipmentGradeFeathers": { "C": 5, "B": 10, "A": 20, "S": 30 },
   "categories": [
     {
       "key": "equipment",
@@ -13,24 +13,18 @@
           "page": 1,
           "title": "昆仑山装备",
           "entries": [
-            { "listIndex": 1, "label": "觉醒境装备", "feathersPerUnit": 30, "dailyLimit": 20, "filterTag": "realm_awakening" },
-            { "listIndex": 2, "label": "通灵境装备", "feathersPerUnit": 30, "dailyLimit": 20, "filterTag": "realm_tongling" }
+            { "listIndex": 1, "label": "觉醒境装备", "feathersPerUnit": 30, "dailyLimit": 20, "filterTag": "觉醒" },
+            { "listIndex": 2, "label": "通灵境装备", "feathersPerUnit": 30, "dailyLimit": 20, "filterTag": "通灵" }
           ]
         },
         {
           "page": 2,
-          "title": "天道宗装备",
+          "title": "昆仑山装备（高阶）",
           "entries": [
-            { "listIndex": 1, "label": "圣人境装备", "feathersPerUnit": 90, "dailyLimit": 20, "filterTag": "realm_saint" }
+            { "listIndex": 1, "label": "圣人境装备", "feathersPerUnit": 90, "dailyLimit": 20, "filterTag": "圣人" }
           ]
         }
-      ],
-      "commands": {
-        "donateOne": "捐献装备#{bagIndex}",
-        "donateBatchDefault": "一键捐献装备",
-        "donateBatchRealm": "一键捐献装备#{realmTag}",
-        "donateBatchRealmGrade": "一键捐献装备#{realmTag}#{gradeS|SS|SSS}"
-      }
+      ]
     },
     {
       "key": "herb",
@@ -40,36 +34,38 @@
           "page": 1,
           "entries": [
             { "listIndex": 1, "label": "灵草", "feathersPerUnit": 1, "dailyLimit": 100, "itemKey": "lingcao" },
-            { "listIndex": 2, "label": "朱血果", "feathersPerUnit": 10, "dailyLimit": 20, "itemKey": "lingcao", "note": "placeholder until items.json mapped" }
+            { "listIndex": 2, "label": "仙草", "feathersPerUnit": 5, "dailyLimit": 20, "itemKey": "xiancao" },
+            { "listIndex": 3, "label": "灵仙彩莲", "feathersPerUnit": 10, "dailyLimit": 20, "itemKey": "lingxian_cailian" },
+            { "listIndex": 39, "label": "朱血果", "feathersPerUnit": 10, "dailyLimit": 20, "itemKey": "lingcao" }
           ]
         }
-      ],
-      "commands": {
-        "donate": "捐献药材#{listIndex}#{count}",
-        "donateBatchOne": "一键捐献药材#{listIndex}",
-        "donateBatchAll": "一键捐献药材"
-      }
+      ]
     },
     {
       "key": "ore",
       "displayName": "昆仑山矿石",
-      "pages": [],
-      "commands": {
-        "donate": "捐献矿石#{listIndex}#{count}",
-        "donateBatchOne": "一键捐献矿石#{listIndex}",
-        "donateBatchAll": "一键捐献矿石"
-      }
+      "pages": [
+        {
+          "page": 1,
+          "entries": [
+            { "listIndex": 1, "label": "玄铁", "feathersPerUnit": 2, "dailyLimit": 20, "itemKey": "xuantie" },
+            { "listIndex": 2, "label": "太阴玄铁", "feathersPerUnit": 8, "dailyLimit": 20, "itemKey": "taiyinxuantie" }
+          ]
+        }
+      ]
     },
     {
       "key": "pill",
       "displayName": "昆仑山丹药",
-      "pages": [],
-      "commands": {
-        "donate": "捐献丹药#{listIndex}#{count}",
-        "donateBatchOne": "一键捐献丹药#{listIndex}",
-        "donateBatchAll": "一键捐献丹药"
-      }
+      "pages": [
+        {
+          "page": 1,
+          "entries": [
+            { "listIndex": 1, "label": "初品龙虎丹", "feathersPerUnit": 3, "dailyLimit": 20, "itemKey": "pill_chupin_julong" },
+            { "listIndex": 2, "label": "化婴丹", "feathersPerUnit": 15, "dailyLimit": 20, "itemKey": "huayingdan" }
+          ]
+        }
+      ]
     }
-  ],
-  "fullListSource": "客户文档 530战场 昆仑山.txt 第556-871行 — 阶段13前需完整录入并映射 itemKey"
+  ]
 }

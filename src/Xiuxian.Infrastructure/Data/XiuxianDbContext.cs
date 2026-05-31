@@ -12,6 +12,7 @@ public sealed class XiuxianDbContext(DbContextOptions<XiuxianDbContext> options)
     public DbSet<SpiritVeinSlotEntity> SpiritVeinSlots => Set<SpiritVeinSlotEntity>();
     public DbSet<PlayerTradeEntity> PlayerTrades => Set<PlayerTradeEntity>();
     public DbSet<TradeMarketOrderEntity> TradeMarketOrders => Set<TradeMarketOrderEntity>();
+    public DbSet<KunlunServerStateEntity> KunlunServerStates => Set<KunlunServerStateEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -74,6 +75,11 @@ public sealed class XiuxianDbContext(DbContextOptions<XiuxianDbContext> options)
             e.Property(x => x.AssetKey).HasMaxLength(64);
             e.Property(x => x.Status).HasMaxLength(16);
             e.HasIndex(x => new { x.Status, x.AssetType, x.AssetKey });
+        });
+
+        modelBuilder.Entity<KunlunServerStateEntity>(e =>
+        {
+            e.HasKey(x => x.Id);
         });
     }
 }

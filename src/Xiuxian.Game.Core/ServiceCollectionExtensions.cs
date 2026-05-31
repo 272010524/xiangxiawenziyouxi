@@ -137,6 +137,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITowerService, TowerService>();
         services.AddScoped<ITreasureService, TreasureService>();
         services.AddScoped<IKunlunService, KunlunService>();
+        services.AddScoped<Abstractions.Battlefield.IBattlefieldService, Battlefield.BattlefieldService>();
         services.AddScoped<IMapBossService, MapBossService>();
         services.AddScoped<IPetService, PetService>();
         services.AddScoped<IFishingService, FishingService>();

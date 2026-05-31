@@ -42,6 +42,15 @@ public static class InventoryHelper
         inv[key] = Get(inv, key) + count;
     }
 
+    public static bool TryRemove(Dictionary<string, int> inv, string key, int count)
+    {
+        if (Get(inv, key) < count) return false;
+        var left = Get(inv, key) - count;
+        if (left <= 0) inv.Remove(key);
+        else inv[key] = left;
+        return true;
+    }
+
     public static void Save(PlayerEntity p, Dictionary<string, int> inv) =>
         p.InventoryJson = Serialize(inv);
 }

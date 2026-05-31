@@ -1,8 +1,10 @@
 {
   "version": 1,
-  "status": "draft",
-  "description": "昆仑山声望档位与每周领取（阶段12 schema）",
-  "reputationCap": 30000,
+  "status": "active",
+  "reputationCap": 80000,
+  "reputationChestMin": 15,
+  "reputationChestMax": 25,
+  "reputationChestItemKey": "kunlun_box",
   "weeklyClaimCommand": "领取昆仑山",
   "tiers": [
     { "key": "stranger", "name": "陌生", "minRep": 0, "maxRep": 999, "weeklyRewards": null },
@@ -12,31 +14,40 @@
       "name": "友好",
       "minRep": 3001,
       "maxRep": 6000,
-      "weeklyRewards": { "kunlunContribution": 3000 }
+      "weeklyRewards": { "kunlunContribution": 3000, "items": {} }
     },
     {
       "key": "kind",
       "name": "亲善",
       "minRep": 6001,
       "maxRep": 9000,
-      "weeklyRewards": { "kunlunContribution": 6000, "xinfa_zhenjie": 1 }
+      "weeklyRewards": { "kunlunContribution": 6000, "items": { "xinfa_zhenjie": 1 } }
     },
     {
       "key": "respected",
       "name": "敬仰",
       "minRep": 9001,
       "maxRep": 15000,
-      "weeklyRewards": { "kunlunContribution": 15000, "xinfa_zhenjie": 2 }
+      "weeklyRewards": { "kunlunContribution": 15000, "items": { "xinfa_zhenjie": 2 } }
     },
     {
       "key": "worship",
       "name": "崇拜",
       "minRep": 15001,
-      "maxRep": 30000,
+      "maxRep": 79999,
       "weeklyRewards": {
         "kunlunContribution": 20000,
-        "xinfa_zhenjie": 2,
-        "hongmengXianqi": 1
+        "items": { "xinfa_zhenjie": 2, "hongmeng_xianqi": 1 }
+      }
+    },
+    {
+      "key": "legend",
+      "name": "传奇",
+      "minRep": 80000,
+      "maxRep": 80000,
+      "weeklyRewards": {
+        "kunlunContribution": 50000,
+        "items": { "xinfa_zhenjie": 5, "hongmeng_xianqi": 2 }
       }
     }
   ]

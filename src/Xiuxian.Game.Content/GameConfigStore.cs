@@ -33,6 +33,14 @@ public sealed class GameConfigStore
     public ZhenwoTowerConfigFile ZhenwoTower { get; private set; } = new();
     public TreasuresConfigFile Treasures { get; private set; } = new();
     public KunlunConfigFile Kunlun { get; private set; } = new();
+    public KunlunDonationItemsConfigFile KunlunDonation { get; private set; } = new();
+    public KunlunExchangeShopConfigFile KunlunExchangeShop { get; private set; } = new();
+    public KunlunReputationRewardsConfigFile KunlunReputationRewards { get; private set; } = new();
+    public BattlefieldRanksConfigFile BattlefieldRanks { get; private set; } = new();
+    public BattlefieldRewardsConfigFile BattlefieldRewards { get; private set; } = new();
+    public BattlefieldShopConfigFile BattlefieldShop { get; private set; } = new();
+    public BattlefieldRandomPoolsConfigFile BattlefieldRandomPools { get; private set; } = new();
+    public BattlefieldRulesConfigFile BattlefieldRules { get; private set; } = new();
     public CodexConfigFile Codex { get; private set; } = new();
     public PetsConfigFile Pets { get; private set; } = new();
     public FishingConfigFile Fishing { get; private set; } = new();
@@ -106,6 +114,14 @@ public sealed class GameConfigStore
             ZhenwoTower = await LoadRequiredAsync<ZhenwoTowerConfigFile>("zhenwo_tower.json", cancellationToken);
             Treasures = await LoadRequiredAsync<TreasuresConfigFile>("treasures.json", cancellationToken);
             Kunlun = await LoadRequiredAsync<KunlunConfigFile>("kunlun.json", cancellationToken);
+            KunlunDonation = await LoadActiveRequiredAsync<KunlunDonationItemsConfigFile>("kunlun_donation_items.json", cancellationToken);
+            KunlunExchangeShop = await LoadActiveRequiredAsync<KunlunExchangeShopConfigFile>("kunlun_exchange_shop.json", cancellationToken);
+            KunlunReputationRewards = await LoadActiveRequiredAsync<KunlunReputationRewardsConfigFile>("kunlun_reputation_rewards.json", cancellationToken);
+            BattlefieldRanks = await LoadActiveRequiredAsync<BattlefieldRanksConfigFile>("battlefield_ranks.json", cancellationToken);
+            BattlefieldRewards = await LoadActiveRequiredAsync<BattlefieldRewardsConfigFile>("battlefield_rewards.json", cancellationToken);
+            BattlefieldShop = await LoadActiveRequiredAsync<BattlefieldShopConfigFile>("battlefield_shop.json", cancellationToken);
+            BattlefieldRandomPools = await LoadActiveRequiredAsync<BattlefieldRandomPoolsConfigFile>("battlefield_random_pools.json", cancellationToken);
+            BattlefieldRules = await LoadActiveRequiredAsync<BattlefieldRulesConfigFile>("battlefield_rules.json", cancellationToken);
             Codex = await LoadRequiredAsync<CodexConfigFile>("codex.json", cancellationToken);
             Pets = await LoadRequiredAsync<PetsConfigFile>("pets.json", cancellationToken);
             Fishing = await LoadRequiredAsync<FishingConfigFile>("fishing.json", cancellationToken);
@@ -143,7 +159,7 @@ public sealed class GameConfigStore
             Commands = await LoadRequiredAsync<CommandsConfigFile>("commands.json", cancellationToken);
             ActivitySchedule = await LoadRequiredAsync<ActivityScheduleConfigFile>("activity_schedule.json", cancellationToken);
             TextTemplates = await LoadRequiredAsync<TextTemplatesConfigFile>("text_templates.json", cancellationToken);
-            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 59);
+            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 67);
         }
         catch (GameConfigLoadException ex)
         {
@@ -186,6 +202,54 @@ public sealed class GameConfigStore
         }
 
         return anchors[^1].ExpToNext;
+    }
+
+    private async Task<T> LoadActiveRequiredAsync<T>(string fileName, CancellationToken cancellationToken) where T : class
+    {
+        var path = Path.Combine(_paths.GameConfigDir, fileName);
+        if (!File.Exists(path))
+            throw new GameConfigLoadException(fileName, $"必需玩法配置缺失: {fileName}，路径: {path}");
+
+        var text = await File.ReadAllTextAsync(path, cancellationToken);
+        try
+        {
+            using var doc = JsonDocument.Parse(text);
+            if (doc.RootElement.TryGetProperty("status", out var st) &&
+                string.Equals(st.GetString(), "draft", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new GameConfigLoadException(
+                    fileName,
+                    $"{fileName} 为 draft，运行时仅加载 status=active 的配置");
+            }
+
+            var model = JsonSerializer.Deserialize<T>(text, _json);
+            if (model is null)
+                throw new GameConfigLoadException(fileName, $"玩法配置反序列化为 null: {fileName}");
+            return model;
+        }
+        catch (JsonException ex)
+        {
+            throw new GameConfigLoadException(fileName, $"玩法配置 JSON 格式损坏: {fileName} — {ex.Message}", ex);
+        }
+    }
+
+    private async Task<T?> LoadActiveOptionalAsync<T>(string fileName, CancellationToken cancellationToken) where T : class
+    {
+        var path = Path.Combine(_paths.GameConfigDir, fileName);
+        if (!File.Exists(path)) return null;
+        var text = await File.ReadAllTextAsync(path, cancellationToken);
+        try
+        {
+            using var doc = JsonDocument.Parse(text);
+            if (doc.RootElement.TryGetProperty("status", out var st) &&
+                string.Equals(st.GetString(), "draft", StringComparison.OrdinalIgnoreCase))
+                return null;
+            return JsonSerializer.Deserialize<T>(text, _json);
+        }
+        catch (JsonException ex)
+        {
+            throw new GameConfigLoadException(fileName, $"玩法配置 JSON 格式损坏: {fileName} — {ex.Message}", ex);
+        }
     }
 
     private async Task<T> LoadRequiredAsync<T>(string fileName, CancellationToken cancellationToken) where T : class
