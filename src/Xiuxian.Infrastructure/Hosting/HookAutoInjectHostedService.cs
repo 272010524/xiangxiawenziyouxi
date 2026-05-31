@@ -15,6 +15,7 @@ public sealed class HookAutoInjectHostedService(
     IOptions<HookOptions> options,
     HookInjectLauncher launcher,
     HookTcpListenState tcpListenState,
+    ConnectionState connectionState,
     IHttpClientFactory httpClientFactory,
     HookWechatToolsConfigSync configSync,
     HookSessionCoordinator sessionCoordinator,
@@ -22,6 +23,7 @@ public sealed class HookAutoInjectHostedService(
     ILogger<HookAutoInjectHostedService> logger) : BackgroundService
 {
     private const int TcpListenerWaitSeconds = 60;
+    private const int InboundVerifySeconds = 15;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -56,13 +58,22 @@ public sealed class HookAutoInjectHostedService(
                 {
                     Publish($"Auto refreshed inject ({attempt}/{maxAttempts}); HookAPI={(hookOnline ? "online" : "not detected")}; tcp_port={port}.");
                     await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
-                    await sessionCoordinator.TryWeChatInitAsync("auto refresh inject", stoppingToken);
+                    await sessionCoordinator.TryWeChatInitAsync("auto refresh inject", stoppingToken, bypassCooldown: true);
                 }
                 else
                 {
                     Publish($"Auto refresh inject failed ({attempt}/{maxAttempts}): {error}", "WARN");
-                    await sessionCoordinator.TryWeChatInitAsync("startup recovery without inject", stoppingToken);
+                    await configSync.TryForceTcpReconnectAsync(stoppingToken);
+                    await sessionCoordinator.TryWeChatInitAsync("startup recovery without inject", stoppingToken, bypassCooldown: true);
                 }
+
+                if (await WaitForInboundReadyAsync(stoppingToken))
+                {
+                    Publish("Hook inbound verified: TCP connected or callback received.");
+                    break;
+                }
+
+                Publish($"Hook inbound not ready after attempt {attempt}/{maxAttempts}; TCP client not connected.", "WARN");
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -77,6 +88,19 @@ public sealed class HookAutoInjectHostedService(
             if (attempt < maxAttempts)
                 await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
         }
+    }
+
+    private async Task<bool> WaitForInboundReadyAsync(CancellationToken stoppingToken)
+    {
+        for (var i = 0; i < InboundVerifySeconds && !stoppingToken.IsCancellationRequested; i++)
+        {
+            if (!string.IsNullOrEmpty(connectionState.LastTcpClient) || connectionState.TotalCallbacks > 0)
+                return true;
+
+            await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
+        }
+
+        return !string.IsNullOrEmpty(connectionState.LastTcpClient) || connectionState.TotalCallbacks > 0;
     }
 
     private async Task<bool> IsHookApiOnlineAsync(CancellationToken cancellationToken)

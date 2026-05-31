@@ -108,6 +108,26 @@ public sealed class HookInjectLauncher(
         if (File.Exists(underExe))
             return Path.GetFullPath(underExe);
 
+        var dllPath = options.Value.InjectDllPath?.Trim().Trim('"');
+        if (!string.IsNullOrEmpty(dllPath))
+        {
+            var dllDir = Path.GetDirectoryName(Path.GetFullPath(dllPath));
+            if (!string.IsNullOrEmpty(dllDir))
+            {
+                var fileName = Path.GetFileName(trimmed);
+                var besideDll = Path.Combine(dllDir, fileName);
+                if (File.Exists(besideDll))
+                    return Path.GetFullPath(besideDll);
+
+                foreach (var candidate in new[] { "x64 inject.exe", "inject.exe" })
+                {
+                    var alt = Path.Combine(dllDir, candidate);
+                    if (File.Exists(alt))
+                        return Path.GetFullPath(alt);
+                }
+            }
+        }
+
         if (File.Exists(trimmed))
             return Path.GetFullPath(trimmed);
 

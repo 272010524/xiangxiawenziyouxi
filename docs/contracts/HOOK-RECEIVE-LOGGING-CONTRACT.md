@@ -119,6 +119,7 @@ Primary truth sources:
 - 当前日志记录已恢复正常
 - 当前 WPF 连接状态显示已恢复正常
 - **启动时序**：`HookAutoInjectHostedService` 须等 `HookTcpListenState.ActivePort > 0` 再 inject；61108 被占回退 61109 时会自动 re-inject（`AutoStartInject=true`）
+- **孤儿 TCP**：Hook API 在线但 TCP 从未连入本程序时，约 20s 内触发 `config.ini` 强制刷新 + re-inject（`EnableStaleRecovery=true`）
 - 当前不需要继续改 Hook/日志链路
 - 后续开发默认将该链路视为稳定基线
 

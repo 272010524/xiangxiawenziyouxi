@@ -2,6 +2,14 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.44] - 2026-05-31
+
+### Fixed
+- Hook 收消息：识别「Hook API 在线但 TCP 从未连入」孤儿连接，20s 内强制刷新 `config.ini`（TcpOpen 脉冲）+ re-inject + `wechat_init`（绕过 10 分钟冷却）。
+- 启动恢复：inject 失败时仍尝试 TCP 配置脉冲；每轮 inject 后验证 TCP 连入/回调，最多 3 次。
+- `InjectExePath` 解析扩展：除 exe 目录外，在 `InjectDllPath` 同目录查找 `x64 inject.exe` / `inject.exe`。
+- 概览页提示：按 `AutoStartInject` 区分自动/手动 inject 文案。
+
 ## [2.19.43] - 2026-05-29
 
 ### Fixed

@@ -19,6 +19,42 @@ public sealed class HookWechatToolsConfigSync(
     ILogger<HookWechatToolsConfigSync> logger)
 {
     private bool _loggedConfigOk;
+
+    /// <summary>短暂关闭再开启 TcpOpen，促使已 inject 的 Hook 按最新 RecvTcp 重连。</summary>
+    public async Task<bool> TryForceTcpReconnectAsync(CancellationToken cancellationToken = default)
+    {
+        var opts = options.Value;
+        var configPath = await ResolveConfigPathAsync(cancellationToken) ?? WechatToolsIniFile.GetDefaultPath();
+        if (!IsUnderWechatToolsFolder(configPath))
+            return false;
+
+        try
+        {
+            var current = WechatToolsIniFile.Read(configPath);
+            current["TcpOpen"] = "0";
+            WechatToolsIniFile.Write(configPath, current);
+            await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken);
+
+            var desired = BuildDesiredSettings(opts, tcpListenState);
+            foreach (var (key, value) in desired)
+                current[key] = value;
+            WechatToolsIniFile.Write(configPath, current);
+
+            logBroadcaster.Publish(new LogEntry(
+                DateTimeOffset.UtcNow,
+                LogCategory.System,
+                "INFO",
+                $"已强制刷新 Hook TCP 连接（RecvTcp={desired["RecvTcp"]}）。若仍无回调请完全退出微信后重新 inject。",
+                null));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Force TCP reconnect failed");
+            return false;
+        }
+    }
+
     public async Task<bool> TryApplyAsync(CancellationToken cancellationToken = default)
     {
         var opts = options.Value;

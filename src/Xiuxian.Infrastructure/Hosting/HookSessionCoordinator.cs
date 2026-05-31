@@ -39,9 +39,9 @@ public sealed class HookSessionCoordinator(
         _lastInitAt = DateTimeOffset.MinValue;
     }
 
-    public async Task TryWeChatInitAsync(string reason, CancellationToken cancellationToken = default)
+    public async Task TryWeChatInitAsync(string reason, CancellationToken cancellationToken = default, bool bypassCooldown = false)
     {
-        if (DateTimeOffset.UtcNow - _lastInitAt < TimeSpan.FromMinutes(10))
+        if (!bypassCooldown && DateTimeOffset.UtcNow - _lastInitAt < TimeSpan.FromMinutes(10))
             return;
 
         if (!await _gate.WaitAsync(TimeSpan.FromSeconds(20), cancellationToken))

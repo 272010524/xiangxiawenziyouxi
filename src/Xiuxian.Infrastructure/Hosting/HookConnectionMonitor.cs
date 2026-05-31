@@ -126,23 +126,33 @@ public sealed class HookConnectionMonitor(
 
     private bool IsStaleConnection()
     {
-        var threshold = TimeSpan.FromSeconds(HookRecoveryConstants.StaleCallbackThresholdSeconds);
+        var staleThreshold = TimeSpan.FromSeconds(HookRecoveryConstants.StaleCallbackThresholdSeconds);
+        var orphanThreshold = TimeSpan.FromSeconds(HookRecoveryConstants.OrphanTcpThresholdSeconds);
         var now = DateTimeOffset.UtcNow;
 
         var lastCallback = state.LastCallbackAt;
         if (lastCallback.HasValue)
-            return now - lastCallback.Value > threshold;
+            return now - lastCallback.Value > staleThreshold;
+
+        if (IsOrphanTcpSession() && _hookOnlineSince.HasValue)
+            return now - _hookOnlineSince.Value > orphanThreshold;
 
         if (_hookOnlineSince.HasValue)
-            return now - _hookOnlineSince.Value > threshold;
+            return now - _hookOnlineSince.Value > staleThreshold;
 
         return false;
     }
+
+    private bool IsOrphanTcpSession() =>
+        state.TcpListening &&
+        string.IsNullOrEmpty(state.LastTcpClient) &&
+        state.TotalCallbacks == 0;
 
     private async Task RecoverStaleConnectionAsync(CancellationToken cancellationToken)
     {
         _lastStaleRecoveryAt = DateTimeOffset.UtcNow;
         var port = injectLauncher.ResolveActiveTcpPort();
+        var orphan = IsOrphanTcpSession();
         var idleSeconds = state.LastCallbackAt.HasValue
             ? (int)(DateTimeOffset.UtcNow - state.LastCallbackAt.Value).TotalSeconds
             : _hookOnlineSince.HasValue
@@ -153,7 +163,9 @@ public sealed class HookConnectionMonitor(
             DateTimeOffset.UtcNow,
             LogCategory.System,
             "WARN",
-            $"Hook 假死急救：已 {idleSeconds}s 无回调，强制 re-inject（tcp_port={port}）",
+            orphan
+                ? $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入本程序已 {idleSeconds}s，尝试刷新 config + re-inject（tcp_port={port}）"
+                : $"Hook 假死急救：已 {idleSeconds}s 无回调，强制 re-inject（tcp_port={port}）",
             null));
 
         state.ResetForStaleRecovery("假死急救：等待 re-inject 后恢复回调");
@@ -173,6 +185,8 @@ public sealed class HookConnectionMonitor(
         }
 
         await configSync.TryApplyAsync(cancellationToken);
+        if (orphan)
+            await configSync.TryForceTcpReconnectAsync(cancellationToken);
 
         if (injectLauncher.TryLaunch(out var error, bypassCooldown: true))
         {
@@ -182,15 +196,16 @@ public sealed class HookConnectionMonitor(
                 "INFO",
                 $"Hook 假死急救：已强制启动 inject（tcp_port={port}）",
                 null));
-            await sessionCoordinator.TryWeChatInitAsync("假死急救 re-inject", cancellationToken);
+            await sessionCoordinator.TryWeChatInitAsync("假死急救 re-inject", cancellationToken, bypassCooldown: true);
         }
         else
         {
+            await sessionCoordinator.TryWeChatInitAsync("假死急救（无 inject）", cancellationToken, bypassCooldown: true);
             logBroadcaster.Publish(new LogEntry(
                 DateTimeOffset.UtcNow,
                 LogCategory.System,
                 "WARN",
-                $"Hook 假死急救：inject 失败 — {error}",
+                $"Hook 假死急救：inject 失败 — {error}。请用界面「复制 Inject 命令」手动执行，或配置 Hook:InjectExePath。",
                 null));
         }
     }
