@@ -1,0 +1,873 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "version": 1,
+  "module": "equipment-name-pools-by-level",
+  "bands": [
+    {
+      "minLevel": 1,
+      "maxLevel": 30,
+      "realmName": "觉醒境",
+      "slots": {
+        "weapon": [
+          {
+            "name": "新手法杖",
+            "description": "新手法杖，适合觉醒境修士使用的武器。",
+            "sourceName": "新手法仗",
+            "aliases": [
+              "新手法仗"
+            ]
+          }
+        ],
+        "armor": [
+          {
+            "name": "布甲",
+            "description": "布甲，适合觉醒境修士使用的衣服。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "布靴",
+            "description": "布靴，适合觉醒境修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 31,
+      "maxLevel": 60,
+      "realmName": "通灵境",
+      "slots": {
+        "weapon": [
+          {
+            "name": "见习短杖",
+            "description": "见习短杖，适合通灵境修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "白银战甲",
+            "description": "白银战甲，适合通灵境修士使用的衣服。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "金刚镯",
+            "description": "金刚镯，适合通灵境修士使用的手镯。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "金丝腰带",
+            "description": "金丝腰带，适合通灵境修士使用的腰带。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "金刚斗笠",
+            "description": "金刚斗笠，适合通灵境修士使用的帽子。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "青云靴",
+            "description": "青云靴，适合通灵境修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 61,
+      "maxLevel": 90,
+      "realmName": "脱凡境",
+      "slots": {
+        "weapon": [
+          {
+            "name": "元素杖",
+            "description": "元素杖，适合脱凡境修士使用的武器。",
+            "sourceName": "元素仗",
+            "aliases": [
+              "元素仗"
+            ]
+          }
+        ],
+        "armor": [
+          {
+            "name": "云纹法衣",
+            "description": "云纹法衣，适合脱凡境修士使用的衣服。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "清风腰带",
+            "description": "清风腰带，适合脱凡境修士使用的腰带。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "星斗巾",
+            "description": "星斗巾，适合脱凡境修士使用的帽子。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "逐月靴",
+            "description": "逐月靴，适合脱凡境修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 91,
+      "maxLevel": 110,
+      "realmName": "元婴至化神",
+      "slots": {
+        "weapon": [
+          {
+            "name": "乾坤法杖",
+            "description": "乾坤法杖，适合元婴至化神修士使用的武器。"
+          },
+          {
+            "name": "破虚剑",
+            "description": "破虚剑，适合元婴至化神修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "琉璃宝衣",
+            "description": "琉璃宝衣，适合元婴至化神修士使用的衣服。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "战神腰带",
+            "description": "战神腰带，适合元婴至化神修士使用的腰带。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "七星镯",
+            "description": "七星镯，适合元婴至化神修士使用的手镯。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "五岳冠",
+            "description": "五岳冠，适合元婴至化神修士使用的帽子。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "逐日靴",
+            "description": "逐日靴，适合元婴至化神修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 111,
+      "maxLevel": 130,
+      "realmName": "渡劫至太玄",
+      "slots": {
+        "weapon": [
+          {
+            "name": "奔雷剑",
+            "description": "奔雷剑，适合渡劫至太玄修士使用的武器。"
+          },
+          {
+            "name": "霞光法杖",
+            "description": "霞光法杖，适合渡劫至太玄修士使用的武器。"
+          },
+          {
+            "name": "斩月刀",
+            "description": "斩月刀，适合渡劫至太玄修士使用的武器。"
+          },
+          {
+            "name": "离火枪",
+            "description": "离火枪，适合渡劫至太玄修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "流云羽衣",
+            "description": "流云羽衣，适合渡劫至太玄修士使用的衣服。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "御魂腰带",
+            "description": "御魂腰带，适合渡劫至太玄修士使用的腰带。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "聚灵引星镯",
+            "description": "聚灵引星镯，适合渡劫至太玄修士使用的手镯。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "混元巾",
+            "description": "混元巾，适合渡劫至太玄修士使用的帽子。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "天蚕靴",
+            "description": "天蚕靴，适合渡劫至太玄修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 131,
+      "maxLevel": 150,
+      "realmName": "大乘至合道",
+      "slots": {
+        "weapon": [
+          {
+            "name": "紫电枪",
+            "description": "紫电枪，适合大乘至合道修士使用的武器。"
+          },
+          {
+            "name": "龙阳刀",
+            "description": "龙阳刀，适合大乘至合道修士使用的武器。"
+          },
+          {
+            "name": "冰痕剑",
+            "description": "冰痕剑，适合大乘至合道修士使用的武器。"
+          },
+          {
+            "name": "五行法杖",
+            "description": "五行法杖，适合大乘至合道修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "龙麟铠甲",
+            "description": "龙麟铠甲，适合大乘至合道修士使用的衣服。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "天道镯",
+            "description": "天道镯，适合大乘至合道修士使用的手镯。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "龙鳞腰带",
+            "description": "龙鳞腰带，适合大乘至合道修士使用的腰带。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "五岳镇灵冠",
+            "description": "五岳镇灵冠，适合大乘至合道修士使用的帽子。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "飞龙靴",
+            "description": "飞龙靴，适合大乘至合道修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 151,
+      "maxLevel": 170,
+      "realmName": "地仙至天仙",
+      "slots": {
+        "weapon": [
+          {
+            "name": "九天雷煌塔",
+            "description": "九天雷煌塔，适合地仙至天仙修士使用的武器。"
+          },
+          {
+            "name": "圣曦神剑",
+            "description": "圣曦神剑，适合地仙至天仙修士使用的武器。"
+          },
+          {
+            "name": "冰轮丸",
+            "description": "冰轮丸，适合地仙至天仙修士使用的武器。",
+            "notes": "冰轮丸（刀）"
+          },
+          {
+            "name": "鬼头法杖",
+            "description": "鬼头法杖，适合地仙至天仙修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "云锦仙袍",
+            "description": "云锦仙袍，适合地仙至天仙修士使用的衣服。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "乾坤腰带",
+            "description": "乾坤腰带，适合地仙至天仙修士使用的腰带。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "玲珑手镯",
+            "description": "玲珑手镯，适合地仙至天仙修士使用的手镯。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "羲和冠",
+            "description": "羲和冠，适合地仙至天仙修士使用的帽子。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "破天靴",
+            "description": "破天靴，适合地仙至天仙修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 171,
+      "maxLevel": 190,
+      "realmName": "金仙至天道",
+      "slots": {
+        "weapon": [
+          {
+            "name": "夜语风枪",
+            "description": "夜语风枪，适合金仙至天道修士使用的武器。"
+          },
+          {
+            "name": "逐日神弓",
+            "description": "逐日神弓，适合金仙至天道修士使用的武器。"
+          },
+          {
+            "name": "长生剑",
+            "description": "长生剑，适合金仙至天道修士使用的武器。"
+          },
+          {
+            "name": "血影狂刀",
+            "description": "血影狂刀，适合金仙至天道修士使用的武器。"
+          },
+          {
+            "name": "灵机素女琴",
+            "description": "灵机素女琴，适合金仙至天道修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "广袖流仙袍",
+            "description": "广袖流仙袍，适合金仙至天道修士使用的衣服。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "星辉仙露镯",
+            "description": "星辉仙露镯，适合金仙至天道修士使用的手镯。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "雨润仙盔",
+            "description": "雨润仙盔，适合金仙至天道修士使用的帽子。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "金丝腰带",
+            "description": "金丝腰带，适合金仙至天道修士使用的腰带。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "天龙圣靴",
+            "description": "天龙圣靴，适合金仙至天道修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 191,
+      "maxLevel": 210,
+      "realmName": "圣人至空涅",
+      "slots": {
+        "weapon": [
+          {
+            "name": "霄汉雷灵剑",
+            "description": "霄汉雷灵剑，适合圣人至空涅修士使用的武器。"
+          },
+          {
+            "name": "大日煌灭枪",
+            "description": "大日煌灭枪，适合圣人至空涅修士使用的武器。"
+          },
+          {
+            "name": "霜华刀",
+            "description": "霜华刀，适合圣人至空涅修士使用的武器。"
+          },
+          {
+            "name": "幽冥噬魂琴",
+            "description": "幽冥噬魂琴，适合圣人至空涅修士使用的武器。"
+          },
+          {
+            "name": "万木长青杖",
+            "description": "万木长青杖，适合圣人至空涅修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "太虚仙衣",
+            "description": "太虚仙衣，适合圣人至空涅修士使用的衣服。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "周天星斗冠",
+            "description": "周天星斗冠，适合圣人至空涅修士使用的帽子。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "神隐腰带",
+            "description": "神隐腰带，适合圣人至空涅修士使用的腰带。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "九天玉环镯",
+            "description": "九天玉环镯，适合圣人至空涅修士使用的手镯。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "踏云履",
+            "description": "踏云履，适合圣人至空涅修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 211,
+      "maxLevel": 220,
+      "realmName": "太乙境",
+      "slots": {
+        "weapon": [
+          {
+            "name": "紫电旋空杖",
+            "description": "紫电旋空杖，适合太乙境修士使用的武器。"
+          },
+          {
+            "name": "碧空剑",
+            "description": "碧空剑，适合太乙境修士使用的武器。"
+          },
+          {
+            "name": "化血神刀",
+            "description": "化血神刀，适合太乙境修士使用的武器。"
+          },
+          {
+            "name": "八荒火龙枪",
+            "description": "八荒火龙枪，适合太乙境修士使用的武器。"
+          },
+          {
+            "name": "万鹤松风琴",
+            "description": "万鹤松风琴，适合太乙境修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "天织宝衣",
+            "description": "天织宝衣，适合太乙境修士使用的衣服。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "桃花沁月镯",
+            "description": "桃花沁月镯，适合太乙境修士使用的手镯。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "菩提冠",
+            "description": "菩提冠，适合太乙境修士使用的帽子。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "乾坤紫玉带",
+            "description": "乾坤紫玉带，适合太乙境修士使用的腰带。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "凤羽战靴",
+            "description": "凤羽战靴，适合太乙境修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 221,
+      "maxLevel": 230,
+      "realmName": "天尊境",
+      "slots": {
+        "weapon": [
+          {
+            "name": "玉清剑",
+            "description": "玉清剑，适合天尊境修士使用的武器。"
+          },
+          {
+            "name": "幽冥斩魄刀",
+            "description": "幽冥斩魄刀，适合天尊境修士使用的武器。"
+          },
+          {
+            "name": "霜寒冰魄枪",
+            "description": "霜寒冰魄枪，适合天尊境修士使用的武器。"
+          },
+          {
+            "name": "离骚天问琴",
+            "description": "离骚天问琴，适合天尊境修士使用的武器。"
+          },
+          {
+            "name": "碧落回声杖",
+            "description": "碧落回声杖，适合天尊境修士使用的武器。"
+          },
+          {
+            "name": "霆华仙羽扇",
+            "description": "霆华仙羽扇，适合天尊境修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "太极仙衣",
+            "description": "太极仙衣，适合天尊境修士使用的衣服。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "玄天冠",
+            "description": "玄天冠，适合天尊境修士使用的帽子。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "滔天神通镯",
+            "description": "滔天神通镯，适合天尊境修士使用的手镯。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "鲲鹏护腰",
+            "description": "鲲鹏护腰，适合天尊境修士使用的腰带。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "仙灵靴",
+            "description": "仙灵靴，适合天尊境修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 231,
+      "maxLevel": 240,
+      "realmName": "仙王境",
+      "slots": {
+        "weapon": [
+          {
+            "name": "九天罡风枪",
+            "description": "九天罡风枪，适合仙王境修士使用的武器。"
+          },
+          {
+            "name": "凝霜幻彩杖",
+            "description": "凝霜幻彩杖，适合仙王境修士使用的武器。"
+          },
+          {
+            "name": "幻影暗花刀",
+            "description": "幻影暗花刀，适合仙王境修士使用的武器。"
+          },
+          {
+            "name": "落霞孤鹜剑",
+            "description": "落霞孤鹜剑，适合仙王境修士使用的武器。"
+          },
+          {
+            "name": "紫薇帝星琴",
+            "description": "紫薇帝星琴，适合仙王境修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "五彩霞衣",
+            "description": "五彩霞衣，适合仙王境修士使用的衣服。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "虚空冠",
+            "description": "虚空冠，适合仙王境修士使用的帽子。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "乾坤带",
+            "description": "乾坤带，适合仙王境修士使用的腰带。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "九转玲珑手镯",
+            "description": "九转玲珑手镯，适合仙王境修士使用的手镯。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "碧霞流云履",
+            "description": "碧霞流云履，适合仙王境修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 241,
+      "maxLevel": 250,
+      "realmName": "仙帝境",
+      "slots": {
+        "weapon": [
+          {
+            "name": "雷罚帝琴",
+            "description": "雷罚帝琴，适合仙帝境修士使用的武器。"
+          },
+          {
+            "name": "大日昆仑枪",
+            "description": "大日昆仑枪，适合仙帝境修士使用的武器。"
+          },
+          {
+            "name": "冰龙乾坤剑",
+            "description": "冰龙乾坤剑，适合仙帝境修士使用的武器。"
+          },
+          {
+            "name": "紫灵毒月刀",
+            "description": "紫灵毒月刀，适合仙帝境修士使用的武器。"
+          },
+          {
+            "name": "北斗七星杖",
+            "description": "北斗七星杖，适合仙帝境修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "五色祥龙甲",
+            "description": "五色祥龙甲，适合仙帝境修士使用的衣服。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "始皇黑龙冠",
+            "description": "始皇黑龙冠，适合仙帝境修士使用的帽子。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "诗皇手镯",
+            "description": "诗皇手镯，适合仙帝境修士使用的手镯。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "紫气龙渊带",
+            "description": "紫气龙渊带，适合仙帝境修士使用的腰带。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "九阳神帝靴",
+            "description": "九阳神帝靴，适合仙帝境修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 251,
+      "maxLevel": 260,
+      "realmName": "道君境",
+      "slots": {
+        "weapon": [
+          {
+            "name": "紫煌雷劫枪",
+            "description": "紫煌雷劫枪，适合道君境修士使用的武器。"
+          },
+          {
+            "name": "阳神踏天刀",
+            "description": "阳神踏天刀，适合道君境修士使用的武器。"
+          },
+          {
+            "name": "先天清风剑",
+            "description": "先天清风剑，适合道君境修士使用的武器。"
+          },
+          {
+            "name": "天罡破军杖",
+            "description": "天罡破军杖，适合道君境修士使用的武器。"
+          },
+          {
+            "name": "造化玉蝶琴",
+            "description": "造化玉蝶琴，适合道君境修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "碧落惊天衣",
+            "description": "碧落惊天衣，适合道君境修士使用的衣服。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "太清鱼尾冠",
+            "description": "太清鱼尾冠，适合道君境修士使用的帽子。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "五行护元带",
+            "description": "五行护元带，适合道君境修士使用的腰带。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "乾坤阴阳镯",
+            "description": "乾坤阴阳镯，适合道君境修士使用的手镯。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "辟尘分光履",
+            "description": "辟尘分光履，适合道君境修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 261,
+      "maxLevel": 270,
+      "realmName": "道祖境",
+      "slots": {
+        "weapon": [
+          {
+            "name": "雷狱龙屠杖",
+            "description": "雷狱龙屠杖，适合道祖境修士使用的武器。"
+          },
+          {
+            "name": "十方寂灭枪",
+            "description": "十方寂灭枪，适合道祖境修士使用的武器。"
+          },
+          {
+            "name": "虚空风灵剑",
+            "description": "虚空风灵剑，适合道祖境修士使用的武器。"
+          },
+          {
+            "name": "广汉冰月琴",
+            "description": "广汉冰月琴，适合道祖境修士使用的武器。"
+          },
+          {
+            "name": "紫帝龙魂刀",
+            "description": "紫帝龙魂刀，适合道祖境修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "太虚神甲",
+            "description": "太虚神甲，适合道祖境修士使用的衣服。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "上清芙蓉冠",
+            "description": "上清芙蓉冠，适合道祖境修士使用的帽子。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "辟邪镇魂带",
+            "description": "辟邪镇魂带，适合道祖境修士使用的腰带。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "紫霞仙芝镯",
+            "description": "紫霞仙芝镯，适合道祖境修士使用的手镯。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "乾坤天罡履",
+            "description": "乾坤天罡履，适合道祖境修士使用的鞋子。"
+          }
+        ]
+      }
+    },
+    {
+      "minLevel": 271,
+      "maxLevel": 280,
+      "realmName": "混沌境",
+      "slots": {
+        "weapon": [
+          {
+            "name": "破界雷纹琴",
+            "description": "破界雷纹琴，适合混沌境修士使用的武器。"
+          },
+          {
+            "name": "祖阳诛仙剑",
+            "description": "祖阳诛仙剑，适合混沌境修士使用的武器。"
+          },
+          {
+            "name": "万象风神枪",
+            "description": "万象风神枪，适合混沌境修士使用的武器。"
+          },
+          {
+            "name": "六道离恨刀",
+            "description": "六道离恨刀，适合混沌境修士使用的武器。"
+          },
+          {
+            "name": "毁灭之剑",
+            "description": "毁灭之剑，适合混沌境修士使用的武器。"
+          },
+          {
+            "name": "乾天无极扇",
+            "description": "乾天无极扇，适合混沌境修士使用的武器。"
+          }
+        ],
+        "armor": [
+          {
+            "name": "女娲补天袍",
+            "description": "女娲补天袍，适合混沌境修士使用的衣服。"
+          }
+        ],
+        "helmet": [
+          {
+            "name": "玉清莲花冠",
+            "description": "玉清莲花冠，适合混沌境修士使用的帽子。"
+          }
+        ],
+        "belt": [
+          {
+            "name": "万象归一带",
+            "description": "万象归一带，适合混沌境修士使用的腰带。"
+          }
+        ],
+        "bracelet": [
+          {
+            "name": "命运织梦镯",
+            "description": "命运织梦镯，适合混沌境修士使用的手镯。"
+          }
+        ],
+        "shoes": [
+          {
+            "name": "精卫周天靴",
+            "description": "精卫周天靴，适合混沌境修士使用的鞋子。"
+          }
+        ]
+      }
+    }
+  ]
+}

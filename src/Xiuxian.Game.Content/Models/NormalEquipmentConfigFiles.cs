@@ -77,3 +77,32 @@ public sealed class EquipmentNamePoolsConfigFile
     public string Status { get; set; } = "draft";
     public Dictionary<string, List<string>> PoolsBySlot { get; set; } = new();
 }
+
+public sealed class EquipmentNamePoolsByLevelConfigFile
+{
+    public string Status { get; set; } = "draft";
+    public List<EquipmentNamePoolLevelBandDef> Bands { get; set; } = [];
+}
+
+public sealed class EquipmentNamePoolLevelBandDef
+{
+    public int MinLevel { get; set; }
+    public int MaxLevel { get; set; }
+    public string RealmName { get; set; } = "";
+    public Dictionary<string, List<EquipmentNamePoolEntryDef>> Slots { get; set; } = new();
+}
+
+public sealed class EquipmentNamePoolEntryDef
+{
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string? SourceName { get; set; }
+    public List<string> Aliases { get; set; } = [];
+    public string? Notes { get; set; }
+}
+
+public sealed class ConquestAncestorSetNamePoolsConfigFile
+{
+    public string Status { get; set; } = "draft";
+    public Dictionary<string, List<EquipmentNamePoolEntryDef>> Slots { get; set; } = new();
+}

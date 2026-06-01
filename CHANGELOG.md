@@ -2,6 +2,16 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.54] - 2026-06-01
+
+### Added
+- 阶段 22B：`equipment_realms.json` 对齐 1–360（36 十级段）；`equipment_name_pools_by_level.json` 接入 1–280 客户名称；祖神套装 `conquest_ancestor_set_name_pools.json`（draft）。
+- 普通装备生成/锻造/GM 按等级段选名，不再使用「炼气·青锋剑」前缀格式；`EquipEntry.Description` 来自配置。
+- Doctor `Phase22BConfigValidation`；测试 `EquipmentNamePoolPhase22BTests`；文档 `docs/32`。
+
+### Changed
+- 锻造规则：无精确 `realmBand` 时按 `statScale` 缩放模板成本；281–360 名称回退 legacy 池（WARN）。
+
 ## [2.19.53] - 2026-06-01
 
 ### Fixed

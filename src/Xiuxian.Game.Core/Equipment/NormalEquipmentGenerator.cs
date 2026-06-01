@@ -18,7 +18,12 @@ public static class NormalEquipmentGenerator
     public static bool TryParseSlot(string label, out string slot) =>
         SlotAliases.TryGetValue(label.Trim(), out slot!);
 
-    public static EquipEntry Generate(GameConfigStore config, string realmBandKey, string slot, string? forcedGrade = null)
+    public static EquipEntry Generate(
+        GameConfigStore config,
+        string realmBandKey,
+        string slot,
+        string? forcedGrade = null,
+        Action<string>? onNamePoolFallback = null)
     {
         if (!config.IsNormalEquipmentActive)
             throw new InvalidOperationException("普通装备配置未激活");
@@ -35,11 +40,15 @@ public static class NormalEquipmentGenerator
         var scale = band.StatScale * gradeMul;
         var baseVal = (int)Math.Max(1, Math.Round(10 * scale));
 
+        var namingLevel = EquipmentNamePoolPicker.NamingLevelForBand(band);
+        PickName(config, namingLevel, slot, band, onNamePoolFallback, out var displayName, out var description);
+
         var entry = new EquipEntry
         {
             Slot = slot,
             Grade = grade,
-            Name = PickName(config, band, slot),
+            Name = displayName,
+            Description = description ?? "",
         };
 
         switch (slotDef.PrimaryStat)
@@ -81,10 +90,21 @@ public static class NormalEquipmentGenerator
         return "C";
     }
 
-    private static string PickName(GameConfigStore config, EquipmentRealmBandDef band, string slot)
+    private static void PickName(
+        GameConfigStore config,
+        int namingLevel,
+        string slot,
+        EquipmentRealmBandDef band,
+        Action<string>? onFallbackWarn,
+        out string displayName,
+        out string? description)
     {
-        if (!config.EquipmentNamePools.PoolsBySlot.TryGetValue(slot, out var names) || names.Count == 0)
-            return $"{band.DisplayName}{EquipmentStateHelper.SlotCn.GetValueOrDefault(slot, slot)}";
-        return $"{band.DisplayName}·{names[Random.Shared.Next(names.Count)]}";
+        if (EquipmentNamePoolPicker.TryPick(config, namingLevel, slot, out displayName, out description, onFallbackWarn))
+            return;
+
+        displayName = $"{band.DisplayName}{EquipmentStateHelper.SlotCn.GetValueOrDefault(slot, slot)}";
+        description = $"{displayName}，{band.DisplayName}段普通装备。";
+        onFallbackWarn?.Invoke(
+            $"level={namingLevel} slot={slot} 无名称池，使用境界段占位名");
     }
 }

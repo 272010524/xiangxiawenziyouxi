@@ -1,13 +1,270 @@
 {
   "schemaVersion": 1,
   "status": "active",
-  "version": 1,
+  "version": 2,
   "module": "equipment-realms",
   "realmBands": [
-    { "key": "1", "minLevel": 1, "maxLevel": 90, "displayName": "炼气", "statScale": 1.0 },
-    { "key": "91", "minLevel": 91, "maxLevel": 170, "displayName": "筑基", "statScale": 2.5 },
-    { "key": "171", "minLevel": 171, "maxLevel": 260, "displayName": "金丹", "statScale": 5.0 },
-    { "key": "261", "minLevel": 261, "maxLevel": 360, "displayName": "元婴", "statScale": 9.0 }
+    {
+      "key": "1",
+      "minLevel": 1,
+      "maxLevel": 10,
+      "displayName": "觉醒前期",
+      "statScale": 1.0376
+    },
+    {
+      "key": "11",
+      "minLevel": 11,
+      "maxLevel": 20,
+      "displayName": "觉醒中期",
+      "statScale": 1.1212
+    },
+    {
+      "key": "21",
+      "minLevel": 21,
+      "maxLevel": 30,
+      "displayName": "觉醒后期",
+      "statScale": 1.2047
+    },
+    {
+      "key": "31",
+      "minLevel": 31,
+      "maxLevel": 40,
+      "displayName": "通灵前期",
+      "statScale": 1.2883
+    },
+    {
+      "key": "41",
+      "minLevel": 41,
+      "maxLevel": 50,
+      "displayName": "通灵中期",
+      "statScale": 1.3719
+    },
+    {
+      "key": "51",
+      "minLevel": 51,
+      "maxLevel": 60,
+      "displayName": "通灵后期",
+      "statScale": 1.4554
+    },
+    {
+      "key": "61",
+      "minLevel": 61,
+      "maxLevel": 70,
+      "displayName": "脱凡前期",
+      "statScale": 1.539
+    },
+    {
+      "key": "71",
+      "minLevel": 71,
+      "maxLevel": 80,
+      "displayName": "脱凡中期",
+      "statScale": 1.6226
+    },
+    {
+      "key": "81",
+      "minLevel": 81,
+      "maxLevel": 90,
+      "displayName": "脱凡后期",
+      "statScale": 1.7061
+    },
+    {
+      "key": "91",
+      "minLevel": 91,
+      "maxLevel": 100,
+      "displayName": "元婴境",
+      "statScale": 1.7897
+    },
+    {
+      "key": "101",
+      "minLevel": 101,
+      "maxLevel": 110,
+      "displayName": "化神境",
+      "statScale": 1.8733
+    },
+    {
+      "key": "111",
+      "minLevel": 111,
+      "maxLevel": 120,
+      "displayName": "渡劫境",
+      "statScale": 1.9568
+    },
+    {
+      "key": "121",
+      "minLevel": 121,
+      "maxLevel": 130,
+      "displayName": "太玄境",
+      "statScale": 2.0404
+    },
+    {
+      "key": "131",
+      "minLevel": 131,
+      "maxLevel": 140,
+      "displayName": "大乘境",
+      "statScale": 2.124
+    },
+    {
+      "key": "141",
+      "minLevel": 141,
+      "maxLevel": 150,
+      "displayName": "合道境",
+      "statScale": 2.2075
+    },
+    {
+      "key": "151",
+      "minLevel": 151,
+      "maxLevel": 160,
+      "displayName": "地仙境",
+      "statScale": 2.2911
+    },
+    {
+      "key": "161",
+      "minLevel": 161,
+      "maxLevel": 170,
+      "displayName": "天仙境",
+      "statScale": 2.3747
+    },
+    {
+      "key": "171",
+      "minLevel": 171,
+      "maxLevel": 180,
+      "displayName": "金仙境",
+      "statScale": 2.4582
+    },
+    {
+      "key": "181",
+      "minLevel": 181,
+      "maxLevel": 190,
+      "displayName": "天道境",
+      "statScale": 2.5418
+    },
+    {
+      "key": "191",
+      "minLevel": 191,
+      "maxLevel": 200,
+      "displayName": "圣人境",
+      "statScale": 2.6253
+    },
+    {
+      "key": "201",
+      "minLevel": 201,
+      "maxLevel": 210,
+      "displayName": "空涅境",
+      "statScale": 2.7089
+    },
+    {
+      "key": "211",
+      "minLevel": 211,
+      "maxLevel": 220,
+      "displayName": "太乙境",
+      "statScale": 2.7925
+    },
+    {
+      "key": "221",
+      "minLevel": 221,
+      "maxLevel": 230,
+      "displayName": "天尊境",
+      "statScale": 2.876
+    },
+    {
+      "key": "231",
+      "minLevel": 231,
+      "maxLevel": 240,
+      "displayName": "仙王境",
+      "statScale": 2.9596
+    },
+    {
+      "key": "241",
+      "minLevel": 241,
+      "maxLevel": 250,
+      "displayName": "仙帝境",
+      "statScale": 3.0432
+    },
+    {
+      "key": "251",
+      "minLevel": 251,
+      "maxLevel": 260,
+      "displayName": "道君境",
+      "statScale": 3.1267
+    },
+    {
+      "key": "261",
+      "minLevel": 261,
+      "maxLevel": 270,
+      "displayName": "道祖境",
+      "statScale": 3.2103
+    },
+    {
+      "key": "271",
+      "minLevel": 271,
+      "maxLevel": 280,
+      "displayName": "混沌境",
+      "statScale": 3.2939
+    },
+    {
+      "key": "281",
+      "minLevel": 281,
+      "maxLevel": 290,
+      "displayName": "神境.体衰",
+      "statScale": 3.3774
+    },
+    {
+      "key": "291",
+      "minLevel": 291,
+      "maxLevel": 300,
+      "displayName": "神境.煞衰",
+      "statScale": 3.461
+    },
+    {
+      "key": "301",
+      "minLevel": 301,
+      "maxLevel": 310,
+      "displayName": "神境.命衰",
+      "statScale": 3.5446
+    },
+    {
+      "key": "311",
+      "minLevel": 311,
+      "maxLevel": 320,
+      "displayName": "神境.源衰",
+      "statScale": 3.6281
+    },
+    {
+      "key": "321",
+      "minLevel": 321,
+      "maxLevel": 330,
+      "displayName": "神境.魂衰",
+      "statScale": 3.7117
+    },
+    {
+      "key": "331",
+      "minLevel": 331,
+      "maxLevel": 340,
+      "displayName": "祖神境.开天",
+      "statScale": 3.7953
+    },
+    {
+      "key": "341",
+      "minLevel": 341,
+      "maxLevel": 350,
+      "displayName": "祖神境.造物",
+      "statScale": 3.8788
+    },
+    {
+      "key": "351",
+      "minLevel": 351,
+      "maxLevel": 360,
+      "displayName": "祖神境.传道",
+      "statScale": 3.9624
+    }
   ],
-  "slots": ["weapon", "hat", "clothes", "bracelet", "belt", "shoes"]
+  "slots": [
+    "weapon",
+    "hat",
+    "clothes",
+    "bracelet",
+    "belt",
+    "shoes"
+  ],
+  "forgeLevelCap": 360,
+  "statScaleFormula": "1.0 + ((minLevel+maxLevel)/2 - 1) / 359 * 3.0"
 }

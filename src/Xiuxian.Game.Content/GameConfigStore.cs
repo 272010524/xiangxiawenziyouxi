@@ -88,6 +88,7 @@ public sealed class GameConfigStore
     public EquipmentStatCapsConfigFile EquipmentStatCaps { get; private set; } = new();
     public EquipmentPowerFormulaConfigFile EquipmentPowerFormula { get; private set; } = new();
     public EquipmentNamePoolsConfigFile EquipmentNamePools { get; private set; } = new();
+    public EquipmentNamePoolsByLevelConfigFile EquipmentNamePoolsByLevel { get; private set; } = new();
 
     public bool IsRealmAscensionActive =>
         string.Equals(RealmAscension.Status, "active", StringComparison.OrdinalIgnoreCase);
@@ -199,9 +200,12 @@ public sealed class GameConfigStore
                                     ?? new EquipmentPowerFormulaConfigFile();
             EquipmentNamePools = await LoadActiveOptionalAsync<EquipmentNamePoolsConfigFile>("equipment_name_pools.json", cancellationToken)
                                  ?? new EquipmentNamePoolsConfigFile();
+            EquipmentNamePoolsByLevel = await LoadActiveOptionalAsync<EquipmentNamePoolsByLevelConfigFile>(
+                                          "equipment_name_pools_by_level.json", cancellationToken)
+                                      ?? new EquipmentNamePoolsByLevelConfigFile();
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
-            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 77);
+            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 78);
         }
         catch (GameConfigLoadException ex)
         {

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Equipment;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Gm;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Players;
@@ -16,10 +17,14 @@ public sealed class NormalEquipmentForgeService(XiuxianDbContext db, GameConfigS
     {
         if (!config.IsNormalEquipmentActive)
             return Task.FromResult("❌普通装备锻造配置未激活。");
-        return Task.FromResult("""
+        var keys = string.Join(" / ", config.EquipmentRealms.RealmBands
+            .Where(b => b.MinLevel <= 360)
+            .Select(b => b.Key)
+            .Take(8));
+        return Task.FromResult($"""
             =====🔨普通锻造🔨=====
-            【锻造#境界#部位】如【锻造#1#武器】
-            境界 key：1 / 91 / 171 / 261
+            【锻造#境界key#部位】如【锻造#1#武器】
+            境界 key 为 equipment_realms 各段 minLevel（示例：{keys}…）
             部位：武器/帽子/衣服/手镯/腰带/鞋子
             ==================
             """);
@@ -33,8 +38,7 @@ public sealed class NormalEquipmentForgeService(XiuxianDbContext db, GameConfigS
         if (!config.IsNormalEquipmentActive) return (false, "❌普通装备锻造未激活");
         if (!NormalEquipmentGenerator.TryParseSlot(slotLabel, out var slot))
             return (false, "❌部位无效");
-        var rule = config.EquipmentForge.ForgeRules.FirstOrDefault(r =>
-            r.RealmBand == realmKey && string.Equals(r.Slot, slot, StringComparison.OrdinalIgnoreCase));
+        var rule = ResolveForgeRule(realmKey, slot);
         if (rule is null) return (false, "❌该境界/部位暂无锻造规则");
 
         if (p.Energy < rule.EnergyCost) return (false, "❌精力不足");
@@ -173,4 +177,39 @@ public sealed class NormalEquipmentForgeService(XiuxianDbContext db, GameConfigS
     }
 
     private static string Display(PlayerEntity p) => string.IsNullOrWhiteSpace(p.NickName) ? p.WxId : p.NickName!;
+
+    private EquipmentForgeRuleDef? ResolveForgeRule(string realmKey, string slot)
+    {
+        var direct = config.EquipmentForge.ForgeRules.FirstOrDefault(r =>
+            r.RealmBand == realmKey && string.Equals(r.Slot, slot, StringComparison.OrdinalIgnoreCase));
+        if (direct is not null) return direct;
+
+        var band = config.EquipmentRealms.RealmBands.FirstOrDefault(b => b.Key == realmKey);
+        if (band is null && int.TryParse(realmKey, out var lv))
+            band = config.EquipmentRealms.RealmBands.FirstOrDefault(b => lv >= b.MinLevel && lv <= b.MaxLevel);
+        if (band is null) return null;
+
+        var template = config.EquipmentForge.ForgeRules
+            .Where(r => string.Equals(r.Slot, slot, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(r => int.TryParse(r.RealmBand, out var k) ? k : 9999)
+            .FirstOrDefault();
+        if (template is null) return null;
+
+        var baseBand = config.EquipmentRealms.RealmBands.FirstOrDefault(b => b.Key == template.RealmBand)
+                       ?? config.EquipmentRealms.RealmBands.OrderBy(b => b.MinLevel).First();
+        var ratio = band.StatScale / Math.Max(0.25, baseBand.StatScale);
+
+        return new EquipmentForgeRuleDef
+        {
+            RealmBand = band.Key,
+            Slot = slot,
+            CostItems = template.CostItems.ToDictionary(
+                kv => kv.Key,
+                kv => Math.Max(1, (int)Math.Round(kv.Value * ratio))),
+            EnergyCost = Math.Max(5, (int)Math.Round(template.EnergyCost * Math.Sqrt(ratio))),
+            SuccessRate = template.SuccessRate,
+            ForgeExpGain = Math.Max(1, (int)Math.Round(template.ForgeExpGain * ratio)),
+            FailPolicy = template.FailPolicy,
+        };
+    }
 }

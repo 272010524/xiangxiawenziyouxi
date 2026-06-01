@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "conquest-ancestor-set-names",
+  "note": "征伐祖神套装名称池，仅 draft，不接入普通锻造/GM随机池",
+  "slots": {
+    "weapon": [
+      {
+        "name": "莽荒神雷刀",
+        "description": "莽荒神雷刀，适合祖神套装修士使用的武器。"
+      },
+      {
+        "name": "无间逍遥扇",
+        "description": "无间逍遥扇，适合祖神套装修士使用的武器。"
+      },
+      {
+        "name": "大日涅槃枪",
+        "description": "大日涅槃枪，适合祖神套装修士使用的武器。"
+      },
+      {
+        "name": "沧寒鸣玉琴",
+        "description": "沧寒鸣玉琴，适合祖神套装修士使用的武器。"
+      },
+      {
+        "name": "天璇元屠剑",
+        "description": "天璇元屠剑，适合祖神套装修士使用的武器。"
+      },
+      {
+        "name": "鸿蒙冰皇扇",
+        "description": "鸿蒙冰皇扇，适合祖神套装修士使用的武器。"
+      }
+    ],
+    "armor": [
+      {
+        "name": "八卦紫授仙衣",
+        "description": "八卦紫授仙衣，适合祖神套装修士使用的衣服。",
+        "notes": "八卦紫绶仙衣"
+      }
+    ],
+    "helmet": [
+      {
+        "name": "玉清天元冠",
+        "description": "玉清天元冠，适合祖神套装修士使用的帽子。"
+      }
+    ],
+    "belt": [
+      {
+        "name": "万法混天绫",
+        "description": "万法混天绫，适合祖神套装修士使用的腰带。",
+        "notes": "万法混天绫（腰带）"
+      }
+    ],
+    "bracelet": [
+      {
+        "name": "九彩琉璃镯",
+        "description": "九彩琉璃镯，适合祖神套装修士使用的手镯。"
+      }
+    ],
+    "shoes": [
+      {
+        "name": "夸父追日靴",
+        "description": "夸父追日靴，适合祖神套装修士使用的鞋子。"
+      }
+    ]
+  }
+}
