@@ -1,6 +1,6 @@
 # Command registry (auto)
 
-Count: 47
+Count: 48
 
 | Name | Handler |
 |--------|---------|
@@ -17,6 +17,7 @@ Count: 47
 | 副本 | DungeonRunRingHandlers |
 | 交易 | V29TradeHireHandlers |
 | 结缘 | PartnerChineseHandlers |
+| 境界 | RealmCommandHandlers |
 | 昆仑山捐献 | V13KunlunHandlers |
 | 困难地图 | V28ExtendedGameplayHandlers |
 | 历练 | AfkCommandHandlers |

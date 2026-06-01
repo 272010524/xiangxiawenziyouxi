@@ -1,10 +1,14 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "realm-exp-curve",
   "curveType": "anchor-linear",
   "anchors": [],
-  "sourceMultipliers": [],
-  "notes": "阶段19草案：境界经验曲线，未接入运行时"
+  "sourceMultipliers": [
+    { "source": "gather", "multiplier": 1.0, "unlockLevel": 1 },
+    { "source": "lilian", "multiplier": 2.0, "unlockLevel": 1 },
+    { "source": "xiulian", "multiplier": 4.0, "unlockLevel": 91 }
+  ],
+  "notes": "1-210 锚点由 RealmExpCurveBootstrap 在加载时生成；211+ 固定锚点同客户确认"
 }

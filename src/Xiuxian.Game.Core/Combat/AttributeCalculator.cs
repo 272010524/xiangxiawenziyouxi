@@ -108,6 +108,32 @@ public static class AttributeCalculator
                     crit += dw.CritRate;
                 }
             }
+
+            var realmPct = RealmBonusCalculator.GetTotalBonusPercent(config, p.Level);
+            if (realmPct > 0)
+            {
+                var mul = 1.0 + realmPct / 100.0;
+                hp = (long)(hp * mul);
+                atk = (long)(atk * mul);
+                def = (long)(def * mul);
+                hit = (long)(hit * mul);
+                dodge = (long)(dodge * mul);
+                crit = (long)(crit * mul);
+                res = (long)(res * mul);
+            }
+
+            var ancestorLevels = RealmAscensionHelper.GetAncestorLevelUps(p);
+            if (ancestorLevels > 0 && config.IsRealmAscensionActive)
+            {
+                var g = config.RealmAscension.AncestorGrowth;
+                hp += ancestorLevels * g.HpPerLevel;
+                atk += ancestorLevels * g.AttackPerLevel;
+                def += ancestorLevels * g.DefensePerLevel;
+                hit += ancestorLevels * g.SecondaryPerLevel;
+                dodge += ancestorLevels * g.SecondaryPerLevel;
+                crit += ancestorLevels * g.SecondaryPerLevel;
+                res += ancestorLevels * g.SecondaryPerLevel;
+            }
         }
 
         if (config is not null && !string.IsNullOrEmpty(p.TreasuresJson))

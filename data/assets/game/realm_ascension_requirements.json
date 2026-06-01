@@ -1,12 +1,126 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "realm-ascension-requirements",
-  "requirements": [],
   "overflowPolicy": {
     "enabled": true,
-    "mode": "pending-confirmation"
+    "preserveOnMissingMaterials": true
   },
-  "notes": "阶段19草案：281+升级材料与溢出规则，未接入运行时"
+  "materialTiers": [
+    {
+      "minLevel": 281,
+      "maxLevel": 290,
+      "label": "神.体衰",
+      "costsPerLevel": [{ "itemKey": "xianqi", "count": 1 }],
+      "bonusPercentPerLevel": 0.1
+    },
+    {
+      "minLevel": 291,
+      "maxLevel": 300,
+      "label": "神.煞衰",
+      "costsPerLevel": [{ "itemKey": "xianqi", "count": 2 }],
+      "bonusPercentPerLevel": 0.2
+    },
+    {
+      "minLevel": 301,
+      "maxLevel": 310,
+      "label": "神.命衰",
+      "costsPerLevel": [{ "itemKey": "xianqi", "count": 3 }],
+      "bonusPercentPerLevel": 0.3
+    },
+    {
+      "minLevel": 311,
+      "maxLevel": 320,
+      "label": "神.源衰",
+      "costsPerLevel": [{ "itemKey": "xianqi", "count": 4 }],
+      "bonusPercentPerLevel": 0.4
+    },
+    {
+      "minLevel": 321,
+      "maxLevel": 330,
+      "label": "神.魂衰",
+      "costsPerLevel": [{ "itemKey": "xianqi", "count": 5 }],
+      "bonusPercentPerLevel": 0.5
+    },
+    {
+      "minLevel": 331,
+      "maxLevel": 340,
+      "label": "祖神.开天",
+      "costsPerLevel": [
+        { "itemKey": "xianqi", "count": 6 },
+        { "itemKey": "dao_guo_fragment", "count": 6 },
+        { "itemKey": "shenge", "count": 2 }
+      ],
+      "bonusPercentPerLevel": 1.0
+    },
+    {
+      "minLevel": 341,
+      "maxLevel": 350,
+      "label": "祖神.造物",
+      "costsPerLevel": [
+        { "itemKey": "xianqi", "count": 8 },
+        { "itemKey": "dao_guo_fragment", "count": 8 },
+        { "itemKey": "shenge", "count": 4 }
+      ],
+      "bonusPercentPerLevel": 2.0
+    },
+    {
+      "minLevel": 351,
+      "maxLevel": 360,
+      "label": "祖神.传道",
+      "costsPerLevel": [
+        { "itemKey": "xianqi", "count": 10 },
+        { "itemKey": "dao_guo_fragment", "count": 10 },
+        { "itemKey": "shenge", "count": 6 }
+      ],
+      "bonusPercentPerLevel": 3.0
+    }
+  ],
+  "ancestorAscension": {
+    "gateLevel": 360,
+    "targetLevel": 361,
+    "costs": [
+      { "itemKey": "xianqi", "count": 10 },
+      { "itemKey": "dao_guo_fragment", "count": 10 },
+      { "itemKey": "shenge", "count": 6 }
+    ],
+    "paths": [
+      {
+        "key": "creator",
+        "label": "创世祖神",
+        "aliases": ["创世", "创世祖神"],
+        "rewardItemKey": "chuangshi_benyuan",
+        "rewardCount": 1,
+        "displayPrefix": "创世祖神"
+      },
+      {
+        "key": "destroyer",
+        "label": "灭世祖魔",
+        "aliases": ["灭世", "灭世祖魔"],
+        "rewardItemKey": "mieshi_benyuan",
+        "rewardCount": 1,
+        "displayPrefix": "灭世祖魔"
+      }
+    ]
+  },
+  "ancestorGrowth": {
+    "fixedExpPerLevel": 500000000,
+    "hpPerLevel": 200,
+    "attackPerLevel": 100,
+    "defensePerLevel": 100,
+    "secondaryPerLevel": 20,
+    "potentialPerLevel": 20
+  },
+  "bonusMilestones": [
+    { "level": 281, "totalBonusPercent": 0.1 },
+    { "level": 290, "totalBonusPercent": 1.0 },
+    { "level": 300, "totalBonusPercent": 3.0 },
+    { "level": 310, "totalBonusPercent": 6.0 },
+    { "level": 320, "totalBonusPercent": 10.0 },
+    { "level": 330, "totalBonusPercent": 15.0 },
+    { "level": 340, "totalBonusPercent": 25.0 },
+    { "level": 350, "totalBonusPercent": 45.0 },
+    { "level": 360, "totalBonusPercent": 75.0 }
+  ]
 }

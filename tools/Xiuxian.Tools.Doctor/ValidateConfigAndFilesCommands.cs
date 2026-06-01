@@ -35,6 +35,7 @@ internal sealed class ValidateConfigCommand : IDoctorCommand
             {
                 using var doc = DoctorFs.ParseJson(file);
                 BattlefieldConfigValidation.ValidateActive(doc.RootElement, file, gameRoot, report, knownItemIds);
+                RealmConfigValidation.ValidateActive(doc.RootElement, file, report, knownItemIds);
                 ValidateItemRefs(doc.RootElement, file, report, "$", knownItemIds);
                 ValidateGenericRefs(doc.RootElement, file, report, "$", knownItemIds);
             }

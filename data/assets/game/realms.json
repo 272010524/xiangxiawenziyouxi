@@ -3,7 +3,7 @@
   "realms": [
     { "minLevel": 1, "maxLevel": 30, "name": "觉醒境" },
     { "minLevel": 31, "maxLevel": 60, "name": "通灵境" },
-    { "minLevel": 61, "maxLevel": 90, "name": "超凡境" },
+    { "minLevel": 61, "maxLevel": 90, "name": "脱凡境" },
     { "minLevel": 91, "maxLevel": 100, "name": "元婴境" },
     { "minLevel": 101, "maxLevel": 110, "name": "化神境" },
     { "minLevel": 111, "maxLevel": 120, "name": "渡劫境" },

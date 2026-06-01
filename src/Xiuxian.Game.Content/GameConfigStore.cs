@@ -78,6 +78,12 @@ public sealed class GameConfigStore
     public CommandsConfigFile Commands { get; private set; } = new();
     public ActivityScheduleConfigFile ActivitySchedule { get; private set; } = new();
     public TextTemplatesConfigFile TextTemplates { get; private set; } = new();
+    public RealmLevelsConfigFile RealmLevels { get; private set; } = new();
+    public RealmExpCurveConfigFile RealmExpCurve { get; private set; } = new();
+    public RealmAscensionRequirementsConfigFile RealmAscension { get; private set; } = new();
+
+    public bool IsRealmAscensionActive =>
+        string.Equals(RealmAscension.Status, "active", StringComparison.OrdinalIgnoreCase);
 
     public GameConfigStore(DataPaths paths, ILogger<GameConfigStore> logger)
     {
@@ -159,7 +165,15 @@ public sealed class GameConfigStore
             Commands = await LoadRequiredAsync<CommandsConfigFile>("commands.json", cancellationToken);
             ActivitySchedule = await LoadRequiredAsync<ActivityScheduleConfigFile>("activity_schedule.json", cancellationToken);
             TextTemplates = await LoadRequiredAsync<TextTemplatesConfigFile>("text_templates.json", cancellationToken);
-            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 67);
+            RealmLevels = await LoadActiveOptionalAsync<RealmLevelsConfigFile>("realm_levels.json", cancellationToken)
+                          ?? new RealmLevelsConfigFile();
+            RealmExpCurve = await LoadActiveOptionalAsync<RealmExpCurveConfigFile>("realm_exp_curve.json", cancellationToken)
+                            ?? new RealmExpCurveConfigFile();
+            RealmAscension = await LoadActiveOptionalAsync<RealmAscensionRequirementsConfigFile>(
+                "realm_ascension_requirements.json", cancellationToken) ?? new RealmAscensionRequirementsConfigFile();
+            if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
+                RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
+            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 70);
         }
         catch (GameConfigLoadException ex)
         {
@@ -184,9 +198,20 @@ public sealed class GameConfigStore
 
     public long GetExpToNext(int level)
     {
+        if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase) &&
+            RealmExpCurve.Anchors.Count > 0)
+            return InterpolateExp(RealmExpCurve.Anchors, level);
+
         var anchors = ExpLevels.Anchors.OrderBy(a => a.Level).ToList();
         if (anchors.Count == 0) return 1000L * level;
 
+        return InterpolateExp(anchors, level);
+    }
+
+    private static long InterpolateExp(List<ExpAnchor> anchors, int level)
+    {
+        anchors = anchors.OrderBy(a => a.Level).ToList();
+        if (anchors.Count == 0) return 1000L * level;
         if (level <= anchors[0].Level) return anchors[0].ExpToNext;
         if (level >= anchors[^1].Level) return anchors[^1].ExpToNext;
 

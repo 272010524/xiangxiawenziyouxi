@@ -630,6 +630,18 @@
       "aliases": []
     },
     {
+      "name": "\u5883\u754c",
+      "handler": "RealmCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7956\u795e\u5883\u754c",
+      "handler": "AncestorRealm",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5347\u7EA7\u5FC3\u6CD5",
       "handler": "UpgradeHeartMethod",
       "help": "",

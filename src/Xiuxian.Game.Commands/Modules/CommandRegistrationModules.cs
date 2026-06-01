@@ -24,6 +24,8 @@ public static class CommandRegistrationModules
         Register<RegisterCommandHandler>(services);
         Register<AttributeCommandHandler>(services);
         Register<LevelUpCommandHandler>(services);
+        Register<RealmCommandHandler>(services);
+        Register<AncestorRealmCommandHandler>(services);
         Register<BackpackCommandHandler>(services);
         Register<MapCommandHandler>(services);
         Register<MoveMapCommandHandler>(services);

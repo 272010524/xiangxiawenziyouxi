@@ -60,6 +60,10 @@ public sealed class PlayerFlagsState
     public long PendingPartyInviteAtUnix { get; set; }
     public Dictionary<string, int> DungeonClears { get; set; } = new();
     public long PendingDungeonRewardAtUnix { get; set; }
+    /// <summary>祖神分支：creator=创世祖神，destroyer=灭世祖魔（361+）。</summary>
+    public string? RealmBranch { get; set; }
+    /// <summary>Lv.360 材料满足后待玩家选择祖神分支。</summary>
+    public bool PendingAncestorChoice { get; set; }
 }
 
 public sealed class ImmortalBabyState

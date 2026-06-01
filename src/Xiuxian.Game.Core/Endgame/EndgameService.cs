@@ -4,6 +4,7 @@ using Xiuxian.Game.Abstractions.Endgame;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Inventory;
+using Xiuxian.Game.Core.Players;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
 
@@ -149,8 +150,17 @@ public sealed class EndgameService(XiuxianDbContext db, GameConfigStore config) 
             : $"已达 Lv.{max} 上限，请【{next.Title}】（发送 飞升境界 查看）";
     }
 
-    private static int GetMaxLevel(PlayerEntity p, EndgameState st)
+    private int GetMaxLevel(PlayerEntity p, EndgameState st)
     {
+        if (config.IsRealmAscensionActive)
+        {
+            var flags = PlayerFlagsHelper.Load(p);
+            if (!string.IsNullOrEmpty(flags.RealmBranch))
+                return int.MaxValue;
+            if (p.Level >= 281)
+                return config.RealmAscension.AncestorAscension.GateLevel;
+        }
+
         if (!st.Chaos) return 280;
         if (!st.Lord) return 310;
         if (st.PathKey is null) return 320;

@@ -109,6 +109,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IXianNuService, XianNuService>();
         services.AddScoped<INearbyPlayersService, NearbyPlayersService>();
         services.AddScoped<IPlayerService, PlayerService>();
+        services.AddScoped<IRealmAscensionService, RealmAscensionService>();
         services.AddScoped<IPlayerActivityService, PlayerActivityService>();
         services.AddScoped<IMarchChainService, MarchChainService>();
         services.AddScoped<IAfkSettlementService, AfkSettlementService>();

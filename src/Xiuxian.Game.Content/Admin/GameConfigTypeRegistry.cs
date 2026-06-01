@@ -75,6 +75,9 @@ public static class GameConfigTypeRegistry
             ["commands.json"] = ("指令注册表", typeof(CommandsConfigFile)),
             ["activity_schedule.json"] = ("游戏日历(广播+日常提醒)", typeof(ActivityScheduleConfigFile)),
             ["text_templates.json"] = ("统一文案模板", typeof(TextTemplatesConfigFile)),
+            ["realm_levels.json"] = ("境界展示", typeof(RealmLevelsConfigFile)),
+            ["realm_exp_curve.json"] = ("境界经验曲线", typeof(RealmExpCurveConfigFile)),
+            ["realm_ascension_requirements.json"] = ("境界突破材料", typeof(RealmAscensionRequirementsConfigFile)),
         };
 
     private static readonly Dictionary<string, string> ExtraDisplayNames = new(StringComparer.OrdinalIgnoreCase);

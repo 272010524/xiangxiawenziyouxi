@@ -110,10 +110,19 @@ public sealed class PlayerService(
         if (p.Cultivation < need)
             return (false, "❌你的修为不足，无法升级");
 
+        var flags = PlayerFlagsHelper.Load(p);
+        if (!RealmAscensionHelper.TryGateLevelUp(config, p, flags, out var gateReply, out var pendingAncestor))
+        {
+            if (pendingAncestor)
+                await db.SaveChangesAsync(cancellationToken);
+            return (false, gateReply);
+        }
+
         var oldStats = AttributeCalculator.CalcCombatStats(p, config);
+        var oldLevel = p.Level;
         p.Cultivation -= need;
         p.Level++;
-        p.RealmName = config.GetRealmName(p.Level);
+        RealmAscensionHelper.ApplyAfterLevelUp(config, p, oldLevel);
         var potentialGain = GetLevelPotentialGain(p.Level);
         p.UnallocatedPotential += potentialGain;
         p.UpdatedAt = DateTimeOffset.UtcNow;
