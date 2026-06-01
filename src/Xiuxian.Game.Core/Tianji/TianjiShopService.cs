@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Tianji;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
+using Xiuxian.Game.Core.ExpeditionDungeons;
 using Xiuxian.Game.Core.Gm;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Players;
@@ -49,9 +50,8 @@ public sealed class TianjiShopService(XiuxianDbContext db, GameConfigStore confi
         if (!CheckLimits(entry, flags, count, out var limitMsg))
             return (false, limitMsg);
 
-        flags.TianjiPoints -= totalCost;
         var rewardText = await ApplyRewardAsync(p, flags, entry, count, cancellationToken);
-        PlayerFlagsHelper.Save(p, flags);
+        flags.TianjiPoints -= totalCost;
         RecordPurchase(flags, entry, count);
         PlayerFlagsHelper.Save(p, flags);
         p.UpdatedAt = DateTimeOffset.UtcNow;
@@ -68,22 +68,39 @@ public sealed class TianjiShopService(XiuxianDbContext db, GameConfigStore confi
             var inv = InventoryHelper.Parse(p.InventoryJson);
             InventoryHelper.Add(inv, key, entry.Count * count);
             InventoryHelper.Save(p, inv);
+            await Task.CompletedTask;
             return $"获得 {config.GetItemName(key)}×{entry.Count * count}";
         }
 
-        flags.GmRunCountAdjustments ??= new Dictionary<string, int>();
         var typeKey = MapTimesType(entry.TimesType ?? "");
         var add = entry.TimesAmount * count;
-        flags.GmRunCountAdjustments[typeKey] = flags.GmRunCountAdjustments.GetValueOrDefault(typeKey) + add;
-        if (typeKey is GmOpsConstants.RunNormalDungeon or GmOpsConstants.RunHardDungeon)
+        flags.TianjiRunBonuses ??= new Dictionary<string, int>();
+        flags.TianjiRunBonuses[typeKey] = flags.TianjiRunBonuses.GetValueOrDefault(typeKey) + add;
+
+        switch (typeKey)
         {
-            var inv = InventoryHelper.Parse(p.InventoryJson);
-            if (typeKey == GmOpsConstants.RunNormalDungeon)
+            case GmOpsConstants.RunNormalDungeon:
+            case GmOpsConstants.RunHardDungeon:
+            {
+                var inv = InventoryHelper.Parse(p.InventoryJson);
                 InventoryHelper.Add(inv, "fubenlingpai", add);
-            InventoryHelper.Save(p, inv);
+                InventoryHelper.Save(p, inv);
+                break;
+            }
+            case GmOpsConstants.RunBattlefield:
+                break;
+            case GmOpsConstants.RunExpeditionDungeon:
+            {
+                var state = ExpeditionDungeonStateHelper.Load(p);
+                ExpeditionDungeonStateHelper.EnsureWeekly(state);
+                state.Normal.BonusWeeklyRuns += add;
+                ExpeditionDungeonStateHelper.Save(p, state);
+                break;
+            }
         }
+
         await Task.CompletedTask;
-        return $"次数 +{add}（{entry.Name}）";
+        return $"天机次数 +{add}（{entry.Name}，字段 {typeKey}）";
     }
 
     private static string MapTimesType(string t) => t switch

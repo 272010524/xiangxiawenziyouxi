@@ -92,11 +92,6 @@ public sealed class GmRunCountCommandHandler(XiuxianDbContext db, IGmOpsService 
     {
         var deny = await GmGuard.RequireGmAsync(db, context, cancellationToken);
         if (deny is not null) return deny;
-        if (context.Args.Count >= 2 && context.Args[1] == "无限")
-        {
-            var (_, reply) = await gm.SetUnlimitedRunsAsync(context.Message.SenderWxId, context.Args[0], context.Args[0], true, cancellationToken);
-            return CommandResult.Reply(reply);
-        }
         if (context.Args.Count >= 2 && context.Args[1] == "取消无限")
         {
             var (_, reply) = await gm.SetUnlimitedRunsAsync(context.Message.SenderWxId, context.Args[0], null, false, cancellationToken);

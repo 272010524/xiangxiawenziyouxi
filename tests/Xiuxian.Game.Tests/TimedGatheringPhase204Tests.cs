@@ -60,6 +60,47 @@ public sealed class TimedGatheringPhase204Tests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task HerbClaim_BeforeDue_NoRewards()
+    {
+        var p = await _db.Players.FirstAsync(x => x.WxId == "herb1");
+        var flags = PlayerFlagsHelper.Load(p);
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        flags.TimedHerb = new TimedLifeSkillState
+        {
+            ActivityType = "采药",
+            AreaId = 1,
+            StartAtUnix = now - 3600,
+            EndAtUnix = now + 8 * 3600,
+            Claimed = false
+        };
+        PlayerFlagsHelper.Save(p, flags);
+        await _db.SaveChangesAsync();
+        var (ok, reply) = await _life.EndHerbAfkAsync("herb1");
+        Assert.False(ok);
+        Assert.Contains("剩余", reply);
+    }
+
+    [Fact]
+    public async Task HerbClaim_Duplicate_Fails()
+    {
+        var p = await _db.Players.FirstAsync(x => x.WxId == "herb1");
+        var flags = PlayerFlagsHelper.Load(p);
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        flags.TimedHerb = new TimedLifeSkillState
+        {
+            ActivityType = "采药",
+            AreaId = 1,
+            StartAtUnix = now - 13 * 3600,
+            EndAtUnix = now - 3600,
+            Claimed = true
+        };
+        PlayerFlagsHelper.Save(p, flags);
+        await _db.SaveChangesAsync();
+        var (ok, _) = await _life.EndHerbAfkAsync("herb1");
+        Assert.False(ok);
+    }
+
+    [Fact]
     public async Task HerbClaim_After12Hours_GrantsRewards()
     {
         var p = await _db.Players.FirstAsync(x => x.WxId == "herb1");

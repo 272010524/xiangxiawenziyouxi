@@ -77,6 +77,9 @@ public sealed class PlayerFlagsState
     /// <summary>GM 战力加成（叠加在计算战力上）。</summary>
     public long GmCombatPowerBonus { get; set; }
 
+    /// <summary>天机阁兑换的次数加成（与 GM 运维分离）。</summary>
+    public Dictionary<string, int> TianjiRunBonuses { get; set; } = new();
+
     /// <summary>GM 副本次数/战场等额外次数（normal/hard/expedition_dungeon/battlefield/trial）。</summary>
     public Dictionary<string, int> GmRunCountAdjustments { get; set; } = new();
 

@@ -8,6 +8,7 @@ using Xiuxian.Game.Core.Admin;
 using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Core.Equipment;
 using Xiuxian.Game.Core.Gm;
+using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Game.Core.Tianji;
 using Xiuxian.Infrastructure.Data;
@@ -34,7 +35,7 @@ public sealed class GmOpsPhase204Tests : IAsyncLifetime
         await _db.Database.EnsureCreatedAsync();
         _config = new GameConfigStore(new DataPaths(RepoPaths.FindRepoRoot()), NullLogger<GameConfigStore>.Instance);
         await _config.LoadAsync();
-        _gm = new GmOpsService(_db, _config, new PlayerAdminService(_db, _config, new FixedEndgame()));
+        _gm = new GmOpsService(_db, _config, new PlayerAdminService(_db, _config, new FixedEndgame()), NullLogger<GmOpsService>.Instance);
         _tianji = new TianjiShopService(_db, _config);
     }
 
@@ -97,6 +98,87 @@ public sealed class GmOpsPhase204Tests : IAsyncLifetime
         var p = await _db.Players.FirstAsync(x => x.WxId == "gm2");
         var data = EquipmentStateHelper.Load(p);
         Assert.NotEmpty(data.Bag);
+    }
+
+    [Fact]
+    public async Task GmCombatPower_AppliesForGm()
+    {
+        await SeedPlayer("gm3", isGm: true);
+        var (ok, _) = await _gm.AdjustCombatPowerAsync("gm3", "自己", "设置", 500);
+        Assert.True(ok);
+        var p = await _db.Players.FirstAsync(x => x.WxId == "gm3");
+        Assert.Equal(500, PlayerFlagsHelper.Load(p).GmCombatPowerBonus);
+    }
+
+    [Fact]
+    public async Task GmCombatPower_RejectedForNonGm()
+    {
+        await SeedPlayer("u2", isGm: false);
+        var (ok, msg) = await _gm.AdjustCombatPowerAsync("u2", "自己", "设置", 100);
+        Assert.False(ok);
+        Assert.Contains("GM", msg);
+    }
+
+    [Fact]
+    public async Task GmLifeSkill_Fishing_ReturnsExplicitError()
+    {
+        await SeedPlayer("gm4", isGm: true);
+        var (ok, msg) = await _gm.AdjustLifeSkillAsync("gm4", "自己", "钓鱼", "设置", 5);
+        Assert.False(ok);
+        Assert.Contains("钓鱼等级持久字段", msg);
+    }
+
+    [Fact]
+    public async Task GmRunCount_NormalDungeon_UpdatesToken()
+    {
+        await SeedPlayer("gm5", isGm: true);
+        var (ok, _) = await _gm.AdjustRunCountAsync("gm5", "自己", "普通副本", "增加", 3);
+        Assert.True(ok);
+        var p = await _db.Players.FirstAsync(x => x.WxId == "gm5");
+        Assert.True(InventoryHelper.Get(InventoryHelper.Parse(p.InventoryJson), "fubenlingpai") >= 3);
+    }
+
+    [Fact]
+    public async Task GmRunCount_Reduce_DoesNotGoNegative()
+    {
+        await SeedPlayer("gm6", isGm: true);
+        await _gm.AdjustRunCountAsync("gm6", "自己", "战场", "设置", 5);
+        await _gm.AdjustRunCountAsync("gm6", "自己", "战场", "减少", 99);
+        var p = await _db.Players.FirstAsync(x => x.WxId == "gm6");
+        Assert.Equal(0, PlayerFlagsHelper.Load(p).GmRunCountAdjustments.GetValueOrDefault(GmOpsConstants.RunBattlefield));
+    }
+
+    [Fact]
+    public async Task GmUnlimitedCancel_OnlyClearsTargetPlayer()
+    {
+        await SeedPlayer("gm7", isGm: true);
+        await SeedPlayer("tA", isGm: false);
+        await SeedPlayer("tB", isGm: false);
+        await _gm.SetUnlimitedRunsAsync("gm7", "tA", "战场", true);
+        await _gm.SetUnlimitedRunsAsync("gm7", "tB", "战场", true);
+        await _gm.SetUnlimitedRunsAsync("gm7", "tA", null, false);
+        var a = PlayerFlagsHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "tA"));
+        var b = PlayerFlagsHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "tB"));
+        Assert.DoesNotContain(GmOpsConstants.RunBattlefield, a.GmUnlimitedRuns);
+        Assert.Contains(GmOpsConstants.RunBattlefield, b.GmUnlimitedRuns);
+    }
+
+    [Fact]
+    public async Task GmAttribute_Reduce_ClampsAtZero()
+    {
+        await SeedPlayer("gm8", isGm: true);
+        await _gm.AdjustAttributeAsync("gm8", "自己", "攻击", "设置", 10);
+        await _gm.AdjustAttributeAsync("gm8", "自己", "攻击", "减少", 999);
+        var flags = PlayerFlagsHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "gm8"));
+        Assert.Equal(0, flags.GmAttributeAdjustments.GetValueOrDefault("atk"));
+    }
+
+    [Fact]
+    public async Task GmTianji_Adjust_RejectedForNonGm()
+    {
+        await SeedPlayer("u3", isGm: false);
+        var (ok, _) = await _gm.AdjustTianjiPointsAsync("u3", "自己", "增加", 10);
+        Assert.False(ok);
     }
 
     private async Task SeedPlayer(string wxId, bool isGm, int tianji = 0)

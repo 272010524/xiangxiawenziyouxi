@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Xiuxian.Game.Abstractions.Admin;
 using Xiuxian.Game.Abstractions.Gm;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Core.ExpeditionDungeons;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Infrastructure.Data;
@@ -9,7 +11,11 @@ using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.Gm;
 
-public sealed class GmOpsService(XiuxianDbContext db, GameConfigStore config, IPlayerAdminService admin) : IGmOpsService
+public sealed class GmOpsService(
+    XiuxianDbContext db,
+    GameConfigStore config,
+    IPlayerAdminService admin,
+    ILogger<GmOpsService> logger) : IGmOpsService
 {
     public static bool HasUnlimitedRun(PlayerEntity p, string runKey)
     {
@@ -21,7 +27,7 @@ public sealed class GmOpsService(XiuxianDbContext db, GameConfigStore config, IP
         PlayerFlagsHelper.IsGm(p) || PlayerFlagsHelper.Load(p).GmUnlimitedRuns.Contains(GmOpsConstants.RunBattlefield);
 
     public static int GetRunBonus(PlayerEntity p, string runKey) =>
-        PlayerFlagsHelper.Load(p).GmRunCountAdjustments.GetValueOrDefault(runKey);
+        PlayerRunBonusHelper.GetTotalBonus(p, runKey);
 
     public async Task<(bool Ok, string Reply)> AdjustAttributeAsync(
         string gmWxId, string targetKey, string attrLabel, string mode, long value,
@@ -37,6 +43,7 @@ public sealed class GmOpsService(XiuxianDbContext db, GameConfigStore config, IP
         ApplyNumericMode(flags.GmAttributeAdjustments, key, mode, value);
         PlayerFlagsHelper.Save(target, flags);
         await SaveAsync(target, cancellationToken);
+        GmOpsAudit.Log(logger, gmWxId, "属性", target, $"{attrLabel} {mode} {value}");
         return (true, $"✅已对 {Display(target)} 设置 GM 属性【{attrLabel}】{mode} {value}，当前修正 {flags.GmAttributeAdjustments.GetValueOrDefault(key)}");
     }
 
@@ -56,6 +63,7 @@ public sealed class GmOpsService(XiuxianDbContext db, GameConfigStore config, IP
         };
         PlayerFlagsHelper.Save(target, flags);
         await SaveAsync(target, cancellationToken);
+        GmOpsAudit.Log(logger, gmWxId, "战力", target, $"{mode} {value}");
         return (true, $"✅已对 {Display(target)} 设置 GM 战力加成 {flags.GmCombatPowerBonus}");
     }
 
@@ -106,7 +114,7 @@ public sealed class GmOpsService(XiuxianDbContext db, GameConfigStore config, IP
         if (!GmOpsConstants.LifeSkillKeys.TryGetValue(skillLabel, out var skill))
             return (false, "❌生活技能不存在，支持：采药/挖矿/锻造/钓鱼/炼丹");
         if (skill == "fishing")
-            return (false, "❌钓鱼等级暂未开放存储字段");
+            return (false, "❌当前版本暂无钓鱼等级持久字段，无法修改");
 
         var max = Math.Max(1, config.LifeSkills.MaxSkillLevel);
         int Level() => skill switch
@@ -154,8 +162,11 @@ public sealed class GmOpsService(XiuxianDbContext db, GameConfigStore config, IP
         ApplyIntMode(flags.GmRunCountAdjustments, runKey, mode, value);
         if (runKey is GmOpsConstants.RunNormalDungeon or GmOpsConstants.RunHardDungeon)
             ApplyDungeonTokenInventory(target, mode, value);
+        if (runKey == GmOpsConstants.RunExpeditionDungeon)
+            ApplyExpeditionDungeonBonus(target, mode, value);
         PlayerFlagsHelper.Save(target, flags);
         await SaveAsync(target, cancellationToken);
+        GmOpsAudit.Log(logger, gmWxId, "次数", target, $"{runLabel} {mode} {value}");
         return (true, $"✅{Display(target)}【{runLabel}】GM 次数 {mode} {value}，加成 {flags.GmRunCountAdjustments.GetValueOrDefault(runKey)}");
     }
 
@@ -172,6 +183,7 @@ public sealed class GmOpsService(XiuxianDbContext db, GameConfigStore config, IP
             flags.GmUnlimitedRuns.Clear();
             PlayerFlagsHelper.Save(target, flags);
             await SaveAsync(target, cancellationToken);
+            GmOpsAudit.Log(logger, gmWxId, "取消无限", target, "全部");
             return (true, $"✅已取消 {Display(target)} 全部无限次数测试标记");
         }
 
@@ -181,6 +193,7 @@ public sealed class GmOpsService(XiuxianDbContext db, GameConfigStore config, IP
         else flags.GmUnlimitedRuns.Remove(runKey);
         PlayerFlagsHelper.Save(target, flags);
         await SaveAsync(target, cancellationToken);
+        GmOpsAudit.Log(logger, gmWxId, enable ? "无限" : "关闭无限", target, runLabel ?? "");
         return (true, enable
             ? $"✅{Display(target)}【{runLabel}】已开启无限次数（GM 测试）"
             : $"✅{Display(target)}【{runLabel}】已关闭无限次数");
@@ -253,25 +266,42 @@ public sealed class GmOpsService(XiuxianDbContext db, GameConfigStore config, IP
     private static void ApplyNumericMode(Dictionary<string, long> dict, string key, string mode, long value)
     {
         dict.TryGetValue(key, out var cur);
-        dict[key] = mode switch
+        var next = mode switch
         {
             "设置" => value,
             "增加" => cur + value,
             "减少" => cur - value,
             _ => cur
         };
+        dict[key] = Math.Max(0, next);
     }
 
     private static void ApplyIntMode(Dictionary<string, int> dict, string key, string mode, int value)
     {
         dict.TryGetValue(key, out var cur);
-        dict[key] = mode switch
+        var next = mode switch
         {
             "设置" => value,
             "增加" => cur + value,
             "减少" => cur - value,
             _ => cur
         };
+        dict[key] = Math.Max(0, next);
+    }
+
+    private static void ApplyExpeditionDungeonBonus(PlayerEntity target, string mode, int value)
+    {
+        var state = ExpeditionDungeonStateHelper.Load(target);
+        ExpeditionDungeonStateHelper.EnsureWeekly(state);
+        var cur = state.Normal.BonusWeeklyRuns;
+        state.Normal.BonusWeeklyRuns = mode switch
+        {
+            "设置" => Math.Max(0, value),
+            "增加" => Math.Max(0, cur + value),
+            "减少" => Math.Max(0, cur - value),
+            _ => cur
+        };
+        ExpeditionDungeonStateHelper.Save(target, state);
     }
 
     private static string Display(PlayerEntity p) => string.IsNullOrWhiteSpace(p.NickName) ? p.WxId : p.NickName!;

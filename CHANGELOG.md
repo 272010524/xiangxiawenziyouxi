@@ -2,6 +2,20 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.51] - 2026-06-01
+
+### Fixed
+- 阶段 20.4.1 高风险验收：天机 `times` 奖励写入 `TianjiRunBonuses`，与 `GmRunCountAdjustments` 分离；征伐副本天机/GM 同步 `ExpeditionDungeonJson` 周加成。
+- GM 属性/次数修正下限 0；钓鱼等级返回明确错误文案；移除错误 `GM次数#玩家#无限` 双参数分支。
+- 采药/挖矿：防重复领取、开始时清旧挂机、精力消耗提示。
+
+### Added
+- GM 操作审计旁路日志（`GmOpsAudit`）。
+- 自动化测试：`TianjiShopPhase204Tests`、`EquipmentForgePhase22ATests`、`BattlefieldGmBypassTests` 及 Phase204 用例扩充。
+
+### Changed
+- 文档 `docs/30`–`31`、`docs/25`、`docs/28`：验收口径与钓鱼方案 B 说明。
+
 ## [2.19.50] - 2026-06-01
 
 ### Added

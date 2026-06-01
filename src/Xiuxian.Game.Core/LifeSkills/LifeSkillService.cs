@@ -424,7 +424,8 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
             if (drop is null) return (false, $"@{DisplayName(p)}\n❌编号不存在");
         }
 
-        if (!TrySpendEnergy(p, type == "采药" ? config.LifeSkills.EnergyCostHerbPerAction : config.LifeSkills.EnergyCostMinePerAction))
+        var energyCost = type == "采药" ? config.LifeSkills.EnergyCostHerbPerAction : config.LifeSkills.EnergyCostMinePerAction;
+        if (!TrySpendEnergy(p, energyCost))
             return (false, $"@{DisplayName(p)}\n❌精力不足");
 
         ClearAfk(p);
@@ -441,7 +442,7 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         else flags.TimedMine = started;
         PlayerFlagsHelper.Save(p, flags);
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"@{DisplayName(p)}\n✅已开始{type}，{TimedGatherHours} 小时后可领取\n发送【结束{type}】或再次【{type}】领取");
+        return (true, $"@{DisplayName(p)}\n✅已开始{type}，已消耗精力{energyCost}，{TimedGatherHours} 小时后可领取\n发送【结束{type}】或再次【{type}】领取");
     }
 
     private async Task<(bool Ok, string Reply)> TimedGatherClaimAsync(string wxId, string type, CancellationToken cancellationToken)
@@ -450,14 +451,19 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         if (p is null) return (false, ZhengfaTexts.NeedRegister);
         var flags = PlayerFlagsHelper.Load(p);
         var timed = type == "采药" ? flags.TimedHerb : flags.TimedMine;
-        if (timed is null || timed.Claimed)
+        if (timed is null)
             return (false, $"@{DisplayName(p)}\n❌当前没有可领取的{type}收益");
+        if (timed.Claimed)
+            return (false, $"@{DisplayName(p)}\n❌{type}收益已领取，请重新开始");
         var nowUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         if (nowUnix < timed.EndAtUnix)
         {
             var remain = TimeSpan.FromSeconds(timed.EndAtUnix - nowUnix);
             return (false, $"@{DisplayName(p)}\n⏳尚未完成，剩余 {FormatDuration(remain)}");
         }
+
+        timed.Claimed = true;
+        PlayerFlagsHelper.Save(p, flags);
 
         var fullHours = TimedGatherHours;
         var skillLevel = type == "采药" ? p.HerbLevel : p.MineLevel;
@@ -501,7 +507,6 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         p.Insight += insightBase;
         p.SpiritStones += stones;
         InventoryHelper.Save(p, inv);
-        timed.Claimed = true;
         if (type == "采药") flags.TimedHerb = null;
         else flags.TimedMine = null;
         PlayerFlagsHelper.Save(p, flags);
