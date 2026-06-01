@@ -24,6 +24,7 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         var p = await RequirePlayer(wxId, cancellationToken);
         if (p is null) return ZhengfaTexts.NeedRegister;
         var life = config.LifeSkills;
+        var flags = PlayerFlagsHelper.Load(p);
         return $"""
             @{DisplayName(p)}
             ====⛏挖矿等级：{p.MineLevel} ⛏====
@@ -42,8 +43,8 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
             炼丹成功率加成：{p.AlchemyLevel * life.AlchemySuccessPercentPerLevel:F1}%+0%
             双倍丹药率：{p.AlchemyLevel * life.AlchemyDoublePercentPerLevel:F1}%+0%
             炼丹炉：{life.DefaultAlchemyFurnaceName}
-            ====🎣钓鱼等级：1🎣====
-            经验值:0/{ExpNeed(1)}
+            ====🎣钓鱼等级：{flags.FishingLevel}🎣====
+            经验值:{flags.FishingExp}/{ExpNeed(flags.FishingLevel)}
             钓鱼成功率加成：{life.FishingSuccessPercentPerLevel:F1}%+{life.FishingEquipmentSuccessBonusPercent}%
             钓竿：{life.DefaultFishingRodName}
             ===============

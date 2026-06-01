@@ -127,6 +127,28 @@ public sealed class TianjiShopPhase204Tests : IAsyncLifetime
         Assert.Equal(before, after);
     }
 
+    [Fact]
+    public async Task Exchange_Item15_BattlefieldOnly()
+    {
+        await Seed("p8", 100);
+        var (ok, _) = await _shop.ExchangeAsync("p8", 15, 1);
+        Assert.True(ok);
+        var flags = PlayerFlagsHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "p8"));
+        Assert.Equal(10, flags.TianjiRunBonuses.GetValueOrDefault(GmOpsConstants.RunBattlefield));
+        Assert.Equal(0, flags.TianjiRunBonuses.GetValueOrDefault(GmOpsConstants.RunNormalDungeon));
+    }
+
+    [Fact]
+    public async Task Exchange_BatchOverLimit_NoPointLoss()
+    {
+        await Seed("p9", 5000);
+        await _shop.ExchangeAsync("p9", 12, 1);
+        var before = PlayerFlagsHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "p9")).TianjiPoints;
+        var (ok, _) = await _shop.ExchangeAsync("p9", 12, 2);
+        Assert.False(ok);
+        Assert.Equal(before, PlayerFlagsHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "p9")).TianjiPoints);
+    }
+
     private async Task Seed(string wxId, int points)
     {
         var flags = new PlayerFlagsState { TianjiPoints = points, BasicRootChosen = true };

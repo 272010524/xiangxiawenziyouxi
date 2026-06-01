@@ -91,6 +91,12 @@ public sealed class PlayerFlagsState
 
     /// <summary>12 小时定时挖矿任务。</summary>
     public TimedLifeSkillState? TimedMine { get; set; }
+
+    /// <summary>钓鱼等级（GM 可改；钓鱼玩法收益接入待后续）。</summary>
+    public int FishingLevel { get; set; } = 1;
+
+    /// <summary>钓鱼经验（展示用，收益公式待后续）。</summary>
+    public int FishingExp { get; set; }
 }
 
 public sealed class TimedLifeSkillState

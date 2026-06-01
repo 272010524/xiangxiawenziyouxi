@@ -76,12 +76,9 @@ public static class AttributeCalculator
         atk += levelBonus / 2;
         def += levelBonus / 2;
 
-        var (eqAtk, eqDef) = ParseEquipment(p);
-        atk += eqAtk;
-        def += eqDef;
-
         if (config is not null)
         {
+            // 统一走 EquipmentJson 已穿戴条目；Load 会在无 JSON 时从 legacy 列迁移，避免与 ParseEquipment 双计。
             var (zHp, zAtk, zDef, _) = EquipmentCombatBonus.Sum(p, config);
             hp += zHp;
             atk += zAtk;
@@ -198,6 +195,12 @@ public static class AttributeCalculator
             atk += srAtk;
             def += srDef;
             hit += srHit;
+        }
+        else
+        {
+            var (eqAtk, eqDef) = ParseEquipment(p);
+            atk += eqAtk;
+            def += eqDef;
         }
 
         ApplyGmAdjustments(p, ref hp, ref atk, ref def, ref hit, ref dodge, ref crit, ref res);

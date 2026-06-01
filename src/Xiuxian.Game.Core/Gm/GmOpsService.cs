@@ -113,16 +113,15 @@ public sealed class GmOpsService(
         if (!ok || target is null) return (ok, reply);
         if (!GmOpsConstants.LifeSkillKeys.TryGetValue(skillLabel, out var skill))
             return (false, "❌生活技能不存在，支持：采药/挖矿/锻造/钓鱼/炼丹");
-        if (skill == "fishing")
-            return (false, "❌当前版本暂无钓鱼等级持久字段，无法修改");
-
         var max = Math.Max(1, config.LifeSkills.MaxSkillLevel);
+        var flags = PlayerFlagsHelper.Load(target);
         int Level() => skill switch
         {
             "herb" => target.HerbLevel,
             "mine" => target.MineLevel,
             "forge" => target.ForgeLevel,
             "alchemy" => target.AlchemyLevel,
+            "fishing" => flags.FishingLevel,
             _ => 1
         };
         void SetLevel(int lv)
@@ -134,6 +133,7 @@ public sealed class GmOpsService(
                 case "mine": target.MineLevel = lv; target.MineExp = 0; break;
                 case "forge": target.ForgeLevel = lv; target.ForgeExp = 0; break;
                 case "alchemy": target.AlchemyLevel = lv; target.AlchemyExp = 0; break;
+                case "fishing": flags.FishingLevel = lv; flags.FishingExp = 0; break;
             }
         }
 
@@ -145,8 +145,11 @@ public sealed class GmOpsService(
             _ => Level()
         };
         SetLevel(next);
+        if (skill == "fishing")
+            PlayerFlagsHelper.Save(target, flags);
         await SaveAsync(target, cancellationToken);
-        return (true, $"✅{Display(target)} {skillLabel} 等级 {Level()}");
+        var fishingNote = skill == "fishing" ? "（钓鱼收益公式待后续接入）" : "";
+        return (true, $"✅{Display(target)} {skillLabel} 等级 {Level()}{fishingNote}");
     }
 
     public async Task<(bool Ok, string Reply)> AdjustRunCountAsync(

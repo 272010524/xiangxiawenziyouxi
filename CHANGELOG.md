@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.52] - 2026-06-01
+
+### Fixed
+- 阶段 20.4.2：`AttributeCalculator` 普通装备仅经 `EquipmentCombatBonus` 汇总，修复与 legacy 武器/衣服 JSON 双计导致的面板不变或异常。
+- GM 钓鱼等级：`PlayerFlagsJson.FishingLevel` / `FishingExp` 持久化；生活技能面板展示真实等级（收益公式待后续）。
+
+### Added
+- 自动化测试：`EquipmentAttributePhase204Tests`；扩充采药/挖矿、锻造、天机、GM 用例。
+
+### Changed
+- 文档 `docs/30`–`31`、`docs/25`、`docs/28`：20.4.2 口径与实机项。
+
 ## [2.19.51] - 2026-06-01
 
 ### Fixed

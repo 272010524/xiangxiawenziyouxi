@@ -120,12 +120,22 @@ public sealed class GmOpsPhase204Tests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task GmLifeSkill_Fishing_ReturnsExplicitError()
+    public async Task GmLifeSkill_Fishing_PersistsLevel()
     {
         await SeedPlayer("gm4", isGm: true);
-        var (ok, msg) = await _gm.AdjustLifeSkillAsync("gm4", "自己", "钓鱼", "设置", 5);
-        Assert.False(ok);
-        Assert.Contains("钓鱼等级持久字段", msg);
+        var (ok, _) = await _gm.AdjustLifeSkillAsync("gm4", "自己", "钓鱼", "设置", 5);
+        Assert.True(ok);
+        var flags = PlayerFlagsHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "gm4"));
+        Assert.Equal(5, flags.FishingLevel);
+    }
+
+    [Fact]
+    public async Task GmLifeSkill_Herb_Set_Works()
+    {
+        await SeedPlayer("gm9", isGm: true);
+        var (ok, _) = await _gm.AdjustLifeSkillAsync("gm9", "自己", "采药", "设置", 8);
+        Assert.True(ok);
+        Assert.Equal(8, (await _db.Players.FirstAsync(x => x.WxId == "gm9")).HerbLevel);
     }
 
     [Fact]
