@@ -78,6 +78,27 @@ public static class GameConfigTypeRegistry
             ["realm_levels.json"] = ("境界展示", typeof(RealmLevelsConfigFile)),
             ["realm_exp_curve.json"] = ("境界经验曲线", typeof(RealmExpCurveConfigFile)),
             ["realm_ascension_requirements.json"] = ("境界突破材料", typeof(RealmAscensionRequirementsConfigFile)),
+            ["tianji_shop.json"] = ("天机阁商店", typeof(TianjiShopConfigFile)),
+            ["equipment_realms.json"] = ("普通装备·境界带", typeof(EquipmentRealmsConfigFile)),
+            ["equipment_grade_rates.json"] = ("普通装备·评级概率", typeof(EquipmentGradeRatesConfigFile)),
+            ["equipment_forge_rules.json"] = ("普通装备·锻造规则", typeof(EquipmentForgeRulesConfigFile)),
+            ["equipment_stat_caps.json"] = ("普通装备·属性上限", typeof(EquipmentStatCapsConfigFile)),
+            ["equipment_power_formula.json"] = ("普通装备·战力公式", typeof(EquipmentPowerFormulaConfigFile)),
+            ["equipment_name_pools.json"] = ("普通装备·名称池", typeof(EquipmentNamePoolsConfigFile)),
+            ["expedition_dungeons.json"] = ("征伐副本", typeof(ExpeditionDungeonsConfigFile)),
+            ["equipment_wash_rules.json"] = ("装备洗练规则(草案)", typeof(EquipmentWashRulesConfigFile)),
+            ["equipment_refine_rules.json"] = ("装备熔炼规则(草案)", typeof(EquipmentRefineRulesConfigFile)),
+            ["equipment_enchant_rules.json"] = ("装备附灵规则(草案)", typeof(EquipmentEnchantRulesConfigFile)),
+            ["equipment_transfer_rules.json"] = ("装备移灵规则(草案)", typeof(EquipmentTransferRulesConfigFile)),
+            ["artifact_forge_rules.json"] = ("仙器锻造规则(草案)", typeof(ArtifactForgeRulesConfigFile)),
+            ["artifact_growth_rules.json"] = ("仙器成长规则(草案)", typeof(ArtifactGrowthRulesConfigFile)),
+            ["artifact_set_rules.json"] = ("仙器套装规则(草案)", typeof(ArtifactSetRulesConfigFile)),
+            ["artifact_set_effects.json"] = ("仙器套装效果(草案)", typeof(ArtifactSetEffectsConfigFile)),
+            ["conquest_token_rules.json"] = ("征伐令规则(草案)", typeof(ConquestTokenRulesConfigFile)),
+            ["conquest_beast_pools.json"] = ("征伐召唤兽池(草案)", typeof(ConquestBeastPoolsConfigFile)),
+            ["conquest_drop_pools.json"] = ("征伐掉落池(草案)", typeof(ConquestDropPoolsConfigFile)),
+            ["kunlun_trial_ranks.json"] = ("昆仑试炼段位(草案)", typeof(KunlunTrialRanksConfigFile)),
+            ["kunlun_cultivation_room.json"] = ("昆仑修炼室(草案)", typeof(KunlunCultivationRoomConfigFile)),
         };
 
     private static readonly Dictionary<string, string> ExtraDisplayNames = new(StringComparer.OrdinalIgnoreCase);
@@ -91,7 +112,7 @@ public static class GameConfigTypeRegistry
             return true;
         }
 
-        displayName = fileName;
+        displayName = FallbackDisplayName(fileName);
         modelType = typeof(object);
         return false;
     }
@@ -100,8 +121,57 @@ public static class GameConfigTypeRegistry
     {
         if (Entries.TryGetValue(fileName, out var e))
             return e.DisplayName;
-        return ExtraDisplayNames.TryGetValue(fileName, out var dn) ? dn : fileName;
+        if (ExtraDisplayNames.TryGetValue(fileName, out var dn))
+            return dn;
+        return FallbackDisplayName(fileName);
     }
+
+    /// <summary>未注册文件：避免列表直接显示英文文件名。</summary>
+    private static string FallbackDisplayName(string fileName)
+    {
+        var stem = Path.GetFileNameWithoutExtension(fileName);
+        if (string.IsNullOrWhiteSpace(stem))
+            return "未知配置";
+        var parts = stem.Split('_', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var cn = string.Join('·', parts.Select(TranslateToken));
+        return $"{cn}（未注册）";
+    }
+
+    private static string TranslateToken(string token) => token.ToLowerInvariant() switch
+    {
+        "equipment" => "装备",
+        "artifact" => "仙器",
+        "conquest" => "征伐",
+        "kunlun" => "昆仑",
+        "realm" => "境界",
+        "rules" => "规则",
+        "forge" => "锻造",
+        "wash" => "洗练",
+        "refine" => "精炼",
+        "enchant" => "附灵",
+        "transfer" => "移灵",
+        "drop" => "掉落",
+        "beast" => "召唤兽",
+        "token" => "令牌",
+        "trial" => "试炼",
+        "ranks" => "段位",
+        "cultivation" => "修炼",
+        "room" => "室",
+        "set" => "套装",
+        "effects" => "效果",
+        "growth" => "成长",
+        "pools" => "池",
+        "rates" => "概率",
+        "caps" => "上限",
+        "formula" => "公式",
+        "realms" => "境界",
+        "name" => "名称",
+        "stat" => "属性",
+        "power" => "战力",
+        "shop" => "商店",
+        "dungeons" => "副本",
+        _ => token
+    };
 
     public static IReadOnlyDictionary<string, (string DisplayName, Type ModelType)> All => Entries;
 }

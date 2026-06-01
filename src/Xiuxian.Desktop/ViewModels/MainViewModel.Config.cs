@@ -100,7 +100,8 @@ public sealed partial class MainViewModel
                 if (generation != _configLoadGeneration || ct.IsCancellationRequested) return;
                 _dispatcher.Invoke(() =>
                 {
-                    ConfigStatusText = "该文件尚未注册可视化类型，无法编辑";
+                    var dn = ConfigFileOptions.FirstOrDefault(x => x.FileName == fileName)?.DisplayName ?? fileName;
+                    ConfigStatusText = $"「{dn}」尚未注册可视化编辑，请联系开发补充类型映射";
                     ClearConfigForm();
                     NotifyConfigUi();
                 });

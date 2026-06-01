@@ -1,7 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Xiuxian.Game.Content.Models;
 
 public sealed class EquipmentRealmsConfigFile
 {
+    [Display(Name = "状态")]
     public string Status { get; set; } = "draft";
     public List<EquipmentRealmBandDef> RealmBands { get; set; } = [];
     public List<string> Slots { get; set; } = [];

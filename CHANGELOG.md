@@ -2,6 +2,11 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.53] - 2026-06-01
+
+### Fixed
+- 玩法配置后台：`GameConfigTypeRegistry` 补全天机阁、普通装备、征伐副本、仙器/征伐令草案、昆仑试炼等 20+ 项中文映射与可视化 DTO；列表按中文名排序，不再显示英文文件名。
+
 ## [2.19.52] - 2026-06-01
 
 ### Fixed

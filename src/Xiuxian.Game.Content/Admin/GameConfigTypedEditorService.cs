@@ -17,12 +17,17 @@ public sealed class GameConfigTypedEditorService(IGameConfigEditorService rawEdi
     public IReadOnlyList<ConfigFileListItem> ListConfigFiles()
     {
         var files = rawEditor.ListEditableJsonFiles();
-        return files.Select(f =>
-        {
-            var visual = GameConfigTypeRegistry.TryGet(f, out _, out _);
-            var dn = GameConfigTypeRegistry.GetDisplayName(f);
-            return new ConfigFileListItem(f, dn, visual);
-        }).ToList();
+        return files
+            .Select(f =>
+            {
+                var visual = GameConfigTypeRegistry.TryGet(f, out _, out var t) && t != typeof(object);
+                var dn = GameConfigTypeRegistry.GetDisplayName(f);
+                return new ConfigFileListItem(f, dn, visual);
+            })
+            .Where(x => x.SupportsVisualEditor)
+            .OrderBy(x => x.DisplayName, StringComparer.Create(new System.Globalization.CultureInfo("zh-CN"), false))
+            .ThenBy(x => x.FileName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
     }
 
     public bool TryGetModelType(string fileName, out Type? modelType)
