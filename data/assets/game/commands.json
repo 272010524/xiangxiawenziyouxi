@@ -27,6 +27,18 @@
       "aliases": []
     },
     {
+      "name": "GM\u5220\u88C5\u5907",
+      "handler": "GmDeleteEquipmentCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u526F\u672C\u4EE4\u724C",
+      "handler": "GmDungeonTokenCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u5386\u7EC3",
       "handler": "GmLilianQuickCommand",
       "help": "",
@@ -42,12 +54,48 @@
       ]
     },
     {
+      "name": "GM\u53D1\u88C5\u5907",
+      "handler": "GmGrantEquipmentCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u5929\u673A",
+      "handler": "GmTianjiPointsCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u5C5E\u6027",
+      "handler": "GmAttributeCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u6218\u529B",
+      "handler": "GmCombatPowerCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u6316\u77FF",
       "handler": "GmMineInstantCommand",
       "help": "",
       "aliases": [
         "GM\u91C7\u77FF"
       ]
+    },
+    {
+      "name": "GM\u6B21\u6570",
+      "handler": "GmRunCountCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u6E05\u88C5\u5907",
+      "handler": "GmClearEquipmentCommand",
+      "help": "",
+      "aliases": []
     },
     {
       "name": "GM\u7075\u77F3",
@@ -683,6 +731,12 @@
       "aliases": []
     },
     {
+      "name": "\u53D6\u4E0B",
+      "handler": "UnequipItemCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u53D6\u4E0B\u4ED9\u5B9D\u88C5\u5907",
       "handler": "ImmortalBabyUnequip",
       "help": "",
@@ -868,6 +922,18 @@
     {
       "name": "\u5929\u5EAD\u653B\u51FB",
       "handler": "HeavenlyAttackPlayer",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5929\u673A\u5151\u6362",
+      "handler": "TianjiExchangeCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5929\u673A\u9601",
+      "handler": "TianjiShopMenu",
       "help": "",
       "aliases": []
     },

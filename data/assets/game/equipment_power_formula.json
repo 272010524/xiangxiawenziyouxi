@@ -1,15 +1,19 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "equipment-power-formula",
-  "scoreFormula": {
-    "base": "pending-confirmation",
-    "coefficients": []
-  },
-  "combatPowerProjection": {
-    "enabled": true,
-    "mode": "non-runtime-draft"
-  },
-  "notes": "阶段19草案：装备评分与战力换算，未接入运行时"
+  "attackWeight": 3.0,
+  "defenseWeight": 2.5,
+  "hpWeight": 0.5,
+  "gradeMultipliers": {
+    "E": 0.6,
+    "D": 0.75,
+    "C": 1.0,
+    "B": 1.25,
+    "A": 1.5,
+    "S": 1.85,
+    "SS": 2.2,
+    "SSS": 2.8
+  }
 }

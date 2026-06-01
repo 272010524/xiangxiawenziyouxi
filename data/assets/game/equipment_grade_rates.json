@@ -1,19 +1,18 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "equipment-grade-rates",
-  "grades": [
-    "EX",
-    "SSS",
-    "SS",
-    "S",
-    "A",
-    "B",
-    "C",
-    "D",
-    "E"
-  ],
-  "rateTables": [],
-  "notes": "阶段19草案：装备评级概率，未接入运行时"
+  "grades": ["EX", "SSS", "SS", "S", "A", "B", "C", "D", "E"],
+  "normalGrades": ["SSS", "SS", "S", "A", "B", "C", "D", "E"],
+  "defaultRates": [
+    { "grade": "E", "weight": 18 },
+    { "grade": "D", "weight": 22 },
+    { "grade": "C", "weight": 24 },
+    { "grade": "B", "weight": 16 },
+    { "grade": "A", "weight": 10 },
+    { "grade": "S", "weight": 6 },
+    { "grade": "SS", "weight": 3 },
+    { "grade": "SSS", "weight": 1 }
+  ]
 }

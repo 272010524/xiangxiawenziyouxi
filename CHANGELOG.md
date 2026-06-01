@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.50] - 2026-06-01
+
+### Added
+- 天机阁：`天机阁`、`天机兑换#编号#数量`；`tianji_shop.json`（19 项）；`GM天机#玩家#增加#数量`。
+- GM 运维：`GM属性`、`GM战力`、`GM副本令牌`、`GM次数`（含无限测试标记）、扩展 `GM等级`/`GM修为`/`GM生活技能`。
+- 普通装备：`equipment_*` active 配置、`锻造#境界#部位`、`GM发装备`、`取下`、`GM删装备`/`GM清装备`。
+- 采药/挖矿：普通玩家 12 小时定时领取（`TimedHerb`/`TimedMine`）；GM 采药/挖矿仍即时。
+
+### Changed
+- GM 可绕过战场开放时间（GM 账号或战场无限测试标记）。
+- `AttributeCalculator` 叠加 `GmAttributeAdjustments` / `GmCombatPowerBonus`。
+
 ## [2.19.49] - 2026-06-01
 
 ### Added

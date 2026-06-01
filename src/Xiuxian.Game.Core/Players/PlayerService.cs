@@ -346,7 +346,7 @@ public sealed class PlayerService(
             💪体质：{body}
             🌀领域：{domain}
             📜征伐令：{ParseExpeditionTokens(p.ExpeditionJson)}
-            👏战斗力：{snap.CombatPower}
+            👏战斗力：{snap.CombatPower}{(flags.GmCombatPowerBonus != 0 ? $"（含GM+{flags.GmCombatPowerBonus}）" : "")}
             💹战力排名：{(snap.CombatPower >= 100000 ? "50+" : "100+")}
             🩸生命：{snap.MaxHp}/{snap.MaxHp}
             🗡攻击：{snap.Attack}

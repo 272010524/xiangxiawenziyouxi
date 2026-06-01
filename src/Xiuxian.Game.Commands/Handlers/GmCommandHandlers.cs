@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Admin;
 using Xiuxian.Game.Abstractions.Commands;
 using Xiuxian.Game.Abstractions.Farm;
+using Xiuxian.Game.Abstractions.Gm;
 using Xiuxian.Game.Abstractions.LifeSkills;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Infrastructure.Data;
@@ -38,7 +39,7 @@ public sealed class GmHelpCommandHandler(XiuxianDbContext db, IPlayerAdminServic
     }
 }
 
-public sealed class GmSetLevelCommandHandler(XiuxianDbContext db, IPlayerAdminService admin) : ICommandHandler
+public sealed class GmSetLevelCommandHandler(XiuxianDbContext db, IGmOpsService gm) : ICommandHandler
 {
     public string Name => "GM设置等级";
     public IEnumerable<string> Aliases => ["GM升级", "GM等级"];
@@ -47,10 +48,15 @@ public sealed class GmSetLevelCommandHandler(XiuxianDbContext db, IPlayerAdminSe
     {
         var deny = await GmGuard.RequireGmAsync(db, context, cancellationToken);
         if (deny is not null) return deny;
+        if (context.Args.Count >= 3 && context.Args[1] == "设置" && int.TryParse(context.Args[2], out var targetLv))
+        {
+            var (_, msg) = await gm.SetLevelForTargetAsync(context.Message.SenderWxId, context.Args[0], targetLv, cancellationToken);
+            return CommandResult.Reply(msg);
+        }
         if (context.Args.Count < 1 || !int.TryParse(context.Args[0], out var level))
-            return CommandResult.Reply("用法：【GM等级#120】");
-        var (_, msg) = await admin.SetLevelAsync(context.Message.SenderWxId, level, cancellationToken);
-        return CommandResult.Reply(msg);
+            return CommandResult.Reply("用法：【GM等级#120】或【GM等级#玩家#设置#120】");
+        var (_, selfMsg) = await gm.SetLevelForTargetAsync(context.Message.SenderWxId, "自己", level, cancellationToken);
+        return CommandResult.Reply(selfMsg);
     }
 }
 
@@ -115,7 +121,7 @@ public sealed class GmSpiritStonesCommandHandler(XiuxianDbContext db, IPlayerAdm
     }
 }
 
-public sealed class GmCultivationCommandHandler(XiuxianDbContext db, IPlayerAdminService admin) : ICommandHandler
+public sealed class GmCultivationCommandHandler(XiuxianDbContext db, IGmOpsService gm) : ICommandHandler
 {
     public string Name => "GM修为";
 
@@ -123,10 +129,15 @@ public sealed class GmCultivationCommandHandler(XiuxianDbContext db, IPlayerAdmi
     {
         var deny = await GmGuard.RequireGmAsync(db, context, cancellationToken);
         if (deny is not null) return deny;
+        if (context.Args.Count >= 3 && long.TryParse(context.Args[2], out var val))
+        {
+            var (_, msg) = await gm.SetCultivationAsync(context.Message.SenderWxId, context.Args[0], context.Args[1], val, cancellationToken);
+            return CommandResult.Reply(msg);
+        }
         if (context.Args.Count < 1 || !long.TryParse(context.Args[0], out var amount))
-            return CommandResult.Reply("用法：【GM修为#数量】例：【GM修为#50000】");
-        var (_, msg) = await admin.AddCultivationAsync(context.Message.SenderWxId, amount, cancellationToken);
-        return CommandResult.Reply(msg);
+            return CommandResult.Reply("用法：【GM修为#数量】或【GM修为#玩家#增加#数量】");
+        var (_, selfMsg) = await gm.SetCultivationAsync(context.Message.SenderWxId, "自己", "增加", amount, cancellationToken);
+        return CommandResult.Reply(selfMsg);
     }
 }
 
@@ -149,7 +160,7 @@ public sealed class GmItemListCommandHandler(XiuxianDbContext db, IPlayerAdminSe
     }
 }
 
-public sealed class GmLifeSkillCommandHandler(XiuxianDbContext db, ILifeSkillService life) : ICommandHandler
+public sealed class GmLifeSkillCommandHandler(XiuxianDbContext db, IGmOpsService gm) : ICommandHandler
 {
     public string Name => "GM生活技能";
 
@@ -157,10 +168,15 @@ public sealed class GmLifeSkillCommandHandler(XiuxianDbContext db, ILifeSkillSer
     {
         var deny = await GmGuard.RequireGmAsync(db, context, cancellationToken);
         if (deny is not null) return deny;
+        if (context.Args.Count >= 4 && int.TryParse(context.Args[3], out var val))
+        {
+            var (_, reply) = await gm.AdjustLifeSkillAsync(context.Message.SenderWxId, context.Args[0], context.Args[1], context.Args[2], val, cancellationToken);
+            return CommandResult.Reply(reply);
+        }
         if (context.Args.Count < 2 || !int.TryParse(context.Args[1], out var level))
-            return CommandResult.Reply("用法：【GM生活技能#采药#100】");
-        var (_, reply) = await life.GmSetLifeSkillAsync(context.Message.SenderWxId, context.Args[0], level, cancellationToken);
-        return CommandResult.Reply(reply);
+            return CommandResult.Reply("用法：【GM生活技能#采药#100】或【GM生活技能#玩家#采药#设置#100】");
+        var (_, selfReply) = await gm.AdjustLifeSkillAsync(context.Message.SenderWxId, "自己", context.Args[0], "设置", level, cancellationToken);
+        return CommandResult.Reply(selfReply);
     }
 }
 

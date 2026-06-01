@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "version": 1,
+  "module": "tianji-shop",
+  "currencyLabel": "🪐",
+  "entries": [
+    { "id": 1, "name": "仙器本源", "price": 500, "kind": "item", "itemKey": "xianqi_benyuan", "count": 1 },
+    { "id": 2, "name": "蓝色彼岸花", "price": 8, "kind": "item", "itemKey": "blue_bianhua", "count": 1 },
+    { "id": 3, "name": "天池香果", "price": 8, "kind": "item", "itemKey": "tianchi_xiangguo", "count": 1 },
+    { "id": 4, "name": "菩提古树", "price": 8, "kind": "item", "itemKey": "puti_gushu", "count": 1 },
+    { "id": 5, "name": "灵仙彩莲", "price": 8, "kind": "item", "itemKey": "lingxian_cailian", "count": 1 },
+    { "id": 6, "name": "梦幻彼岸花", "price": 12, "kind": "item", "itemKey": "dream_bianhua", "count": 1 },
+    { "id": 7, "name": "虚空星莲", "price": 12, "kind": "item", "itemKey": "void_star_lotus", "count": 1 },
+    { "id": 8, "name": "大梦先觉草", "price": 12, "kind": "item", "itemKey": "dameng_xianjue", "count": 1 },
+    { "id": 9, "name": "时之妖姬", "price": 12, "kind": "item", "itemKey": "time_yaoqi", "count": 1 },
+    { "id": 10, "name": "混沌神莲", "price": 18, "kind": "item", "itemKey": "hundun_shenlian", "count": 1 },
+    { "id": 11, "name": "元婴定灵符", "price": 100, "kind": "item", "itemKey": "yuanying_dingling", "count": 1 },
+    { "id": 12, "name": "副本次数", "price": 60, "kind": "times", "timesType": "normal_dungeon", "timesAmount": 1, "limitPeriod": "daily", "limitCount": 1 },
+    { "id": 13, "name": "困难副本1次", "price": 400, "kind": "times", "timesType": "hard_dungeon", "timesAmount": 1, "limitPeriod": "weekly", "limitCount": 1 },
+    { "id": 14, "name": "契灵进阶石", "price": 20, "kind": "item", "itemKey": "contract_advance_stone", "count": 1 },
+    { "id": 15, "name": "战场10次", "price": 50, "kind": "times", "timesType": "battlefield", "timesAmount": 10, "limitPeriod": "daily", "limitCount": 2 },
+    { "id": 16, "name": "潜能重塑丹", "price": 50, "kind": "item", "itemKey": "potential_reshape_pill", "count": 1, "limitPeriod": "daily", "limitCount": 2 },
+    { "id": 17, "name": "套装重铸锤", "price": 200, "kind": "item", "itemKey": "set_reforge_hammer", "count": 1 },
+    { "id": 18, "name": "征伐副本1次", "price": 1000, "kind": "times", "timesType": "expedition_dungeon", "timesAmount": 1 },
+    { "id": 19, "name": "神阶附灵符", "price": 1200, "kind": "item", "itemKey": "shenjie_fuling_fu", "count": 1 }
+  ]
+}

@@ -1,9 +1,20 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "equipment-forge-rules",
-  "forgeRules": [],
-  "oneKeySmeltPolicies": [],
-  "notes": "阶段19草案：锻造规则，未接入运行时"
+  "forgeRules": [
+    { "realmBand": "1", "slot": "weapon", "costItems": { "xuantie": 50 }, "energyCost": 10, "successRate": 0.9, "forgeExpGain": 5, "failPolicy": "keep_materials" },
+    { "realmBand": "1", "slot": "hat", "costItems": { "xuantie": 40 }, "energyCost": 10, "successRate": 0.88, "forgeExpGain": 5, "failPolicy": "keep_materials" },
+    { "realmBand": "1", "slot": "clothes", "costItems": { "xuantie": 45 }, "energyCost": 10, "successRate": 0.88, "forgeExpGain": 5, "failPolicy": "keep_materials" },
+    { "realmBand": "1", "slot": "bracelet", "costItems": { "xuantie": 35 }, "energyCost": 8, "successRate": 0.9, "forgeExpGain": 4, "failPolicy": "keep_materials" },
+    { "realmBand": "1", "slot": "belt", "costItems": { "xuantie": 35 }, "energyCost": 8, "successRate": 0.9, "forgeExpGain": 4, "failPolicy": "keep_materials" },
+    { "realmBand": "1", "slot": "shoes", "costItems": { "xuantie": 35 }, "energyCost": 8, "successRate": 0.9, "forgeExpGain": 4, "failPolicy": "keep_materials" },
+    { "realmBand": "91", "slot": "weapon", "costItems": { "xuantie": 200 }, "energyCost": 15, "successRate": 0.85, "forgeExpGain": 8, "failPolicy": "keep_materials" },
+    { "realmBand": "91", "slot": "hat", "costItems": { "xuantie": 160 }, "energyCost": 15, "successRate": 0.83, "forgeExpGain": 8, "failPolicy": "keep_materials" },
+    { "realmBand": "91", "slot": "clothes", "costItems": { "xuantie": 180 }, "energyCost": 15, "successRate": 0.83, "forgeExpGain": 8, "failPolicy": "keep_materials" },
+    { "realmBand": "91", "slot": "bracelet", "costItems": { "xuantie": 140 }, "energyCost": 12, "successRate": 0.85, "forgeExpGain": 6, "failPolicy": "keep_materials" },
+    { "realmBand": "91", "slot": "belt", "costItems": { "xuantie": 140 }, "energyCost": 12, "successRate": 0.85, "forgeExpGain": 6, "failPolicy": "keep_materials" },
+    { "realmBand": "91", "slot": "shoes", "costItems": { "xuantie": 140 }, "energyCost": 12, "successRate": 0.85, "forgeExpGain": 6, "failPolicy": "keep_materials" }
+  ]
 }

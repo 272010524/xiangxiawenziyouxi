@@ -64,6 +64,40 @@ public sealed class PlayerFlagsState
     public string? RealmBranch { get; set; }
     /// <summary>Lv.360 材料满足后待玩家选择祖神分支。</summary>
     public bool PendingAncestorChoice { get; set; }
+
+    /// <summary>天机阁点数（🪐）。</summary>
+    public int TianjiPoints { get; set; }
+
+    /// <summary>天机阁限购记录：key 如 shop:12:2026-06-01。</summary>
+    public Dictionary<string, int> TianjiPurchaseCounts { get; set; } = new();
+
+    /// <summary>GM 面板属性修正（hp/atk/def/hit/dodge/crit/res/pot_* / potential）。</summary>
+    public Dictionary<string, long> GmAttributeAdjustments { get; set; } = new();
+
+    /// <summary>GM 战力加成（叠加在计算战力上）。</summary>
+    public long GmCombatPowerBonus { get; set; }
+
+    /// <summary>GM 副本次数/战场等额外次数（normal/hard/expedition_dungeon/battlefield/trial）。</summary>
+    public Dictionary<string, int> GmRunCountAdjustments { get; set; } = new();
+
+    /// <summary>GM 无限次数测试标记（同 GmRunCountAdjustments 键）。</summary>
+    public HashSet<string> GmUnlimitedRuns { get; set; } = [];
+
+    /// <summary>12 小时定时采药任务。</summary>
+    public TimedLifeSkillState? TimedHerb { get; set; }
+
+    /// <summary>12 小时定时挖矿任务。</summary>
+    public TimedLifeSkillState? TimedMine { get; set; }
+}
+
+public sealed class TimedLifeSkillState
+{
+    public string ActivityType { get; set; } = "";
+    public int AreaId { get; set; }
+    public int? SlotNo { get; set; }
+    public long StartAtUnix { get; set; }
+    public long EndAtUnix { get; set; }
+    public bool Claimed { get; set; }
 }
 
 public sealed class ImmortalBabyState

@@ -111,6 +111,18 @@
     { "key": "shengxiao_rooster_frag", "name": "生肖·酉鸡碎片", "type": "material" },
     { "key": "shengxiao_dog_frag", "name": "生肖·戌狗碎片", "type": "material" },
     { "key": "shengxiao_pig_frag", "name": "生肖·亥猪碎片", "type": "material" },
-    { "key": "denglin_dianfeng", "name": "登临巅峰的一切", "type": "special" }
+    { "key": "denglin_dianfeng", "name": "登临巅峰的一切", "type": "special" },
+    { "key": "xianqi_benyuan", "name": "仙器本源", "type": "material" },
+    { "key": "blue_bianhua", "name": "蓝色彼岸花", "type": "herb" },
+    { "key": "tianchi_xiangguo", "name": "天池香果", "type": "herb" },
+    { "key": "puti_gushu", "name": "菩提古树", "type": "herb" },
+    { "key": "dream_bianhua", "name": "梦幻彼岸花", "type": "herb" },
+    { "key": "void_star_lotus", "name": "虚空星莲", "type": "herb" },
+    { "key": "dameng_xianjue", "name": "大梦先觉草", "type": "herb" },
+    { "key": "time_yaoqi", "name": "时之妖姬", "type": "herb" },
+    { "key": "hundun_shenlian", "name": "混沌神莲", "type": "herb" },
+    { "key": "yuanying_dingling", "name": "元婴定灵符", "type": "consumable" },
+    { "key": "potential_reshape_pill", "name": "潜能重塑丹", "type": "pill" },
+    { "key": "set_reforge_hammer", "name": "套装重铸锤", "type": "material" }
   ]
 }

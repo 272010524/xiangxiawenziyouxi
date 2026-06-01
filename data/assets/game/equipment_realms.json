@@ -1,16 +1,13 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "equipment-realms",
-  "realmBands": [],
-  "slots": [
-    "weapon",
-    "hat",
-    "clothes",
-    "bracelet",
-    "belt",
-    "shoes"
+  "realmBands": [
+    { "key": "1", "minLevel": 1, "maxLevel": 90, "displayName": "炼气", "statScale": 1.0 },
+    { "key": "91", "minLevel": 91, "maxLevel": 170, "displayName": "筑基", "statScale": 2.5 },
+    { "key": "171", "minLevel": 171, "maxLevel": 260, "displayName": "金丹", "statScale": 5.0 },
+    { "key": "261", "minLevel": 261, "maxLevel": 360, "displayName": "元婴", "statScale": 9.0 }
   ],
-  "notes": "阶段19草案：装备境界与部位规则，未接入运行时"
+  "slots": ["weapon", "hat", "clothes", "bracelet", "belt", "shoes"]
 }

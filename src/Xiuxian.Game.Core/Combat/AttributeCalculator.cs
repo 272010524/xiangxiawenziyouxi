@@ -18,7 +18,7 @@ public static class AttributeCalculator
     public static PlayerSnapshot ToSnapshot(PlayerEntity p, long expToNext, GameConfigStore? config = null)
     {
         var (hp, atk, def, hit, dodge, crit, res) = CalcCombatStats(p, config);
-        var power = CalcCombatPower(hp, atk, def, hit, dodge, crit, res);
+        var power = CalcCombatPower(hp, atk, def, hit, dodge, crit, res) + GetGmCombatPowerBonus(p);
 
         return new PlayerSnapshot
         {
@@ -200,7 +200,47 @@ public static class AttributeCalculator
             hit += srHit;
         }
 
+        ApplyGmAdjustments(p, ref hp, ref atk, ref def, ref hit, ref dodge, ref crit, ref res);
+        hp = Math.Max(0, hp);
+        atk = Math.Max(0, atk);
+        def = Math.Max(0, def);
+        hit = Math.Max(0, hit);
+        dodge = Math.Max(0, dodge);
+        crit = Math.Max(0, crit);
+        res = Math.Max(0, res);
         return (hp, atk, def, hit, dodge, crit, res);
+    }
+
+    public static long GetGmCombatPowerBonus(PlayerEntity p) => PlayerFlagsHelper.Load(p).GmCombatPowerBonus;
+
+    private static void ApplyGmAdjustments(
+        PlayerEntity p,
+        ref long hp, ref long atk, ref long def,
+        ref long hit, ref long dodge, ref long crit, ref long res)
+    {
+        var adj = PlayerFlagsHelper.Load(p).GmAttributeAdjustments;
+        if (adj.Count == 0) return;
+        hp += adj.GetValueOrDefault("hp");
+        atk += adj.GetValueOrDefault("atk");
+        def += adj.GetValueOrDefault("def");
+        hit += adj.GetValueOrDefault("hit");
+        dodge += adj.GetValueOrDefault("dodge");
+        crit += adj.GetValueOrDefault("crit");
+        res += adj.GetValueOrDefault("res");
+        var pc = (int)Math.Clamp(adj.GetValueOrDefault("pot_constitution"), int.MinValue, int.MaxValue);
+        var ps = (int)Math.Clamp(adj.GetValueOrDefault("pot_strength"), int.MinValue, int.MaxValue);
+        var pe = (int)Math.Clamp(adj.GetValueOrDefault("pot_endurance"), int.MinValue, int.MaxValue);
+        var pa = (int)Math.Clamp(adj.GetValueOrDefault("pot_agility"), int.MinValue, int.MaxValue);
+        if (pc != 0 || ps != 0 || pe != 0 || pa != 0)
+        {
+            hp += pc * 8L + ps * 2 + pe * 2 + pa * 4;
+            atk += ps * 3L + pa;
+            def += pe * 3L + pa;
+            hit += ps + pa + pc;
+            dodge += pa + pe;
+            crit += ps + pc;
+            res += pc + pe;
+        }
     }
 
     /// <summary>仅潜能+等级加成（不含装备/心法/灵根等）。</summary>

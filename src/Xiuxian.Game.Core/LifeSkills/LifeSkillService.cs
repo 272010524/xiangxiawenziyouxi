@@ -16,6 +16,7 @@ namespace Xiuxian.Game.Core.LifeSkills;
 
 public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config, IDailyService daily, IRunRingService runRing) : ILifeSkillService
 {
+    private const int TimedGatherHours = 12;
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
     public async Task<string> FormatLifeSkillsAsync(string wxId, CancellationToken cancellationToken = default)
@@ -125,41 +126,11 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         return (true, FormatHerbAreaDetail(p, area));
     }
 
-    public async Task<(bool Ok, string Reply)> MineOnceAsync(string wxId, int slot, CancellationToken cancellationToken = default)
-    {
-        var p = await RequirePlayer(wxId, cancellationToken);
-        if (p is null) return (false, ZhengfaTexts.NeedRegister);
-        if (p.AfkType == "采药") return (false, $"@{DisplayName(p)}\n❌请先结束采药状态");
-        var entry = GetMineAreas().SelectMany(a => a.Drops.Select(d => (Area: a, Drop: d))).FirstOrDefault(x => x.Drop.No == slot);
-        if (entry.Drop is null) return (false, $"@{DisplayName(p)}\n❌编号不存在");
-        if (p.CurrentMineAreaId != entry.Area.Id) return (false, $"@{DisplayName(p)}\n❌请先移动到对应矿区");
-        if (!TrySpendEnergy(p, config.LifeSkills.EnergyCostMinePerAction)) return (false, $"@{DisplayName(p)}\n❌精力不足");
-        var inv = InventoryHelper.Parse(p.InventoryJson);
-        var amount = Random.Shared.Next(1, 4);
-        InventoryHelper.Add(inv, entry.Drop.Key, amount);
-        AddSkillExp(p, "mine", GatherExpPerHour(p.MineLevel));
-        InventoryHelper.Save(p, inv);
-        await db.SaveChangesAsync(cancellationToken);
-        return (true, $"@{DisplayName(p)}\n⛏采集获得{entry.Drop.Name}×{amount}，采矿经验+{GatherExpPerHour(p.MineLevel)}");
-    }
+    public Task<(bool Ok, string Reply)> MineOnceAsync(string wxId, int slot, CancellationToken cancellationToken = default) =>
+        TimedGatherInteractAsync(wxId, "挖矿", slot, cancellationToken);
 
-    public async Task<(bool Ok, string Reply)> HerbOnceAsync(string wxId, int slot, CancellationToken cancellationToken = default)
-    {
-        var p = await RequirePlayer(wxId, cancellationToken);
-        if (p is null) return (false, ZhengfaTexts.NeedRegister);
-        if (!string.IsNullOrEmpty(p.AfkType)) return (false, $"@{DisplayName(p)}\n❌请先结束{p.AfkType}状态");
-        var entry = GetHerbAreas().SelectMany(a => a.Drops.Select(d => (Area: a, Drop: d))).FirstOrDefault(x => x.Drop.No == slot);
-        if (entry.Drop is null) return (false, $"@{DisplayName(p)}\n❌编号不存在");
-        if (p.CurrentHerbAreaId != entry.Area.Id) return (false, $"@{DisplayName(p)}\n❌请先移动到对应采药地图");
-        if (!TrySpendEnergy(p, config.LifeSkills.EnergyCostHerbPerAction)) return (false, $"@{DisplayName(p)}\n❌精力不足");
-        var inv = InventoryHelper.Parse(p.InventoryJson);
-        var amount = Random.Shared.Next(1, 4);
-        InventoryHelper.Add(inv, entry.Drop.Key, amount);
-        AddSkillExp(p, "herb", GatherExpPerHour(p.HerbLevel));
-        InventoryHelper.Save(p, inv);
-        await db.SaveChangesAsync(cancellationToken);
-        return (true, $"@{DisplayName(p)}\n🌿采集获得{entry.Drop.Name}×{amount}，采药经验+{GatherExpPerHour(p.HerbLevel)}");
-    }
+    public Task<(bool Ok, string Reply)> HerbOnceAsync(string wxId, int slot, CancellationToken cancellationToken = default) =>
+        TimedGatherInteractAsync(wxId, "采药", slot, cancellationToken);
 
     public async Task<string> FormatAlchemyBagAsync(string wxId, int page, CancellationToken cancellationToken = default)
     {
@@ -341,44 +312,28 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         return (true, $"@{DisplayName(p)}\n🧉服用【{recipe.Name}】成功（今日{used[recipe.Output]}/{recipe.DailyLimit}）");
     }
 
-    public async Task<(bool Ok, string Reply)> StartMineAfkAsync(string wxId, CancellationToken cancellationToken = default)
-    {
-        var p = await RequirePlayer(wxId, cancellationToken);
-        if (p is null) return (false, ZhengfaTexts.NeedRegister);
-        if (p.AfkType == "采药") return (false, $"@{DisplayName(p)}\n❌请先结束采药状态");
-        if (!string.IsNullOrEmpty(p.AfkType)) return (false, $"@{DisplayName(p)}\n❌请先结束{p.AfkType}状态");
-        var area = GetMineAreas().FirstOrDefault(x => x.Id == p.CurrentMineAreaId) ?? GetMineAreas()[0];
-        p.AfkType = "挖矿";
-        p.AfkMapId = area.Id;
-        p.AfkStartedAt = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync(cancellationToken);
-        return (true, StartText(p, "挖矿"));
-    }
+    public Task<(bool Ok, string Reply)> StartMineAfkAsync(string wxId, CancellationToken cancellationToken = default) =>
+        TimedGatherInteractAsync(wxId, "挖矿", null, cancellationToken);
 
-    public async Task<(bool Ok, string Reply)> StartHerbAfkAsync(string wxId, CancellationToken cancellationToken = default)
-    {
-        var p = await RequirePlayer(wxId, cancellationToken);
-        if (p is null) return (false, ZhengfaTexts.NeedRegister);
-        if (!string.IsNullOrEmpty(p.AfkType)) return (false, $"@{DisplayName(p)}\n❌请先结束{p.AfkType}状态");
-        var area = GetHerbAreas().FirstOrDefault(x => x.Id == p.CurrentHerbAreaId) ?? GetHerbAreas()[0];
-        p.AfkType = "采药";
-        p.AfkMapId = area.Id;
-        p.AfkStartedAt = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync(cancellationToken);
-        return (true, StartText(p, "采药"));
-    }
+    public Task<(bool Ok, string Reply)> StartHerbAfkAsync(string wxId, CancellationToken cancellationToken = default) =>
+        TimedGatherInteractAsync(wxId, "采药", null, cancellationToken);
 
     public Task<(bool Ok, string Reply)> EndMineAfkAsync(string wxId, CancellationToken cancellationToken = default) =>
-        EndGatherAfkAsync(wxId, "挖矿", cancellationToken);
+        TimedGatherClaimAsync(wxId, "挖矿", cancellationToken);
 
     public Task<(bool Ok, string Reply)> EndHerbAfkAsync(string wxId, CancellationToken cancellationToken = default) =>
-        EndGatherAfkAsync(wxId, "采药", cancellationToken);
+        TimedGatherClaimAsync(wxId, "采药", cancellationToken);
 
     public async Task<(bool Ok, string? Reply)> TryAutoSettleGatherAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await RequirePlayer(wxId, cancellationToken);
-        if (p?.AfkType is not ("挖矿" or "采药")) return (false, null);
-        var (ok, reply) = await EndGatherAfkAsync(wxId, p.AfkType, cancellationToken);
+        if (p is null) return (false, null);
+        var flags = PlayerFlagsHelper.Load(p);
+        var state = flags.TimedMine ?? flags.TimedHerb;
+        if (state is null || state.Claimed) return (false, null);
+        if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() < state.EndAtUnix) return (false, null);
+        var type = flags.TimedMine is not null ? "挖矿" : "采药";
+        var (ok, reply) = await TimedGatherClaimAsync(wxId, type, cancellationToken);
         return (ok, reply);
     }
 
@@ -432,6 +387,136 @@ public sealed class LifeSkillService(XiuxianDbContext db, GameConfigStore config
         InventoryHelper.Save(p, inv);
         await db.SaveChangesAsync(cancellationToken);
         return (true, $"@{DisplayName(p)}\n✅GM{type}速成完成\n⛏采集获得{entry.Drop.Name} ×{amount}\n🎓{type}经验 + {exp}");
+    }
+
+    private async Task<(bool Ok, string Reply)> TimedGatherInteractAsync(
+        string wxId, string type, int? slot, CancellationToken cancellationToken)
+    {
+        var p = await RequirePlayer(wxId, cancellationToken);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (PlayerFlagsHelper.IsGm(p) && slot is int gmSlot)
+            return await GmGatherInstantAsync(wxId, type, gmSlot, TimedGatherHours, cancellationToken);
+
+        var flags = PlayerFlagsHelper.Load(p);
+        var other = type == "采药" ? flags.TimedMine : flags.TimedHerb;
+        if (other is not null && !other.Claimed)
+            return (false, $"@{DisplayName(p)}\n❌请先完成进行中的{(type == "采药" ? "挖矿" : "采药")}任务");
+
+        var nowUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var active = type == "采药" ? flags.TimedHerb : flags.TimedMine;
+        if (active is not null && !active.Claimed)
+        {
+            if (nowUnix < active.EndAtUnix)
+            {
+                var remain = TimeSpan.FromSeconds(active.EndAtUnix - nowUnix);
+                return (false, $"@{DisplayName(p)}\n⏳{type}进行中，剩余 {FormatDuration(remain)}，完成后再次发送领取");
+            }
+            return await TimedGatherClaimAsync(wxId, type, cancellationToken);
+        }
+
+        var areaId = type == "采药" ? p.CurrentHerbAreaId : p.CurrentMineAreaId;
+        var areas = type == "采药" ? GetHerbAreas() : GetMineAreas();
+        var area = areas.FirstOrDefault(x => x.Id == areaId) ?? areas.FirstOrDefault();
+        if (area is null) return (false, $"@{DisplayName(p)}\n❌请先【移动{type}#编号】");
+        if (slot is int s)
+        {
+            var drop = area.Drops.FirstOrDefault(d => d.No == s);
+            if (drop is null) return (false, $"@{DisplayName(p)}\n❌编号不存在");
+        }
+
+        if (!TrySpendEnergy(p, type == "采药" ? config.LifeSkills.EnergyCostHerbPerAction : config.LifeSkills.EnergyCostMinePerAction))
+            return (false, $"@{DisplayName(p)}\n❌精力不足");
+
+        ClearAfk(p);
+        var started = new TimedLifeSkillState
+        {
+            ActivityType = type,
+            AreaId = area.Id,
+            SlotNo = slot,
+            StartAtUnix = nowUnix,
+            EndAtUnix = nowUnix + (long)TimeSpan.FromHours(TimedGatherHours).TotalSeconds,
+            Claimed = false
+        };
+        if (type == "采药") flags.TimedHerb = started;
+        else flags.TimedMine = started;
+        PlayerFlagsHelper.Save(p, flags);
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"@{DisplayName(p)}\n✅已开始{type}，{TimedGatherHours} 小时后可领取\n发送【结束{type}】或再次【{type}】领取");
+    }
+
+    private async Task<(bool Ok, string Reply)> TimedGatherClaimAsync(string wxId, string type, CancellationToken cancellationToken)
+    {
+        var p = await RequirePlayer(wxId, cancellationToken);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        var flags = PlayerFlagsHelper.Load(p);
+        var timed = type == "采药" ? flags.TimedHerb : flags.TimedMine;
+        if (timed is null || timed.Claimed)
+            return (false, $"@{DisplayName(p)}\n❌当前没有可领取的{type}收益");
+        var nowUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        if (nowUnix < timed.EndAtUnix)
+        {
+            var remain = TimeSpan.FromSeconds(timed.EndAtUnix - nowUnix);
+            return (false, $"@{DisplayName(p)}\n⏳尚未完成，剩余 {FormatDuration(remain)}");
+        }
+
+        var fullHours = TimedGatherHours;
+        var skillLevel = type == "采药" ? p.HerbLevel : p.MineLevel;
+        var inv = InventoryHelper.Parse(p.InventoryJson);
+        var baseKey = type == "采药" ? "lingcao" : "xuantie";
+        var baseName = type == "采药" ? "灵草" : "玄铁";
+        var baseYield = fullHours * BaseYieldPerHour(skillLevel);
+        if (baseYield > 0) InventoryHelper.Add(inv, baseKey, baseYield);
+        var areas = type == "采药" ? GetHerbAreas() : GetMineAreas();
+        var area = areas.FirstOrDefault(x => x.Id == timed.AreaId);
+        var materialText = "未获得材料";
+        if (area is not null)
+        {
+            if (timed.SlotNo is int slotNo)
+            {
+                var drop = area.Drops.FirstOrDefault(d => d.No == slotNo);
+                if (drop is not null)
+                {
+                    var amount = fullHours * MaterialYieldPerHour(skillLevel, drop.Grade);
+                    InventoryHelper.Add(inv, drop.Key, amount);
+                    materialText = $"{drop.Name}×{amount}";
+                }
+            }
+            else if (area.Drops.Count > 0)
+            {
+                var amount = fullHours * MaterialYieldPerHour(skillLevel, area.Drops[0].Grade);
+                foreach (var d in area.Drops)
+                    InventoryHelper.Add(inv, d.Key, amount);
+                materialText = string.Join("、", area.Drops.Select(d => $"{d.Name}×{amount}"));
+            }
+        }
+
+        var exp = GatherExpPerHour(skillLevel) * fullHours;
+        if (type == "采药") AddSkillExp(p, "herb", exp);
+        else AddSkillExp(p, "mine", exp);
+        var elapsed = TimeSpan.FromHours(fullHours);
+        var cultBase = (long)(p.Level * 80L * elapsed.TotalHours);
+        var insightBase = type == "采药" ? (long)(p.Level * 40L * elapsed.TotalHours) : 0;
+        var stones = (long)(p.Level * 12L * elapsed.TotalHours);
+        p.Cultivation += cultBase;
+        p.Insight += insightBase;
+        p.SpiritStones += stones;
+        InventoryHelper.Save(p, inv);
+        timed.Claimed = true;
+        if (type == "采药") flags.TimedHerb = null;
+        else flags.TimedMine = null;
+        PlayerFlagsHelper.Save(p, flags);
+        ClearAfk(p);
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"""
+            @{DisplayName(p)}
+            ✅{type}收益已领取（{TimedGatherHours}小时）
+            🧘🏻‍♂获得修为：{cultBase}
+            🧠获得感悟：{insightBase}
+            🟨获得灵石：{stones}
+            🌿获得{baseName}：{baseYield}
+            👜获得材料：{materialText}
+            🎓{type}经验+{exp}
+            """);
     }
 
     private async Task<(bool Ok, string Reply)> EndGatherAfkAsync(string wxId, string type, CancellationToken cancellationToken)

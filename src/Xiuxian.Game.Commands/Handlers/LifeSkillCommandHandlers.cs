@@ -1,5 +1,7 @@
 using Xiuxian.Game.Abstractions.Commands;
+using Xiuxian.Game.Abstractions.Equipment;
 using Xiuxian.Game.Abstractions.LifeSkills;
+using Xiuxian.Game.Content;
 
 namespace Xiuxian.Game.Commands.Handlers;
 
@@ -150,11 +152,18 @@ public sealed class BatchAlchemyCommandHandler(ILifeSkillService life) : IComman
     }
 }
 
-public sealed class ForgeCommandHandler(ILifeSkillService life) : ICommandHandler
+public sealed class ForgeCommandHandler(ILifeSkillService life, INormalEquipmentForgeService equip, GameConfigStore config) : ICommandHandler
 {
     public string Name => "锻造";
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
     {
+        if (context.Args.Count == 0 && config.IsNormalEquipmentActive)
+            return CommandResult.Reply(await equip.FormatForgeMenuAsync(context.Message.SenderWxId, cancellationToken));
+        if (context.Args.Count >= 2 && config.IsNormalEquipmentActive)
+        {
+            var (_, reply) = await equip.ForgeAsync(context.Message.SenderWxId, context.Args[0], context.Args[1], cancellationToken);
+            return CommandResult.Reply(reply);
+        }
         if (context.Args.Count >= 2)
         {
             var (_, reply) = await life.ForgeByRealmSlotAsync(context.Message.SenderWxId, context.Args[0], context.Args[1], cancellationToken);
@@ -165,7 +174,7 @@ public sealed class ForgeCommandHandler(ILifeSkillService life) : ICommandHandle
             var (_, reply) = await life.ForgeAsync(context.Message.SenderWxId, id, cancellationToken);
             return CommandResult.Reply(reply);
         }
-        return CommandResult.Reply("用法：【锻造#境界#装备类型】如【锻造#91#剑】");
+        return CommandResult.Reply("用法：【锻造#境界#部位】如【锻造#1#武器】");
     }
 }
 

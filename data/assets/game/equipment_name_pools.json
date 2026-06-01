@@ -1,8 +1,14 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "equipment-name-pools",
-  "namePools": [],
-  "notes": "阶段19草案：装备命名池，未接入运行时"
+  "poolsBySlot": {
+    "weapon": ["青锋剑", "玄铁枪", "紫电刀", "龙纹戟"],
+    "hat": ["云纹冠", "玄灵帽", "紫金冠"],
+    "clothes": ["流云袍", "玄铁甲", "金丝衣"],
+    "bracelet": ["碧玉镯", "龙纹镯", "星辰镯"],
+    "belt": ["束腰", "龙鳞带", "玄铁腰带"],
+    "shoes": ["疾风靴", "玄铁靴", "踏云履"]
+  }
 }

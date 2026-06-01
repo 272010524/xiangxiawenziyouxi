@@ -4,6 +4,8 @@ using Xiuxian.Game.Abstractions.Combat;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Core.Gm;
+using Xiuxian.Game.Core.Players;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
 
@@ -28,15 +30,18 @@ public sealed class BattlefieldMatchService(
         var aux = BattlefieldStateHelper.LoadAux(p);
         if (IsBanned(aux)) return (false, "❌匹配失败，你已被禁赛");
         BattlefieldStateHelper.EnsureWeeklyEntries(aux, clock.UtcNow, config.BattlefieldRules.WeeklyMatchLimit);
-        if (BattlefieldStateHelper.WeeklyRemaining(aux, config.BattlefieldRules.WeeklyMatchLimit) <= 0)
+        var unlimitedBattlefield = GmOpsService.HasUnlimitedRun(p, GmOpsConstants.RunBattlefield);
+        if (!unlimitedBattlefield &&
+            BattlefieldStateHelper.WeeklyRemaining(aux, config.BattlefieldRules.WeeklyMatchLimit) + GmOpsService.GetRunBonus(p, GmOpsConstants.RunBattlefield) <= 0)
             return (false, "❌匹配失败，当前已无战场次数");
         if (await IsInOtherCombatAsync(wxId, cancellationToken))
             return (false, "❌匹配失败，当前已加入其他对战");
         if (BattlefieldStateHelper.IsMatchActive(aux))
             return (false, "❌匹配失败，当前已在匹配队列或队伍中");
-        if (!BattlefieldSchedule.IsDailyOpenWindow(clock.UtcNow, Schedule, Tz))
-            return (false, "❌匹配失败，当前不在战场开放时间");
-        var slot = BattlefieldSchedule.ResolveRegistrationSlot(clock.UtcNow, Schedule, Tz);
+        var bypassSchedule = GmOpsService.CanBypassBattlefieldSchedule(p);
+        var slot = bypassSchedule
+            ? ResolveGmTestSlot(clock.UtcNow)
+            : BattlefieldSchedule.ResolveRegistrationSlot(clock.UtcNow, Schedule, Tz);
         if (slot is null) return (false, "❌匹配失败，当前不在战场开放时间");
 
         var snap = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
@@ -570,5 +575,14 @@ public sealed class BattlefieldMatchService(
     {
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
+    }
+
+    private BattlefieldSlotInfo ResolveGmTestSlot(DateTimeOffset utcNow)
+    {
+        var local = BattlefieldSchedule.ToLocal(utcNow, Tz);
+        var hour = Math.Clamp(local.Hour, Schedule.DailyOpenHour, Math.Max(Schedule.DailyOpenHour, Schedule.DailyCloseHour - 1));
+        var minute = (local.Minute / Schedule.SlotIntervalMinutes) * Schedule.SlotIntervalMinutes;
+        var start = new DateTime(local.Year, local.Month, local.Day, hour, minute, 0, DateTimeKind.Unspecified);
+        return BattlefieldSchedule.BuildSlot(start, Schedule, Tz);
     }
 }

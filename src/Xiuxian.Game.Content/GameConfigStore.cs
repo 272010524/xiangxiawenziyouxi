@@ -81,9 +81,23 @@ public sealed class GameConfigStore
     public RealmLevelsConfigFile RealmLevels { get; private set; } = new();
     public RealmExpCurveConfigFile RealmExpCurve { get; private set; } = new();
     public RealmAscensionRequirementsConfigFile RealmAscension { get; private set; } = new();
+    public TianjiShopConfigFile TianjiShop { get; private set; } = new();
+    public EquipmentRealmsConfigFile EquipmentRealms { get; private set; } = new();
+    public EquipmentGradeRatesConfigFile EquipmentGradeRates { get; private set; } = new();
+    public EquipmentForgeRulesConfigFile EquipmentForge { get; private set; } = new();
+    public EquipmentStatCapsConfigFile EquipmentStatCaps { get; private set; } = new();
+    public EquipmentPowerFormulaConfigFile EquipmentPowerFormula { get; private set; } = new();
+    public EquipmentNamePoolsConfigFile EquipmentNamePools { get; private set; } = new();
 
     public bool IsRealmAscensionActive =>
         string.Equals(RealmAscension.Status, "active", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsNormalEquipmentActive =>
+        string.Equals(EquipmentRealms.Status, "active", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(EquipmentForge.Status, "active", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsTianjiShopActive =>
+        string.Equals(TianjiShop.Status, "active", StringComparison.OrdinalIgnoreCase);
 
     public GameConfigStore(DataPaths paths, ILogger<GameConfigStore> logger)
     {
@@ -171,9 +185,23 @@ public sealed class GameConfigStore
                             ?? new RealmExpCurveConfigFile();
             RealmAscension = await LoadActiveOptionalAsync<RealmAscensionRequirementsConfigFile>(
                 "realm_ascension_requirements.json", cancellationToken) ?? new RealmAscensionRequirementsConfigFile();
+            TianjiShop = await LoadActiveOptionalAsync<TianjiShopConfigFile>("tianji_shop.json", cancellationToken)
+                           ?? new TianjiShopConfigFile();
+            EquipmentRealms = await LoadActiveOptionalAsync<EquipmentRealmsConfigFile>("equipment_realms.json", cancellationToken)
+                              ?? new EquipmentRealmsConfigFile();
+            EquipmentGradeRates = await LoadActiveOptionalAsync<EquipmentGradeRatesConfigFile>("equipment_grade_rates.json", cancellationToken)
+                                  ?? new EquipmentGradeRatesConfigFile();
+            EquipmentForge = await LoadActiveOptionalAsync<EquipmentForgeRulesConfigFile>("equipment_forge_rules.json", cancellationToken)
+                             ?? new EquipmentForgeRulesConfigFile();
+            EquipmentStatCaps = await LoadActiveOptionalAsync<EquipmentStatCapsConfigFile>("equipment_stat_caps.json", cancellationToken)
+                                ?? new EquipmentStatCapsConfigFile();
+            EquipmentPowerFormula = await LoadActiveOptionalAsync<EquipmentPowerFormulaConfigFile>("equipment_power_formula.json", cancellationToken)
+                                    ?? new EquipmentPowerFormulaConfigFile();
+            EquipmentNamePools = await LoadActiveOptionalAsync<EquipmentNamePoolsConfigFile>("equipment_name_pools.json", cancellationToken)
+                                 ?? new EquipmentNamePoolsConfigFile();
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
-            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 70);
+            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 77);
         }
         catch (GameConfigLoadException ex)
         {

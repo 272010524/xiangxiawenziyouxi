@@ -1,9 +1,14 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "equipment-stat-caps",
-  "caps": [],
-  "potentialRules": [],
-  "notes": "阶段19草案：装备属性上限与四维潜能约束，未接入运行时"
+  "slotPrimary": [
+    { "slot": "weapon", "primaryStat": "attack", "baseMultiplier": 1.2 },
+    { "slot": "hat", "primaryStat": "defense", "baseMultiplier": 0.6 },
+    { "slot": "clothes", "primaryStat": "hp", "baseMultiplier": 1.0 },
+    { "slot": "bracelet", "primaryStat": "attack", "baseMultiplier": 0.5 },
+    { "slot": "belt", "primaryStat": "hp", "baseMultiplier": 0.7 },
+    { "slot": "shoes", "primaryStat": "defense", "baseMultiplier": 0.8 }
+  ]
 }
