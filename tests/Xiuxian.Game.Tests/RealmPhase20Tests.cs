@@ -88,14 +88,14 @@ public sealed class RealmPhase20Tests : IAsyncLifetime
     [Fact]
     public void Costs_Level281_RequiresXianqi1()
     {
-        var costs = RealmAscensionHelper.GetCostsForLevel(_config, 281);
+        var costs = RealmAscensionHelper.GetCostsToReachLevel(_config, 281);
         Assert.Contains(costs, c => c.ItemKey == RealmItemKeys.XianQi && c.Count == 1);
     }
 
     [Fact]
     public void Costs_Level291_RequiresXianqi2()
     {
-        var costs = RealmAscensionHelper.GetCostsForLevel(_config, 291);
+        var costs = RealmAscensionHelper.GetCostsToReachLevel(_config, 291);
         Assert.Contains(costs, c => c.ItemKey == RealmItemKeys.XianQi && c.Count == 2);
     }
 

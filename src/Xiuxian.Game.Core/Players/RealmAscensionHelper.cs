@@ -27,16 +27,27 @@ public static class RealmAscensionHelper
         config.RealmAscension.MaterialTiers
             .FirstOrDefault(t => level >= t.MinLevel && level <= t.MaxLevel);
 
-    public static IReadOnlyList<RealmItemCost> GetCostsForLevel(GameConfigStore config, int level)
+    /// <summary>升到 <paramref name="targetLevel"/> 所需材料（例：280→281 时 targetLevel=281）。</summary>
+    public static IReadOnlyList<RealmItemCost> GetCostsToReachLevel(GameConfigStore config, int targetLevel)
     {
-        if (!IsActive(config) || level < 281)
-            return Array.Empty<RealmItemCost>();
+        if (!IsActive(config) || targetLevel < 281)
+            return [];
 
-        if (level == config.RealmAscension.AncestorAscension.GateLevel)
+        var tier = GetMaterialTier(config, targetLevel);
+        return tier?.CostsPerLevel ?? [];
+    }
+
+    /// <summary>从当前等级再升 1 级所需材料；Lv.360 为祖神择道门槛（不直接升到 361）。</summary>
+    public static IReadOnlyList<RealmItemCost> GetCostsForLevelUpFrom(GameConfigStore config, int currentLevel)
+    {
+        if (!IsActive(config) || currentLevel < 280)
+            return [];
+
+        var gate = config.RealmAscension.AncestorAscension.GateLevel;
+        if (currentLevel == gate)
             return config.RealmAscension.AncestorAscension.Costs;
 
-        var tier = GetMaterialTier(config, level);
-        return tier?.CostsPerLevel ?? [];
+        return GetCostsToReachLevel(config, currentLevel + 1);
     }
 
     public static bool HasMaterials(PlayerEntity p, IReadOnlyList<RealmItemCost> costs)
@@ -104,7 +115,7 @@ public static class RealmAscensionHelper
             return false;
         }
 
-        var costs = GetCostsForLevel(config, p.Level);
+        var costs = GetCostsForLevelUpFrom(config, p.Level);
         if (costs.Count > 0 && !HasMaterials(p, costs))
         {
             blockReply = FormatMissingMaterials(config, costs);
@@ -133,7 +144,7 @@ public static class RealmAscensionHelper
             return;
         }
 
-        var costs = GetCostsForLevel(config, oldLevel);
+        var costs = GetCostsToReachLevel(config, p.Level);
         if (costs.Count > 0)
             DeductMaterials(p, costs);
 

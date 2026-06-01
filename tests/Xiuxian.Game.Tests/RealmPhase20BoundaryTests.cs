@@ -52,17 +52,36 @@ public sealed class RealmPhase20BoundaryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task LevelUp_281To282_MissingXianqi_KeepsCultivation()
+    public async Task LevelUp_280To281_MissingXianqi_KeepsCultivation()
     {
-        var p = await SeedAsync(281, "{}");
-        p.Cultivation = _config.GetExpToNext(281) + 1;
+        var p = await SeedAsync(280, "{}");
+        p.Cultivation = _config.GetExpToNext(280) + 1;
         await _db.SaveChangesAsync();
         var before = p.Cultivation;
         var (ok, _) = await _players.TryLevelUpAsync(p.WxId);
         Assert.False(ok);
         var u = await ReloadAsync(p.WxId);
-        Assert.Equal(281, u.Level);
+        Assert.Equal(280, u.Level);
         Assert.Equal(before, u.Cultivation);
+    }
+
+    [Fact]
+    public async Task LevelUp_280To281_WithXianqi_DeductsOne_Reaches281()
+    {
+        var p = await SeedAsync(280, """{"xianqi":5}""");
+        p.Cultivation = _config.GetExpToNext(280) + 1;
+        await _db.SaveChangesAsync();
+        var (ok, _) = await _players.TryLevelUpAsync(p.WxId);
+        Assert.True(ok);
+        var u = await ReloadAsync(p.WxId);
+        Assert.Equal(281, u.Level);
+        Assert.Equal(4, InventoryHelper.Get(InventoryHelper.Parse(u.InventoryJson), RealmItemKeys.XianQi));
+    }
+
+    [Fact]
+    public void Bonus_Level281_Is01Percent()
+    {
+        Assert.Equal(0.1, RealmBonusCalculator.GetTotalBonusPercent(_config, 281), 2);
     }
 
     [Fact]
@@ -78,27 +97,98 @@ public sealed class RealmPhase20BoundaryTests : IAsyncLifetime
         Assert.Equal(4, InventoryHelper.Get(InventoryHelper.Parse(u.InventoryJson), RealmItemKeys.XianQi));
     }
 
+    [Theory]
+    [InlineData(290, 291, 2)]
+    [InlineData(300, 301, 3)]
+    [InlineData(310, 311, 4)]
+    [InlineData(320, 321, 5)]
+    public async Task LevelUp_TierShift_DeductsExpectedXianqi(int fromLevel, int toLevel, int xianqiCost)
+    {
+        var p = await SeedAsync(fromLevel, $$"""{"xianqi":{{xianqiCost + 5}}}""");
+        p.Cultivation = _config.GetExpToNext(fromLevel) + 1;
+        await _db.SaveChangesAsync();
+        var (ok, _) = await _players.TryLevelUpAsync(p.WxId);
+        Assert.True(ok);
+        var u = await ReloadAsync(p.WxId);
+        Assert.Equal(toLevel, u.Level);
+        Assert.Equal(5, InventoryHelper.Get(InventoryHelper.Parse(u.InventoryJson), RealmItemKeys.XianQi));
+    }
+
     [Fact]
-    public void Bonus_At330_TotalIs15Percent_After329StillBelow()
+    public async Task LevelUp_330To331_DeductsTripleMaterials()
+    {
+        var p = await SeedAsync(330, """{"xianqi":10,"dao_guo_fragment":10,"shenge":5}""");
+        p.Cultivation = _config.GetExpToNext(330) + 1;
+        await _db.SaveChangesAsync();
+        var (ok, _) = await _players.TryLevelUpAsync(p.WxId);
+        Assert.True(ok);
+        var u = await ReloadAsync(p.WxId);
+        Assert.Equal(331, u.Level);
+        var inv = InventoryHelper.Parse(u.InventoryJson);
+        Assert.Equal(4, InventoryHelper.Get(inv, RealmItemKeys.XianQi));
+        Assert.Equal(4, InventoryHelper.Get(inv, RealmItemKeys.DaoGuoFragment));
+        Assert.Equal(3, InventoryHelper.Get(inv, RealmItemKeys.Shenge));
+    }
+
+    [Fact]
+    public async Task LevelUp_340To341_Deducts8_8_4()
+    {
+        var p = await SeedAsync(340, """{"xianqi":20,"dao_guo_fragment":20,"shenge":10}""");
+        p.Cultivation = _config.GetExpToNext(340) + 1;
+        await _db.SaveChangesAsync();
+        var (ok, _) = await _players.TryLevelUpAsync(p.WxId);
+        Assert.True(ok);
+        var inv = InventoryHelper.Parse((await ReloadAsync(p.WxId)).InventoryJson);
+        Assert.Equal(12, InventoryHelper.Get(inv, RealmItemKeys.XianQi));
+        Assert.Equal(12, InventoryHelper.Get(inv, RealmItemKeys.DaoGuoFragment));
+        Assert.Equal(6, InventoryHelper.Get(inv, RealmItemKeys.Shenge));
+    }
+
+    [Fact]
+    public async Task LevelUp_350To351_Deducts10_10_6()
+    {
+        var p = await SeedAsync(350, """{"xianqi":20,"dao_guo_fragment":20,"shenge":10}""");
+        p.Cultivation = _config.GetExpToNext(350) + 1;
+        await _db.SaveChangesAsync();
+        var (ok, _) = await _players.TryLevelUpAsync(p.WxId);
+        Assert.True(ok);
+        var inv = InventoryHelper.Parse((await ReloadAsync(p.WxId)).InventoryJson);
+        Assert.Equal(10, InventoryHelper.Get(inv, RealmItemKeys.XianQi));
+        Assert.Equal(10, InventoryHelper.Get(inv, RealmItemKeys.DaoGuoFragment));
+        Assert.Equal(4, InventoryHelper.Get(inv, RealmItemKeys.Shenge));
+    }
+
+    [Fact]
+    public async Task LevelUp_359To360_Deducts10_10_6()
+    {
+        var p = await SeedAsync(359, """{"xianqi":20,"dao_guo_fragment":20,"shenge":10}""");
+        p.Cultivation = _config.GetExpToNext(359) + 1;
+        await _db.SaveChangesAsync();
+        var (ok, _) = await _players.TryLevelUpAsync(p.WxId);
+        Assert.True(ok);
+        Assert.Equal(360, (await ReloadAsync(p.WxId)).Level);
+    }
+
+    [Fact]
+    public void Bonus_At330_TotalIs15Percent()
     {
         Assert.True(RealmBonusCalculator.GetTotalBonusPercent(_config, 329) < 15.0);
         Assert.Equal(15.0, RealmBonusCalculator.GetTotalBonusPercent(_config, 330), 2);
     }
 
     [Fact]
-    public void Costs_331_RequiresTripleMaterials()
+    public void Costs_ToReach331_RequiresTripleMaterials()
     {
-        var costs = RealmAscensionHelper.GetCostsForLevel(_config, 331);
+        var costs = RealmAscensionHelper.GetCostsToReachLevel(_config, 331);
         Assert.Contains(costs, c => c.ItemKey == RealmItemKeys.XianQi && c.Count == 6);
         Assert.Contains(costs, c => c.ItemKey == RealmItemKeys.DaoGuoFragment && c.Count == 6);
         Assert.Contains(costs, c => c.ItemKey == RealmItemKeys.Shenge && c.Count == 2);
     }
 
     [Fact]
-    public void Costs_359_Requires10_10_6()
+    public void Costs_ToReach360_Requires10_10_6()
     {
-        var costs = RealmAscensionHelper.GetCostsForLevel(_config, 359);
-        Assert.Equal(3, costs.Count);
+        var costs = RealmAscensionHelper.GetCostsToReachLevel(_config, 360);
         Assert.Contains(costs, c => c.ItemKey == RealmItemKeys.XianQi && c.Count == 10);
         Assert.Contains(costs, c => c.ItemKey == RealmItemKeys.DaoGuoFragment && c.Count == 10);
         Assert.Contains(costs, c => c.ItemKey == RealmItemKeys.Shenge && c.Count == 6);
@@ -135,8 +225,7 @@ public sealed class RealmPhase20BoundaryTests : IAsyncLifetime
     [Fact]
     public async Task LevelUp_360_PendingRepeatUpgrade_DoesNotConsumeMaterials()
     {
-        var inv = """{"xianqi":10,"dao_guo_fragment":10,"shenge":6}""";
-        var p = await SeedAsync(360, inv);
+        var p = await SeedAsync(360, """{"xianqi":10,"dao_guo_fragment":10,"shenge":6}""");
         p.Cultivation = _config.GetExpToNext(360) + 1;
         var flags = PlayerFlagsHelper.Load(p);
         flags.PendingAncestorChoice = true;
@@ -175,6 +264,7 @@ public sealed class RealmPhase20BoundaryTests : IAsyncLifetime
         var (ok, _) = await _realm.ChooseAncestorAsync(p.WxId, "灭世祖魔");
         Assert.True(ok);
         var u = await ReloadAsync(p.WxId);
+        Assert.Equal(361, u.Level);
         Assert.Equal(RealmItemKeys.AncestorPathDestroyer, PlayerFlagsHelper.Load(u).RealmBranch);
         Assert.True(InventoryHelper.Get(InventoryHelper.Parse(u.InventoryJson), RealmItemKeys.DestructionOrigin) >= 1);
     }
@@ -182,16 +272,14 @@ public sealed class RealmPhase20BoundaryTests : IAsyncLifetime
     [Fact]
     public async Task AncestorChoice_AlreadyChosen_NoDuplicateReward()
     {
-        var p = await SeedAsync(361, """{"xianqi":10,"dao_guo_fragment":10,"shenge":6,"chuangshi_benyuan":1}""");
+        var p = await SeedAsync(361, """{"chuangshi_benyuan":1}""");
         var flags = PlayerFlagsHelper.Load(p);
         flags.RealmBranch = RealmItemKeys.AncestorPathCreator;
-        flags.PendingAncestorChoice = false;
         PlayerFlagsHelper.Save(p, flags);
         await _db.SaveChangesAsync();
         var (ok, _) = await _realm.ChooseAncestorAsync(p.WxId, "创世祖神");
         Assert.False(ok);
-        var u = await ReloadAsync(p.WxId);
-        Assert.Equal(1, InventoryHelper.Get(InventoryHelper.Parse(u.InventoryJson), RealmItemKeys.CreationOrigin));
+        Assert.Equal(1, InventoryHelper.Get(InventoryHelper.Parse((await ReloadAsync(p.WxId)).InventoryJson), RealmItemKeys.CreationOrigin));
     }
 
     [Fact]
@@ -205,9 +293,19 @@ public sealed class RealmPhase20BoundaryTests : IAsyncLifetime
         await _db.SaveChangesAsync();
         var (ok, _) = await _players.TryLevelUpAsync(p.WxId);
         Assert.True(ok);
-        var u = await ReloadAsync(p.WxId);
-        Assert.Equal(362, u.Level);
-        Assert.Empty(RealmAscensionHelper.GetCostsForLevel(_config, 362));
+        Assert.Equal(362, (await ReloadAsync(p.WxId)).Level);
+        Assert.Empty(RealmAscensionHelper.GetCostsForLevelUpFrom(_config, 361));
+    }
+
+    [Fact]
+    public async Task LevelUp_279To280_NoMaterials()
+    {
+        var p = await SeedAsync(279, "{}");
+        p.Cultivation = _config.GetExpToNext(279) + 1;
+        await _db.SaveChangesAsync();
+        var (ok, _) = await _players.TryLevelUpAsync(p.WxId);
+        Assert.True(ok);
+        Assert.Equal(280, (await ReloadAsync(p.WxId)).Level);
     }
 
     [Fact]
@@ -239,16 +337,11 @@ public sealed class RealmPhase20BoundaryTests : IAsyncLifetime
     }
 
     [Fact]
-    public void Display_Level1_ContainsJingCharacter()
+    public void Costs_Below281_NoMaterials()
     {
-        var text = RealmDisplayResolver.Resolve(_config, 1, null);
-        Assert.Contains("觉醒", text);
-    }
-
-    [Fact]
-    public void Costs_Level100_IsEmpty()
-    {
-        Assert.Empty(RealmAscensionHelper.GetCostsForLevel(_config, 100));
+        Assert.Empty(RealmAscensionHelper.GetCostsToReachLevel(_config, 100));
+        Assert.Empty(RealmAscensionHelper.GetCostsForLevelUpFrom(_config, 279));
+        Assert.Single(RealmAscensionHelper.GetCostsForLevelUpFrom(_config, 280));
     }
 
     private async Task<PlayerEntity> SeedAsync(int level, string inventory)

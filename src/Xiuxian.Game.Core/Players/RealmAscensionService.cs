@@ -20,7 +20,7 @@ public sealed class RealmAscensionService(XiuxianDbContext db, GameConfigStore c
         var display = RealmAscensionHelper.ResolveRealmName(config, p);
         var need = config.GetExpToNext(p.Level);
         var bonus = RealmBonusCalculator.GetTotalBonusPercent(config, p.Level);
-        var costs = RealmAscensionHelper.GetCostsForLevel(config, p.Level);
+        var costs = RealmAscensionHelper.GetCostsForLevelUpFrom(config, p.Level);
         var costLine = costs.Count == 0
             ? "升级材料：无"
             : $"升级材料：{string.Join(" ", costs.Select(c => $"{config.GetItemName(c.ItemKey)}×{c.Count}"))}";
