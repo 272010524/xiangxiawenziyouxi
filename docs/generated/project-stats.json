@@ -1,7 +1,7 @@
 ﻿{
   "tool": "Xiuxian.Tools.Doctor",
-  "generatedAtUtc": "2026-06-01T05:27:45.2409545\u002B00:00",
-  "version": "2.19.48",
+  "generatedAtUtc": "2026-06-01T05:42:26.1113256\u002B00:00",
+  "version": "2.19.49",
   "commandRegistrations": 363,
   "commandHandlerTypes": 363,
   "testCount": 183,

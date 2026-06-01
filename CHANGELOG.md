@@ -2,6 +2,19 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.49] - 2026-06-01
+
+### Added
+- 阶段 20 境界 / 经验：`境界`、`祖神境界#` 命令；active 配置 `realm_levels` / `realm_exp_curve` / `realm_ascension_requirements`。
+- 281+ 升级材料（280→281 起扣仙气）、360→361 祖神择道、361+ 无限阶与固定成长。
+
+### Changed
+- 境界展示细至觉醒十阶；61–90 脱凡境；161–170 天仙境；祖神分支展示。
+- 经验曲线：1–210 bootstrap 锚点，211+ 固定修为档；材料不足时修为溢出保留。
+
+### Fixed
+- 升级材料按**目标等级**扣费（280→281 即扣 1 仙气，与客户原文一致）。
+
 ## [2.19.48] - 2026-05-31
 
 ### Fixed

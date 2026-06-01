@@ -630,18 +630,6 @@
       "aliases": []
     },
     {
-      "name": "\u5883\u754c",
-      "handler": "RealmCommand",
-      "help": "",
-      "aliases": []
-    },
-    {
-      "name": "\u7956\u795e\u5883\u754c",
-      "handler": "AncestorRealm",
-      "help": "",
-      "aliases": []
-    },
-    {
       "name": "\u5347\u7EA7\u5FC3\u6CD5",
       "handler": "UpgradeHeartMethod",
       "help": "",
@@ -839,6 +827,12 @@
     {
       "name": "\u57F9\u80B2\u4ED9\u5B9D",
       "handler": "ImmortalBabyTrain",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5883\u754C",
+      "handler": "RealmCommand",
       "help": "",
       "aliases": []
     },
@@ -1567,6 +1561,12 @@
     {
       "name": "\u77FF\u77F3\u5546\u57CE",
       "handler": "OreShop",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u7956\u795E\u5883\u754C",
+      "handler": "AncestorRealmCommand",
       "help": "",
       "aliases": []
     },
