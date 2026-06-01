@@ -96,6 +96,14 @@ public static class RealmAscensionHelper
         if (!IsActive(config))
             return true;
 
+        var gateLevel = config.RealmAscension.AncestorAscension.GateLevel;
+        if (flags.PendingAncestorChoice && p.Level == gateLevel)
+        {
+            pendingAncestorOnly = true;
+            blockReply = "🔥请选择成为创世祖神还是灭世祖魔，请回复祖神境界#选择";
+            return false;
+        }
+
         var costs = GetCostsForLevel(config, p.Level);
         if (costs.Count > 0 && !HasMaterials(p, costs))
         {

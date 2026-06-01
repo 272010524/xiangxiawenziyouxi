@@ -197,7 +197,7 @@ public sealed class RealmPhase20Tests : IAsyncLifetime
     }
 }
 
-file static class RealmTestServices
+internal static class RealmTestServices
 {
     public static PlayerService CreatePlayerService(XiuxianDbContext db, GameConfigStore config) =>
         new(db, config, new StubDaily(), new StubSpiritVein(), new StubEndgame(), new StubRunRing(), new StubCharm());
