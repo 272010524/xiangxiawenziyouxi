@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "artifact-forge-rules",
+  "blankForgeRules": [],
+  "artifactForgeRules": [],
+  "notes": "阶段19草案：仙器/器胚锻造规则，未接入运行时"
+}

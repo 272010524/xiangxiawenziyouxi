@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "equipment-stat-caps",
+  "caps": [],
+  "potentialRules": [],
+  "notes": "阶段19草案：装备属性上限与四维潜能约束，未接入运行时"
+}

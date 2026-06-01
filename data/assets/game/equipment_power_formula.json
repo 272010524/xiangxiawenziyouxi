@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "equipment-power-formula",
+  "scoreFormula": {
+    "base": "pending-confirmation",
+    "coefficients": []
+  },
+  "combatPowerProjection": {
+    "enabled": true,
+    "mode": "non-runtime-draft"
+  },
+  "notes": "阶段19草案：装备评分与战力换算，未接入运行时"
+}

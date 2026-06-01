@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "artifact-set-rules",
+  "sets": [
+    "破晓",
+    "裁决",
+    "游龙",
+    "魅影",
+    "暴君",
+    "恶魔",
+    "不朽",
+    "涅槃"
+  ],
+  "pieceThresholds": [
+    2,
+    3,
+    4,
+    6
+  ],
+  "rules": [],
+  "notes": "阶段19草案：套装基础规则，未接入运行时"
+}

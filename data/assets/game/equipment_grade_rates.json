@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "equipment-grade-rates",
+  "grades": [
+    "EX",
+    "SSS",
+    "SS",
+    "S",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "rateTables": [],
+  "notes": "阶段19草案：装备评级概率，未接入运行时"
+}

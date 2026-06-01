@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "equipment-transfer-rules",
+  "transferRules": [],
+  "consumables": [],
+  "notes": "阶段19草案：移灵规则，未接入运行时"
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "equipment-enchant-rules",
+  "qualityTiers": [
+    "upper",
+    "middle",
+    "lower"
+  ],
+  "specialAffixes": [
+    "true_damage",
+    "reflect_damage",
+    "critical_bonus",
+    "life_steal"
+  ],
+  "enchantRules": [],
+  "notes": "阶段19草案：附灵规则，未接入运行时"
+}

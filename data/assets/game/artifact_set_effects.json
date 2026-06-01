@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "artifact-set-effects",
+  "effectProfiles": [],
+  "targetingPolicies": [],
+  "notes": "阶段19草案：套装战斗效果与群体作用规则，未接入运行时"
+}

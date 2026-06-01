@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "conquest-drop-pools",
+  "dropPools": [],
+  "notes": "阶段19草案：征伐掉落池，未接入运行时"
+}

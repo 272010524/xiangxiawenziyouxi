@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "equipment-name-pools",
+  "namePools": [],
+  "notes": "阶段19草案：装备命名池，未接入运行时"
+}
