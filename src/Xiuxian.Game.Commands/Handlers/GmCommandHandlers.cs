@@ -42,7 +42,7 @@ public sealed class GmHelpCommandHandler(XiuxianDbContext db, IPlayerAdminServic
 public sealed class GmSetLevelCommandHandler(XiuxianDbContext db, IGmOpsService gm) : ICommandHandler
 {
     public string Name => "GM设置等级";
-    public IEnumerable<string> Aliases => ["GM升级", "GM等级"];
+    public IEnumerable<string> Aliases => ["GM等级"];
 
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
     {

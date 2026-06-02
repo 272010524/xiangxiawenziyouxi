@@ -35,7 +35,7 @@ public sealed class GmOpsPhase204Tests : IAsyncLifetime
         await _db.Database.EnsureCreatedAsync();
         _config = new GameConfigStore(new DataPaths(RepoPaths.FindRepoRoot()), NullLogger<GameConfigStore>.Instance);
         await _config.LoadAsync();
-        _gm = new GmOpsService(_db, _config, new PlayerAdminService(_db, _config, new FixedEndgame()), NullLogger<GmOpsService>.Instance);
+        _gm = new GmOpsService(_db, _config, new PlayerAdminService(_db, _config, new FixedEndgame()), new FixedEndgame(), NullLogger<GmOpsService>.Instance);
         _tianji = new TianjiShopService(_db, _config);
     }
 

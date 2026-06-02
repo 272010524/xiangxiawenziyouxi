@@ -33,4 +33,16 @@ public interface IGmOpsService
     Task<(bool Ok, string Reply)> AdjustTianjiPointsAsync(
         string gmWxId, string targetKey, string mode, int amount,
         CancellationToken cancellationToken = default);
+
+    Task<(bool Ok, string Reply)> GmLevelUpAsync(
+        string gmWxId, string targetKey, int count, string? realmBranchLabel,
+        CancellationToken cancellationToken = default);
+
+    Task<(bool Ok, string Reply)> SetBattlefieldRankAsync(
+        string gmWxId, string targetKey, string rankSpec, int? stage, int? stars,
+        CancellationToken cancellationToken = default);
+
+    Task<(bool Ok, string Reply)> ConfigureBattlefieldRewardTestAsync(
+        string gmWxId, string targetKey, string rewardKind, string action,
+        CancellationToken cancellationToken = default);
 }

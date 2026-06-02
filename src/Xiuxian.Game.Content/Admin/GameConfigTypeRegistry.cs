@@ -86,6 +86,7 @@ public static class GameConfigTypeRegistry
             ["equipment_power_formula.json"] = ("普通装备·战力公式", typeof(EquipmentPowerFormulaConfigFile)),
             ["equipment_name_pools.json"] = ("普通装备·名称池(回退)", typeof(EquipmentNamePoolsConfigFile)),
             ["equipment_name_pools_by_level.json"] = ("普通装备·等级段名称池", typeof(EquipmentNamePoolsByLevelConfigFile)),
+            ["level_growth_rules.json"] = ("等级成长规则", typeof(LevelGrowthRulesConfigFile)),
             ["conquest_ancestor_set_name_pools.json"] = ("征伐祖神套装名称(草案)", typeof(ConquestAncestorSetNamePoolsConfigFile)),
             ["expedition_dungeons.json"] = ("征伐副本", typeof(ExpeditionDungeonsConfigFile)),
             ["equipment_wash_rules.json"] = ("装备洗练规则(草案)", typeof(EquipmentWashRulesConfigFile)),

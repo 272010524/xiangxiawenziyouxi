@@ -83,11 +83,14 @@ public sealed class BattlefieldMatchService(
         var slot = BattlefieldSchedule.FindSlotByKey(aux.QueuedSlotKey, clock.UtcNow, Schedule, Tz);
         if (slot is not null && !BattlefieldSchedule.CanCancelMatch(clock.UtcNow, slot))
             return (false, "❌无法取消匹配，战斗即将开始");
-        store.Dequeue(aux.QueuedSlotKey, wxId);
+        var slotKey = aux.QueuedSlotKey;
+        store.Dequeue(slotKey, wxId);
+        await CancelMatchClearTeamAsync(p, aux, cancellationToken);
         aux.QueuedSlotKey = null;
+        aux.CombatLocked = false;
         BattlefieldStateHelper.SaveAux(p, aux);
         await SaveAsync(p, cancellationToken);
-        return (true, "✅已取消战场匹配");
+        return (true, "✅已取消战场匹配，自动解散/退出战场队伍");
     }
 
     public async Task<(bool Ok, string Reply)> CreateTeamAsync(
@@ -549,11 +552,39 @@ public sealed class BattlefieldMatchService(
         await db.SaveChangesAsync(ct);
     }
 
+    private async Task CancelMatchClearTeamAsync(PlayerEntity p, BattlefieldAuxState aux, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(aux.TeamId))
+            return;
+        var team = store.GetTeam(aux.TeamId);
+        if (team is null)
+        {
+            ClearTeamRef(aux);
+            return;
+        }
+
+        if (team.LeaderWxId == p.WxId)
+        {
+            await ClearTeamMembersAsync(team, ct);
+            store.RemoveTeam(team.Id);
+            ClearTeamRef(aux);
+            return;
+        }
+
+        team.Members.RemoveAll(m => m.WxId == p.WxId);
+        if (team.Members.Count == 0)
+            store.RemoveTeam(team.Id);
+        else
+            store.SaveTeam(team);
+        ClearTeamRef(aux);
+    }
+
     private static void ClearTeamRef(BattlefieldAuxState aux)
     {
         aux.TeamId = null;
         aux.TeamSlot = 0;
         aux.PendingInviteTeamId = null;
+        aux.CombatLocked = false;
     }
 
     private async Task<bool> IsInOtherCombatAsync(string wxId, CancellationToken ct) =>
@@ -579,10 +610,13 @@ public sealed class BattlefieldMatchService(
 
     private BattlefieldSlotInfo ResolveGmTestSlot(DateTimeOffset utcNow)
     {
+        var slot = BattlefieldSchedule.ResolveRegistrationSlot(utcNow, Schedule, Tz);
+        if (slot is not null) return slot;
         var local = BattlefieldSchedule.ToLocal(utcNow, Tz);
-        var hour = Math.Clamp(local.Hour, Schedule.DailyOpenHour, Math.Max(Schedule.DailyOpenHour, Schedule.DailyCloseHour - 1));
-        var minute = (local.Minute / Schedule.SlotIntervalMinutes) * Schedule.SlotIntervalMinutes;
-        var start = new DateTime(local.Year, local.Month, local.Day, hour, minute, 0, DateTimeKind.Unspecified);
-        return BattlefieldSchedule.BuildSlot(start, Schedule, Tz);
+        var first = local.Date.AddHours(Schedule.DailyOpenHour)
+            .AddMinutes(Schedule.FirstBattleMinutesAfterOpen > 0
+                ? Schedule.FirstBattleMinutesAfterOpen
+                : Schedule.SlotIntervalMinutes);
+        return BattlefieldSchedule.BuildSlot(first, Schedule, Tz);
     }
 }

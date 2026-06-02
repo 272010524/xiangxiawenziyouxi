@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.55] - 2026-06-01
+
+### Added
+- 阶段 22C：`level_growth_rules.json` 等级段成长；`GM升级` 无需经验逐级升级；`GM战场段位` / `GM战场奖励` 测试能力；`docs/GM指令总表.md`。
+
+### Fixed
+- 征伐战场匹配：首场 10:15、链式报名窗、取消后重匹配不进错场次；取消文案与自动解散/退出队伍。
+- 升级：四维/潜能/战斗属性统一走等级成长配置并计入战力（移除旧 level 线性双加）。
+
 ## [2.19.54] - 2026-06-01
 
 ### Added

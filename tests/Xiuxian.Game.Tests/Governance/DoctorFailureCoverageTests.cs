@@ -188,6 +188,7 @@ public sealed class DoctorFailureCoverageTests
             File.WriteAllText(Path.Combine(Root, "Xiuxian.sln"), "Microsoft Visual Studio Solution File");
             File.WriteAllText(Path.Combine(Root, "VERSION"), "9.9.9", Encoding.UTF8);
             File.WriteAllText(Path.Combine(Root, "docs", "00-文档索引.md"), "doc", Encoding.UTF8);
+            File.WriteAllText(Path.Combine(Root, "docs", "GM指令总表.md"), "# GM", Encoding.UTF8);
             File.WriteAllText(Path.Combine(Root, "docs", "07-项目体检与优化方案.md"), "doc", Encoding.UTF8);
             Context = new DoctorContext(Root);
         }

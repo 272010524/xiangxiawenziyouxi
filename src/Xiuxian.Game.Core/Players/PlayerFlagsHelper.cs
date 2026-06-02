@@ -97,6 +97,23 @@ public sealed class PlayerFlagsState
 
     /// <summary>钓鱼经验（展示用，收益公式待后续）。</summary>
     public int FishingExp { get; set; }
+
+    /// <summary>已通过 level_growth_rules 发放成长的最高等级（不追溯历史）。</summary>
+    public int LevelGrowthAppliedUpTo { get; set; }
+
+    /// <summary>等级成长累计战斗属性（与旧 level* 公式分离，避免双加）。</summary>
+    public LevelGrowthBonusState? LevelGrowthBonuses { get; set; }
+}
+
+public sealed class LevelGrowthBonusState
+{
+    public long Hp { get; set; }
+    public long Attack { get; set; }
+    public long Defense { get; set; }
+    public long Hit { get; set; }
+    public long Dodge { get; set; }
+    public long Crit { get; set; }
+    public long Resilience { get; set; }
 }
 
 public sealed class TimedLifeSkillState

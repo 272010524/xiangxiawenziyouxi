@@ -71,11 +71,6 @@ public static class AttributeCalculator
         long crit = s + c;
         long res = c + e;
 
-        var levelBonus = p.Level * 10L;
-        hp += p.Level * 40L;
-        atk += levelBonus / 2;
-        def += levelBonus / 2;
-
         if (config is not null)
         {
             // 统一走 EquipmentJson 已穿戴条目；Load 会在无 JSON 时从 legacy 列迁移，避免与 ParseEquipment 双计。
@@ -84,6 +79,17 @@ public static class AttributeCalculator
             atk += zAtk;
             def += zDef;
             var flags = PlayerFlagsHelper.Load(p);
+            var lg = flags.LevelGrowthBonuses;
+            if (lg is not null)
+            {
+                hp += lg.Hp;
+                atk += lg.Attack;
+                def += lg.Defense;
+                hit += lg.Hit;
+                dodge += lg.Dodge;
+                crit += lg.Crit;
+                res += lg.Resilience;
+            }
             foreach (var key in flags.ZodiacOwned)
             {
                 var sign = config.Zodiac.Signs.FirstOrDefault(s => s.Key == key);

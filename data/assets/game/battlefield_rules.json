@@ -20,6 +20,7 @@
     "dailyOpenHour": 10,
     "dailyCloseHour": 22,
     "slotIntervalMinutes": 15,
+    "firstBattleMinutesAfterOpen": 15,
     "registrationMinutesBeforeStart": 15,
     "registrationCloseMinutesBeforeStart": 2,
     "lockBeforeStartMinutes": 3,

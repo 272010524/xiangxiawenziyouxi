@@ -39,6 +39,12 @@
       "aliases": []
     },
     {
+      "name": "GM\u5347\u7EA7",
+      "handler": "GmLevelUpCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u5386\u7EC3",
       "handler": "GmLilianQuickCommand",
       "help": "",
@@ -74,6 +80,18 @@
     {
       "name": "GM\u6218\u529B",
       "handler": "GmCombatPowerCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u6218\u573A\u5956\u52B1",
+      "handler": "GmBattlefieldRewardCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u6218\u573A\u6BB5\u4F4D",
+      "handler": "GmBattlefieldRankCommand",
       "help": "",
       "aliases": []
     },
@@ -136,7 +154,6 @@
       "handler": "GmSetLevelCommand",
       "help": "",
       "aliases": [
-        "GM\u5347\u7EA7",
         "GM\u7B49\u7EA7"
       ]
     },

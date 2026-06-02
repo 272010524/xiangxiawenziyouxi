@@ -148,6 +148,8 @@ public sealed class BattlefieldScheduleConfig
     public int DailyOpenHour { get; set; } = 10;
     public int DailyCloseHour { get; set; } = 22;
     public int SlotIntervalMinutes { get; set; } = 15;
+    /// <summary>每日开放后首场开战距开放时刻的分钟数（默认 15 → 10:00 开放首场 10:15）。</summary>
+    public int FirstBattleMinutesAfterOpen { get; set; } = 15;
     public int RegistrationMinutesBeforeStart { get; set; } = 15;
     public int RegistrationCloseMinutesBeforeStart { get; set; } = 2;
     public int LockBeforeStartMinutes { get; set; } = 3;

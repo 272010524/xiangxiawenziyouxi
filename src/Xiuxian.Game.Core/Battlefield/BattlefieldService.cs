@@ -94,7 +94,8 @@ public sealed class BattlefieldService(XiuxianDbContext db, GameConfigStore conf
             return (false, "当前段位无可领取周奖励");
         var aux = BattlefieldStateHelper.LoadAux(p);
         var week = BattlefieldStateHelper.IsoWeekKey();
-        if (string.Equals(aux.WeeklyClaimIsoWeek, week, StringComparison.Ordinal))
+        if (!aux.GmUnlimitedWeeklyReward &&
+            string.Equals(aux.WeeklyClaimIsoWeek, week, StringComparison.Ordinal))
             return (false, "❌本周已领取战场周奖励");
         aux.WeeklyClaimIsoWeek = week;
         GrantRewardBundle(p, entry.Weekly.KunlunReputation, entry.Weekly.BattlefieldMerit, entry.Weekly.ContractAdvanceStone);
@@ -119,7 +120,8 @@ public sealed class BattlefieldService(XiuxianDbContext db, GameConfigStore conf
             return (false, "当前段位无可领取赛季奖励");
         var aux = BattlefieldStateHelper.LoadAux(p);
         var seasonKey = "S-current";
-        if (string.Equals(aux.SeasonClaimSeasonKey, seasonKey, StringComparison.Ordinal))
+        if (!aux.GmUnlimitedSeasonReward &&
+            string.Equals(aux.SeasonClaimSeasonKey, seasonKey, StringComparison.Ordinal))
             return (false, "❌本赛季赛季奖励已领取");
         aux.SeasonClaimSeasonKey = seasonKey;
         var s = entry.Season;

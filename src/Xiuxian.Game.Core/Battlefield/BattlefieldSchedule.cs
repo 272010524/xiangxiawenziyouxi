@@ -37,9 +37,13 @@ public static class BattlefieldSchedule
         return h >= cfg.DailyOpenHour && h < cfg.DailyCloseHour;
     }
 
+    /// <summary>开战时刻序列：每日开放后首场 10:15，此后每 15 分钟一场。</summary>
     public static IEnumerable<DateTime> SlotStartsOnDate(DateTime localDate, BattlefieldScheduleConfig cfg)
     {
-        var first = localDate.Date.AddHours(cfg.DailyOpenHour).AddMinutes(cfg.SlotIntervalMinutes);
+        var firstOffset = cfg.FirstBattleMinutesAfterOpen > 0
+            ? cfg.FirstBattleMinutesAfterOpen
+            : cfg.SlotIntervalMinutes;
+        var first = localDate.Date.AddHours(cfg.DailyOpenHour).AddMinutes(firstOffset);
         var lastStart = localDate.Date.AddHours(cfg.DailyCloseHour);
         for (var t = first; t <= lastStart; t = t.AddMinutes(cfg.SlotIntervalMinutes))
             yield return t;
@@ -48,44 +52,52 @@ public static class BattlefieldSchedule
     public static BattlefieldSlotInfo BuildSlot(DateTime slotStartLocal, BattlefieldScheduleConfig cfg, TimeZoneInfo tz)
     {
         var startUtc = ToUtc(slotStartLocal, tz);
-        var regStart = slotStartLocal.AddMinutes(-cfg.RegistrationMinutesBeforeStart);
-        var regEnd = slotStartLocal.AddMinutes(-cfg.RegistrationCloseMinutesBeforeStart);
+        var lockLocal = slotStartLocal.AddMinutes(-cfg.LockBeforeStartMinutes);
+        var regEndLocal = lockLocal.AddMinutes(1).AddSeconds(-1);
+        var regStartLocal = slotStartLocal.AddMinutes(-cfg.RegistrationMinutesBeforeStart);
         var key = slotStartLocal.ToString("yyyy-MM-dd'T'HH:mm");
         return new BattlefieldSlotInfo(
             key,
             startUtc,
-            ToUtc(regStart, tz),
-            ToUtc(regEnd, tz),
+            ToUtc(regStartLocal, tz),
+            ToUtc(regEndLocal, tz),
             ToUtc(slotStartLocal.AddMinutes(-cfg.LockBeforeStartMinutes), tz),
             ToUtc(slotStartLocal.AddMinutes(-cfg.OwnTeamVisibleBeforeStartMinutes), tz),
             ToUtc(slotStartLocal.AddMinutes(-cfg.EnemyTeamVisibleBeforeStartMinutes), tz),
             ToUtc(slotStartLocal.AddMinutes(-cfg.MoveBeforeStartMinutes), tz));
     }
 
-    /// <summary>分配报名场次：在报名窗内为当前场；超过报名截止则下一场。</summary>
+    public static IReadOnlyList<BattlefieldSlotInfo> BuildDailySlots(
+        DateTime localDate,
+        BattlefieldScheduleConfig cfg,
+        TimeZoneInfo tz)
+    {
+        var openLocal = localDate.Date.AddHours(cfg.DailyOpenHour);
+        var openUtc = ToUtc(openLocal, tz);
+        var list = SlotStartsOnDate(localDate, cfg).Select(s => BuildSlot(s, cfg, tz)).ToList();
+        for (var i = 0; i < list.Count; i++)
+        {
+            var regStartUtc = i == 0 ? openUtc : list[i - 1].RegistrationEndUtc.AddTicks(1);
+            var slot = list[i];
+            list[i] = slot with { RegistrationStartUtc = regStartUtc };
+        }
+        return list;
+    }
+
+    /// <summary>分配报名场次：链式报名窗，无空隙；取消后重匹配仍进当前窗对应场次。</summary>
     public static BattlefieldSlotInfo? ResolveRegistrationSlot(DateTimeOffset utcNow, BattlefieldScheduleConfig cfg, TimeZoneInfo tz)
     {
         var local = ToLocal(utcNow, tz);
         if (!IsDailyOpenWindow(utcNow, cfg, tz))
             return null;
 
-        foreach (var start in SlotStartsOnDate(local.Date, cfg))
+        var slots = BuildDailySlots(local.Date, cfg, tz);
+        if (slots.Count == 0) return null;
+
+        foreach (var slot in slots)
         {
-            var slot = BuildSlot(start, cfg, tz);
             if (utcNow >= slot.RegistrationStartUtc && utcNow <= slot.RegistrationEndUtc)
                 return slot;
-        }
-
-        foreach (var start in SlotStartsOnDate(local.Date, cfg))
-        {
-            var slot = BuildSlot(start, cfg, tz);
-            if (utcNow > slot.RegistrationEndUtc && utcNow < slot.StartUtc)
-            {
-                var next = start.AddMinutes(cfg.SlotIntervalMinutes);
-                if (next.TimeOfDay.TotalHours >= cfg.DailyCloseHour)
-                    return null;
-                return BuildSlot(next, cfg, tz);
-            }
         }
 
         return null;

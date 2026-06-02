@@ -27,6 +27,12 @@ public sealed class BattlefieldAuxState
     public bool CombatLocked { get; set; }
     /// <summary>本次征伐战场匹配/组队/进场来源群（结算战报优先投递）。</summary>
     public string? BattlefieldChatId { get; set; }
+
+    /// <summary>GM 测试：周奖励可重复领取（不绕过段位门槛）。</summary>
+    public bool GmUnlimitedWeeklyReward { get; set; }
+
+    /// <summary>GM 测试：赛季奖励可重复领取（不绕过段位门槛）。</summary>
+    public bool GmUnlimitedSeasonReward { get; set; }
 }
 
 public sealed class BattlefieldRecordEntry

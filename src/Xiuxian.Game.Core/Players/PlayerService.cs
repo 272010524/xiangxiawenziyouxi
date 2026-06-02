@@ -119,33 +119,28 @@ public sealed class PlayerService(
         }
 
         var oldStats = AttributeCalculator.CalcCombatStats(p, config);
+        var oldPower = AttributeCalculator.CalcCombatPower(oldStats.Hp, oldStats.Atk, oldStats.Def, oldStats.Hit, oldStats.Dodge, oldStats.Crit, oldStats.Res);
         var oldLevel = p.Level;
         p.Cultivation -= need;
         p.Level++;
         RealmAscensionHelper.ApplyAfterLevelUp(config, p, oldLevel);
-        var potentialGain = GetLevelPotentialGain(p.Level);
-        p.UnallocatedPotential += potentialGain;
+        var grant = LevelGrowthService.ApplyForLevel(config, p, flags, p.Level);
+        PlayerFlagsHelper.Save(p, flags);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
 
         var newStats = AttributeCalculator.CalcCombatStats(p, config);
-        var hpGain = Math.Max(LevelHpGain(p.Level), newStats.Hp - oldStats.Hp);
-        var atkGain = Math.Max(LevelAttackGain(p.Level), newStats.Atk - oldStats.Atk);
-        var defGain = Math.Max(LevelDefenseGain(p.Level), newStats.Def - oldStats.Def);
-        var secondaryGain = Math.Max(1, p.Level / 55 + 1);
+        var newPower = AttributeCalculator.CalcCombatPower(newStats.Hp, newStats.Atk, newStats.Def, newStats.Hit, newStats.Dodge, newStats.Crit, newStats.Res)
+                       + AttributeCalculator.GetGmCombatPowerBonus(p);
+        var nick = string.IsNullOrWhiteSpace(p.NickName) ? p.WxId : p.NickName;
 
         return (true, $"""
-            🧨恭喜升级成功！
+            @{nick}
+            🧨恭喜升级成功!
             🧨获得属性：
-            👑境界：{p.RealmName} (Lv.{p.Level})
-            🩸生命 + {hpGain}
-            🗡攻击 + {atkGain}
-            🛡防御 + {defGain}
-            💢暴击 + {secondaryGain}
-            💨闪避 + {secondaryGain}
-            🎯命中 + {secondaryGain}
-            🏋‍♀韧性 + {secondaryGain}
-            🪫潜能 + {potentialGain}
+            👑境界:{p.RealmName}(Lv.{p.Level})
+            {LevelGrowthService.FormatGrantMessage(grant).TrimEnd()}
+            ⚔战力 {oldPower:N0} → {newPower:N0}
             """);
     }
 

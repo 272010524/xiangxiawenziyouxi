@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "version": 1,
+  "module": "level-growth-rules",
+  "bands": [
+    { "minLevel": 1, "maxLevel": 30, "hp": 10, "attack": 2, "defense": 2, "crit": 1, "dodge": 1, "hit": 1, "resilience": 1, "potential": 1 },
+    { "minLevel": 31, "maxLevel": 60, "hp": 20, "attack": 4, "defense": 4, "crit": 2, "dodge": 2, "hit": 2, "resilience": 2, "potential": 2 },
+    { "minLevel": 61, "maxLevel": 90, "hp": 30, "attack": 6, "defense": 6, "crit": 3, "dodge": 3, "hit": 3, "resilience": 3, "potential": 3 },
+    { "minLevel": 91, "maxLevel": 120, "hp": 40, "attack": 8, "defense": 8, "crit": 4, "dodge": 4, "hit": 4, "resilience": 4, "potential": 4 },
+    { "minLevel": 121, "maxLevel": 150, "hp": 50, "attack": 10, "defense": 10, "crit": 4, "dodge": 4, "hit": 4, "resilience": 4, "potential": 5 },
+    { "minLevel": 151, "maxLevel": 180, "hp": 60, "attack": 12, "defense": 12, "crit": 5, "dodge": 5, "hit": 5, "resilience": 5, "potential": 5 },
+    { "minLevel": 181, "maxLevel": 230, "hp": 80, "attack": 16, "defense": 16, "crit": 6, "dodge": 6, "hit": 6, "resilience": 6, "potential": 6 },
+    { "minLevel": 231, "maxLevel": 280, "hp": 100, "attack": 30, "defense": 30, "crit": 8, "dodge": 8, "hit": 8, "resilience": 8, "potential": 8 },
+    { "minLevel": 281, "maxLevel": 360, "hp": 120, "attack": 50, "defense": 50, "crit": 12, "dodge": 12, "hit": 12, "resilience": 12, "potential": 10 },
+    { "minLevel": 361, "maxLevel": 99999, "hp": 200, "attack": 100, "defense": 100, "crit": 20, "dodge": 20, "hit": 20, "resilience": 20, "potential": 20 }
+  ]
+}

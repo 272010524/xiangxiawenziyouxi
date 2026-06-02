@@ -1,8 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Xiuxian.Game.Abstractions.Admin;
+using Xiuxian.Game.Abstractions.Endgame;
 using Xiuxian.Game.Abstractions.Gm;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Content.Models;
+using Xiuxian.Game.Core.Battlefield;
+using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Core.ExpeditionDungeons;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Players;
@@ -15,6 +19,7 @@ public sealed class GmOpsService(
     XiuxianDbContext db,
     GameConfigStore config,
     IPlayerAdminService admin,
+    IEndgameService endgame,
     ILogger<GmOpsService> logger) : IGmOpsService
 {
     public static bool HasUnlimitedRun(PlayerEntity p, string runKey)
@@ -305,6 +310,161 @@ public sealed class GmOpsService(
             _ => cur
         };
         ExpeditionDungeonStateHelper.Save(target, state);
+    }
+
+    public async Task<(bool Ok, string Reply)> GmLevelUpAsync(
+        string gmWxId, string targetKey, int count, string? realmBranchLabel,
+        CancellationToken cancellationToken = default)
+    {
+        var (ok, reply, target) = await RequireGmTargetAsync(gmWxId, targetKey, cancellationToken);
+        if (!ok || target is null) return (ok, reply);
+        if (count < 1) count = 1;
+        if (count > 100) return (false, "❌单次最多升级 100 级");
+
+        var flags = PlayerFlagsHelper.Load(target);
+        if (!string.IsNullOrWhiteSpace(realmBranchLabel))
+        {
+            if (!TryParseRealmBranch(realmBranchLabel, out var branch))
+                return (false, "❌分支须为 创世祖神 或 灭世祖魔");
+            flags.RealmBranch = branch;
+            flags.PendingAncestorChoice = false;
+            PlayerFlagsHelper.Save(target, flags);
+        }
+
+        var lines = new List<string>();
+        for (var i = 0; i < count; i++)
+        {
+            var maxLevel = await endgame.GetMaxLevelAsync(target.WxId, cancellationToken);
+            if (target.Level >= maxLevel)
+            {
+                if (target.Level >= 360 && string.IsNullOrWhiteSpace(flags.RealmBranch))
+                    return (false, "❌360 级需先择道：【GM升级#玩家#1#创世祖神】或【灭世祖魔】");
+                lines.Add($"已达等级上限 Lv.{target.Level}");
+                break;
+            }
+
+            if (!RealmAscensionHelper.TryGateLevelUp(config, target, flags, out var gateReply, out var pendingAncestor))
+            {
+                if (pendingAncestor) PlayerFlagsHelper.Save(target, flags);
+                return (false, gateReply ?? "❌无法升级");
+            }
+
+            var oldLevel = target.Level;
+            var oldStats = AttributeCalculator.CalcCombatStats(target, config);
+            var oldPower = AttributeCalculator.CalcCombatPower(oldStats.Hp, oldStats.Atk, oldStats.Def, oldStats.Hit, oldStats.Dodge, oldStats.Crit, oldStats.Res)
+                             + AttributeCalculator.GetGmCombatPowerBonus(target);
+
+            target.Level++;
+            RealmAscensionHelper.ApplyAfterLevelUp(config, target, oldLevel);
+            var grant = LevelGrowthService.ApplyForLevel(config, target, flags, target.Level);
+            PlayerFlagsHelper.Save(target, flags);
+
+            var newStats = AttributeCalculator.CalcCombatStats(target, config);
+            var newPower = AttributeCalculator.CalcCombatPower(newStats.Hp, newStats.Atk, newStats.Def, newStats.Hit, newStats.Dodge, newStats.Crit, newStats.Res)
+                             + AttributeCalculator.GetGmCombatPowerBonus(target);
+            lines.Add($"""
+                Lv.{oldLevel}→{target.Level} {target.RealmName}
+                {LevelGrowthService.FormatGrantMessage(grant).TrimEnd()}
+                战力 {oldPower:N0}→{newPower:N0}
+                """);
+        }
+
+        await SaveAsync(target, cancellationToken);
+        GmOpsAudit.Log(logger, gmWxId, "升级", target, $"×{count}");
+        return (true, $"✅{Display(target)} GM 升级完成\n" + string.Join("\n---\n", lines));
+    }
+
+    public async Task<(bool Ok, string Reply)> SetBattlefieldRankAsync(
+        string gmWxId, string targetKey, string rankSpec, int? stage, int? stars,
+        CancellationToken cancellationToken = default)
+    {
+        var (ok, reply, target) = await RequireGmTargetAsync(gmWxId, targetKey, cancellationToken);
+        if (!ok || target is null) return (ok, reply);
+        var rank = ResolveBattlefieldRank(rankSpec);
+        if (rank is null) return (false, "❌段位不存在");
+
+        var st = stage ?? 1;
+        var star = stars ?? 0;
+        if (st < 1 || st > rank.MaxStage)
+            return (false, $"❌阶须在 1–{rank.MaxStage}");
+        var maxStars = rank.UseStage ? rank.StarsPerStage : rank.StarsPerStage;
+        if (star < 0 || star > maxStars)
+            return (false, $"❌星须在 0–{maxStars}");
+
+        if (rank.StarsFrozen)
+        {
+            star = Math.Clamp(star, 1, 1);
+            st = 1;
+        }
+
+        target.BattlefieldRankId = rank.Id;
+        target.BattlefieldStage = rank.UseStage ? st : 1;
+        target.BattlefieldStars = rank.StarsFrozen ? Math.Max(1, star) : Math.Max(rank.UseStage ? 0 : 1, star);
+        BattlefieldStateHelper.EnsureDefaults(target);
+        await SaveAsync(target, cancellationToken);
+        GmOpsAudit.Log(logger, gmWxId, "战场段位", target, $"{rank.Name} {st}阶{star}星");
+        return (true, $"✅{Display(target)} 战场段位已设为【{rank.Name}】{target.BattlefieldStage}阶{target.BattlefieldStars}星");
+    }
+
+    public async Task<(bool Ok, string Reply)> ConfigureBattlefieldRewardTestAsync(
+        string gmWxId, string targetKey, string rewardKind, string action,
+        CancellationToken cancellationToken = default)
+    {
+        var (ok, reply, target) = await RequireGmTargetAsync(gmWxId, targetKey, cancellationToken);
+        if (!ok || target is null) return (ok, reply);
+        var aux = BattlefieldStateHelper.LoadAux(target);
+        var kind = rewardKind.Trim();
+        var act = action.Trim();
+
+        switch (act)
+        {
+            case "无限":
+                if (kind is "周奖励" or "全部") aux.GmUnlimitedWeeklyReward = true;
+                if (kind is "赛季奖励" or "全部") aux.GmUnlimitedSeasonReward = true;
+                break;
+            case "取消无限":
+                if (kind is "周奖励" or "全部") aux.GmUnlimitedWeeklyReward = false;
+                if (kind is "赛季奖励" or "全部") aux.GmUnlimitedSeasonReward = false;
+                break;
+            case "重置":
+                if (kind is "周奖励" or "全部") aux.WeeklyClaimIsoWeek = null;
+                if (kind is "赛季奖励" or "全部") aux.SeasonClaimSeasonKey = null;
+                break;
+            default:
+                return (false, "❌动作须为 无限 / 取消无限 / 重置");
+        }
+
+        BattlefieldStateHelper.SaveAux(target, aux);
+        await SaveAsync(target, cancellationToken);
+        GmOpsAudit.Log(logger, gmWxId, "战场奖励测试", target, $"{kind} {act}");
+        return (true, $"✅{Display(target)} 战场奖励测试：{kind} → {act}");
+    }
+
+    private BattlefieldRankDef? ResolveBattlefieldRank(string spec)
+    {
+        spec = spec.Trim();
+        if (int.TryParse(spec, out var id))
+            return config.BattlefieldRanks.Ranks.FirstOrDefault(r => r.Id == id);
+        return config.BattlefieldRanks.Ranks.FirstOrDefault(r =>
+            r.Name.Equals(spec, StringComparison.OrdinalIgnoreCase)
+            || r.Aliases.Any(a => a.Equals(spec, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    private static bool TryParseRealmBranch(string label, out string branch)
+    {
+        label = label.Trim();
+        if (label is "创世祖神" or "creator")
+        {
+            branch = "creator";
+            return true;
+        }
+        if (label is "灭世祖魔" or "destroyer")
+        {
+            branch = "destroyer";
+            return true;
+        }
+        branch = "";
+        return false;
     }
 
     private static string Display(PlayerEntity p) => string.IsNullOrWhiteSpace(p.NickName) ? p.WxId : p.NickName!;
