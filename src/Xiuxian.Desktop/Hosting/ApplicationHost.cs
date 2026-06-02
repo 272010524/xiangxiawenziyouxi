@@ -84,6 +84,12 @@ public sealed class ApplicationHost : IAsyncDisposable
             o.CallbackListenUrl = LoopbackUrlEnforcer.EnforceListenUrl(o.CallbackListenUrl);
             if (LoopbackUrlEnforcer.IsDangerousOrNonLoopbackHost(o.TcpListenAddress))
                 o.TcpListenAddress = LoopbackUrlEnforcer.LoopbackHost;
+
+            var refreshRaw = Configuration["Hook:AutoRefreshInject"];
+            if (string.IsNullOrWhiteSpace(refreshRaw))
+                o.AutoRefreshInject = true;
+            else
+                o.AutoRefreshInject = string.Equals(refreshRaw, "true", StringComparison.OrdinalIgnoreCase);
         });
 
         builder.Services.AddHttpClient("HookApi", c =>

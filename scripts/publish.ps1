@@ -165,7 +165,13 @@ elseif ((Test-Path $cfgSrc) -and (Test-Path $cfgDst)) {
                 "InjectJsonArgs"
             )) {
                 if ($srcCfg.Hook.PSObject.Properties.Name -contains $name) {
-                    $dstCfg.Hook.$name = $srcCfg.Hook.$name
+                    $value = $srcCfg.Hook.$name
+                    if ($dstCfg.Hook.PSObject.Properties.Name -contains $name) {
+                        $dstCfg.Hook.$name = $value
+                    }
+                    else {
+                        $dstCfg.Hook | Add-Member -NotePropertyName $name -NotePropertyValue $value
+                    }
                 }
             }
             $dstCfg | ConvertTo-Json -Depth 20 | Set-Content $cfgDst -Encoding UTF8

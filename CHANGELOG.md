@@ -2,6 +2,11 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.61] - 2026-06-02
+
+### Fixed
+- 旧版 `releases/data` 无 `AutoRefreshInject` 键时仍默认启用自动刷新；发布脚本可合并新增 Hook 配置项。
+
 ## [2.19.60] - 2026-06-02
 
 ### Fixed
