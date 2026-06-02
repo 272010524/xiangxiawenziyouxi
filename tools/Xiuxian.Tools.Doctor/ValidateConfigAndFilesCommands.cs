@@ -38,6 +38,7 @@ internal sealed class ValidateConfigCommand : IDoctorCommand
                 RealmConfigValidation.ValidateActive(doc.RootElement, file, report, knownItemIds);
                 Phase204ConfigValidation.Validate(doc.RootElement, file, gameRoot, report, knownItemIds);
                 Phase22BConfigValidation.Validate(doc.RootElement, file, gameRoot, report);
+                Phase22CConfigValidation.Validate(doc.RootElement, file, gameRoot, report);
                 ValidateItemRefs(doc.RootElement, file, report, "$", knownItemIds);
                 ValidateGenericRefs(doc.RootElement, file, report, "$", knownItemIds);
             }
@@ -47,6 +48,7 @@ internal sealed class ValidateConfigCommand : IDoctorCommand
             }
         }
 
+        Phase22CConfigValidation.ValidateGmCommandDoc(context.RepoRoot, report);
         return Task.FromResult(report.PrintToConsole());
     }
 
