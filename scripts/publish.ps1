@@ -159,10 +159,9 @@ elseif ((Test-Path $cfgSrc) -and (Test-Path $cfgDst)) {
                 "HttpCallbackIncludeRecvPath",
                 "EnableHookApiProbe",
                 "EnableStaleRecovery",
-                "EnableTcpSessionRecovery",
-                "TcpRecoveryIntervalSeconds",
-                "TcpRecoveryMaxAttempts",
-                "ReceiveMode",
+                "AutoStartInject",
+                "AutoRefreshInject",
+                "AutoInjectMaxAttempts",
                 "InjectJsonArgs"
             )) {
                 if ($srcCfg.Hook.PSObject.Properties.Name -contains $name) {

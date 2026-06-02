@@ -97,7 +97,7 @@
                         <Run Text=" · 累计 "/><Run x:Name="TotalCallbacksText" Foreground="{StaticResource Brush.Warning}"/>
                     </TextBlock>
                 </StackPanel>
-                <Button Grid.Column="1" Content="刷新 TCP 连接" Style="{StaticResource BtnSecondary}" Click="OnRefreshTcp"/>
+                <Button Grid.Column="1" Content="复制 Inject 命令" Style="{StaticResource BtnSecondary}" Click="OnCopyInject"/>
             </Grid>
         </Border>
 
@@ -395,7 +395,7 @@
 
         <Border Grid.Row="2" Padding="24,8" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,1,0,0">
             <TextBlock Style="{StaticResource MutedSmallStyle}"
-                       Text="单实例运行。请在外部手动 inject 微信；本程序 TCP 接收并回复 · 数据目录 data/"/>
+                       Text="单实例运行：请勿重复启动。inject 后回调 http://127.0.0.1:5000/api/recvMsg · 数据目录 data/"/>
         </Border>
     </Grid>
 </Window>

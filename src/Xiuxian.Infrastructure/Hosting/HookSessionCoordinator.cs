@@ -18,24 +18,23 @@ public sealed class HookSessionCoordinator(
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private DateTimeOffset _lastInitAt = DateTimeOffset.MinValue;
+    private int _tcpSessionInitOnce;
     private bool _antiRevokeDone;
     private bool _chatRoomsSynced;
 
     public async Task OnTcpSessionConnectedAsync(CancellationToken cancellationToken = default)
     {
+        if (Interlocked.CompareExchange(ref _tcpSessionInitOnce, 1, 0) != 0)
+            return;
+
         await configSync.TryApplyAsync(cancellationToken);
-        await TryWeChatInitAsync("TCP 连入", cancellationToken, bypassCooldown: true);
+        await TryWeChatInitAsync("TCP 首次连入", cancellationToken);
     }
 
-    public void OnTcpSessionDisconnected()
-    {
-        _chatRoomsSynced = false;
-        _lastInitAt = DateTimeOffset.MinValue;
-    }
-
-    /// <summary>允许 TCP 重连后再次 wechat_init / 同步群列表。</summary>
+    /// <summary>假死急救后允许 TCP 重连再次 wechat_init / 同步群列表。</summary>
     public void ResetForStaleRecovery()
     {
+        Interlocked.Exchange(ref _tcpSessionInitOnce, 0);
         _chatRoomsSynced = false;
         _lastInitAt = DateTimeOffset.MinValue;
     }

@@ -8,7 +8,7 @@ public sealed class HookOptions
     public string RecvMsgPath { get; set; } = "/api/recvMsg";
     public string WebSocketPath { get; set; } = "/ws";
     /// <summary>消息入站：both=61108+5000；tcp=仅61108；http=仅5000。</summary>
-    public string ReceiveMode { get; set; } = HookReceiveModes.Tcp;
+    public string ReceiveMode { get; set; } = HookReceiveModes.Http;
     public string HookApiBaseUrl { get; set; } = "http://127.0.0.1:19088";
     public int TcpPort { get; set; } = 61108;
     /// <summary>61108 被微信占用时改听此端口，并提示用新 tcp_port 重新 inject。</summary>
@@ -36,19 +36,18 @@ public sealed class HookOptions
     public string? SelfWxId { get; set; }
     /// <summary>群聊 @ 机器人时的关键词（可选），用于识别即时战斗输入。</summary>
     public string? BotAtKeyword { get; set; }
-    /// <summary>exe 运行期间自动同步 config.ini 并脉冲重连 TCP（不启动 inject）。</summary>
-    public bool EnableTcpSessionRecovery { get; set; } = true;
-    /// <summary>周期 TCP 恢复间隔（秒）。</summary>
-    public int TcpRecoveryIntervalSeconds { get; set; } = 12;
-    /// <summary>启动后快速恢复尝试次数。</summary>
-    public int TcpRecoveryMaxAttempts { get; set; } = 8;
-    /// <summary>已废弃：本程序不再启动 inject.exe。</summary>
-    [Obsolete("Inject is manual only; not used by the host.")]
+    /// <summary>是否由本程序启动 inject.exe（与 AutoRefreshInject 任一为 true 即会刷新）。</summary>
     public bool AutoStartInject { get; set; }
-    [Obsolete("Use EnableTcpSessionRecovery")]
-    public bool AutoRefreshInject { get; set; }
-    [Obsolete("Use TcpRecoveryMaxAttempts")]
-    public int AutoInjectMaxAttempts { get; set; }
+    /// <summary>
+    /// exe 重开或 TCP 孤儿连接时，若微信已在运行则自动执行 inject 刷新（不启动微信）。
+    /// 默认 true，避免每次更新后手动复制 Inject 命令。
+    /// </summary>
+    public bool AutoRefreshInject { get; set; } = true;
+    /// <summary>启动/孤儿恢复时自动刷新 inject 最多尝试次数。</summary>
+    public int AutoInjectMaxAttempts { get; set; } = 5;
+    public string? InjectExePath { get; set; }
+    public string? WeixinExePath { get; set; }
+    public string? InjectDllPath { get; set; }
     public string? InjectJsonArgs { get; set; }
     /// <summary>为 true 时 Hook 文件日志写入完整 raw payload；默认仅摘要（排查时可手动开启）。</summary>
     public bool LogRawPayload { get; set; }
