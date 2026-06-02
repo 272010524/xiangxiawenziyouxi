@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.57] - 2026-06-02
+
+### Fixed
+- 阶段 18A.1：昆仑试炼口径一致性收口（无试炼战功正式结算、1V1/2V2/3V3 默认全开、文档/Doctor/测试对齐）。
+- 试炼与战场双状态异常检测；`A` 指令遇双状态时 fail-closed 提示联系 GM。
+- `kunlun_trial_ranks.trialMerit` 标废弃且 `winAdd=false`。
+
 ## [2.19.56] - 2026-06-01
 
 ### Added

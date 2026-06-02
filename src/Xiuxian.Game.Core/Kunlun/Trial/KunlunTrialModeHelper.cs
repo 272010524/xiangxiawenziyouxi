@@ -2,7 +2,7 @@ using Xiuxian.Game.Content.Models;
 
 namespace Xiuxian.Game.Core.Kunlun.Trial;
 
-internal static class KunlunTrialModeHelper
+public static class KunlunTrialModeHelper
 {
     public static int PlayersPerSide(string mode) =>
         KunlunTrialRulesConfigFile.NormalizeModeKey(mode) switch

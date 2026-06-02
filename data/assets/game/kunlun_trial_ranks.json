@@ -5,10 +5,11 @@
   "trialMerit": {
     "fieldName": "trialMerit",
     "displayName": "试炼战功",
-    "winAdd": true,
+    "deprecated": true,
+    "winAdd": false,
     "loseDeduct": false,
-    "afkDeductOnly": true,
-    "note": "已废弃：v2.19.56+ 昆仑试炼无试炼战功结算，仅段位星星；运行时以 kunlun_trial_rules.trialMerit.enabled=false 为准"
+    "afkDeductOnly": false,
+    "note": "已废弃：无正式试炼战功结算；运行时以 kunlun_trial_rules.trialMerit.enabled=false 为准；GM试炼战功仅 debugTrialMerit"
   },
   "dailyAttempts": 3,
   "dailyAttemptsNote": "客户确认：每天3次（非每周）",
