@@ -87,6 +87,10 @@ public static class CommandRegistrationModules
         Register<GmAttributeCommandHandler>(services); Register<GmCombatPowerCommandHandler>(services); Register<GmDungeonTokenCommandHandler>(services); Register<GmRunCountCommandHandler>(services);
         Register<GmGrantEquipmentCommandHandler>(services); Register<GmDeleteEquipmentCommandHandler>(services); Register<GmClearEquipmentCommandHandler>(services); Register<UnequipItemCommandHandler>(services);
         Register<GmLevelUpCommandHandler>(services); Register<GmBattlefieldRankCommandHandler>(services); Register<GmBattlefieldRewardCommandHandler>(services);
+        Register<KunlunTrialHomeHandler>(services); Register<KunlunTrialRulesHandler>(services); Register<KunlunTrialRecordsHandler>(services);
+        Register<KunlunTrialMeritHandler>(services); Register<KunlunTrialMatchHandler>(services); Register<KunlunTrialCancelHandler>(services);
+        Register<KunlunTrialEnterHandler>(services); Register<KunlunTrialMoveHandler>(services); Register<KunlunTrialReviveHandler>(services);
+        Register<GmTrialEntriesHandler>(services); Register<GmTrialMeritHandler>(services); Register<GmTrialRankHandler>(services);
         Register<TradeHelpHandler>(services); Register<MyTradesHandler>(services); Register<CreateTradeHandler>(services); Register<TradeRequestHandler>(services); Register<AcceptTradeHandler>(services); Register<CancelTradeHandler>(services); Register<TradeMarketHelpHandler>(services); Register<MarketListHandler>(services); Register<PostSellOrderHandler>(services); Register<PostBuyOrderHandler>(services); Register<BuyMarketOrderHandler>(services); Register<MyMarketOrdersHandler>(services); Register<CancelMarketOrderHandler>(services);
     }
 

@@ -73,6 +73,8 @@ public sealed class PlayerEntity
     public int BattlefieldMerit { get; set; }
     public int SeasonBattlefieldMerit { get; set; }
     public string BattlefieldJson { get; set; } = "{}";
+    /// <summary>昆仑试炼状态（与 BattlefieldJson 隔离）。</summary>
+    public string KunlunTrialJson { get; set; } = "{}";
     public int MaxMapUnlocked { get; set; } = 1;
     public string CodexJson { get; set; } = "{}";
     public string PetsJson { get; set; } = "";

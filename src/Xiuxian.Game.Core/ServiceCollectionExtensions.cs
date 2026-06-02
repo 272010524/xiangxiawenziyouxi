@@ -147,6 +147,16 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITowerService, TowerService>();
         services.AddScoped<ITreasureService, TreasureService>();
         services.AddScoped<IKunlunService, KunlunService>();
+        services.AddSingleton<Kunlun.Trial.KunlunTrialMatchStore>();
+        services.AddSingleton<Kunlun.Trial.KunlunTrialCombatStore>();
+        services.AddScoped<Kunlun.Trial.KunlunTrialService>();
+        services.AddScoped<Abstractions.Kunlun.IKunlunTrialService>(sp => sp.GetRequiredService<Kunlun.Trial.KunlunTrialService>());
+        services.AddScoped<Kunlun.Trial.KunlunTrialCombatService>();
+        services.AddScoped<Abstractions.Kunlun.IKunlunTrialCombatService>(sp => sp.GetRequiredService<Kunlun.Trial.KunlunTrialCombatService>());
+        services.AddHostedService<Kunlun.Trial.KunlunTrialMatchHostedService>();
+        services.AddHostedService<Kunlun.Trial.KunlunTrialCombatHostedService>();
+        services.AddHostedService<Kunlun.Trial.KunlunTrialRuntimeRecoveryHostedService>();
+        services.AddScoped<Kunlun.Trial.KunlunTrialGmOps>();
         services.AddSingleton<IBattlefieldClock, SystemBattlefieldClock>();
         services.AddSingleton<BattlefieldMatchStateStore>();
         services.AddSingleton<BattlefieldCombatStateStore>();

@@ -90,6 +90,12 @@ public sealed class GameConfigStore
     public EquipmentNamePoolsConfigFile EquipmentNamePools { get; private set; } = new();
     public EquipmentNamePoolsByLevelConfigFile EquipmentNamePoolsByLevel { get; private set; } = new();
     public LevelGrowthRulesConfigFile LevelGrowthRules { get; private set; } = new();
+    public KunlunTrialRanksConfigFile KunlunTrialRanks { get; private set; } = new();
+    public KunlunTrialRulesConfigFile KunlunTrialRules { get; private set; } = new();
+
+    public bool IsKunlunTrialActive =>
+        string.Equals(KunlunTrialRanks.Status, "active", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(KunlunTrialRules.Status, "active", StringComparison.OrdinalIgnoreCase);
 
     public bool IsRealmAscensionActive =>
         string.Equals(RealmAscension.Status, "active", StringComparison.OrdinalIgnoreCase);
@@ -207,6 +213,12 @@ public sealed class GameConfigStore
             LevelGrowthRules = await LoadActiveOptionalAsync<LevelGrowthRulesConfigFile>(
                                    "level_growth_rules.json", cancellationToken)
                                ?? new LevelGrowthRulesConfigFile();
+            KunlunTrialRanks = await LoadActiveOptionalAsync<KunlunTrialRanksConfigFile>(
+                                   "kunlun_trial_ranks.json", cancellationToken)
+                               ?? new KunlunTrialRanksConfigFile();
+            KunlunTrialRules = await LoadActiveOptionalAsync<KunlunTrialRulesConfigFile>(
+                                   "kunlun_trial_rules.json", cancellationToken)
+                               ?? new KunlunTrialRulesConfigFile();
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
             _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 78);

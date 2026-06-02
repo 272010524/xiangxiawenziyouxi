@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Xiuxian.Game.Abstractions.Battlefield;
+using Xiuxian.Game.Abstractions.Kunlun;
 using Xiuxian.Game.Abstractions.Commands;
 using Xiuxian.Game.Abstractions.Combat;
 using Xiuxian.Game.Abstractions.Guild;
@@ -116,6 +117,17 @@ public sealed class MessagePipeline(
                 await activity.NoteActivityAsync(message.SenderWxId, message.ChatId, cancellationToken);
         }
 
+        var trialCombat = scope.ServiceProvider.GetService<IKunlunTrialCombatService>();
+        if (trialCombat is not null && !string.IsNullOrEmpty(command) &&
+            await trialCombat.IsTrialLockedAsync(message.SenderWxId, cancellationToken) &&
+            !trialCombat.IsAllowedCommandDuringCombat(command))
+        {
+            await sender.SendAsync(
+                OutboundReplyBuilder.ForPlayer(message, "⚔正在昆仑试炼中，无效指令"),
+                cancellationToken);
+            return;
+        }
+
         var bfCombat = scope.ServiceProvider.GetService<IBattlefieldCombatService>();
         if (bfCombat is not null && !string.IsNullOrEmpty(command) &&
             await bfCombat.IsCombatLockedAsync(message.SenderWxId, cancellationToken) &&
@@ -132,6 +144,19 @@ public sealed class MessagePipeline(
         string? reply = result is { Handled: true, ReplyText: var routedText } && !string.IsNullOrWhiteSpace(routedText)
             ? routedText
             : null;
+
+        if (reply is null && trialCombat is not null)
+        {
+            var trialInput = InboundTextNormalizer.ExtractBossCombatInput(normalized) ?? normalized;
+            var inTrial = await trialCombat.IsInTrialCombatAsync(message.SenderWxId, cancellationToken);
+            if (inTrial && trialCombat.LooksLikeCombatInput(trialInput))
+            {
+                var (tHandled, tReply) = await trialCombat.TryHandleCombatInputAsync(
+                    message.SenderWxId, trialInput, cancellationToken);
+                if (tHandled && !string.IsNullOrWhiteSpace(tReply))
+                    reply = tReply;
+            }
+        }
 
         if (reply is null && bfCombat is not null)
         {

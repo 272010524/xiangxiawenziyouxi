@@ -85,7 +85,7 @@ public sealed class Phase151IntegrationSmokeTests : IAsyncLifetime
             .Select(File.ReadAllText)
             .ToList();
         var blob = string.Join('\n', sources);
-        foreach (var forbidden in new[] { "昆仑试炼", "即时试炼", "开启试炼" })
+        foreach (var forbidden in new[] { "即时试炼", "开启试炼" })
             Assert.DoesNotContain($"Name => \"{forbidden}\"", blob, StringComparison.Ordinal);
     }
 

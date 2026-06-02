@@ -158,6 +158,24 @@
       ]
     },
     {
+      "name": "GM\u8BD5\u70BC\u6218\u529F",
+      "handler": "GmTrialMerit",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u8BD5\u70BC\u6B21\u6570",
+      "handler": "GmTrialEntries",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u8BD5\u70BC\u6BB5\u4F4D",
+      "handler": "GmTrialRank",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u91C7\u836F",
       "handler": "GmHerbInstantCommand",
       "help": "",
@@ -689,6 +707,16 @@
       "aliases": []
     },
     {
+      "name": "\u5339\u914D\u8BD5\u70BC",
+      "handler": "KunlunTrialMatch",
+      "help": "",
+      "aliases": [
+        "\u5339\u914D\u8BD5\u70BC#1V1",
+        "\u5339\u914D\u8BD5\u70BC#2V2",
+        "\u5339\u914D\u8BD5\u70BC#3V3"
+      ]
+    },
+    {
       "name": "\u5347\u7EA7",
       "handler": "LevelUpCommand",
       "help": "",
@@ -768,6 +796,12 @@
     {
       "name": "\u53D6\u6D88\u5339\u914D\u6218\u573A",
       "handler": "CancelBattlefieldMatch",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u53D6\u6D88\u8BD5\u70BC",
+      "handler": "KunlunTrialCancel",
       "help": "",
       "aliases": []
     },
@@ -910,6 +944,12 @@
     {
       "name": "\u590D\u6D3B",
       "handler": "BattlefieldRevive",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u590D\u6D3B\u8BD5\u70BC",
+      "handler": "KunlunTrialRevive",
       "help": "",
       "aliases": []
     },
@@ -1454,6 +1494,12 @@
       "aliases": []
     },
     {
+      "name": "\u6606\u4ED1\u8BD5\u70BC",
+      "handler": "KunlunTrialHome",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u672C\u547D\u6CD5\u5B9D",
       "handler": "BenmingTreasure",
       "help": "",
@@ -1707,6 +1753,12 @@
       "aliases": []
     },
     {
+      "name": "\u79FB\u52A8\u8BD5\u70BC",
+      "handler": "KunlunTrialMove",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u79FB\u52A8\u91C7\u836F",
       "handler": "MoveHerbCommand",
       "help": "",
@@ -1934,6 +1986,24 @@
       ]
     },
     {
+      "name": "\u8BD5\u70BC\u6218\u529F",
+      "handler": "KunlunTrialMerit",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8BD5\u70BC\u89C4\u5219",
+      "handler": "KunlunTrialRules",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8BD5\u70BC\u8BB0\u5F55",
+      "handler": "KunlunTrialRecords",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u8BF7\u6C42\u7ED3\u7F18",
       "handler": "RequestPartner",
       "help": "",
@@ -2070,6 +2140,12 @@
     {
       "name": "\u8FDB\u5165\u6BD4\u6B66\u573A",
       "handler": "EnterArena",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8FDB\u5165\u8BD5\u70BC",
+      "handler": "KunlunTrialEnter",
       "help": "",
       "aliases": []
     },

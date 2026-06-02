@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "dailyLimit": 3,
+  "resetHour": 0,
+  "matchModes": ["1v1", "2v2", "3v3"],
+  "defaultMode": "1v1",
+  "openModes": ["1v1"],
+  "battleDurationSeconds": 480,
+  "killTarget": 30,
+  "matchAiFillSeconds": 8,
+  "winTrialMerit": 10,
+  "loseDeduct": false,
+  "afkDeductOnly": true,
+  "afkPenaltyMerit": 20,
+  "afkNoAttackSeconds": 90,
+  "allowAiFill": true,
+  "globalAttackIntervalSeconds": 6,
+  "basicAttackCooldownSeconds": 15,
+  "reviveSeconds": 6,
+  "moveSeconds": 6,
+  "fairStats": {
+    "hp": 10000,
+    "attack": 1000,
+    "defense": 500,
+    "hit": 100,
+    "dodge": 100,
+    "crit": 100,
+    "resilience": 100
+  },
+  "note": "数值可调；2v2/3v3 接口预留，MVP 仅开放 1v1"
+}

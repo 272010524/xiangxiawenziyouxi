@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.56] - 2026-06-01
+
+### Added
+- 阶段 18A：昆仑试炼 MVP（1V1、AI 补位、公平属性、试炼战功、每日 3 次、GM 试炼次数/战功/段位）。
+- 配置 `kunlun_trial_rules.json` active；`kunlun_trial_ranks.json` 转 active；`KunlunTrialJson` 与战场隔离。
+- 文档 `docs/34`、`docs/35`；GM 指令总表补昆仑试炼章节。
+
 ## [2.19.55] - 2026-06-01
 
 ### Added

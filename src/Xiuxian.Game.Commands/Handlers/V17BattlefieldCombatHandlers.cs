@@ -1,5 +1,6 @@
 using Xiuxian.Game.Abstractions.Battlefield;
 using Xiuxian.Game.Abstractions.Commands;
+using Xiuxian.Game.Abstractions.Kunlun;
 
 namespace Xiuxian.Game.Commands.Handlers;
 
@@ -23,14 +24,17 @@ public sealed class BattlefieldReviveHandler(IBattlefieldCombatService combat) :
     }
 }
 
-public sealed class BattlefieldBasicAttackHandler(IBattlefieldCombatService combat) : ICommandHandler
+public sealed class BattlefieldBasicAttackHandler(
+    IKunlunTrialCombatService trialCombat,
+    IBattlefieldCombatService combat) : ICommandHandler
 {
     public string Name => "A";
-    public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct) =>
-        await DispatchAsync(ctx, ct);
-    private async Task<CommandResult> DispatchAsync(CommandContext ctx, CancellationToken ct)
+    public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
     {
-        var (handled, reply) = await combat.TryHandleCombatInputAsync(ctx.Message.SenderWxId, "A", ct);
+        var wx = ctx.Message.SenderWxId;
+        var (tHandled, tReply) = await trialCombat.TryHandleCombatInputAsync(wx, "A", ct);
+        if (tHandled) return CommandResult.Reply(tReply ?? "");
+        var (handled, reply) = await combat.TryHandleCombatInputAsync(wx, "A", ct);
         return handled ? CommandResult.Reply(reply ?? "") : CommandResult.NotHandled();
     }
 }

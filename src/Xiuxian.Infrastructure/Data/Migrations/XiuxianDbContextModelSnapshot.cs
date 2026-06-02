@@ -63,6 +63,7 @@ partial class XiuxianDbContextModelSnapshot : ModelSnapshot
             b.Property<string>("EquippedArmorJson");
             b.Property<DateTimeOffset>("CreatedAt");
             b.Property<DateTimeOffset>("UpdatedAt");
+            b.Property<string>("KunlunTrialJson").IsRequired();
             b.ToTable("Players");
         });
     }

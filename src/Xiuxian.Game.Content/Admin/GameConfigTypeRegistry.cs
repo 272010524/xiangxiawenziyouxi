@@ -100,7 +100,8 @@ public static class GameConfigTypeRegistry
             ["conquest_token_rules.json"] = ("征伐令规则(草案)", typeof(ConquestTokenRulesConfigFile)),
             ["conquest_beast_pools.json"] = ("征伐召唤兽池(草案)", typeof(ConquestBeastPoolsConfigFile)),
             ["conquest_drop_pools.json"] = ("征伐掉落池(草案)", typeof(ConquestDropPoolsConfigFile)),
-            ["kunlun_trial_ranks.json"] = ("昆仑试炼段位(草案)", typeof(KunlunTrialRanksConfigFile)),
+            ["kunlun_trial_ranks.json"] = ("昆仑试炼段位", typeof(KunlunTrialRanksConfigFile)),
+            ["kunlun_trial_rules.json"] = ("昆仑试炼规则", typeof(KunlunTrialRulesConfigFile)),
             ["kunlun_cultivation_room.json"] = ("昆仑修炼室(草案)", typeof(KunlunCultivationRoomConfigFile)),
         };
 
