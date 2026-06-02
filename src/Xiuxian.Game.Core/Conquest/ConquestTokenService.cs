@@ -28,7 +28,7 @@ public sealed class ConquestTokenService(
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return "❌请先注册角色";
         var (flags, conquest) = LoadState(p);
-        EnsureReset(conquest);
+        await PersistDailyResetIfNeededAsync(p, flags, conquest, cancellationToken);
         var inv = InventoryHelper.Parse(p.InventoryJson);
         var tokens = InventoryHelper.Get(inv, Rules.TokenItemKey);
         var unlimited = conquest.GmUnlimitedConquest;
@@ -52,8 +52,8 @@ public sealed class ConquestTokenService(
         if (!IsActive) return "❌征伐令玩法未开放";
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return "❌请先注册角色";
-        var (_, conquest) = LoadState(p);
-        EnsureReset(conquest);
+        var (flags, conquest) = LoadState(p);
+        await PersistDailyResetIfNeededAsync(p, flags, conquest, cancellationToken);
         var lots = conquest.MercenaryTokens.Where(x => !x.Used).ToList();
         var lines = lots.Count == 0
             ? ["（无待发雇佣令，可用【雇佣#数量】生成）"]
@@ -72,7 +72,8 @@ public sealed class ConquestTokenService(
         if (!IsActive) return "❌征伐令玩法未开放";
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return "❌请先注册角色";
-        var (_, conquest) = LoadState(p);
+        var (flags, conquest) = LoadState(p);
+        await PersistDailyResetIfNeededAsync(p, flags, conquest, cancellationToken);
         if (conquest.Records.Count == 0) return "📜暂无征伐记录";
         var lines = conquest.Records.Take(10).Select(r =>
             $"{r.AtUtc.ToOffset(TimeSpan.FromHours(8)):MM-dd HH:mm} {r.Type}×{r.Count} 耗券{r.TokensConsumed} {r.RewardSummary}");
@@ -266,6 +267,20 @@ public sealed class ConquestTokenService(
 
     private void EnsureReset(ConquestTokenState conquest) =>
         ConquestTokenStateHelper.EnsureDailyReset(conquest, DateTimeOffset.UtcNow, Rules.ResetHour, Rules.MercenaryExpiresAtReset);
+
+    private async Task PersistDailyResetIfNeededAsync(
+        PlayerEntity p,
+        PlayerFlagsState flags,
+        ConquestTokenState conquest,
+        CancellationToken cancellationToken)
+    {
+        var keyBefore = conquest.DailyResetKey;
+        EnsureReset(conquest);
+        if (keyBefore == conquest.DailyResetKey) return;
+        PlayerFlagsHelper.Save(p, flags);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+    }
 
     private (PlayerFlagsState Flags, ConquestTokenState Conquest) LoadState(PlayerEntity p)
     {

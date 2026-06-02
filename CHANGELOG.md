@@ -2,6 +2,12 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.59] - 2026-06-02
+
+### Fixed
+- 阶段 21A.1：跨日打开 `征伐令`/`征伐雇佣令` 时持久化 `dailyUsed` 重置与过期雇佣令清零。
+- `v2.19.59` 标签与 `releases/` 对齐最终 HEAD；`docs/39` 实机清单补强；征伐雇佣/扣除补充测试。
+
 ## [2.19.58] - 2026-06-02
 
 ### Added

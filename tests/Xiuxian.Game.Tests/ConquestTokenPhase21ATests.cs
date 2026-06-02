@@ -189,6 +189,56 @@ public sealed class ConquestTokenPhase21ATests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task UseMercenary_DoesNotConsumeHireeDailyLimit()
+    {
+        await SeedAsync("issuer", tokens: 5);
+        await SeedAsync("hiree", tokens: 0);
+        Assert.True((await _conquest.HireAsync("issuer", 1, "hiree")).Ok);
+        var hiree = await _db.Players.FirstAsync(x => x.WxId == "hiree");
+        Assert.Equal(0, ConquestTokenStateHelper.Load(PlayerFlagsHelper.Load(hiree)).DailyUsed);
+        Assert.True((await _conquest.UseMercenaryAsync("hiree")).Ok);
+        hiree = await _db.Players.FirstAsync(x => x.WxId == "hiree");
+        Assert.Equal(0, ConquestTokenStateHelper.Load(PlayerFlagsHelper.Load(hiree)).DailyUsed);
+    }
+
+    [Fact]
+    public async Task MercenaryCleared_OnDailyReset()
+    {
+        await SeedAsync("wx1", tokens: 1);
+        var p = await _db.Players.FirstAsync(x => x.WxId == "wx1");
+        var flags = PlayerFlagsHelper.Load(p);
+        var c = ConquestTokenStateHelper.Load(flags);
+        c.DailyResetKey = "2020-01-01";
+        c.MercenaryAvailable = 5;
+        PlayerFlagsHelper.Save(p, flags);
+        await _db.SaveChangesAsync();
+        _ = await _conquest.ShowHomeAsync("wx1");
+        p = await _db.Players.FirstAsync(x => x.WxId == "wx1");
+        Assert.Equal(0, ConquestTokenStateHelper.Load(PlayerFlagsHelper.Load(p)).MercenaryAvailable);
+    }
+
+    [Fact]
+    public async Task GmUnlimited_CancelRestoresLimits()
+    {
+        await SeedGmAsync("gm2", tokens: 0);
+        await _gm.AdjustDailyAsync("gm2", "gm2", "无限", 0, CancellationToken.None);
+        Assert.True((await _conquest.SweepAsync("gm2", 1)).Ok);
+        await _gm.AdjustDailyAsync("gm2", "gm2", "取消无限", 0, CancellationToken.None);
+        var (ok, _) = await _conquest.SweepAsync("gm2", 1);
+        Assert.False(ok);
+    }
+
+    [Fact]
+    public async Task Sweep1_ConsumesOneTokenAndOneDaily()
+    {
+        await SeedAsync("wx2", tokens: 2);
+        Assert.True((await _conquest.SweepAsync("wx2", 1)).Ok);
+        var p = await _db.Players.FirstAsync(x => x.WxId == "wx2");
+        Assert.Equal(1, InventoryHelper.Get(InventoryHelper.Parse(p.InventoryJson), "zhengfaling"));
+        Assert.Equal(1, ConquestTokenStateHelper.Load(PlayerFlagsHelper.Load(p)).DailyUsed);
+    }
+
+    [Fact]
     public async Task GmUnlimited_BypassesTokenAndDaily()
     {
         await SeedGmAsync("gm1", tokens: 0);
