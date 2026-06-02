@@ -35,6 +35,13 @@ public sealed class KunlunTrialMeritHandler(IKunlunTrialService trial) : IComman
         CommandResult.Reply(await trial.ShowMeritAsync(ctx.Message.SenderWxId, ct));
 }
 
+public sealed class KunlunTrialRankHandler(IKunlunTrialService trial) : ICommandHandler
+{
+    public string Name => "试炼段位";
+    public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct) =>
+        CommandResult.Reply(await trial.ShowRankAsync(ctx.Message.SenderWxId, ct));
+}
+
 public sealed class KunlunTrialMatchHandler(IKunlunTrialService trial) : ICommandHandler
 {
     public string Name => "匹配试炼";

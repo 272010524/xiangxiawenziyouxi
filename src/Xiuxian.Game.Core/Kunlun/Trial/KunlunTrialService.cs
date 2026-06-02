@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging;
 using Xiuxian.Game.Abstractions.Kunlun;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
-using Xiuxian.Game.Core.Players;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
 
@@ -29,31 +28,51 @@ public sealed class KunlunTrialService(
         KunlunTrialStateHelper.EnsureDailyReset(aux, DateTimeOffset.UtcNow, Rules.ResetHour);
         var rank = ResolveRankName(aux.TrialRankId);
         var remain = aux.GmTrialUnlimited ? 999 : KunlunTrialStateHelper.DailyRemaining(aux, DailyLimit());
+        var modes = string.Join("/", Rules.ResolveEnabledModes());
+        var rewardTag = aux.MaxRankRewardClaimed ? "已领取" : "未领取";
         return $"""
             =====🗻昆仑试炼🗻=====
             🎖段位：{rank} ⭐{aux.TrialStars}
-            🏅试炼战功：{aux.TrialMerit}
             📅今日剩余：{(aux.GmTrialUnlimited ? "无限(GM)" : $"{remain}/{DailyLimit()}")}
-            ⚔模式：1V1（2V2/3V3 暂未开放）
+            🎁真传一次性奖励：{rewardTag}
+            ⚔已开放：{modes}
             =================
-            【试炼规则】【试炼记录】【试炼战功】
-            【匹配试炼】【取消试炼】【进入试炼】
-            【移动试炼】【复活试炼】
+            【试炼规则】【试炼记录】【试炼段位】
+            【匹配试炼】【匹配试炼#1V1】【匹配试炼#2V2】【匹配试炼#3V3】
+            【取消试炼】【进入试炼】【移动试炼】【复活试炼】
             """;
     }
 
     public Task<string> ShowRulesAsync(CancellationToken cancellationToken = default)
     {
         _ = cancellationToken;
+        var modes = string.Join("、", Rules.ResolveEnabledModes());
         return Task.FromResult($"""
             =====试炼规则=====
-            · 每日 {DailyLimit()} 次（进入试炼时扣除）
-            · 战斗 {Rules.BattleDurationSeconds / 60} 分钟 / 先达 {Rules.KillTarget} 杀获胜
-            · 胜利 +{Rules.WinTrialMerit} 试炼战功；失败不扣；挂机扣 {Rules.AfkPenaltyMerit}
-            · 公平属性（装备/仙器/套装不参与）
-            · 平A：A / A#编号；技能：技能名 / 技能名#编号
+            · 模式：{modes}（后台可配置开关）
+            · 每日 {DailyLimit()} 次，开战扣次（匹配不扣）
+            · 战斗 {Rules.BattleDurationSeconds / 60} 分钟 / 先达 {Rules.KillTarget} 杀；超时比总伤害
+            · 仅段位⭐：胜加星/升段，负扣星；无试炼战功
+            · 真传弟子首次达成：仙气×5（终生一次），之后星星冻结
+            · 挂机：禁赛（不扣战功）
+            · 公平属性模板（装备/仙器/套装不参与）
+            · A / A#编号 / 技能名 / 技能名#编号
             =================
             """);
+    }
+
+    public async Task<string> ShowRankAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await RequirePlayerAsync(wxId, cancellationToken);
+        if (p is null) return "❌请先注册角色";
+        var aux = KunlunTrialStateHelper.Load(p);
+        var rank = ResolveRankName(aux.TrialRankId);
+        var frozen = KunlunTrialRankProgression.IsStarsFrozen(aux, Rules) ? "（真传已冻结）" : "";
+        return $"""
+            =====试炼段位=====
+            🎖{rank} ⭐{aux.TrialStars}{frozen}
+            🎁真传奖励：{(aux.MaxRankRewardClaimed ? "已领取" : "未领取")}
+            """;
     }
 
     public async Task<string> ShowRecordsAsync(string wxId, CancellationToken cancellationToken = default)
@@ -63,17 +82,12 @@ public sealed class KunlunTrialService(
         var aux = KunlunTrialStateHelper.Load(p);
         if (aux.TrialRecords.Count == 0) return "📜暂无试炼记录";
         var lines = aux.TrialRecords.Take(10).Select(r =>
-            $"{r.AtUtc.ToOffset(TimeSpan.FromHours(8)):MM-dd HH:mm} {(r.Won ? "胜" : "负")} 杀{r.MyKills} 伤{r.MyDamage} 战功{(r.MeritDelta >= 0 ? "+" : "")}{r.MeritDelta}{(r.WasAfk ? " 挂机" : "")}");
+            $"{r.AtUtc.ToOffset(TimeSpan.FromHours(8)):MM-dd HH:mm} {r.Mode} {(r.Won ? "胜" : "负")} 杀{r.MyKills}/死{r.MyDeaths} 伤{r.MyDamage} ⭐{(r.StarDelta >= 0 ? "+" : "")}{r.StarDelta}{(r.GotTrueDiscipleReward ? " 真传奖" : "")}{(r.WasAfk ? " 挂机" : "")}");
         return "=====试炼记录=====\n" + string.Join("\n", lines);
     }
 
-    public async Task<string> ShowMeritAsync(string wxId, CancellationToken cancellationToken = default)
-    {
-        var p = await RequirePlayerAsync(wxId, cancellationToken);
-        if (p is null) return "❌请先注册角色";
-        var aux = KunlunTrialStateHelper.Load(p);
-        return $"🏅当前试炼战功：{aux.TrialMerit}";
-    }
+    public Task<string> ShowMeritAsync(string wxId, CancellationToken cancellationToken = default) =>
+        Task.FromResult("❌昆仑试炼无试炼战功；GM 请用【GM试炼战功】查看 debug 字段");
 
     public async Task<(bool Ok, string Reply)> StartMatchAsync(
         string wxId, string? mode, CancellationToken cancellationToken = default)
@@ -83,38 +97,52 @@ public sealed class KunlunTrialService(
         if (p.Level < config.Kunlun.MinPlayerLevel)
             return (false, $"❌需 Lv.{config.Kunlun.MinPlayerLevel} 方可试炼");
 
-        var m = NormalizeMode(mode);
-        if (!Rules.OpenModes.Contains(m, StringComparer.OrdinalIgnoreCase))
-            return (false, "❌该模式暂未开放（MVP 仅 1V1）");
+        var guard = await KunlunTrialActivityGuard.CheckCanStartTrialAsync(db, combatStore, wxId, cancellationToken);
+        if (guard.Blocked) return (false, guard.Message);
+
+        var m = string.IsNullOrWhiteSpace(mode)
+            ? KunlunTrialModeHelper.ResolveDefaultMode(Rules)
+            : KunlunTrialRulesConfigFile.NormalizeModeKey(mode);
+        if (!KunlunTrialModeHelper.IsModeEnabled(Rules, m))
+            return (false, $"❌{m} 暂未开放");
 
         var aux = KunlunTrialStateHelper.Load(p);
         KunlunTrialStateHelper.EnsureDailyReset(aux, DateTimeOffset.UtcNow, Rules.ResetHour);
-        if (!aux.GmTrialUnlimited && KunlunTrialStateHelper.DailyRemaining(aux, DailyLimit()) <= 0)
-            return (false, "❌今日试炼次数已用完");
+        if (KunlunTrialStateHelper.IsBanned(aux, DateTimeOffset.UtcNow))
+            return (false, $"❌试炼禁赛中，至 {aux.BannedUntil!.Value.ToOffset(TimeSpan.FromHours(8)):MM-dd HH:mm}");
 
-        if (combatStore.GetCombatByWxId(wxId) is not null)
-            return (false, "❌已在试炼战斗中");
         if (KunlunTrialStateHelper.IsQueueOrMatchActive(aux))
             return (false, "❌已在匹配中，请先取消试炼");
 
-        var ticket = new KunlunTrialMatchTicket
+        var perSide = KunlunTrialModeHelper.PlayersPerSide(m);
+        if (perSide == 1)
         {
-            WxId = wxId,
-            Mode = m,
-            QueuedAt = DateTimeOffset.UtcNow,
-            TrialRankId = aux.TrialRankId,
-            PlayerLevel = p.Level
-        };
-        matchStore.Enqueue(ticket);
-        aux.QueuedTrialId = $"{m}:{wxId}";
+            var ticket = new KunlunTrialMatchTicket
+            {
+                WxId = wxId,
+                Mode = m,
+                QueuedAt = DateTimeOffset.UtcNow,
+                TrialRankId = aux.TrialRankId,
+                PlayerLevel = p.Level
+            };
+            matchStore.Enqueue(ticket);
+            aux.QueuedTrialId = $"{m}:{wxId}";
+            aux.TrialMode = m;
+            aux.QueuedAtUtc = ticket.QueuedAt;
+            KunlunTrialStateHelper.Save(p, aux);
+            await db.SaveChangesAsync(cancellationToken);
+            TryMatchOneVsOne(wxId, m);
+            return (true, $"🆗已加入{m}匹配（匹配不扣次数，【进入试炼】开战扣次）");
+        }
+
+        var pending = BuildInstantTeamMatch(wxId, m, p, aux);
+        matchStore.SavePending(pending);
+        aux.MatchedTrialId = pending.TrialId;
+        aux.QueuedTrialId = null;
         aux.TrialMode = m;
-        aux.QueuedAtUtc = ticket.QueuedAt;
         KunlunTrialStateHelper.Save(p, aux);
         await db.SaveChangesAsync(cancellationToken);
-
-        TryMatchImmediate(wxId, m);
-        logger.LogInformation("kunlun-trial match enqueue {WxId} mode={Mode}", wxId, m);
-        return (true, $"🆗已加入{m.ToUpperInvariant()}匹配，请发送【进入试炼】开战（超时将 AI 补位）");
+        return (true, $"🆗{m}已就绪（AI 补位），请【进入试炼】开战");
     }
 
     public async Task<(bool Ok, string Reply)> CancelMatchAsync(string wxId, CancellationToken cancellationToken = default)
@@ -123,9 +151,8 @@ public sealed class KunlunTrialService(
         if (p is null) return (false, "❌请先注册角色");
         var aux = KunlunTrialStateHelper.Load(p);
         if (combatStore.GetCombatByWxId(wxId) is not null)
-            return (false, "❌已在战斗中，无法取消匹配");
-        var mode = aux.TrialMode;
-        matchStore.TryDequeue(mode, wxId, out _);
+            return (false, "❌已开战，无法取消");
+        matchStore.TryDequeue(aux.TrialMode, wxId, out _);
         if (!string.IsNullOrEmpty(aux.MatchedTrialId))
             matchStore.RemovePending(aux.MatchedTrialId);
         aux.QueuedTrialId = null;
@@ -140,23 +167,24 @@ public sealed class KunlunTrialService(
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, "❌请先注册角色");
+
         var aux = KunlunTrialStateHelper.Load(p);
+        var existing = combatStore.GetCombatByWxId(wxId)
+            ?? (string.IsNullOrEmpty(aux.MatchedTrialId) ? null : combatStore.GetCombat(aux.MatchedTrialId));
+        if (existing is { Settled: false })
+            return await JoinExistingCombatAsync(p, aux, existing, cancellationToken);
+
+        var guard = await KunlunTrialActivityGuard.CheckCanStartTrialAsync(db, combatStore, wxId, cancellationToken);
+        if (guard.Blocked) return (false, guard.Message);
+
         if (string.IsNullOrEmpty(aux.MatchedTrialId))
             return (false, "❌请先匹配试炼");
         var pending = matchStore.GetPending(aux.MatchedTrialId);
-        if (pending is null || !pending.ReadyToEnter)
-            return (false, "❌对手未就绪，请稍候");
-        if (combatStore.GetCombat(aux.MatchedTrialId) is { Settled: false })
-            return (false, "❌试炼已开始");
+        if (pending is null) return (false, "❌匹配已过期，请重新匹配");
 
         KunlunTrialStateHelper.EnsureDailyReset(aux, DateTimeOffset.UtcNow, Rules.ResetHour);
         if (!aux.GmTrialUnlimited && KunlunTrialStateHelper.DailyRemaining(aux, DailyLimit()) <= 0)
             return (false, "❌今日试炼次数已用完");
-        if (!aux.EntryConsumed)
-        {
-            aux.DailyEntriesUsed++;
-            aux.EntryConsumed = true;
-        }
 
         var combat = BuildCombat(pending, p);
         combat.StartUtc = DateTimeOffset.UtcNow;
@@ -166,82 +194,162 @@ public sealed class KunlunTrialService(
             part.EnteredBattleAt = combat.StartUtc;
         }
         combatStore.SaveCombat(combat);
+        ConsumeEntryIfNeeded(p, aux);
         aux.ActiveTrialId = combat.TrialId;
         aux.CombatLocked = true;
+        aux.MatchedTrialId = combat.TrialId;
         aux.QueuedTrialId = null;
         KunlunTrialStateHelper.Save(p, aux);
-
-        foreach (var t in pending.Tickets.Where(x => !string.IsNullOrEmpty(x.WxId)))
-        {
-            if (string.Equals(t.WxId, wxId, StringComparison.Ordinal)) continue;
-            var other = await db.Players.FirstOrDefaultAsync(x => x.WxId == t.WxId, cancellationToken);
-            if (other is null) continue;
-            var oAux = KunlunTrialStateHelper.Load(other);
-            oAux.ActiveTrialId = combat.TrialId;
-            oAux.CombatLocked = true;
-            oAux.MatchedTrialId = combat.TrialId;
-            foreach (var part in combat.Participants.Where(x => x.WxId == t.WxId))
-            {
-                part.Phase = KunlunTrialParticipantPhase.Alive;
-                part.EnteredBattleAt = combat.StartUtc;
-            }
-            KunlunTrialStateHelper.Save(other, oAux);
-        }
-
         matchStore.RemovePending(pending.TrialId);
         await db.SaveChangesAsync(cancellationToken);
-        logger.LogInformation("kunlun-trial start {TrialId} wx={WxId}", combat.TrialId, wxId);
-        return (true, "🆗进入昆仑试炼！发送 A 或技能名攻击，【移动试炼】【复活试炼】");
+        logger.LogInformation("kunlun-trial battle_start {TrialId} wx={WxId} mode={Mode}", combat.TrialId, wxId, combat.Mode);
+        return (true, "🆗进入昆仑试炼！发送 A 或技能攻击；【移动试炼】【复活试炼】");
+    }
+
+    private async Task<(bool Ok, string Reply)> JoinExistingCombatAsync(
+        PlayerEntity p, KunlunTrialAuxState aux, KunlunTrialCombatInstance combat, CancellationToken ct)
+    {
+        var part = combat.Participants.FirstOrDefault(x => x.WxId == p.WxId);
+        if (part is null) return (false, "❌未找到参战席位");
+        KunlunTrialStateHelper.EnsureDailyReset(aux, DateTimeOffset.UtcNow, Rules.ResetHour);
+        if (!aux.EntryConsumed)
+        {
+            if (!aux.GmTrialUnlimited && KunlunTrialStateHelper.DailyRemaining(aux, DailyLimit()) <= 0)
+                return (false, "❌今日试炼次数已用完");
+            ConsumeEntryIfNeeded(p, aux);
+        }
+        part.Phase = KunlunTrialParticipantPhase.Alive;
+        part.EnteredBattleAt ??= DateTimeOffset.UtcNow;
+        aux.ActiveTrialId = combat.TrialId;
+        aux.CombatLocked = true;
+        KunlunTrialStateHelper.Save(p, aux);
+        combatStore.SaveCombat(combat);
+        await db.SaveChangesAsync(ct);
+        return (true, "🆗已进入进行中的昆仑试炼");
+    }
+
+    private static void ConsumeEntryIfNeeded(PlayerEntity p, KunlunTrialAuxState aux)
+    {
+        if (aux.EntryConsumed) return;
+        aux.DailyEntriesUsed++;
+        aux.EntryConsumed = true;
+        KunlunTrialStateHelper.Save(p, aux);
     }
 
     public void TickMatchmaking(DateTimeOffset now)
     {
-        foreach (var mode in Rules.OpenModes)
+        foreach (var mode in Rules.ResolveEnabledModes())
         {
-            var queue = matchStore.SnapshotQueue(mode);
-            foreach (var ticket in queue.ToList())
+            if (KunlunTrialModeHelper.PlayersPerSide(mode) > 1) continue;
+            foreach (var ticket in matchStore.SnapshotQueue(mode).ToList())
             {
+                if (string.IsNullOrEmpty(ticket.WxId)) continue;
                 if (matchStore.FindPendingByWxId(ticket.WxId) is not null) continue;
-                var opponent = matchStore.TryTakeOpponent(mode, ticket.WxId);
+                var opponent = matchStore.TryTakeOpponent(mode, ticket.WxId!);
                 if (opponent is not null)
                 {
-                    CreatePendingMatch(mode, ticket, opponent, now);
+                    CreatePendingOneVsOne(mode, ticket, opponent, now);
                     continue;
                 }
-                if (Rules.AllowAiFill && (now - ticket.QueuedAt).TotalSeconds >= Rules.MatchAiFillSeconds)
+                if (Rules.AllowAiFill &&
+                    (now - ticket.QueuedAt).TotalSeconds >= Rules.MatchAiFillSeconds)
                 {
-                    matchStore.TryDequeue(mode, ticket.WxId, out _);
-                    var ai = BuildAiTicket(mode, ticket);
-                    CreatePendingMatch(mode, ticket, ai, now);
+                    matchStore.TryDequeue(mode, ticket.WxId!, out _);
+                    CreatePendingOneVsOne(mode, ticket, BuildAiTicket(mode, ticket), now);
                 }
             }
         }
     }
 
-    private void TryMatchImmediate(string wxId, string mode)
+    private void TryMatchOneVsOne(string wxId, string mode)
     {
         var now = DateTimeOffset.UtcNow;
         var self = matchStore.SnapshotQueue(mode).FirstOrDefault(t => t.WxId == wxId);
         if (self is null) return;
         var opponent = matchStore.TryTakeOpponent(mode, wxId);
         if (opponent is not null)
-            CreatePendingMatch(mode, self, opponent, now);
+            CreatePendingOneVsOne(mode, self, opponent, now);
     }
 
-    private void CreatePendingMatch(string mode, KunlunTrialMatchTicket a, KunlunTrialMatchTicket b, DateTimeOffset now)
+    private void CreatePendingOneVsOne(string mode, KunlunTrialMatchTicket a, KunlunTrialMatchTicket b, DateTimeOffset now)
     {
         var trialId = Guid.NewGuid().ToString("N")[..12];
+        var roster = new List<KunlunTrialRosterMember>
+        {
+            ToRoster(a, "A", 1),
+            ToRoster(b, "B", 1)
+        };
         var pending = new KunlunTrialPendingMatch
         {
             TrialId = trialId,
             Mode = mode,
             CreatedUtc = now,
-            ReadyToEnter = true,
+            Roster = roster,
             Tickets = [a, b]
         };
         matchStore.SavePending(pending);
         PersistMatchedPlayersAsync(pending, trialId).GetAwaiter().GetResult();
     }
+
+    private KunlunTrialPendingMatch BuildInstantTeamMatch(string wxId, string mode, PlayerEntity human, KunlunTrialAuxState aux)
+    {
+        var perSide = KunlunTrialModeHelper.PlayersPerSide(mode);
+        var trialId = Guid.NewGuid().ToString("N")[..12];
+        var roster = new List<KunlunTrialRosterMember>();
+        roster.Add(new KunlunTrialRosterMember
+        {
+            WxId = wxId,
+            IsAi = false,
+            Side = "A",
+            Slot = 1,
+            TrialRankId = aux.TrialRankId,
+            PlayerLevel = human.Level
+        });
+        for (var slot = 2; slot <= perSide; slot++)
+            roster.Add(BuildAiRoster(mode, "A", slot, aux.TrialRankId, human.Level));
+        for (var slot = 1; slot <= perSide; slot++)
+            roster.Add(BuildAiRoster(mode, "B", slot, aux.TrialRankId, human.Level));
+        return new KunlunTrialPendingMatch
+        {
+            TrialId = trialId,
+            Mode = mode,
+            CreatedUtc = DateTimeOffset.UtcNow,
+            Roster = roster
+        };
+    }
+
+    private static KunlunTrialRosterMember BuildAiRoster(string mode, string side, int slot, int rankId, int level) =>
+        new()
+        {
+            WxId = null,
+            IsAi = true,
+            Side = side,
+            Slot = slot,
+            TrialRankId = Math.Max(1, rankId + Random.Shared.Next(-1, 2)),
+            PlayerLevel = level
+        };
+
+    private static KunlunTrialRosterMember ToRoster(KunlunTrialMatchTicket t, string side, int slot) =>
+        new()
+        {
+            WxId = t.WxId,
+            IsAi = t.IsAi,
+            Side = side,
+            Slot = slot,
+            TrialRankId = t.TrialRankId,
+            PlayerLevel = t.PlayerLevel
+        };
+
+    private KunlunTrialMatchTicket BuildAiTicket(string mode, KunlunTrialMatchTicket human) =>
+        new()
+        {
+            WxId = null,
+            IsAi = true,
+            Mode = mode,
+            QueuedAt = DateTimeOffset.UtcNow,
+            TrialRankId = human.TrialRankId,
+            PlayerLevel = human.PlayerLevel
+        };
 
     private async Task PersistMatchedPlayersAsync(KunlunTrialPendingMatch pending, string trialId)
     {
@@ -249,14 +357,14 @@ public sealed class KunlunTrialService(
         {
             using var scope = scopeFactory.CreateScope();
             var scopedDb = scope.ServiceProvider.GetRequiredService<XiuxianDbContext>();
-            foreach (var t in pending.Tickets.Where(x => !string.IsNullOrEmpty(x.WxId)))
+            foreach (var m in pending.Roster.Where(x => !string.IsNullOrEmpty(x.WxId)))
             {
-                var p = await scopedDb.Players.FirstOrDefaultAsync(x => x.WxId == t.WxId);
-                if (p is null) continue;
-                var aux = KunlunTrialStateHelper.Load(p);
+                var pl = await scopedDb.Players.FirstOrDefaultAsync(x => x.WxId == m.WxId);
+                if (pl is null) continue;
+                var aux = KunlunTrialStateHelper.Load(pl);
                 aux.MatchedTrialId = trialId;
                 aux.QueuedTrialId = null;
-                KunlunTrialStateHelper.Save(p, aux);
+                KunlunTrialStateHelper.Save(pl, aux);
             }
             await scopedDb.SaveChangesAsync();
         }
@@ -266,65 +374,41 @@ public sealed class KunlunTrialService(
         }
     }
 
-    private KunlunTrialMatchTicket BuildAiTicket(string mode, KunlunTrialMatchTicket human) =>
-        new()
-        {
-            WxId = null,
-            IsAi = true,
-            Mode = mode,
-            QueuedAt = DateTimeOffset.UtcNow,
-            TrialRankId = Math.Max(1, human.TrialRankId + Random.Shared.Next(-1, 2)),
-            PlayerLevel = human.PlayerLevel
-        };
-
-    private KunlunTrialCombatInstance BuildCombat(KunlunTrialPendingMatch pending, PlayerEntity humanPlayer)
+    private KunlunTrialCombatInstance BuildCombat(KunlunTrialPendingMatch pending, PlayerEntity anchor)
     {
-        var stats = Rules.FairStats;
+        var stats = Rules.FairTemplate;
         var combat = new KunlunTrialCombatInstance
         {
             TrialId = pending.TrialId,
             Mode = pending.Mode,
             CreatedUtc = DateTimeOffset.UtcNow
         };
-        var slot = 1;
-        foreach (var t in pending.Tickets)
+        foreach (var m in pending.Roster)
         {
-            var isAi = string.IsNullOrEmpty(t.WxId);
-            var side = slot == 1 ? "A" : "B";
-            var name = isAi ? $"试炼道友{slot}" : (humanPlayer.NickName ?? t.WxId![..Math.Min(6, t.WxId.Length)]);
+            var scale = 1.0 + m.TrialRankId * 0.02;
+            var name = m.IsAi
+                ? $"试炼道友{m.Side}{m.Slot}"
+                : (string.Equals(m.WxId, anchor.WxId, StringComparison.Ordinal) ? anchor.NickName : null)
+                  ?? m.WxId ?? "道友";
             combat.Participants.Add(new KunlunTrialCombatParticipant
             {
-                WxId = t.WxId,
-                IsAi = isAi,
+                WxId = m.WxId,
+                IsAi = m.IsAi,
                 DisplayName = name,
-                Side = side,
-                Slot = 1,
-                Hp = stats.Hp,
-                MaxHp = stats.Hp,
-                Attack = stats.Attack,
-                Defense = stats.Defense,
+                Side = m.Side,
+                Slot = m.Slot,
+                Hp = (long)(stats.Hp * scale),
+                MaxHp = (long)(stats.Hp * scale),
+                Attack = (long)(stats.Attack * scale),
+                Defense = (long)(stats.Defense * scale),
                 Phase = KunlunTrialParticipantPhase.Waiting
             });
-            slot++;
         }
         return combat;
     }
 
     private int DailyLimit() =>
         Ranks.DailyAttempts > 0 ? Ranks.DailyAttempts : Rules.DailyLimit;
-
-    private string NormalizeMode(string? mode)
-    {
-        if (string.IsNullOrWhiteSpace(mode)) return Rules.DefaultMode;
-        var m = mode.Trim().ToLowerInvariant().Replace("v", "v");
-        return m switch
-        {
-            "1" or "1v1" => "1v1",
-            "2" or "2v2" => "2v2",
-            "3" or "3v3" => "3v3",
-            _ => mode.Trim().ToLowerInvariant()
-        };
-    }
 
     private string ResolveRankName(int rankId) =>
         Ranks.Ranks.FirstOrDefault(r => r.Id == rankId)?.Name ?? $"段位{rankId}";

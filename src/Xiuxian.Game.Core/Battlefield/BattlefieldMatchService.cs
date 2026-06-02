@@ -5,6 +5,7 @@ using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Core.Gm;
+using Xiuxian.Game.Core.Kunlun.Trial;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
@@ -17,7 +18,8 @@ public sealed class BattlefieldMatchService(
     IBattlefieldClock clock,
     BattlefieldMatchStateStore store,
     BattlefieldAiPlayerFactory aiFactory,
-    IRealtimeCombatService combat) : IBattlefieldMatchService, IBattlefieldActivityGuard
+    IRealtimeCombatService combat,
+    KunlunTrialCombatStore kunlunTrialCombatStore) : IBattlefieldMatchService, IBattlefieldActivityGuard
 {
     private BattlefieldScheduleConfig Schedule => config.BattlefieldRules.Schedule;
     private TimeZoneInfo Tz => BattlefieldSchedule.ResolveTimeZone(Schedule);
@@ -36,6 +38,9 @@ public sealed class BattlefieldMatchService(
             return (false, "❌匹配失败，当前已无战场次数");
         if (await IsInOtherCombatAsync(wxId, cancellationToken))
             return (false, "❌匹配失败，当前已加入其他对战");
+        var trialBlock = await KunlunTrialActivityGuard.CheckCanStartBattlefieldAsync(
+            db, kunlunTrialCombatStore, wxId, cancellationToken);
+        if (trialBlock.Blocked) return (false, trialBlock.Message);
         if (BattlefieldStateHelper.IsMatchActive(aux))
             return (false, "❌匹配失败，当前已在匹配队列或队伍中");
         var bypassSchedule = GmOpsService.CanBypassBattlefieldSchedule(p);

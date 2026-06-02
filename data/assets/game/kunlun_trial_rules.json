@@ -1,32 +1,49 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "active",
+  "version": 1,
   "dailyLimit": 3,
   "resetHour": 0,
-  "matchModes": ["1v1", "2v2", "3v3"],
-  "defaultMode": "1v1",
-  "openModes": ["1v1"],
+  "deductEntryOn": "battle_start",
+  "enabledModes": ["1V1", "2V2", "3V3"],
+  "defaultMode": "1V1",
+  "allowAiFill": true,
+  "matchAiFillSeconds": 5,
   "battleDurationSeconds": 480,
   "killTarget": 30,
-  "matchAiFillSeconds": 8,
-  "winTrialMerit": 10,
-  "loseDeduct": false,
-  "afkDeductOnly": true,
-  "afkPenaltyMerit": 20,
-  "afkNoAttackSeconds": 90,
-  "allowAiFill": true,
-  "globalAttackIntervalSeconds": 6,
-  "basicAttackCooldownSeconds": 15,
+  "reuseBattlefieldCombatRules": true,
+  "globalActionCooldownSeconds": 6,
+  "normalAttackCooldownSeconds": 15,
   "reviveSeconds": 6,
   "moveSeconds": 6,
-  "fairStats": {
+  "afk": {
+    "notEnterSeconds": 60,
+    "noAttackSeconds": 30,
+    "banDaysFirst": 1,
+    "banDaysSecond": 7,
+    "deductMerit": false
+  },
+  "fairTemplate": {
     "hp": 10000,
     "attack": 1000,
     "defense": 500,
-    "hit": 100,
-    "dodge": 100,
     "crit": 100,
-    "resilience": 100
+    "dodge": 100,
+    "hit": 100,
+    "tenacity": 100
   },
-  "note": "数值可调；2v2/3v3 接口预留，MVP 仅开放 1v1"
+  "maxRankReward": {
+    "rankId": 9,
+    "rankName": "真传弟子",
+    "oncePerLife": true,
+    "items": [{ "itemKey": "xianqi", "count": 5 }],
+    "freezeStarsAfterClaimed": true
+  },
+  "trialMerit": {
+    "enabled": false,
+    "winAdd": 0,
+    "loseDeduct": false,
+    "afkDeduct": false
+  },
+  "note": "试炼战功已废弃；仅段位星星；开战扣次；公平模板可调"
 }

@@ -67,11 +67,22 @@ public sealed class KunlunTrialMatchTicket
     public int PlayerLevel { get; init; }
 }
 
+public sealed class KunlunTrialRosterMember
+{
+    public string? WxId { get; init; }
+    public bool IsAi { get; init; }
+    public string Side { get; init; } = "A";
+    public int Slot { get; init; } = 1;
+    public int TrialRankId { get; init; } = 1;
+    public int PlayerLevel { get; init; } = 1;
+}
+
 public sealed class KunlunTrialPendingMatch
 {
     public required string TrialId { get; init; }
     public required string Mode { get; init; }
+    public List<KunlunTrialRosterMember> Roster { get; set; } = [];
     public List<KunlunTrialMatchTicket> Tickets { get; set; } = [];
     public DateTimeOffset CreatedUtc { get; set; }
-    public bool ReadyToEnter { get; set; }
+    public bool ReadyToEnter { get; set; } = true;
 }

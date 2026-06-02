@@ -1992,6 +1992,12 @@
       "aliases": []
     },
     {
+      "name": "\u8BD5\u70BC\u6BB5\u4F4D",
+      "handler": "KunlunTrialRank",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u8BD5\u70BC\u89C4\u5219",
       "handler": "KunlunTrialRules",
       "help": "",

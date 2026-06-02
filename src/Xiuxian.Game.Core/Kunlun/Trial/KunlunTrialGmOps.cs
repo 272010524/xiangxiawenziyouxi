@@ -63,7 +63,7 @@ public sealed class KunlunTrialGmOps(XiuxianDbContext db, GameConfigStore config
             return (false, "❌动作须为：增加/减少/设置");
         KunlunTrialStateHelper.Save(p, aux);
         await db.SaveChangesAsync(ct);
-        return (true, $"✅{p.NickName ?? targetWxId} 试炼战功={aux.TrialMerit}");
+        return (true, $"✅{p.NickName ?? targetWxId} debug试炼战功={aux.DebugTrialMerit}（不参与结算/展示）");
     }
 
     public async Task<(bool Ok, string Reply)> SetRankAsync(

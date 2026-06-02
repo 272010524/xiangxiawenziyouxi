@@ -39,7 +39,7 @@ internal sealed class ValidateConfigCommand : IDoctorCommand
                 Phase204ConfigValidation.Validate(doc.RootElement, file, gameRoot, report, knownItemIds);
                 Phase22BConfigValidation.Validate(doc.RootElement, file, gameRoot, report);
                 Phase22CConfigValidation.Validate(doc.RootElement, file, gameRoot, report);
-                KunlunTrialConfigValidation.Validate(doc.RootElement, file, report);
+                KunlunTrialConfigValidation.Validate(doc.RootElement, file, report, knownItemIds);
                 ValidateItemRefs(doc.RootElement, file, report, "$", knownItemIds);
                 ValidateGenericRefs(doc.RootElement, file, report, "$", knownItemIds);
             }

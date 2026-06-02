@@ -21,7 +21,7 @@ public sealed class KunlunTrialCombatService(
 {
     private static readonly HashSet<string> AllowedDuringCombat = new(StringComparer.Ordinal)
     {
-        "移动试炼", "复活试炼", "昆仑试炼", "试炼记录", "试炼战功", "试炼规则"
+        "移动试炼", "复活试炼", "昆仑试炼", "试炼记录", "试炼段位", "试炼规则"
     };
 
     private KunlunTrialRulesConfigFile Rules => config.KunlunTrialRules;
@@ -233,45 +233,93 @@ public sealed class KunlunTrialCombatService(
         using var scope = scopeFactory.CreateScope();
         var scopedDb = scope.ServiceProvider.GetRequiredService<XiuxianDbContext>();
         var ranks = config.KunlunTrialRanks;
+        var rules = Rules;
+        var now = DateTimeOffset.UtcNow;
         foreach (var part in combat.Participants.Where(p => !string.IsNullOrEmpty(p.WxId)))
         {
             var p = await scopedDb.Players.FirstOrDefaultAsync(x => x.WxId == part.WxId);
             if (p is null) continue;
             var aux = KunlunTrialStateHelper.Load(p);
+            KunlunTrialStateHelper.EnsureDailyReset(aux, now, rules.ResetHour);
             var won = combat.Outcome switch
             {
                 KunlunTrialOutcome.SideAWins => part.Side == "A",
                 KunlunTrialOutcome.SideBWins => part.Side == "B",
                 _ => false
             };
-            var meritDelta = 0;
-            if (part.AfkStrikeApplied && ranks.TrialMerit.AfkDeductOnly)
-                meritDelta = -Rules.AfkPenaltyMerit;
-            else if (won && ranks.TrialMerit.WinAdd)
-                meritDelta = Rules.WinTrialMerit;
 
-            aux.TrialMerit = Math.Max(0, aux.TrialMerit + meritDelta);
+            string rewardLine = "";
+            KunlunTrialStarResult? starResult = null;
+            if (!part.AfkStrikeApplied)
+            {
+                starResult = KunlunTrialRankProgression.ApplyBattleOutcome(aux, won, ranks, rules);
+                if (starResult.GrantedTrueDiscipleReward)
+                    rewardLine = KunlunTrialRankProgression.GrantTrueDiscipleReward(p, aux, rules);
+            }
+            else if (!rules.Afk.DeductMerit)
+                KunlunTrialRankProgression.ApplyAfkBan(aux, rules, now);
+
+            var remain = aux.GmTrialUnlimited
+                ? 999
+                : KunlunTrialStateHelper.DailyRemaining(aux, DailyLimit());
+            var summary = BuildSettlementSummary(combat, part, won, starResult, rewardLine, remain);
+            KunlunTrialStateHelper.PushRecord(aux, new KunlunTrialRecordEntry
+            {
+                AtUtc = now,
+                Won = won,
+                MyKills = part.PlayerKills,
+                MyDeaths = CountDeaths(combat, part),
+                MyDamage = part.DamageDealt,
+                Mode = combat.Mode,
+                WasAfk = part.AfkStrikeApplied,
+                StarDelta = starResult?.StarDelta ?? 0,
+                RankDelta = starResult?.RankDelta ?? 0,
+                GotTrueDiscipleReward = starResult?.GrantedTrueDiscipleReward == true,
+                RemainingEntries = remain,
+                ResultSummary = summary
+            });
+
             aux.ActiveTrialId = null;
             aux.CombatLocked = false;
             aux.MatchedTrialId = null;
             aux.EntryConsumed = false;
-            KunlunTrialStateHelper.PushRecord(aux, new KunlunTrialRecordEntry
-            {
-                AtUtc = DateTimeOffset.UtcNow,
-                Won = won,
-                MyKills = part.PlayerKills,
-                EnemyKills = part.Side == "A" ? combat.TeamBKills : combat.TeamAKills,
-                MyDamage = part.DamageDealt,
-                MeritDelta = meritDelta,
-                Mode = combat.Mode,
-                WasAfk = part.AfkStrikeApplied
-            });
             KunlunTrialStateHelper.Save(p, aux);
             logger.LogInformation(
-                "kunlun-trial settle {WxId} won={Won} merit={Merit} afk={Afk}",
-                part.WxId, won, meritDelta, part.AfkStrikeApplied);
+                "kunlun-trial settle {WxId} won={Won} stars={Stars} afk={Afk}",
+                part.WxId, won, starResult?.StarDelta ?? 0, part.AfkStrikeApplied);
         }
         await scopedDb.SaveChangesAsync();
         combatStore.RemoveCombat(combat.TrialId);
+    }
+
+    private static int CountDeaths(KunlunTrialCombatInstance combat, KunlunTrialCombatParticipant self) =>
+        combat.Participants.Count(p => p.Side != self.Side && p.Phase == KunlunTrialParticipantPhase.Dead);
+
+    private int DailyLimit()
+    {
+        var r = config.KunlunTrialRanks;
+        return r.DailyAttempts > 0 ? r.DailyAttempts : Rules.DailyLimit;
+    }
+
+    private static string BuildSettlementSummary(
+        KunlunTrialCombatInstance combat,
+        KunlunTrialCombatParticipant part,
+        bool won,
+        KunlunTrialStarResult? stars,
+        string rewardLine,
+        int remain)
+    {
+        var starText = stars is null ? "—" : $"{(stars.StarDelta >= 0 ? "+" : "")}{stars.StarDelta}⭐";
+        var rankText = stars is { RankDelta: > 0 } ? $" 升段→{stars.RankName}" : "";
+        return $"""
+            =====昆仑试炼结果=====
+            模式：{combat.Mode}
+            胜负：{(won ? "胜" : "负")}
+            击杀：{part.PlayerKills}  输出：{part.DamageDealt}
+            段位/星星：{starText}{rankText}
+            {(string.IsNullOrEmpty(rewardLine) ? "" : rewardLine + "\n")}
+            剩余次数：{remain}
+            =================
+            """;
     }
 }

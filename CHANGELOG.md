@@ -5,8 +5,10 @@
 ## [2.19.56] - 2026-06-01
 
 ### Added
-- 阶段 18A：昆仑试炼 MVP（1V1、AI 补位、公平属性、试炼战功、每日 3 次、GM 试炼次数/战功/段位）。
-- 配置 `kunlun_trial_rules.json` active；`kunlun_trial_ranks.json` 转 active；`KunlunTrialJson` 与战场隔离。
+- 阶段 18A：昆仑试炼 MVP（1V1/2V2/3V3 可配置、AI 补位、公平模板、段位星星、开战扣每日 3 次）。
+- 无试炼战功结算；挂机仅禁赛；真传弟子一次性仙气×5 后星星冻结。
+- 配置 `kunlun_trial_rules.json` / `kunlun_trial_ranks.json` active；`KunlunTrialJson` 与征伐战场状态隔离。
+- 命令：昆仑试炼、匹配试炼#模式、试炼段位/记录/规则、GM试炼次数/段位/战功(debug)。
 - 文档 `docs/34`、`docs/35`；GM 指令总表补昆仑试炼章节。
 
 ## [2.19.55] - 2026-06-01

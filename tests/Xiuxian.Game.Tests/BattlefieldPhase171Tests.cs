@@ -324,6 +324,7 @@ public sealed class BattlefieldPhase171Tests
             services.AddSingleton<IBattlefieldClock>(clock);
             services.AddSingleton(new BattlefieldMatchStateStore());
             services.AddSingleton(new BattlefieldCombatStateStore());
+            services.AddSingleton<Xiuxian.Game.Core.Kunlun.Trial.KunlunTrialCombatStore>();
             services.AddSingleton<IBattlefieldCombatRandom, SystemBattlefieldCombatRandom>();
             services.AddSingleton(config);
             services.AddSingleton(db);

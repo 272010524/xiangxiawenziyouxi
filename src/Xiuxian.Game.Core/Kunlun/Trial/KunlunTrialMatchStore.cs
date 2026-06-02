@@ -58,7 +58,9 @@ public sealed class KunlunTrialMatchStore
         _pending.TryGetValue(trialId, out var m) ? m : null;
 
     public KunlunTrialPendingMatch? FindPendingByWxId(string wxId) =>
-        _pending.Values.FirstOrDefault(m => m.Tickets.Any(t => t.WxId == wxId));
+        _pending.Values.FirstOrDefault(m =>
+            m.Roster.Any(r => string.Equals(r.WxId, wxId, StringComparison.Ordinal))
+            || m.Tickets.Any(t => string.Equals(t.WxId, wxId, StringComparison.Ordinal)));
 
     public void RemovePending(string trialId) => _pending.TryRemove(trialId, out _);
 }

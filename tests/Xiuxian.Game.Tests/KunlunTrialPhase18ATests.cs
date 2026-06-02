@@ -50,7 +50,26 @@ public sealed class KunlunTrialPhase18ATests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task DailyLimit_IsThree()
+    public async Task Match_DoesNotConsumeDailyEntry()
+    {
+        await SeedPlayerAsync("wx1");
+        var (ok, _) = await _trial.StartMatchAsync("wx1", "1V1");
+        Assert.True(ok);
+        var aux = KunlunTrialStateHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "wx1"));
+        Assert.Equal(0, aux.DailyEntriesUsed);
+    }
+
+    [Fact]
+    public async Task Enter_ConsumesDailyEntry_OnBattleStart()
+    {
+        await SeedPlayerAsync("wx1");
+        Assert.True((await _trial.StartMatchAsync("wx1", "2V2")).Ok);
+        Assert.True((await _trial.EnterTrialAsync("wx1")).Ok);
+        Assert.Equal(1, KunlunTrialStateHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "wx1")).DailyEntriesUsed);
+    }
+
+    [Fact]
+    public async Task DailyLimit_BlocksEnter_NotMatch()
     {
         await SeedPlayerAsync("wx1");
         var p = await _db.Players.FirstAsync(x => x.WxId == "wx1");
@@ -59,30 +78,53 @@ public sealed class KunlunTrialPhase18ATests : IAsyncLifetime
         aux.DailyEntriesUsed = 3;
         KunlunTrialStateHelper.Save(p, aux);
         await _db.SaveChangesAsync();
-        var (ok, _) = await _trial.StartMatchAsync("wx1", "1v1");
-        Assert.False(ok);
+        Assert.True((await _trial.StartMatchAsync("wx1", "2V2")).Ok);
+        var (enterOk, reply) = await _trial.EnterTrialAsync("wx1");
+        Assert.False(enterOk);
+        Assert.Contains("次数", reply);
     }
 
     [Fact]
-    public async Task Match_AiFill_Enter_ConsumesEntry()
+    public async Task Mode2V2_InstantAiRoster()
     {
         await SeedPlayerAsync("wx1");
-        var (ok, _) = await _trial.StartMatchAsync("wx1", "1v1");
-        Assert.True(ok);
-        var p0 = await _db.Players.FirstAsync(x => x.WxId == "wx1");
-        var queuedAt = KunlunTrialStateHelper.Load(p0).QueuedAtUtc ?? DateTimeOffset.UtcNow;
-        _trial.TickMatchmaking(queuedAt.AddSeconds(_config.KunlunTrialRules.MatchAiFillSeconds + 1));
-        Assert.NotNull(_matchStore.FindPendingByWxId("wx1"));
-        var p = await _db.Players.FirstAsync(x => x.WxId == "wx1");
-        await _db.Entry(p).ReloadAsync();
-        Assert.NotNull(KunlunTrialStateHelper.Load(p).MatchedTrialId);
-        var (enterOk, _) = await _trial.EnterTrialAsync("wx1");
-        Assert.True(enterOk);
-        Assert.Equal(1, KunlunTrialStateHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "wx1")).DailyEntriesUsed);
+        Assert.True((await _trial.StartMatchAsync("wx1", "2V2")).Ok);
+        var pending = _matchStore.FindPendingByWxId("wx1");
+        Assert.NotNull(pending);
+        Assert.Equal(4, pending!.Roster.Count);
     }
 
     [Fact]
-    public async Task RuntimeRecovery_ClearsActiveTrial()
+    public async Task Win_AddsStar()
+    {
+        await SeedPlayerAsync("wx1");
+        var p = await _db.Players.FirstAsync(x => x.WxId == "wx1");
+        var aux = KunlunTrialStateHelper.Load(p);
+        aux.TrialRankId = 1;
+        aux.TrialStars = 0;
+        KunlunTrialStateHelper.Save(p, aux);
+        await _db.SaveChangesAsync();
+        var result = KunlunTrialRankProgression.ApplyBattleOutcome(aux, won: true, _config.KunlunTrialRanks, _config.KunlunTrialRules);
+        Assert.Equal(1, result.StarDelta);
+        Assert.Equal(1, aux.TrialStars);
+    }
+
+    [Fact]
+    public async Task TrueDisciple_FrozenStars_AfterRewardClaimed()
+    {
+        await SeedPlayerAsync("wx1");
+        var p = await _db.Players.FirstAsync(x => x.WxId == "wx1");
+        var aux = KunlunTrialStateHelper.Load(p);
+        aux.TrialRankId = 9;
+        aux.MaxRankRewardClaimed = true;
+        KunlunTrialStateHelper.Save(p, aux);
+        var result = KunlunTrialRankProgression.ApplyBattleOutcome(aux, won: true, _config.KunlunTrialRanks, _config.KunlunTrialRules);
+        Assert.Equal(0, result.StarDelta);
+        Assert.True(KunlunTrialRankProgression.IsStarsFrozen(aux, _config.KunlunTrialRules));
+    }
+
+    [Fact]
+    public async Task RuntimeRecovery_RefundsUnfinishedEntry()
     {
         await SeedPlayerAsync("wx1");
         var p = await _db.Players.FirstAsync(x => x.WxId == "wx1");
@@ -149,12 +191,12 @@ public sealed class KunlunTrialGmPhase18ATests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task GmMerit_And_Unlimited()
+    public async Task GmDebugMerit_And_Unlimited()
     {
         Assert.True((await _gm.ConfigureMeritAsync("gm", "p1", "设置", 40, default)).Ok);
         Assert.True((await _gm.ConfigureEntriesAsync("gm", "p1", "无限", 0, default)).Ok);
         var aux = KunlunTrialStateHelper.Load(await _db.Players.FirstAsync(x => x.WxId == "p1"));
-        Assert.Equal(40, aux.TrialMerit);
+        Assert.Equal(40, aux.DebugTrialMerit);
         Assert.True(aux.GmTrialUnlimited);
     }
 }
@@ -170,5 +212,46 @@ public sealed class KunlunTrialConfigValidationTests
             var text = File.ReadAllText(Path.Combine(root, f));
             Assert.Contains("\"active\"", text, StringComparison.OrdinalIgnoreCase);
         }
+        Assert.Contains("trialMerit", File.ReadAllText(Path.Combine(root, "kunlun_trial_rules.json")));
+        Assert.False(File.ReadAllText(Path.Combine(root, "kunlun_trial_rules.json")).Contains("\"enabled\": true"));
+    }
+}
+
+public sealed class KunlunTrialIsolationTests : IAsyncLifetime
+{
+    private SqliteConnection _connection = null!;
+    private XiuxianDbContext _db = null!;
+    private KunlunTrialCombatStore _trialCombat = null!;
+
+    public async Task InitializeAsync()
+    {
+        _connection = new SqliteConnection("Data Source=:memory:");
+        await _connection.OpenAsync();
+        _db = new XiuxianDbContext(new DbContextOptionsBuilder<XiuxianDbContext>().UseSqlite(_connection).Options);
+        await _db.Database.EnsureCreatedAsync();
+        _trialCombat = new KunlunTrialCombatStore();
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _db.DisposeAsync();
+        await _connection.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task BattlefieldBlocked_WhenTrialQueued()
+    {
+        _db.Players.Add(new PlayerEntity
+        {
+            WxId = "wx1",
+            Level = 100,
+            RealmName = "觉醒境",
+            KunlunTrialJson = """{"matchedTrialId":"t1","trialMode":"1V1"}""",
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow
+        });
+        await _db.SaveChangesAsync();
+        var block = await KunlunTrialActivityGuard.CheckCanStartBattlefieldAsync(_db, _trialCombat, "wx1");
+        Assert.True(block.Blocked);
     }
 }

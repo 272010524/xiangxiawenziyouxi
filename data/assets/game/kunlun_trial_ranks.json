@@ -8,7 +8,7 @@
     "winAdd": true,
     "loseDeduct": false,
     "afkDeductOnly": true,
-    "note": "客户2026-05确认：赢了加、输了不扣、只有挂机才扣；与征伐战场战功无关"
+    "note": "已废弃：v2.19.56+ 昆仑试炼无试炼战功结算，仅段位星星；运行时以 kunlun_trial_rules.trialMerit.enabled=false 为准"
   },
   "dailyAttempts": 3,
   "dailyAttemptsNote": "客户确认：每天3次（非每周）",
@@ -19,8 +19,9 @@
   "moveSeconds": 6,
   "killBuffPercentPerKill": 2,
   "trueDiscipleOneTimeReward": {
-    "grantType": "hongmengXianqi",
-    "amount": 3
+    "grantType": "xianqi",
+    "amount": 5,
+    "note": "运行时以 kunlun_trial_rules.maxRankReward 为准（xianqi×5）"
   },
   "fairStatsTemplateId": "trial_chaos_1m",
   "domains": [
