@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "spiritual-roots",
+  "phaseGate": "27A",
+  "note": "阶段27.0草案；未加载 GameConfigStore。基础灵根 1–90 级；91 级起可被变异灵根覆盖。",
+  "baseRoots": [
+    { "key": "metal", "displayName": "金系", "skillKey": "void_cut", "skillName": "虚空切割", "baseDamagePercent": 110 },
+    { "key": "wood", "displayName": "木系", "skillKey": "thorn_bind", "skillName": "荆棘缠绕", "baseDamagePercent": 110 },
+    { "key": "water", "displayName": "水系", "skillKey": "cloud_rain", "skillName": "翻云覆雨", "baseDamagePercent": 110 },
+    { "key": "fire", "displayName": "火系", "skillKey": "flame_strike", "skillName": "烈焰冲击", "baseDamagePercent": 110 },
+    { "key": "earth", "displayName": "土系", "skillKey": "dust_ion", "skillName": "尘界离子", "baseDamagePercent": 110 }
+  ],
+  "variantRoots": [
+    { "key": "thunder", "displayName": "雷系", "skill1": { "key": "qilin", "name": "麒麟", "basePercent": 120, "unlockLevel": 91 }, "skill2": { "key": "recursive_erase", "name": "递归抹除", "basePercent": 130, "unlockLevel": 121 } },
+    { "key": "wind", "displayName": "风系", "skill1": { "key": "spiral_orb", "name": "螺旋丸", "basePercent": 120, "unlockLevel": 91 }, "skill2": { "key": "all_return_silence", "name": "万象归寂", "basePercent": 130, "unlockLevel": 121 } },
+    { "key": "ice", "displayName": "冰系", "skill1": { "key": "sleeve_white_snow", "name": "袖白雪", "basePercent": 120, "unlockLevel": 91 }, "skill2": { "key": "absolute_zero", "name": "绝对零度", "basePercent": 130, "unlockLevel": 121 } },
+    { "key": "yang", "displayName": "阳系", "skill1": { "key": "divine_radiance", "name": "神辉", "basePercent": 120, "unlockLevel": 91 }, "skill2": { "key": "reincarnation_ten_directions", "name": "轮回十方", "basePercent": 130, "unlockLevel": 121 } },
+    { "key": "dark", "displayName": "暗系", "skill1": { "key": "shadow_kill", "name": "影杀", "basePercent": 120, "unlockLevel": 91 }, "skill2": { "key": "demon_dragon_slash", "name": "魔龙邪杀", "basePercent": 130, "unlockLevel": 121 } }
+  ],
+  "rules": {
+    "variantSelectLevel": 91,
+    "variantCoversBase": true,
+    "hideBaseProficiencyWhenVariant": true,
+    "firstDomainSelectCostBoundTianjing": 500
+  }
+}

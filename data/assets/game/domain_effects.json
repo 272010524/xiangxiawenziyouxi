@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "domain-effects",
+  "phaseGate": "27G",
+  "note": "领域1级=被动+未展开；领域1/2级开启=展开后。负向效果用 *Penalty/*Reduction 正数表示，避免 Doctor numeric-nonnegative 误报。",
+  "priorityOverEquipmentSet": true,
+  "effects": [
+    {
+      "domainKey": "wanfa_jieming",
+      "passiveL1": { "afkExpPercent": 10, "normalAttackPenaltyPercent": 50, "defensePenaltyPercent": 10, "spiritCapBonus": 500 },
+      "activeL1": { "spiritCapBreakthrough": 1500, "skillDamagePercent": 10, "spiritRegenPercent": 10 },
+      "activeL2": { "spiritCapBreakthrough": 3000, "skillDamagePercent": 20, "spiritRegenPercent": 20 },
+      "constitutionL1": { "rootLabel": "五行灵根", "body": "先天道体", "midSkill": "菊花残" },
+      "constitutionL2": { "rootLabel": "天灵根", "body": "混沌神体", "highSkill": "神乐火之舞" }
+    },
+    {
+      "domainKey": "liudao_lunhui",
+      "passiveL1": { "afkExpPenaltyPercent": 20, "hpPercent": 10, "normalDamageReductionPercent": 20, "skillDamageTakenReductionPercent": 20 },
+      "activeL1": { "onAttackStatGrowthPercent": 1 },
+      "activeL2": { "onAttackStatGrowthPercent": 2 },
+      "constitutionL1": { "body": "荒古圣体", "midSkill": "千手浮屠" },
+      "constitutionL2": { "body": "神魔体", "highSkill": "无我一刀" }
+    },
+    {
+      "domainKey": "budong_mingwang",
+      "passiveL1": { "afkInsightPercent": 10, "hpPercent": 10, "vsDemonBodyDamagePercent": 20 },
+      "activeL1": { "damageReductionPercent": 5, "healPerTurnHpPercent": [1, 3], "controlImmunePercent": 40 },
+      "activeL2": { "damageReductionPercent": 10, "healPerTurnHpPercent": [2, 6], "controlImmunePercent": 70 },
+      "constitutionL1": { "body": "转世佛体", "midSkill": "真数千手" },
+      "constitutionL2": { "body": "万乘佛体", "highSkill": "天道一击" }
+    },
+    {
+      "domainKey": "yinyang_xiangzhuan",
+      "passiveL1": { "alchemyPercent": 5, "defensePenaltyPercent": 10, "vsDemonBodyDamagePercent": 15 },
+      "activeL1": { "yang": { "attackPercent": 10, "hitPercent": 10, "controlImmunePercent": 25 }, "yin": { "enemyDamageReductionPercent": 5, "enemyHitReductionPercent": 5 } },
+      "activeL2": { "yang": { "attackPercent": 20, "hitPercent": 15, "controlImmunePercent": 40 }, "yin": { "enemyDamageReductionPercent": 10, "enemyHitReductionPercent": 10, "healEffectHalved": true } },
+      "constitutionL1": { "body": "太极圣体", "midSkill": "大寂灭指" },
+      "constitutionL2": { "body": "天师道体", "highSkill": "大天造化掌" },
+      "specialCommands": ["阳域展开", "阴域展开"],
+      "domainToggleCooldownSec": 6
+    },
+    {
+      "domainKey": "moshen_jiangshi",
+      "passiveL1": { "afkExpPercent": 10 },
+      "activeL1": { "attackPercent": 10, "critPercent": 5, "drainEnemyCurrentHpPerTurnPercent": 5 },
+      "activeL2": { "attackPercent": 20, "critPercent": 10, "drainEnemyCurrentHpPerTurnPercent": 8 },
+      "constitutionL1": { "body": "阎魔圣体", "midSkill": "幽冥白虎破" },
+      "constitutionL2": { "body": "天魔圣体", "highSkill": "修罗" }
+    },
+    {
+      "domainKey": "jinghua_shuiyue",
+      "passiveL1": { "agilityPercent": 10 },
+      "activeL1": { "illusionAttackAllyPercent": 10, "elseNullifyAttack": true },
+      "activeL2": { "illusionAttackAllyPercent": 20, "elseNullifyAttack": true },
+      "constitutionL1": { "body": "紫霞仙体", "midSkill": "翩若惊鸿" },
+      "constitutionL2": { "body": "洛神体", "highSkill": "婉若游龙" }
+    },
+    {
+      "domainKey": "dizui_cisi",
+      "passiveL1": { "afkExpPercent": 10 },
+      "activeL1": { "finalDamagePerMissingHpPercent": 0.2, "executeThresholdPercent": 8, "vsDemonExecutePercent": 12 },
+      "activeL2": { "finalDamagePerMissingHpPercent": 0.3, "executeThresholdPercent": 12, "vsDemonExecutePercent": 16 },
+      "constitutionL1": { "body": "剑仙体", "midSkill": "圣屠" },
+      "constitutionL2": { "body": "剑神体", "highSkill": "决绝" },
+      "weaponRestriction": "sword_only"
+    },
+    {
+      "domainKey": "tianzuo_zhihe",
+      "passiveL1": { "dragonDefensePercent": 10, "phoenixHpPercent": 10 },
+      "activeL1": { "partyDefensePercent": 10, "spiritSoulCostReductionPercent": 10, "onAllyDeath": { "clearDebuff": true, "healPercent": 30, "attackPercent": 20 } },
+      "activeL2": { "partyDefensePercent": 20, "spiritSoulCostReductionPercent": 20, "onAllyDeath": { "clearDebuff": true, "healPercent": 50, "attackPercent": 30 } },
+      "constitutionL1": { "body": "真龙体/凤仙体", "comboSkill": "龙凰天舞", "comboDamageRange": [150, 180] },
+      "constitutionL2": { "comboDamageRange": [160, 220], "targetsL1": 2, "targetsL2": 3 }
+    },
+    {
+      "domainKey": "mingjing_zhishui",
+      "passiveL1": { "spiritCapBonus": 2000, "soulCapBonus": 1000 },
+      "activeL1": { "counterStrongestSkillPercent": 20, "counterTrueDamageStackPerTriggerPercent": 10 },
+      "activeL2": { "counterStrongestSkillPercent": 35, "counterTrueDamageStackPerTriggerPercent": 10 },
+      "constitutionL1": { "body": "太初神瞳", "midSkill": "九天之月" },
+      "constitutionL2": { "body": "天逆眸", "highSkill": "神避" }
+    },
+    {
+      "domainKey": "luling_xingtai",
+      "passiveL1": { "agilityPercent": 10 },
+      "activeL1": { "attackPenaltyPercent": 30, "defensePenaltyPercent": 20, "spiritSoulCostReductionPercent": 10, "allyCommands": ["附身", "治疗", "坚韧", "锋利"] },
+      "activeL2": { "allyCommandsEnhanced": true },
+      "constitutionL1": { "body": "元灵仙体" },
+      "constitutionL2": { "body": "万瑶宝体" },
+      "customerNote": "领域2级开启段落疑似误粘贴镜花水月幻境文案，待确认"
+    },
+    {
+      "domainKey": "shenqi",
+      "passiveL1": { "soulCapBonus": 2000 },
+      "skillsL1": ["万兽无疆", "拘灵遣将", "幻神", "时空献祭"],
+      "skillsL2": ["万兽无疆", "拘灵遣将", "幻神", "时空献祭"],
+      "constitutionL1": { "body": "通灵王体" },
+      "constitutionL2": { "body": "御神体" },
+      "rule": "幻神不可召唤自己"
+    },
+    {
+      "domainKey": "hongji_huanyu",
+      "passiveL1": { "soulCapBonus": 2000, "afkExpPercent": 10, "bossHpDrainHalved": true },
+      "activeL1": { "attackPenaltyPercent": 20, "defensePenaltyPercent": 10, "dodgePercent": 10 },
+      "constitutionL1": { "body": "天生魅体" },
+      "constitutionL2": { "body": "魅魔体" }
+    },
+    {
+      "domainKey": "zhouzhu_huixiang",
+      "passiveL1": { "soulCapBonus": 2000, "afkExpPercent": 10, "bossHpDrainHalved": true },
+      "markPerTurn": true,
+      "skillsVersions": ["domain_query_v1", "appendix_draft_v2"],
+      "constitutionL1": { "body": "灾厄体" },
+      "constitutionL2": { "body": "咒灵魔体" }
+    }
+  ],
+  "constitutionNamingOnly": {
+    "noStatBonusFromLabelAlone": true,
+    "customerConfirmRequired": true
+  }
+}

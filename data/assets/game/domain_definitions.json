@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "domain-definitions",
+  "phaseGate": "27D",
+  "note": "13 领域；体质/灵根称谓变化不加属性，加成来自领域效果（待客户确认）。",
+  "domains": [
+    { "id": 1, "key": "wanfa_jieming", "name": "万法皆鸣", "summary": "无灵根限制，可学任意灵根技能" },
+    { "id": 2, "key": "liudao_lunhui", "name": "六道轮回", "summary": "领域关闭后不再叠加属性，本场已叠加仍生效" },
+    { "id": 3, "key": "luling_xingtai", "name": "鹿灵形态", "summary": "辅助体质，队友指令@附身/@治疗/@坚韧/@锋利" },
+    { "id": 4, "key": "budong_mingwang", "name": "不动明王", "summary": "克制魔体，挂机感悟加成" },
+    { "id": 5, "key": "yinyang_xiangzhuan", "name": "阴阳响转", "summary": "阳域/阴域展开，炼丹加成" },
+    { "id": 6, "key": "shenqi", "name": "神泣", "summary": "灵宠/武将契约决定上限，召唤类技能" },
+    { "id": 7, "key": "moshen_jiangshi", "name": "魔神降世", "summary": "魔道杀伐" },
+    { "id": 8, "key": "hongji_huanyu", "name": "红姬欢狱", "summary": "魅道，BOSS 扣血效果减半" },
+    { "id": 9, "key": "zhouzhu_huixiang", "name": "咒术回响", "summary": "咒印叠加，多版描述见 docs/45" },
+    { "id": 10, "key": "tianzuo_zhihe", "name": "天作之合", "summary": "男女龙体/凤体，合体技龙凰天舞" },
+    { "id": 11, "key": "jinghua_shuiyue", "name": "镜花水月", "summary": "幻境/分身" },
+    { "id": 12, "key": "dizui_cisi", "name": "涤罪赐死", "summary": "剑修，武器限剑" },
+    { "id": 13, "key": "mingjing_zhishui", "name": "明镜止水", "summary": "眸术，反击最强技能" }
+  ],
+  "commandsDraft": [
+    "领域选择", "领域选择#编号", "领域", "领域展开", "领域关闭",
+    "领域查询", "领域查询#页", "更换领域#编号", "试炼队友#编号",
+    "阳域展开", "阴域展开", "解散试炼队伍"
+  ],
+  "economy": {
+    "firstSelectBoundTianjing": 500,
+    "changeFreeOnce": true,
+    "changeAgainBoundTianjing": 3000,
+    "minLevel": 91
+  }
+}

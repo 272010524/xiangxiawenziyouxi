@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "dao-fruit-pools",
+  "phaseGate": "27F",
+  "note": "概率合计不足100%；魂果概率未给；时间/空间果实100个文案冲突。",
+  "drops": [
+    { "key": "double_exp_1h", "displayName": "双倍经验1小时", "weightPercent": 50, "includesInsight": true },
+    { "key": "double_exp_3h", "displayName": "双倍经验3小时", "weightPercent": 20, "includesInsight": true },
+    { "key": "double_exp_1d", "displayName": "双倍经验1天", "weightPercent": 5, "includesInsight": true },
+    { "key": "skill_book", "displayName": "技能书", "weightPercent": 3, "skipIfOwned": true },
+    { "key": "great_dao_fragment", "displayName": "大道碎片", "weightPercent": 5 },
+    { "key": "godhood", "displayName": "神格", "weightPercent": 2 },
+    { "key": "time_or_space_fruit", "displayName": "时间果实/空间果实", "weightPercent": 5, "splitUnknown": true },
+    { "key": "soul_fruit", "displayName": "魂果", "weightPercent": null, "soulBonusRange": [50, 100], "tier": ["仙品", "神品"] }
+  ],
+  "totalWeightPercentDeclared": 90,
+  "divineSkillByConstitution": "道果可开出体质对应神技；未达领域要求亦可开出（客户原文）"
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "spiritual-root-restraints",
+  "phaseGate": "27A",
+  "note": "克制文案待客户确认：全面属性+30% vs 攻击力+30%；变异为最终伤害+10%（面板体现、不提示）。",
+  "fiveElement": {
+    "effectDraft": { "allStatsPercent": 30, "attackPercent": 30, "customerConflict": true },
+    "chain": [
+      { "attacker": "wood", "defender": "earth" },
+      { "attacker": "earth", "defender": "water" },
+      { "attacker": "water", "defender": "fire" },
+      { "attacker": "fire", "defender": "metal" },
+      { "attacker": "metal", "defender": "wood" }
+    ]
+  },
+  "variant": {
+    "effectDraft": { "finalDamagePercent": 10, "showInPanelOnly": true },
+    "chain": [
+      { "attacker": "thunder", "defender": "dark" },
+      { "attacker": "dark", "defender": "yang" },
+      { "attacker": "yang", "defender": "ice" },
+      { "attacker": "ice", "defender": "wind" },
+      { "attacker": "wind", "defender": "thunder" }
+    ]
+  }
+}

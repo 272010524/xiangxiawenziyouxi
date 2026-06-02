@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "domain-heart-method-requirements",
+  "phaseGate": "27E",
+  "activation": {
+    "domainLevel1": { "heartMethodKey": "yuan_chu_wu_shang", "requiredLevel": 50 },
+    "domainLevel2": { "heartMethodKey": "shen_mo_guan_xiang", "requiredLevel": 50 }
+  },
+  "soulPowerPerTurnWhenActive": { "domainLevel1": 1500, "domainLevel2": 2000 },
+  "priorityNote": "客户：领域触发效果 > 套装触发效果"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "time-space-powers",
+  "phaseGate": "27F",
+  "note": "客户写时间果实100个→时间之力、空间果实100个→时间之力（疑为笔误，应为空间之力）。",
+  "fruits": {
+    "timeFruit": { "consumeCountForPower": 100, "grants": "时间之力", "customerTypoRisk": "与空间果实混淆" },
+    "spaceFruit": { "consumeCountForPower": 100, "grantsDraft": "空间之力", "customerTextSays": "时间之力" }
+  },
+  "passives": [
+    {
+      "key": "huisu",
+      "name": "回溯",
+      "trigger": "致命伤害",
+      "effect": "回到上回合自身状态并清除负面",
+      "maxPerDuel": 1,
+      "costSpiritSoul": false
+    },
+    {
+      "key": "xukong",
+      "name": "虚空",
+      "trigger": "受到攻击",
+      "effect": "无视任何规则（含恶魔必中）闪避1次",
+      "maxPerDuel": 1,
+      "costSpiritSoul": false
+    }
+  ],
+  "combatIntegration": "27F 仅草案；27G+ 试炼/战场分期接入"
+}

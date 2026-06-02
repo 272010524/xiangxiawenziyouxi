@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "resource-energy-rules",
+  "phaseGate": "27C",
+  "stamina": {
+    "initial": 100,
+    "perLevelFrom260": 1,
+    "vipOverrides": { "v3": 160, "v4": 180, "v5": 200 },
+    "cap": 300,
+    "recovery": { "afterConsumeHours": 24, "meditatePerHour": 15, "vip4PerHour": 10, "relationshipUnclear": true }
+  },
+  "spiritPower": {
+    "initial": 500,
+    "perLevelFrom1": 10,
+    "cap": 10000,
+    "fromExplorationAndRing": true,
+    "domainCostPerTurn": { "domainLevel1": 1500, "domainLevel2": 2000 }
+  },
+  "soulPower": {
+    "initial": 500,
+    "perLevelFrom91": 10,
+    "cap": 15000,
+    "fromSoulFruitAndNecklace": true,
+    "regenPerSecond": 10,
+    "exampleRegen": "6秒恢复188（与公式关系待平衡）"
+  }
+}

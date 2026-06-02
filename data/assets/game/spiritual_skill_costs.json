@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "spiritual-skill-costs",
+  "phaseGate": "27B",
+  "spiritPowerCost": {
+    "elementBaseSkill": 500,
+    "variantPrimarySkill": 800,
+    "divineMidTier": 1200,
+    "divineMidTierAlt": 1500,
+    "divineHighTier": 2000,
+    "domainSoulTier": { "spiritPower": 0, "soulPowerPerTurnDraft": { "domainLevel1": 1500, "domainLevel2": 2000 } }
+  },
+  "customerNote": "下品神技文案写1200，中品1500，上品2000；示例中递归抹除标1200与下品一致"
+}

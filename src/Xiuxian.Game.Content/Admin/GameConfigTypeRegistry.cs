@@ -104,6 +104,19 @@ public static class GameConfigTypeRegistry
             ["kunlun_trial_ranks.json"] = ("昆仑试炼段位", typeof(KunlunTrialRanksConfigFile)),
             ["kunlun_trial_rules.json"] = ("昆仑试炼规则", typeof(KunlunTrialRulesConfigFile)),
             ["kunlun_cultivation_room.json"] = ("昆仑修炼室(草案)", typeof(KunlunCultivationRoomConfigFile)),
+            ["spiritual_roots.json"] = ("灵根体系(草案)", typeof(SpiritualRootsGameplayConfigFile)),
+            ["spiritual_root_skills.json"] = ("灵根技能与神技(草案)", typeof(SpiritualRootSkillsConfigFile)),
+            ["spiritual_root_restraints.json"] = ("灵根克制(草案)", typeof(SpiritualRootRestraintsConfigFile)),
+            ["spiritual_skill_progression.json"] = ("技能熟练度(草案)", typeof(SpiritualSkillProgressionConfigFile)),
+            ["spiritual_skill_costs.json"] = ("技能灵力消耗(草案)", typeof(SpiritualSkillCostsConfigFile)),
+            ["domain_definitions.json"] = ("领域定义(草案)", typeof(DomainDefinitionsConfigFile)),
+            ["domain_restrictions.json"] = ("领域灵根限制(草案)", typeof(DomainRestrictionsConfigFile)),
+            ["domain_effects.json"] = ("领域效果(草案)", typeof(DomainEffectsConfigFile)),
+            ["domain_heart_method_requirements.json"] = ("领域心法要求(草案)", typeof(DomainHeartMethodRequirementsConfigFile)),
+            ["kunlun_heart_method_extended.json"] = ("昆仑心法扩展(草案)", typeof(KunlunHeartMethodExtendedConfigFile)),
+            ["dao_fruit_pools.json"] = ("道果奖池(草案)", typeof(DaoFruitPoolsConfigFile)),
+            ["time_space_powers.json"] = ("时间空间之力(草案)", typeof(TimeSpacePowersConfigFile)),
+            ["resource_energy_rules.json"] = ("精力灵力魂力(草案)", typeof(ResourceEnergyRulesConfigFile)),
         };
 
     private static readonly Dictionary<string, string> ExtraDisplayNames = new(StringComparer.OrdinalIgnoreCase);

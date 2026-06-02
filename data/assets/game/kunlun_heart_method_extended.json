@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "kunlun-heart-method-extended",
+  "phaseGate": "27E",
+  "note": "扩展昆仑心法；不接入现有 KunlunTrial 运行时。",
+  "methods": [
+    {
+      "key": "yuan_chu_wu_shang",
+      "displayName": "源初无上经",
+      "maxLevel": 50,
+      "unlocksDomainLevel": 1,
+      "perLevelSoulCapBonus": 20,
+      "level1Upgrade": { "insight": 100000, "tianjing": 20, "scrollFragments": 20, "zhenjie": 1 },
+      "zhenjieIncrementRule": "每升3级真解+1（1-3各1，3-6各2，7-9各3…）",
+      "cumulativeTo50": {
+        "scrollFragments": 10000,
+        "tianjing": 50000,
+        "insight": 200000000,
+        "totalStats": { "hp": 10000, "attack": 5000, "defense": 5000, "soulCapBonus": 3000, "combatPowerNote": "折算约4万战力" }
+      }
+    },
+    {
+      "key": "shen_mo_guan_xiang",
+      "displayName": "神魔观想法",
+      "maxLevel": 50,
+      "unlocksDomainLevel": 2,
+      "level1Upgrade": { "insight": 1000000, "tianjing": 50, "scrollFragments": 50, "zhenjie": 1 },
+      "zhenjieIncrementRule": "每升2级真解递增（1-2各1，3-4各2，5-6各3…）",
+      "cumulativeTo50": {
+        "scrollFragments": 80000,
+        "tianjing": 100000,
+        "insight": 600000000,
+        "totalStats": { "hp": 20000, "attack": 10000, "defense": 10000, "hpPercent": 10, "combatPowerNote": "折算约8万战力" }
+      }
+    }
+  ],
+  "exchangeDraft": "10个长生经残卷兑换1昆仑心法真解"
+}

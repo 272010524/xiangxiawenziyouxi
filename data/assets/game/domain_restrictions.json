@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "domain-restrictions",
+  "phaseGate": "27D",
+  "restrictions": [
+    { "domainKey": "wanfa_jieming", "blockedVariantRoots": [] },
+    { "domainKey": "liudao_lunhui", "blockedVariantRoots": ["ice", "dark"] },
+    { "domainKey": "luling_xingtai", "blockedVariantRoots": [] },
+    { "domainKey": "budong_mingwang", "blockedVariantRoots": ["ice", "dark"] },
+    { "domainKey": "yinyang_xiangzhuan", "blockedVariantRoots": ["ice", "dark"] },
+    { "domainKey": "shenqi", "blockedVariantRoots": [] },
+    { "domainKey": "moshen_jiangshi", "blockedVariantRoots": ["thunder", "yang"] },
+    { "domainKey": "hongji_huanyu", "blockedVariantRoots": ["thunder", "yang"] },
+    { "domainKey": "zhouzhu_huixiang", "blockedVariantRoots": ["thunder", "yang"] },
+    { "domainKey": "tianzuo_zhihe", "blockedVariantRoots": ["dark"] },
+    { "domainKey": "jinghua_shuiyue", "blockedVariantRoots": ["dark"] },
+    { "domainKey": "dizui_cisi", "blockedVariantRoots": ["dark"] },
+    { "domainKey": "mingjing_zhishui", "blockedVariantRoots": [] }
+  ],
+  "zhouzhu_huixiang_alt": {
+    "note": "文末草稿写雷阳灵根限制灾厄体/咒术回响，与列表「雷阳不可选咒术回响」需统一",
+    "draftBodyRestriction": ["thunder", "yang"]
+  }
+}

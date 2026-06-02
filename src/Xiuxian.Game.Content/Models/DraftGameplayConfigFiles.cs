@@ -222,3 +222,138 @@ public sealed class KunlunTrialRankDef
     public int MaxStage { get; set; }
     public int StarsPerStage { get; set; }
 }
+
+// --- 阶段 27.0 灵根·领域·道果草案（未加载 GameConfigStore）---
+
+public sealed class SpiritualRootsGameplayConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public string? Note { get; set; }
+    public List<object> BaseRoots { get; set; } = [];
+    public List<object> VariantRoots { get; set; } = [];
+    public object? Rules { get; set; }
+}
+
+public sealed class SpiritualRootSkillsConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public List<object> DivineSkills { get; set; } = [];
+    public List<object> CommandsDraft { get; set; } = [];
+}
+
+public sealed class SpiritualRootRestraintsConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public List<object> WuxingRestraints { get; set; } = [];
+    public List<object> VariantRestraints { get; set; } = [];
+}
+
+public sealed class SpiritualSkillProgressionConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public object? Proficiency { get; set; }
+    public object? Aptitude { get; set; }
+    public object? DamageFormula { get; set; }
+}
+
+public sealed class SpiritualSkillCostsConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public List<object> Costs { get; set; } = [];
+    public object? DomainSoulPerTurn { get; set; }
+}
+
+public sealed class DomainDefinitionsConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public List<object> Domains { get; set; } = [];
+    public List<object> CommandsDraft { get; set; } = [];
+    public object? Economy { get; set; }
+}
+
+public sealed class DomainRestrictionsConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public List<object> Restrictions { get; set; } = [];
+}
+
+public sealed class DomainEffectsConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public List<object> Effects { get; set; } = [];
+    public object? ConstitutionNamingOnly { get; set; }
+}
+
+public sealed class DomainHeartMethodRequirementsConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public object? Activation { get; set; }
+    public object? SoulPowerPerTurnWhenActive { get; set; }
+}
+
+public sealed class KunlunHeartMethodExtendedConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public List<object> Methods { get; set; } = [];
+    public string? ExchangeDraft { get; set; }
+}
+
+public sealed class DaoFruitPoolsConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public List<object> Drops { get; set; } = [];
+}
+
+public sealed class TimeSpacePowersConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public object? Fruits { get; set; }
+    public List<object> Passives { get; set; } = [];
+}
+
+public sealed class ResourceEnergyRulesConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public object? Stamina { get; set; }
+    public object? SpiritPower { get; set; }
+    public object? SoulPower { get; set; }
+}
