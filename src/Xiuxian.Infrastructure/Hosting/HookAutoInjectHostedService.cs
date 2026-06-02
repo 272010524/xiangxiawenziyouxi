@@ -8,8 +8,8 @@ using Xiuxian.Infrastructure.Configuration;
 namespace Xiuxian.Infrastructure.Hosting;
 
 /// <summary>
-/// 启动时恢复 Hook 入站会话：同步 config.ini、探测 Hook API、wechat_init。
-/// AutoRefreshInject / AutoStartInject 时若微信已在运行则刷新 inject（不启动微信）。
+/// 启动时恢复 Hook 入站：同步 config.ini、探测 Hook API、wechat_init、TCP 重连。
+/// 仅 AutoStartInject 时才会启动 inject.exe；AutoRefreshInject 绝不弹微信登录。
 /// </summary>
 public sealed class HookAutoInjectHostedService(
     IOptions<HookOptions> options,
@@ -27,12 +27,12 @@ public sealed class HookAutoInjectHostedService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var refreshInject = HookInjectRefreshPolicy.ShouldRefreshInject(options.Value);
+        var reconnect = HookInjectRefreshPolicy.ShouldReconnectSession(options.Value);
         var maxAttempts = Math.Max(1, options.Value.AutoInjectMaxAttempts);
 
-        Publish(refreshInject
-            ? $"Hook startup: {HookInjectRefreshPolicy.ModeDescription(options.Value)}（最多 {maxAttempts} 次刷新）."
-            : "Hook startup: fully manual inject — will NOT launch inject.exe.");
+        Publish(reconnect
+            ? $"Hook startup: {HookInjectRefreshPolicy.ModeDescription(options.Value)}（最多 {maxAttempts} 次重连）."
+            : "Hook startup: fully manual — will NOT modify Hook session.");
 
         await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
 
@@ -45,17 +45,15 @@ public sealed class HookAutoInjectHostedService(
         var hookOnline = await IsHookApiOnlineAsync(stoppingToken);
         Publish(hookOnline
             ? "Hook API detected online."
-            : "Hook API not detected yet; complete manual inject when ready.", hookOnline ? "INFO" : "WARN");
+            : "Hook API not detected — please inject WeChat once manually, then reopen this app.", hookOnline ? "INFO" : "WARN");
 
         await sessionCoordinator.TryWeChatInitAsync("startup recovery", stoppingToken);
 
-        if (refreshInject)
-            await RunAutoInjectLoopAsync(maxAttempts, stoppingToken);
-        else
-            await RunManualSessionRecoveryAsync(maxAttempts, stoppingToken);
+        if (reconnect)
+            await RunSessionRecoveryLoopAsync(maxAttempts, stoppingToken);
     }
 
-    private async Task RunManualSessionRecoveryAsync(int maxAttempts, CancellationToken stoppingToken)
+    private async Task RunSessionRecoveryLoopAsync(int maxAttempts, CancellationToken stoppingToken)
     {
         for (var attempt = 1; attempt <= maxAttempts && !stoppingToken.IsCancellationRequested; attempt++)
         {
@@ -65,68 +63,37 @@ public sealed class HookAutoInjectHostedService(
                 return;
             }
 
-            Publish($"Hook inbound not ready ({attempt}/{maxAttempts}); refreshing TCP config (manual inject, no auto launch).", "WARN");
+            var hookOnline = await IsHookApiOnlineAsync(stoppingToken);
+            Publish($"Hook inbound not ready ({attempt}/{maxAttempts}); refreshing TCP config.", "WARN");
             await configSync.TryForceTcpReconnectAsync(stoppingToken);
-            await sessionCoordinator.TryWeChatInitAsync("manual session recovery", stoppingToken, bypassCooldown: true);
+
+            if (HookInjectRefreshPolicy.ShouldLaunchInjectExe(options.Value) &&
+                hookOnline &&
+                HookInjectLauncher.IsWeChatRunning(options.Value.WeixinExePath))
+            {
+                var port = launcher.ResolveActiveTcpPort();
+                if (launcher.TryLaunch(out var error, bypassCooldown: attempt == 1))
+                    Publish($"Auto inject.exe ({attempt}/{maxAttempts}); tcp_port={port}.");
+                else
+                    Publish($"Auto inject.exe skipped ({attempt}/{maxAttempts}): {error}", "WARN");
+            }
+
+            await sessionCoordinator.TryWeChatInitAsync("session recovery", stoppingToken, bypassCooldown: true);
 
             if (attempt < maxAttempts)
                 await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
         }
 
         if (!await WaitForInboundReadyAsync(stoppingToken))
-            Publish("仍未收到回调。请确认已手动 inject 且 tcp_port 与界面「复制 Inject」一致。", "WARN");
+            PublishRecoveryHint(await IsHookApiOnlineAsync(stoppingToken));
     }
 
-    private async Task RunAutoInjectLoopAsync(int maxAttempts, CancellationToken stoppingToken)
+    private void PublishRecoveryHint(bool hookApiOnline)
     {
-        for (var attempt = 1; attempt <= maxAttempts && !stoppingToken.IsCancellationRequested; attempt++)
-        {
-            try
-            {
-                var opts = options.Value;
-                if (!HookInjectLauncher.IsWeChatRunning(opts.WeixinExePath))
-                {
-                    Publish($"Auto inject skipped ({attempt}/{maxAttempts}): WeChat is not running.", "WARN");
-                    break;
-                }
-
-                var port = launcher.ResolveActiveTcpPort();
-                var hookOnline = await IsHookApiOnlineAsync(stoppingToken);
-                await configSync.TryForceTcpReconnectAsync(stoppingToken);
-                if (launcher.TryLaunch(out var error, bypassCooldown: attempt == 1))
-                {
-                    Publish($"Auto refreshed inject ({attempt}/{maxAttempts}); HookAPI={(hookOnline ? "online" : "not detected")}; tcp_port={port}.");
-                    await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
-                    await sessionCoordinator.TryWeChatInitAsync("auto refresh inject", stoppingToken, bypassCooldown: true);
-                }
-                else
-                {
-                    Publish($"Auto refresh inject failed ({attempt}/{maxAttempts}): {error}", "WARN");
-                    await configSync.TryForceTcpReconnectAsync(stoppingToken);
-                    await sessionCoordinator.TryWeChatInitAsync("startup recovery without inject", stoppingToken, bypassCooldown: true);
-                }
-
-                if (await WaitForInboundReadyAsync(stoppingToken))
-                {
-                    Publish("Hook inbound verified: TCP connected or callback received.");
-                    return;
-                }
-
-                Publish($"Hook inbound not ready after attempt {attempt}/{maxAttempts}; TCP client not connected.", "WARN");
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                break;
-            }
-            catch (Exception ex)
-            {
-                logger.LogDebug(ex, "Auto inject attempt failed");
-                Publish($"Auto refresh inject error: {ex.Message}", "WARN");
-            }
-
-            if (attempt < maxAttempts)
-                await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
-        }
+        if (hookApiOnline)
+            Publish("仍未收到回调。请确认 tcp_port 与界面一致；若曾换端口请手动 inject 一次。", "WARN");
+        else
+            Publish("Hook API 离线：请先手动 inject 并登录微信，再启动本程序（本程序不会自动打开微信登录）。", "WARN");
     }
 
     private async Task<bool> WaitForInboundReadyAsync(CancellationToken stoppingToken)

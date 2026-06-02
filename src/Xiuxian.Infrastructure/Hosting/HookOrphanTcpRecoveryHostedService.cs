@@ -69,20 +69,21 @@ public sealed class HookOrphanTcpRecoveryHostedService(
         _recoveryAttempts++;
         var port = injectLauncher.ResolveActiveTcpPort();
 
-        var refreshInject = HookInjectRefreshPolicy.ShouldRefreshInject(options.Value);
+        var reconnect = HookInjectRefreshPolicy.ShouldReconnectSession(options.Value);
+        var launchInject = HookInjectRefreshPolicy.ShouldLaunchInjectExe(options.Value);
         logBroadcaster.Publish(new LogEntry(
             DateTimeOffset.UtcNow,
             LogCategory.System,
             "WARN",
-            refreshInject
-                ? $"Hook 入站孤儿连接（{_recoveryAttempts}）：Hook API 在线但 TCP 未连入已 {(int)idle.TotalSeconds}s，刷新 config + inject（tcp_port={port}）"
-                : $"Hook 入站孤儿连接（{_recoveryAttempts}）：Hook API 在线但 TCP 未连入已 {(int)idle.TotalSeconds}s，刷新 config（完全手动 inject）",
+            reconnect
+                ? $"Hook 入站孤儿连接（{_recoveryAttempts}）：Hook API 在线但 TCP 未连入已 {(int)idle.TotalSeconds}s，刷新 config（tcp_port={port}）"
+                : $"Hook 入站孤儿连接（{_recoveryAttempts}）：Hook API 在线但 TCP 未连入已 {(int)idle.TotalSeconds}s（完全手动）",
             null));
 
         await configSync.TryApplyAsync(stoppingToken);
         await configSync.TryForceTcpReconnectAsync(stoppingToken);
 
-        if (refreshInject && HookInjectLauncher.IsWeChatRunning(options.Value.WeixinExePath))
+        if (launchInject && HookInjectLauncher.IsWeChatRunning(options.Value.WeixinExePath))
         {
             if (injectLauncher.TryLaunch(out var error, bypassCooldown: _recoveryAttempts == 1))
             {
@@ -90,7 +91,7 @@ public sealed class HookOrphanTcpRecoveryHostedService(
                     DateTimeOffset.UtcNow,
                     LogCategory.System,
                     "INFO",
-                    $"Hook 孤儿恢复：已启动 inject（tcp_port={port}）",
+                    $"Hook 孤儿恢复：已启动 inject.exe（tcp_port={port}）",
                     null));
             }
             else

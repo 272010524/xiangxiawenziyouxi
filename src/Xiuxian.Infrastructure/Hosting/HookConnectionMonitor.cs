@@ -164,12 +164,14 @@ public sealed class HookConnectionMonitor(
             LogCategory.System,
             "WARN",
             orphan
-                ? HookInjectRefreshPolicy.ShouldRefreshInject(options.Value)
-                    ? $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入本程序已 {idleSeconds}s，尝试刷新 config + re-inject（tcp_port={port}）"
-                    : $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入已 {idleSeconds}s，刷新 config（完全手动 inject）"
-                : HookInjectRefreshPolicy.ShouldRefreshInject(options.Value)
-                    ? $"Hook 假死急救：已 {idleSeconds}s 无回调，强制 re-inject（tcp_port={port}）"
-                    : $"Hook 假死急救：已 {idleSeconds}s 无回调，刷新 config + wechat_init（完全手动 inject）",
+                ? HookInjectRefreshPolicy.ShouldReconnectSession(options.Value)
+                    ? $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入本程序已 {idleSeconds}s，刷新 config（tcp_port={port}）"
+                    : $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入已 {idleSeconds}s（完全手动）"
+                : HookInjectRefreshPolicy.ShouldLaunchInjectExe(options.Value)
+                    ? $"Hook 假死急救：已 {idleSeconds}s 无回调，刷新 config + inject.exe（tcp_port={port}）"
+                    : HookInjectRefreshPolicy.ShouldReconnectSession(options.Value)
+                        ? $"Hook 假死急救：已 {idleSeconds}s 无回调，刷新 config + wechat_init"
+                        : $"Hook 假死急救：已 {idleSeconds}s 无回调（完全手动）",
             null));
 
         state.ResetForStaleRecovery("假死急救：等待 re-inject 后恢复回调");
@@ -192,7 +194,8 @@ public sealed class HookConnectionMonitor(
         if (orphan)
             await configSync.TryForceTcpReconnectAsync(cancellationToken);
 
-        if (HookInjectRefreshPolicy.ShouldRefreshInject(options.Value))
+        if (HookInjectRefreshPolicy.ShouldLaunchInjectExe(options.Value) &&
+            HookInjectLauncher.IsWeChatRunning(options.Value.WeixinExePath))
         {
             if (injectLauncher.TryLaunch(out var error, bypassCooldown: true))
             {

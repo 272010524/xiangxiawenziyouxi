@@ -326,14 +326,15 @@ public sealed partial class MainViewModel : IDisposable
         var tcpPort = _host.Configuration["Hook:TcpPort"] ?? "61108";
         var activePort = _host.Services?.GetService<HookTcpListenState>()?.ActivePort;
         var effectivePort = activePort is > 0 ? activePort.Value.ToString() : tcpPort;
-        var autoRefresh = HookInjectRefreshPolicy.ShouldRefreshInject(new Infrastructure.Configuration.HookOptions
+        var hookOpts = new Infrastructure.Configuration.HookOptions
         {
             AutoStartInject = string.Equals(_host.Configuration["Hook:AutoStartInject"], "true", StringComparison.OrdinalIgnoreCase),
             AutoRefreshInject = !string.Equals(_host.Configuration["Hook:AutoRefreshInject"], "false", StringComparison.OrdinalIgnoreCase)
-        });
+        };
+        var autoReconnect = HookInjectRefreshPolicy.ShouldReconnectSession(hookOpts);
         CallbackHintText = s.TotalCallbacks == 0 && s.Status != HookConnectionStatus.Disconnected
-            ? autoRefresh
-                ? $"尚未收到消息。请确认微信已登录（TCP {effectivePort}）；程序将自动刷新 inject 恢复回调，亦可「复制 Inject 命令」手动执行。"
+            ? autoReconnect
+                ? $"尚未收到消息。请确认微信已 inject 并登录（TCP {effectivePort}）；程序将自动重连 TCP，不会弹出微信登录。"
                 : $"尚未收到消息。请先手动 inject 并登录微信，再启动本程序（TCP {effectivePort}）。"
             : s.Status == HookConnectionStatus.FullyConnected
                 ? "消息入站正常。玩家发【菜单】或任意指令后，请在「日志」页查看。"

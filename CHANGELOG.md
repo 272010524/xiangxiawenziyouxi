@@ -2,6 +2,12 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.62] - 2026-06-02
+
+### Fixed
+- `AutoRefreshInject` 不再启动 `inject.exe`（避免打开 exe 弹出微信登录窗）；仅做 config 脉冲 + `wechat_init` 重连 TCP。
+- 仅 `AutoStartInject=true` 时才会由本程序启动 inject.exe。
+
 ## [2.19.61] - 2026-06-02
 
 ### Fixed
