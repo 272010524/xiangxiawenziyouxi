@@ -1,10 +1,21 @@
 {
-  "schemaVersion": 1,
-  "status": "draft",
-  "version": 1,
+  "schemaVersion": 2,
+  "status": "active",
+  "version": 2,
   "module": "conquest-token-rules",
-  "dailyLimits": [],
-  "sweepRules": [],
-  "tokenUpgradeRules": [],
-  "notes": "阶段19草案：征伐令/雇佣令规则，未接入运行时"
+  "tokenItemKey": "zhengfaling",
+  "mercenaryItemKey": "guyongling",
+  "tianjingPrice": 1200,
+  "dailyLimit": 300,
+  "resetHour": 0,
+  "sweepCostToken": 1,
+  "openCostToken": 1,
+  "hireCostToken": 1,
+  "hireConsumesDailyUse": true,
+  "mercenaryExpiresAtReset": true,
+  "mercenaryUseConsumesOwnerDaily": false,
+  "maxBatchSweep": 100,
+  "baseRewardPoolKey": "conquest_sweep_basic",
+  "gmBypassTokenAndDailyLimit": true,
+  "note": "阶段21A v2.19.58：征伐令基础；召唤兽/祖神掉落见 draft conquest_beast/drop_pools"
 }

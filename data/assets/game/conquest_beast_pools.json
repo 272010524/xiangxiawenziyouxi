@@ -1,8 +1,32 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "draft",
   "version": 1,
   "module": "conquest-beast-pools",
-  "beastPools": [],
-  "notes": "阶段19草案：召唤兽分层与属性，未接入运行时"
+  "note": "阶段21B召唤兽；21A不加载、不战斗。属性为草案占位，数值待平衡。",
+  "phaseGate": "21B",
+  "beastPools": [
+    {
+      "poolKey": "beast_tier_1",
+      "displayName": "初阶召唤兽池",
+      "realmBandMin": 1,
+      "realmBandMax": 100,
+      "fairStatsTemplateId": "conquest_beast_fair_v1",
+      "dropPoolKey": "conquest_beast_drop_tier1",
+      "enabledInPhase21A": false
+    }
+  ],
+  "fairStatsTemplates": {
+    "conquest_beast_fair_v1": {
+      "hp": 50000,
+      "attack": 5000,
+      "defense": 2500,
+      "note": "占位；21B对齐征伐战场公平模板思路"
+    }
+  },
+  "combat": {
+    "enabled": false,
+    "reuseBattlefieldCombatRules": true,
+    "note": "21B再定是否复用战场 A/技能/CD"
+  }
 }

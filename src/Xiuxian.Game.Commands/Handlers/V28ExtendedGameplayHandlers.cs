@@ -88,7 +88,7 @@ public sealed class ExchangeXianYuHandler(IGameplayExtensionService ext) : IComm
 
 public sealed class HireTokenHandler(IGameplayExtensionService ext) : ICommandHandler
 {
-    public string Name => "雇佣令";
+    public string Name => "雇佣散修令";
     public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
     {
         var (ok, reply) = await ext.UseHireTokenAsync(ctx.Message.SenderWxId, ct);

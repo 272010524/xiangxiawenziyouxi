@@ -23,7 +23,7 @@ public sealed class HireMercenaryService(XiuxianDbContext db, GameConfigStore co
             ·【雇佣散修#跑环】免费完成当前跑环一环（需次数）
             ·【雇佣散修#讨伐】下次跑环讨伐战力-15%
             ·【雇佣散修#挂机】24h 灵石收益+10%（与通宝叠加）
-            【雇佣令】消耗令牌 +1 次并激活待命
+            【雇佣散修令】消耗令牌 +1 次并激活待命（征伐雇佣见【征伐雇佣令】）
             """;
     }
 

@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.58] - 2026-06-02
+
+### Added
+- 阶段 21A：征伐令基础（`ConquestTokenService`、购买/开启/扫荡/雇佣/记录、GM）。
+- 配置 `conquest_token_rules.json`、`conquest_sweep_rewards.json` active；`PlayerFlagsJson.conquest`。
+- 客户确认归档 `docs/customer-input/2026.6.2-1回答1-未接入玩法确认.md`；文档 `docs/38`、`docs/39`。
+- 旧散修雇佣命令改名为 `雇佣散修令`；征伐雇佣见 `征伐雇佣令`/`雇佣令`（查看）。
+
+### Not in this release
+- 召唤兽战斗（21B）、祖神套装掉落（21C）、洗练/仙器/套装战斗、昆仑试炼二期。
+
 ## [2.19.57] - 2026-06-02
 
 ### Fixed

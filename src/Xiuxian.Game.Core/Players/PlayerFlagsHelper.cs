@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Xiuxian.Game.Core.Conquest;
 using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.Players;
@@ -103,6 +105,10 @@ public sealed class PlayerFlagsState
 
     /// <summary>等级成长累计战斗属性（与旧 level* 公式分离，避免双加）。</summary>
     public LevelGrowthBonusState? LevelGrowthBonuses { get; set; }
+
+    /// <summary>征伐令基础（阶段 21A，存于 PlayerFlagsJson）。</summary>
+    [JsonPropertyName("conquest")]
+    public ConquestTokenState? Conquest { get; set; }
 }
 
 public sealed class LevelGrowthBonusState

@@ -92,6 +92,12 @@ public sealed class GameConfigStore
     public LevelGrowthRulesConfigFile LevelGrowthRules { get; private set; } = new();
     public KunlunTrialRanksConfigFile KunlunTrialRanks { get; private set; } = new();
     public KunlunTrialRulesConfigFile KunlunTrialRules { get; private set; } = new();
+    public ConquestTokenRulesConfigFile ConquestTokenRules { get; private set; } = new();
+    public ConquestSweepRewardsConfigFile ConquestSweepRewards { get; private set; } = new();
+
+    public bool IsConquestTokenActive =>
+        string.Equals(ConquestTokenRules.Status, "active", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(ConquestSweepRewards.Status, "active", StringComparison.OrdinalIgnoreCase);
 
     public bool IsKunlunTrialActive =>
         string.Equals(KunlunTrialRanks.Status, "active", StringComparison.OrdinalIgnoreCase)
@@ -219,9 +225,15 @@ public sealed class GameConfigStore
             KunlunTrialRules = await LoadActiveOptionalAsync<KunlunTrialRulesConfigFile>(
                                    "kunlun_trial_rules.json", cancellationToken)
                                ?? new KunlunTrialRulesConfigFile();
+            ConquestTokenRules = await LoadActiveOptionalAsync<ConquestTokenRulesConfigFile>(
+                                     "conquest_token_rules.json", cancellationToken)
+                                 ?? new ConquestTokenRulesConfigFile();
+            ConquestSweepRewards = await LoadActiveOptionalAsync<ConquestSweepRewardsConfigFile>(
+                                       "conquest_sweep_rewards.json", cancellationToken)
+                                   ?? new ConquestSweepRewardsConfigFile();
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
-            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 78);
+            _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 80);
         }
         catch (GameConfigLoadException ex)
         {

@@ -92,6 +92,10 @@ public static class CommandRegistrationModules
         Register<KunlunTrialMatchHandler>(services); Register<KunlunTrialCancelHandler>(services);
         Register<KunlunTrialEnterHandler>(services); Register<KunlunTrialMoveHandler>(services); Register<KunlunTrialReviveHandler>(services);
         Register<GmTrialEntriesHandler>(services); Register<GmTrialMeritHandler>(services); Register<GmTrialRankHandler>(services);
+        Register<ConquestTokenHomeHandler>(services); Register<ConquestBuyTokenHandler>(services); Register<ConquestOpenHandler>(services);
+        Register<ConquestSweepHandler>(services); Register<ConquestHireHandler>(services); Register<ConquestMercenaryMenuHandler>(services);
+        Register<ConquestUseMercenaryHandler>(services); Register<ConquestRecordsHandler>(services);
+        Register<GmConquestTokenHandler>(services); Register<GmConquestDailyHandler>(services);
         Register<TradeHelpHandler>(services); Register<MyTradesHandler>(services); Register<CreateTradeHandler>(services); Register<TradeRequestHandler>(services); Register<AcceptTradeHandler>(services); Register<CancelTradeHandler>(services); Register<TradeMarketHelpHandler>(services); Register<MarketListHandler>(services); Register<PostSellOrderHandler>(services); Register<PostBuyOrderHandler>(services); Register<BuyMarketOrderHandler>(services); Register<MyMarketOrdersHandler>(services); Register<CancelMarketOrderHandler>(services);
     }
 

@@ -113,21 +113,6 @@ public sealed class ArtifactSetEffectsConfigFile
     public string? Notes { get; set; }
 }
 
-public sealed class ConquestTokenRulesConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    [Display(Name = "每日上限")]
-    public List<object> DailyLimits { get; set; } = [];
-    [Display(Name = "扫荡规则")]
-    public List<object> SweepRules { get; set; } = [];
-    [Display(Name = "令牌升级")]
-    public List<object> TokenUpgradeRules { get; set; } = [];
-    public string? Notes { get; set; }
-}
-
 public sealed class ConquestBeastPoolsConfigFile
 {
     public int SchemaVersion { get; set; } = 1;

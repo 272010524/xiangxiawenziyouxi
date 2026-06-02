@@ -78,6 +78,18 @@
       "aliases": []
     },
     {
+      "name": "GM\u5F81\u4F10\u4EE4",
+      "handler": "GmConquestToken",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u5F81\u4F10\u6B21\u6570",
+      "handler": "GmConquestDaily",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u6218\u529B",
       "handler": "GmCombatPowerCommand",
       "help": "",
@@ -458,6 +470,12 @@
     {
       "name": "\u4F7F\u7528\u8D66\u514D\u4EE4",
       "handler": "UsePardon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4F7F\u7528\u96C7\u4F63\u4EE4",
+      "handler": "ConquestUseMercenary",
       "help": "",
       "aliases": []
     },
@@ -1046,6 +1064,12 @@
       "aliases": []
     },
     {
+      "name": "\u5F00\u542F\u5F81\u4F10\u4EE4",
+      "handler": "ConquestOpen",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5F00\u542F\u6D17\u7EC3",
       "handler": "EnableRefine",
       "help": "",
@@ -1084,6 +1108,12 @@
       ]
     },
     {
+      "name": "\u5F81\u4F10\u4EE4",
+      "handler": "ConquestTokenHome",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5F81\u4F10\u526F\u672C",
       "handler": "ExpeditionDungeonList",
       "help": "",
@@ -1102,10 +1132,24 @@
       "aliases": []
     },
     {
+      "name": "\u5F81\u4F10\u8BB0\u5F55",
+      "handler": "ConquestRecords",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5F81\u4F10\u961F\u4F0D",
       "handler": "ExpeditionParty",
       "help": "",
       "aliases": []
+    },
+    {
+      "name": "\u5F81\u4F10\u96C7\u4F63\u4EE4",
+      "handler": "ConquestMercenaryMenu",
+      "help": "",
+      "aliases": [
+        "\u96C7\u4F63\u4EE4"
+      ]
     },
     {
       "name": "\u5FC3\u6CD5",
@@ -1234,6 +1278,14 @@
       "handler": "SweepDungeon",
       "help": "",
       "aliases": []
+    },
+    {
+      "name": "\u626B\u8361\u5F81\u4F10\u4EE4",
+      "handler": "ConquestSweep",
+      "help": "",
+      "aliases": [
+        "\u626B\u8361\u5F81\u4F10\u4EE4#\u6B21\u6570"
+      ]
     },
     {
       "name": "\u626B\u8361\u9547\u502D\u5854",
@@ -2040,6 +2092,14 @@
       "aliases": []
     },
     {
+      "name": "\u8D2D\u4E70\u5F81\u4F10\u4EE4",
+      "handler": "ConquestBuyToken",
+      "help": "",
+      "aliases": [
+        "\u8D2D\u4E70\u5F81\u4F10\u4EE4#\u6570\u91CF"
+      ]
+    },
+    {
       "name": "\u8D2D\u4E70\u6302\u5355",
       "handler": "BuyMarketOrder",
       "help": "",
@@ -2398,14 +2458,23 @@
       "aliases": []
     },
     {
-      "name": "\u96C7\u4F63\u4EE4",
-      "handler": "HireToken",
+      "name": "\u96C7\u4F63",
+      "handler": "ConquestHire",
       "help": "",
-      "aliases": []
+      "aliases": [
+        "\u96C7\u4F63#\u6570\u91CF",
+        "\u96C7\u4F63#\u73A9\u5BB6#\u6570\u91CF"
+      ]
     },
     {
       "name": "\u96C7\u4F63\u6563\u4FEE",
       "handler": "HireMercenaryMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u96C7\u4F63\u6563\u4FEE\u4EE4",
+      "handler": "HireToken",
       "help": "",
       "aliases": []
     },

@@ -1,8 +1,39 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "draft",
   "version": 1,
   "module": "conquest-drop-pools",
-  "dropPools": [],
-  "notes": "阶段19草案：征伐掉落池，未接入运行时"
+  "note": "阶段21A仅使用 conquest_sweep_basic；祖神套装池 21C。未接入 GameConfigStore。",
+  "dropPools": [
+    {
+      "poolKey": "conquest_sweep_basic",
+      "displayName": "征伐扫荡基础池",
+      "phase": "21A",
+      "guaranteed": true,
+      "entries": [
+        { "itemKey": "lingcao", "weight": 100, "minCount": 10, "maxCount": 30 },
+        { "itemKey": "xiancao", "weight": 80, "minCount": 1, "maxCount": 5 }
+      ],
+      "cultivation": {
+        "min": 5000,
+        "max": 15000,
+        "note": "修为占位；21A实现时接 Cultivation 发放"
+      }
+    },
+    {
+      "poolKey": "conquest_beast_drop_tier1",
+      "displayName": "召唤兽附带掉落",
+      "phase": "21B",
+      "enabledInPhase21A": false,
+      "entries": []
+    },
+    {
+      "poolKey": "ancestor_set_drop",
+      "displayName": "祖神套装掉落",
+      "phase": "21C",
+      "enabledInPhase21A": false,
+      "entries": [],
+      "namePoolFile": "conquest_ancestor_set_name_pools.json"
+    }
+  ]
 }
