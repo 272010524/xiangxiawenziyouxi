@@ -36,10 +36,15 @@ public sealed class HookOptions
     public string? SelfWxId { get; set; }
     /// <summary>群聊 @ 机器人时的关键词（可选），用于识别即时战斗输入。</summary>
     public string? BotAtKeyword { get; set; }
-    /// <summary>是否由本程序启动 inject.exe；手动注入请保持 false。</summary>
+    /// <summary>是否由本程序启动 inject.exe（与 AutoRefreshInject 任一为 true 即会刷新）。</summary>
     public bool AutoStartInject { get; set; }
-    /// <summary>启动时自动 inject 最多尝试次数（AutoStartInject=true 时有效）。</summary>
-    public int AutoInjectMaxAttempts { get; set; }
+    /// <summary>
+    /// exe 重开或 TCP 孤儿连接时，若微信已在运行则自动执行 inject 刷新（不启动微信）。
+    /// 默认 true，避免每次更新后手动复制 Inject 命令。
+    /// </summary>
+    public bool AutoRefreshInject { get; set; } = true;
+    /// <summary>启动/孤儿恢复时自动刷新 inject 最多尝试次数。</summary>
+    public int AutoInjectMaxAttempts { get; set; } = 5;
     public string? InjectExePath { get; set; }
     public string? WeixinExePath { get; set; }
     public string? InjectDllPath { get; set; }

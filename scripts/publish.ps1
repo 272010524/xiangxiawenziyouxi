@@ -160,6 +160,7 @@ elseif ((Test-Path $cfgSrc) -and (Test-Path $cfgDst)) {
                 "EnableHookApiProbe",
                 "EnableStaleRecovery",
                 "AutoStartInject",
+                "AutoRefreshInject",
                 "AutoInjectMaxAttempts",
                 "InjectJsonArgs"
             )) {

@@ -137,9 +137,7 @@ public sealed class ApplicationHost : IAsyncDisposable
             recvMode, injectMode, callbackFull, hookOpts.HookApiBaseUrl, tcpPort);
         var httpBase = hookOpts.CallbackListenUrl.TrimEnd('/');
         var wsPathLog = hookOpts.WebSocketPath;
-        var injectModeNote = hookOpts.AutoStartInject
-            ? "自动 inject 已开启"
-            : "手动 inject 模式（本程序不启动 inject，仅收发消息）";
+        var injectModeNote = HookInjectRefreshPolicy.ModeDescription(hookOpts);
         LogBroadcaster.Publish(new LogEntry(
             DateTimeOffset.UtcNow,
             LogCategory.System,

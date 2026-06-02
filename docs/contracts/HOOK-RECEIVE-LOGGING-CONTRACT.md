@@ -34,9 +34,10 @@ Primary truth sources:
 - TCP 接收端口：`127.0.0.1:61108`（fallback `61109`）
 - Hook API 发送端口：`http://127.0.0.1:19088`
 - 默认 `ReceiveMode`：`both`
-- `AutoStartInject`：当前默认值为 **`false`**（手动 inject；本程序不启动微信/inject.exe）
+- `AutoStartInject`：默认 **`false`**（不将「自动刷新」与「启动微信」混为一谈）
+- `AutoRefreshInject`：默认 **`true`**（微信已运行时 exe 重开自动刷新 inject，恢复 TCP 回调）
 - `EnableHookApiProbe`：当前默认值为 `true`（周期探测启用）
-- `EnableStaleRecovery`：当前默认值为 `true`（无 inject 时仅 config 脉冲 + wechat_init）
+- `EnableStaleRecovery`：当前默认值为 `true`（孤儿 TCP / 假死时 config 脉冲 + 必要时 refresh inject）
 
 > 契约要点：以上为当前可用状态，后续非授权任务不得改动这些连接链路开关与端口。
 

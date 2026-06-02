@@ -243,7 +243,7 @@ public sealed class HookTcpInboundHostedService(
 
     private async Task TryAutoReInjectAfterFallbackAsync(CancellationToken stoppingToken)
     {
-        if (!options.Value.AutoStartInject)
+        if (!HookInjectRefreshPolicy.ShouldRefreshInject(options.Value))
             return;
 
         if (!HookInjectLauncher.IsWeChatRunning(options.Value.WeixinExePath))

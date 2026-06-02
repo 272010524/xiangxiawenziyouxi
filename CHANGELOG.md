@@ -2,6 +2,12 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.60] - 2026-06-02
+
+### Fixed
+- Hook 重连：新增 `Hook:AutoRefreshInject`（默认 **true**）。exe 更新/重开后，若微信已在运行则自动刷新 inject + TCP config 脉冲，无需每次手动复制 Inject 命令。
+- 仍不自动启动微信；`AutoStartInject=false` 时仅刷新已登录会话。
+
 ## [2.19.59] - 2026-06-02
 
 ### Fixed

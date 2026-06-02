@@ -164,12 +164,12 @@ public sealed class HookConnectionMonitor(
             LogCategory.System,
             "WARN",
             orphan
-                ? options.Value.AutoStartInject
+                ? HookInjectRefreshPolicy.ShouldRefreshInject(options.Value)
                     ? $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入本程序已 {idleSeconds}s，尝试刷新 config + re-inject（tcp_port={port}）"
-                    : $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入已 {idleSeconds}s，刷新 config（手动 inject 模式，不启动微信）"
-                : options.Value.AutoStartInject
+                    : $"Hook 入站孤儿连接：Hook API 在线但 TCP 未连入已 {idleSeconds}s，刷新 config（完全手动 inject）"
+                : HookInjectRefreshPolicy.ShouldRefreshInject(options.Value)
                     ? $"Hook 假死急救：已 {idleSeconds}s 无回调，强制 re-inject（tcp_port={port}）"
-                    : $"Hook 假死急救：已 {idleSeconds}s 无回调，刷新 config + wechat_init（手动 inject 模式）",
+                    : $"Hook 假死急救：已 {idleSeconds}s 无回调，刷新 config + wechat_init（完全手动 inject）",
             null));
 
         state.ResetForStaleRecovery("假死急救：等待 re-inject 后恢复回调");
@@ -192,7 +192,7 @@ public sealed class HookConnectionMonitor(
         if (orphan)
             await configSync.TryForceTcpReconnectAsync(cancellationToken);
 
-        if (options.Value.AutoStartInject)
+        if (HookInjectRefreshPolicy.ShouldRefreshInject(options.Value))
         {
             if (injectLauncher.TryLaunch(out var error, bypassCooldown: true))
             {
@@ -200,7 +200,7 @@ public sealed class HookConnectionMonitor(
                     DateTimeOffset.UtcNow,
                     LogCategory.System,
                     "INFO",
-                    $"Hook 假死急救：已强制启动 inject（tcp_port={port}）",
+                    $"Hook 假死急救：已刷新 inject（tcp_port={port}）",
                     null));
             }
             else
@@ -219,7 +219,7 @@ public sealed class HookConnectionMonitor(
                 DateTimeOffset.UtcNow,
                 LogCategory.System,
                 "WARN",
-                "手动 inject 模式：未自动启动微信/inject。若仍无回调，请用「复制 Inject 命令」重新 inject。",
+                "完全手动 inject：未自动刷新。若仍无回调，请用「复制 Inject 命令」重新 inject。",
                 null));
         }
 

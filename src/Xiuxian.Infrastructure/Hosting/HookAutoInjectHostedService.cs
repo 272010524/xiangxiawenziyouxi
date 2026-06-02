@@ -9,7 +9,7 @@ namespace Xiuxian.Infrastructure.Hosting;
 
 /// <summary>
 /// 启动时恢复 Hook 入站会话：同步 config.ini、探测 Hook API、wechat_init。
-/// AutoStartInject=true 时额外启动 inject.exe；手动 inject 模式绝不启动微信/inject。
+/// AutoRefreshInject / AutoStartInject 时若微信已在运行则刷新 inject（不启动微信）。
 /// </summary>
 public sealed class HookAutoInjectHostedService(
     IOptions<HookOptions> options,
@@ -27,12 +27,12 @@ public sealed class HookAutoInjectHostedService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var autoInject = options.Value.AutoStartInject;
+        var refreshInject = HookInjectRefreshPolicy.ShouldRefreshInject(options.Value);
         var maxAttempts = Math.Max(1, options.Value.AutoInjectMaxAttempts);
 
-        Publish(autoInject
-            ? $"Hook startup: auto inject enabled (up to {maxAttempts} attempt(s))."
-            : "Hook startup: manual inject mode — will NOT launch WeChat or inject.exe.");
+        Publish(refreshInject
+            ? $"Hook startup: {HookInjectRefreshPolicy.ModeDescription(options.Value)}（最多 {maxAttempts} 次刷新）."
+            : "Hook startup: fully manual inject — will NOT launch inject.exe.");
 
         await Task.Delay(TimeSpan.FromSeconds(3), stoppingToken);
 
@@ -49,7 +49,7 @@ public sealed class HookAutoInjectHostedService(
 
         await sessionCoordinator.TryWeChatInitAsync("startup recovery", stoppingToken);
 
-        if (autoInject)
+        if (refreshInject)
             await RunAutoInjectLoopAsync(maxAttempts, stoppingToken);
         else
             await RunManualSessionRecoveryAsync(maxAttempts, stoppingToken);
@@ -92,6 +92,7 @@ public sealed class HookAutoInjectHostedService(
 
                 var port = launcher.ResolveActiveTcpPort();
                 var hookOnline = await IsHookApiOnlineAsync(stoppingToken);
+                await configSync.TryForceTcpReconnectAsync(stoppingToken);
                 if (launcher.TryLaunch(out var error, bypassCooldown: attempt == 1))
                 {
                     Publish($"Auto refreshed inject ({attempt}/{maxAttempts}); HookAPI={(hookOnline ? "online" : "not detected")}; tcp_port={port}.");
