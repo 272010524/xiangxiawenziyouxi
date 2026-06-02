@@ -7,24 +7,22 @@ using Xiuxian.Infrastructure.Configuration;
 namespace Xiuxian.Infrastructure.Hosting;
 
 /// <summary>
-/// Hook API 在线但 TCP 从未连入本程序时，以短周期触发 config 脉冲 + wechat_init；必要时刷新 inject。
+/// Hook API 在线但 TCP 未连入时，短周期触发 config 脉冲 + wechat_init（不启动 inject）。
 /// </summary>
 public sealed class HookOrphanTcpRecoveryHostedService(
     IOptions<HookOptions> options,
     ConnectionState state,
     HookSessionCoordinator sessionCoordinator,
     HookWechatToolsConfigSync configSync,
-    HookInjectLauncher injectLauncher,
     ILogBroadcaster logBroadcaster,
     ILogger<HookOrphanTcpRecoveryHostedService> logger) : BackgroundService
 {
     private DateTimeOffset? _orphanSince;
     private DateTimeOffset _lastRecoveryAt = DateTimeOffset.MinValue;
-    private int _recoveryAttempts;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (!options.Value.EnableStaleRecovery)
+        if (!options.Value.EnableStaleRecovery || !options.Value.EnableTcpSessionRecovery)
             return;
 
         while (!stoppingToken.IsCancellationRequested)
@@ -42,7 +40,7 @@ public sealed class HookOrphanTcpRecoveryHostedService(
                 logger.LogDebug(ex, "Orphan TCP recovery tick failed");
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
+            await Task.Delay(TimeSpan.FromSeconds(8), stoppingToken);
         }
     }
 
@@ -59,52 +57,23 @@ public sealed class HookOrphanTcpRecoveryHostedService(
         if (idle < TimeSpan.FromSeconds(HookRecoveryConstants.OrphanTcpThresholdSeconds))
             return;
 
-        if (DateTimeOffset.UtcNow - _lastRecoveryAt < TimeSpan.FromSeconds(45))
-            return;
-
-        if (_recoveryAttempts >= Math.Max(1, options.Value.AutoInjectMaxAttempts))
+        if (DateTimeOffset.UtcNow - _lastRecoveryAt < TimeSpan.FromSeconds(20))
             return;
 
         _lastRecoveryAt = DateTimeOffset.UtcNow;
-        _recoveryAttempts++;
-        var port = injectLauncher.ResolveActiveTcpPort();
+        var port = options.Value.TcpPort;
+        if (state.TcpEndpoint?.Contains(':') == true)
+            port = int.TryParse(state.TcpEndpoint.Split(':').Last(), out var p) ? p : port;
 
-        var reconnect = HookInjectRefreshPolicy.ShouldReconnectSession(options.Value);
-        var launchInject = HookInjectRefreshPolicy.ShouldLaunchInjectExe(options.Value);
         logBroadcaster.Publish(new LogEntry(
             DateTimeOffset.UtcNow,
             LogCategory.System,
             "WARN",
-            reconnect
-                ? $"Hook 入站孤儿连接（{_recoveryAttempts}）：Hook API 在线但 TCP 未连入已 {(int)idle.TotalSeconds}s，刷新 config（tcp_port={port}）"
-                : $"Hook 入站孤儿连接（{_recoveryAttempts}）：Hook API 在线但 TCP 未连入已 {(int)idle.TotalSeconds}s（完全手动）",
+            $"Hook TCP 未连入已 {(int)idle.TotalSeconds}s，刷新 config（tcp_port={port}）",
             null));
 
         await configSync.TryApplyAsync(stoppingToken);
         await configSync.TryForceTcpReconnectAsync(stoppingToken);
-
-        if (launchInject && HookInjectLauncher.IsWeChatRunning(options.Value.WeixinExePath))
-        {
-            if (injectLauncher.TryLaunch(out var error, bypassCooldown: _recoveryAttempts == 1))
-            {
-                logBroadcaster.Publish(new LogEntry(
-                    DateTimeOffset.UtcNow,
-                    LogCategory.System,
-                    "INFO",
-                    $"Hook 孤儿恢复：已启动 inject.exe（tcp_port={port}）",
-                    null));
-            }
-            else
-            {
-                logBroadcaster.Publish(new LogEntry(
-                    DateTimeOffset.UtcNow,
-                    LogCategory.System,
-                    "WARN",
-                    $"Hook 孤儿恢复：inject 不可用 — {error}。请用「复制 Inject 命令」手动执行。",
-                    null));
-            }
-        }
-
         await sessionCoordinator.TryWeChatInitAsync("孤儿 TCP 恢复", stoppingToken, bypassCooldown: true);
     }
 

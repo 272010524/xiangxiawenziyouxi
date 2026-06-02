@@ -254,24 +254,17 @@ public partial class MainWindow : Window
 
     private void OnNavLogs(object sender, RoutedEventArgs e) => SetActiveNav(DashboardPage.Logs);
 
-    private void OnCopyInject(object sender, RoutedEventArgs e)
+    private async void OnRefreshTcp(object sender, RoutedEventArgs e)
     {
         try
         {
-            var cmd = _vm.RefreshInjectCommandText();
-            var ok = _vm.TryCopyInjectToClipboard();
-            if (ok)
-            {
-                MessageBox.Show("Inject 命令已复制到剪贴板。", "复制 Inject",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-
-            new InjectCommandDialog(cmd, this).ShowDialog();
+            var (ok, message) = await _vm.RefreshTcpSessionAsync();
+            MessageBox.Show(message, ok ? "TCP 连接" : "TCP 连接",
+                MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"操作失败：{ex.Message}", "复制 Inject", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"操作失败：{ex.Message}", "TCP 连接", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

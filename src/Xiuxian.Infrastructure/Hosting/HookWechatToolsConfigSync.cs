@@ -33,18 +33,26 @@ public sealed class HookWechatToolsConfigSync(
             var current = WechatToolsIniFile.Read(configPath);
             current["TcpOpen"] = "0";
             WechatToolsIniFile.Write(configPath, current);
-            await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken);
-
             var desired = BuildDesiredSettings(opts, tcpListenState);
-            foreach (var (key, value) in desired)
-                current[key] = value;
+            for (var pulse = 0; pulse < 2; pulse++)
+            {
+                foreach (var (key, value) in desired)
+                    current[key] = value;
+                WechatToolsIniFile.Write(configPath, current);
+                await Task.Delay(TimeSpan.FromMilliseconds(pulse == 0 ? 900 : 400), cancellationToken);
+                current["TcpOpen"] = "0";
+                WechatToolsIniFile.Write(configPath, current);
+                await Task.Delay(TimeSpan.FromMilliseconds(600), cancellationToken);
+                current["TcpOpen"] = "1";
+            }
+
             WechatToolsIniFile.Write(configPath, current);
 
             logBroadcaster.Publish(new LogEntry(
                 DateTimeOffset.UtcNow,
                 LogCategory.System,
                 "INFO",
-                $"已强制刷新 Hook TCP 连接（RecvTcp={desired["RecvTcp"]}）。若仍无回调请完全退出微信后重新 inject。",
+                $"已脉冲刷新 Hook TCP（RecvTcp={desired["RecvTcp"]}）。请确认微信已手动 inject。",
                 null));
             return true;
         }
@@ -130,7 +138,8 @@ public sealed class HookWechatToolsConfigSync(
 
         var recvMode = HookInjectArgsBuilder.ReadInjectReciveMode(opts.InjectJsonArgs)
                          ?? HookInjectArgsBuilder.ToInjectReciveMode(opts.ReceiveMode);
-        if (string.Equals(opts.ReceiveMode, HookReceiveModes.Both, StringComparison.OrdinalIgnoreCase))
+        var tcpOnly = string.Equals(opts.ReceiveMode, HookReceiveModes.Tcp, StringComparison.OrdinalIgnoreCase);
+        if (tcpOnly)
             recvMode = HookReceiveModes.Tcp;
 
         return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -138,7 +147,7 @@ public sealed class HookWechatToolsConfigSync(
             ["RecvHttpUrl"] = callbackBase,
             ["RecvMessageMode"] = recvMode,
             ["TcpOpen"] = "1",
-            ["RunHttp"] = "1",
+            ["RunHttp"] = tcpOnly ? "0" : "1",
             ["RecvTcp"] = tcpTarget,
             ["RecvWSUrl"] = wsUrl,
             ["befor_login_tcp"] = "0"

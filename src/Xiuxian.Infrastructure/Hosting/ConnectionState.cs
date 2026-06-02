@@ -89,6 +89,17 @@ public sealed class ConnectionState
         RefreshPassiveStatus(forceNotify: changed);
     }
 
+    public void NotifyTcpClientDisconnected()
+    {
+        var changed = false;
+        lock (_lock)
+        {
+            changed = _lastTcpClient is not null;
+            _lastTcpClient = null;
+        }
+        RefreshPassiveStatus(forceNotify: changed);
+    }
+
     public void SetStatus(HookConnectionStatus status, string? error = null)
     {
         var changed = false;

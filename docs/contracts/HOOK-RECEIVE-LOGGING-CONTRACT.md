@@ -33,9 +33,9 @@ Primary truth sources:
 - HTTP 回调入口：`http://127.0.0.1:5000/api/recvMsg`
 - TCP 接收端口：`127.0.0.1:61108`（fallback `61109`）
 - Hook API 发送端口：`http://127.0.0.1:19088`
-- 默认 `ReceiveMode`：`both`
-- `AutoStartInject`：默认 **`false`**（不将「自动刷新」与「启动微信」混为一谈）
-- `AutoRefreshInject`：默认 **`true`**（exe 重开自动 config 脉冲 + wechat_init 重连 TCP，**不**启动 inject.exe、不弹微信登录）
+- 默认 `ReceiveMode`：`tcp`（仅 TCP 61108 入站；HTTP 回调保留供健康检查）
+- `EnableTcpSessionRecovery`：默认 **`true`**（exe 运行期间周期 config 脉冲 + wechat_init，**不** inject/不登录微信）
+- 本程序**不**提供 Inject 命令、**不**启动 inject.exe
 - `EnableHookApiProbe`：当前默认值为 `true`（周期探测启用）
 - `EnableStaleRecovery`：当前默认值为 `true`（孤儿 TCP / 假死时 config 脉冲 + 必要时 refresh inject）
 

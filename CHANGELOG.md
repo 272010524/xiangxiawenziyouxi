@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.63] - 2026-06-02
+
+### Changed
+- Hook 入站改为 **TCP 优先**（`ReceiveMode=tcp`）；本程序**不再**提供 Inject 命令、**不**启动 inject.exe/微信登录。
+- 新增持续 **TCP 会话恢复**（config 脉冲 + wechat_init）；exe 重开自动重连；界面「刷新 TCP 连接」。
+
+### Removed
+- 概览页「复制 Inject 命令」及 Inject 对话框。
+
 ## [2.19.62] - 2026-06-02
 
 ### Fixed
