@@ -186,6 +186,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<Xiuxian.Game.Abstractions.Conquest.IConquestTokenService, Conquest.ConquestTokenService>();
         services.AddScoped<Conquest.ConquestTokenGmOps>();
         services.AddScoped<Conquest.ConquestBeastGmOps>();
+        services.AddScoped<Conquest.ConquestAncestorSetGmOps>();
         services.AddScoped<IPartnerService, PartnerService>();
         services.AddScoped<IArenaService, ArenaService>();
         services.AddScoped<IImmortalBabyService, ImmortalBabyService>();

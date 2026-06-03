@@ -166,6 +166,12 @@
       "aliases": []
     },
     {
+      "name": "GM\u7956\u795E\u5957\u88C5",
+      "handler": "GmAncestorSet",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u79CD\u690D",
       "handler": "GmFarmInstantCommand",
       "help": "",

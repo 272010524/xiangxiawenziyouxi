@@ -30,6 +30,11 @@ public sealed class EquipEntry
     public int RefineBonus { get; set; }
     public bool Locked { get; set; }
     public string RealmBand { get; set; } = "";
+    public string Source { get; set; } = "";
+    public string SetKey { get; set; } = "";
+    public string SetName { get; set; } = "";
+    public string PartCn { get; set; } = "";
+    public string Quality { get; set; } = "";
 }
 
 public static class EquipmentStateHelper
@@ -48,19 +53,29 @@ public static class EquipmentStateHelper
         ["bracelet"] = "手镯", ["belt"] = "腰带", ["shoes"] = "鞋子"
     };
 
+    public static ZhengfaEquipmentData LoadFromFlags(Players.PlayerFlagsState flags)
+    {
+        if (string.IsNullOrWhiteSpace(flags.EquipmentJson))
+            return new ZhengfaEquipmentData();
+        try { return JsonSerializer.Deserialize<ZhengfaEquipmentData>(flags.EquipmentJson, JsonOpts) ?? new(); }
+        catch { return new ZhengfaEquipmentData(); }
+    }
+
+    public static void SaveToFlags(Players.PlayerFlagsState flags, ZhengfaEquipmentData data) =>
+        flags.EquipmentJson = JsonSerializer.Serialize(data, JsonOpts);
+
     public static ZhengfaEquipmentData Load(PlayerEntity p)
     {
         var flags = Players.PlayerFlagsHelper.Load(p);
         if (string.IsNullOrWhiteSpace(flags.EquipmentJson))
             return MigrateFromLegacy(p);
-        try { return JsonSerializer.Deserialize<ZhengfaEquipmentData>(flags.EquipmentJson, JsonOpts) ?? new(); }
-        catch { return new ZhengfaEquipmentData(); }
+        return LoadFromFlags(flags);
     }
 
     public static void Save(PlayerEntity p, ZhengfaEquipmentData data)
     {
         var flags = Players.PlayerFlagsHelper.Load(p);
-        flags.EquipmentJson = JsonSerializer.Serialize(data, JsonOpts);
+        SaveToFlags(flags, data);
         Players.PlayerFlagsHelper.Save(p, flags);
         SyncLegacyJson(p, data);
     }
@@ -115,4 +130,7 @@ public static class EquipmentStateHelper
         if (!data.Equipped.TryGetValue(slot, out var id)) return null;
         return data.Bag.FirstOrDefault(e => e.Id == id);
     }
+
+    public static string FormatSetTag(EquipEntry e) =>
+        string.IsNullOrWhiteSpace(e.SetName) ? "" : $"【{e.SetName}】";
 }

@@ -8,6 +8,17 @@ public sealed class ConquestBeastState
     public List<ConquestBeastRecordEntry> Records { get; set; } = [];
     public string? LastBeastName { get; set; }
     public string? LastBattleAt { get; set; }
+    public int AncestorDropWinsSincePity { get; set; }
+    public List<ConquestAncestorDropRecord> AncestorDrops { get; set; } = [];
+}
+
+public sealed class ConquestAncestorDropRecord
+{
+    public DateTimeOffset AtUtc { get; set; }
+    public string PartCn { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int BagId { get; set; }
+    public string Source { get; set; } = "";
 }
 
 public sealed class ConquestBeastRecordEntry

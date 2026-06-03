@@ -14,6 +14,7 @@ internal static class ConquestConfigValidation
         if (name.Equals("conquest_token_leveling.json", StringComparison.OrdinalIgnoreCase))
             ValidateTokenLeveling(root, file, report);
         ConquestBeastConfigValidation.Validate(root, file, report, knownItemIds);
+        ConquestAncestorSetConfigValidation.Validate(root, file, report);
     }
 
     private static void ValidateTokenRules(JsonElement root, string file, DoctorReport report)

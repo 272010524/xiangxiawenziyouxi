@@ -99,11 +99,19 @@ public sealed class ConquestBeastService(
         }
 
         string rewardSummary = "";
+        string? ancestorDropLine = null;
         if (won && Rules.Rewards.WinRequired)
         {
             var reward = RollBeastReward();
             ApplyReward(p, reward);
             rewardSummary = reward.Summary;
+            if (ConquestAncestorSetDropService.TryRollOnWin(p, flags, beast, config) is { Dropped: true, DropLine: var drop })
+            {
+                ancestorDropLine = drop;
+                rewardSummary = string.IsNullOrWhiteSpace(rewardSummary)
+                    ? drop!
+                    : $"{rewardSummary}；{drop}";
+            }
         }
         else if (!won)
             rewardSummary = "无奖励";
@@ -132,7 +140,8 @@ public sealed class ConquestBeastService(
 
         var outcome = won ? "胜利" : "失败";
         var extra = won ? $"获得 {rewardSummary}" : "（雇佣令已消耗，无额外惩罚）";
-        return (true, $"✅征伐召唤兽·{beastName} 自动结算{outcome}！我方战力 {playerPower:N0} vs 兽 {beastPower:N0}。{extra}");
+        var tail = ancestorDropLine is null ? "" : $"\n{ancestorDropLine}";
+        return (true, $"✅征伐召唤兽·{beastName} 自动结算{outcome}！我方战力 {playerPower:N0} vs 兽 {beastPower:N0}。{extra}{tail}");
     }
 
     internal async Task<(bool Ok, string Reply)> GmStartPendingAsync(

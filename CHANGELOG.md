@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.73] - 2026-06-03
+
+### Added
+- 阶段 21C：祖神套装掉落 MVP（`conquest_ancestor_set_rules.json` active）。
+- 征伐召唤兽胜利后 1% 掉落 + 100 胜保底；生成装备入背包（`ancestor_set` 标识）；最近 10 条掉落记录。
+- GM：`GM祖神套装#玩家#随机|武器|衣服|帽子|腰带|手镯|鞋子`；Doctor `ConquestAncestorSetConfigValidation`。
+- 文档 `docs/68`、`docs/69`；测试 `ConquestAncestorSetPhase21C*`。
+
+### Not in this release
+- 套装战斗效果、仙器成长、器胚、移灵、征伐令奖励加成、召唤兽公式改动。
+
 ## [2.19.72] - 2026-06-03
 
 ### Added

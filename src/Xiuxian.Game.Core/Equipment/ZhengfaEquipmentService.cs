@@ -34,9 +34,10 @@ public sealed class ZhengfaEquipmentService(
                 lines.Add("---------------");
                 continue;
             }
+            var setTag = EquipmentStateHelper.FormatSetTag(e);
             var affix = string.IsNullOrEmpty(e.AffixLabel) ? "" : $"\n🌀{e.AffixLabel}";
             lines.Add($"""
-                {emoji}{EquipmentStateHelper.SlotCn[slot]}:{e.Name}🔒
+                {emoji}{EquipmentStateHelper.SlotCn[slot]}:{setTag}{e.Name}🔒
                 🌟评分:{e.Grade} 💧洗练:{e.WashCount}
                 🗡攻击:{e.Attack} 🛡防御:{e.Defense} 🩸生命:{e.Hp}
                 ⚒精炼+{e.RefineBonus}{affix}
@@ -67,9 +68,10 @@ public sealed class ZhengfaEquipmentService(
         var lines = slice.Select(e =>
         {
             var em = EquipmentStateHelper.SlotEmoji.GetValueOrDefault(e.Slot, "📦");
+            var setTag = EquipmentStateHelper.FormatSetTag(e);
             var aff = string.IsNullOrEmpty(e.AffixLabel) ? "" : $"\n🌀{e.AffixLabel}";
             return $"""
-                {data.Bag.IndexOf(e) + 1}.{em}{e.Name}🔒
+                {data.Bag.IndexOf(e) + 1}.{em}{setTag}{e.Name}🔒
                 🌟评分:{e.Grade}
                 🗡{e.Attack} 🛡{e.Defense}{aff}
                 --------------------------

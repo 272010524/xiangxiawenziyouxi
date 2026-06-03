@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "version": 1,
+  "module": "conquest-ancestor-set",
+  "source": "conquest_beast",
+  "drop": {
+    "enabled": true,
+    "baseChance": 0.01,
+    "pityEvery": 100,
+    "onlyOnWin": true
+  },
+  "set": {
+    "setKey": "ancestor_set",
+    "displayName": "祖神套装",
+    "quality": "ancestor",
+    "parts": ["武器", "衣服", "帽子", "腰带", "手镯", "鞋子"]
+  },
+  "namePools": {
+    "武器": ["莽荒神雷刀", "无间逍遥扇", "大日涅槃枪", "沧寒鸣玉琴", "天璇元屠剑", "鸿蒙冰皇扇"],
+    "衣服": ["八卦紫授仙衣"],
+    "帽子": ["玉清天元冠"],
+    "腰带": ["万法混天绫"],
+    "手镯": ["九彩琉璃镯"],
+    "鞋子": ["夸父追日靴"]
+  },
+  "statScale": {
+    "baseLevel": 281,
+    "realmBandKey": "281",
+    "grade": "SSS",
+    "powerMultiplier": 1.5
+  }
+}
