@@ -33,7 +33,8 @@ public sealed class ConquestTokenPhase21ATests : IAsyncLifetime
         _config = new GameConfigStore(new DataPaths(RepoPaths.FindRepoRoot()), NullLogger<GameConfigStore>.Instance);
         await _config.LoadAsync();
         Assert.True(_config.IsConquestTokenActive);
-        _conquest = new ConquestTokenService(_db, _config, NullLogger<ConquestTokenService>.Instance);
+        var beast = new ConquestBeastService(_db, _config);
+        _conquest = new ConquestTokenService(_db, _config, beast, NullLogger<ConquestTokenService>.Instance);
         _gm = new ConquestTokenGmOps(_db, _config, NullLogger<ConquestTokenGmOps>.Instance);
     }
 

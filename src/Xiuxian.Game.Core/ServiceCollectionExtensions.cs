@@ -180,8 +180,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPetService, PetService>();
         services.AddScoped<IFishingService, FishingService>();
         services.AddScoped<IExpeditionService, ExpeditionService>();
+        services.AddScoped<Conquest.ConquestBeastService>();
+        services.AddScoped<Xiuxian.Game.Abstractions.Conquest.IConquestBeastService>(sp =>
+            sp.GetRequiredService<Conquest.ConquestBeastService>());
         services.AddScoped<Xiuxian.Game.Abstractions.Conquest.IConquestTokenService, Conquest.ConquestTokenService>();
         services.AddScoped<Conquest.ConquestTokenGmOps>();
+        services.AddScoped<Conquest.ConquestBeastGmOps>();
         services.AddScoped<IPartnerService, PartnerService>();
         services.AddScoped<IArenaService, ArenaService>();
         services.AddScoped<IImmortalBabyService, ImmortalBabyService>();

@@ -96,6 +96,8 @@ public static class CommandRegistrationModules
         Register<ConquestSweepHandler>(services); Register<ConquestHireHandler>(services); Register<ConquestMercenaryMenuHandler>(services);
         Register<ConquestUseMercenaryHandler>(services); Register<ConquestRecordsHandler>(services);
         Register<GmConquestTokenHandler>(services); Register<GmConquestDailyHandler>(services);
+        Register<ConquestBeastHomeHandler>(services); Register<ConquestBeastBattleStatusHandler>(services);
+        Register<ConquestSummonHandler>(services); Register<GmConquestBeastHandler>(services);
         Register<GmSpiritualRootHandler>(services); Register<GmSpiritualAptitudeHandler>(services); Register<GmSpiritualSkillHandler>(services);
         Register<TradeHelpHandler>(services); Register<MyTradesHandler>(services); Register<CreateTradeHandler>(services); Register<TradeRequestHandler>(services); Register<AcceptTradeHandler>(services); Register<CancelTradeHandler>(services); Register<TradeMarketHelpHandler>(services); Register<MarketListHandler>(services); Register<PostSellOrderHandler>(services); Register<PostBuyOrderHandler>(services); Register<BuyMarketOrderHandler>(services); Register<MyMarketOrdersHandler>(services); Register<CancelMarketOrderHandler>(services);
     }

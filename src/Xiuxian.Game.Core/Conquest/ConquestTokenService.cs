@@ -13,6 +13,7 @@ namespace Xiuxian.Game.Core.Conquest;
 public sealed class ConquestTokenService(
     XiuxianDbContext db,
     GameConfigStore config,
+    IConquestBeastService beast,
     ILogger<ConquestTokenService> logger) : IConquestTokenService
 {
     private ConquestTokenRulesConfigFile Rules => config.ConquestTokenRules;
@@ -48,7 +49,7 @@ public sealed class ConquestTokenService(
             =================
             【购买征伐令#数量】【开启征伐令】【扫荡征伐令#次数】
             【雇佣#数量】【征伐雇佣令】【使用雇佣令】【征伐记录】
-            ※召唤兽真实战斗将在后续阶段接入
+            ※【使用雇佣令】触发征伐召唤兽自动战斗（21B）
             """;
     }
 
@@ -201,6 +202,8 @@ public sealed class ConquestTokenService(
     public async Task<(bool Ok, string Reply)> UseMercenaryAsync(string wxId, CancellationToken cancellationToken = default)
     {
         if (!IsActive) return (false, "❌征伐令玩法未开放");
+        if (beast.IsActive)
+            return await beast.BattleViaMercenaryAsync(wxId, cancellationToken);
         var p = await RequirePlayerAsync(wxId, cancellationToken);
         if (p is null) return (false, "❌请先注册角色");
         var (flags, conquest) = LoadState(p);
@@ -224,7 +227,7 @@ public sealed class ConquestTokenService(
         PlayerFlagsHelper.Save(p, flags);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, $"✅使用雇佣令，获得 {reward.Summary}（召唤兽战斗后续阶段接入）");
+        return (true, $"✅使用雇佣令，获得 {reward.Summary}");
     }
 
     private async Task<(bool Ok, string Reply)> ExecuteActionsAsync(

@@ -97,6 +97,7 @@ public sealed class GameConfigStore
     public ConquestTokenRulesConfigFile ConquestTokenRules { get; private set; } = new();
     public ConquestSweepRewardsConfigFile ConquestSweepRewards { get; private set; } = new();
     public ConquestTokenLevelingConfigFile ConquestTokenLeveling { get; private set; } = new();
+    public ConquestBeastRulesConfigFile ConquestBeastRules { get; private set; } = new();
     public SpiritualRootsGameplayConfigFile SpiritualRootsGameplay { get; private set; } = new();
     public SpiritualRootSkillsConfigFile SpiritualRootSkills { get; private set; } = new();
     public SpiritualRootRestraintsConfigFile SpiritualRootRestraints { get; private set; } = new();
@@ -117,6 +118,11 @@ public sealed class GameConfigStore
     public bool IsConquestTokenLevelingActive =>
         string.Equals(ConquestTokenLeveling.Status, "active", StringComparison.OrdinalIgnoreCase)
         && ConquestTokenLeveling.Segments.Count > 0;
+
+    public bool IsConquestBeastActive =>
+        IsConquestTokenActive
+        && string.Equals(ConquestBeastRules.Status, "active", StringComparison.OrdinalIgnoreCase)
+        && ConquestBeastRules.Pools.Count > 0;
 
     public bool IsKunlunTrialActive =>
         string.Equals(KunlunTrialRanks.Status, "active", StringComparison.OrdinalIgnoreCase)
@@ -261,6 +267,9 @@ public sealed class GameConfigStore
             ConquestTokenLeveling = await LoadActiveOptionalAsync<ConquestTokenLevelingConfigFile>(
                                           "conquest_token_leveling.json", cancellationToken)
                                       ?? new ConquestTokenLevelingConfigFile();
+            ConquestBeastRules = await LoadActiveOptionalAsync<ConquestBeastRulesConfigFile>(
+                                       "conquest_beast_rules.json", cancellationToken)
+                                   ?? new ConquestBeastRulesConfigFile();
             SpiritualRootsGameplay = await LoadActiveRequiredAsync<SpiritualRootsGameplayConfigFile>(
                                          "spiritual_roots.json", cancellationToken);
             SpiritualRootSkills = await LoadActiveRequiredAsync<SpiritualRootSkillsConfigFile>(

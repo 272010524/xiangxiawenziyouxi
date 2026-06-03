@@ -117,6 +117,10 @@ public sealed class PlayerFlagsState
     /// <summary>跑环宝盒开箱与鸿蒙仙气（阶段 28C）。</summary>
     [JsonPropertyName("runRingBox")]
     public RunRing.RunRingBoxStateHelper.RunRingBoxState? RunRingBox { get; set; }
+
+    /// <summary>征伐召唤兽临时战斗（阶段 21B，非永久宠物）。</summary>
+    [JsonPropertyName("conquestBeast")]
+    public ConquestBeastState? ConquestBeast { get; set; }
 }
 
 public sealed class SpiritualRootGameplayState

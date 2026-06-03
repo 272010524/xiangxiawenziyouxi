@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.71] - 2026-06-03
+
+### Added
+- 阶段 21B：征伐召唤兽临时战斗 MVP（`conquest_beast_rules.json` + `ConquestBeastService`）。
+- 自动结算 PVE：消耗雇佣令、按玩家战力与征伐令等级生成召唤兽战力、胜负与基础奖池。
+- 指令：`召唤兽`、`召唤兽战斗`、`征伐召唤`；`使用雇佣令` 接入战斗；`GM召唤兽#玩家#开启|完成|清空`。
+- 状态 `PlayerFlagsJson.conquestBeast`（最近 10 条记录）；Doctor `ConquestBeastConfigValidation`。
+- 文档 `docs/63`、`docs/64`；测试 `ConquestBeastPhase21B*`。
+
+### Not in this release
+- 永久宠物、养成、祖神套装掉落（21C）、征伐令等级奖励加成、灵根/领域/套装战斗接入。
+
 ## [2.19.70] - 2026-06-03
 
 ### Added

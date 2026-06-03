@@ -82,3 +82,45 @@ public sealed class ConquestTokenLevelingSegmentDef
     public int MaxPlayerLevel { get; set; }
     public int UsesPerLevel { get; set; }
 }
+
+public sealed class ConquestBeastRulesConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public string? Note { get; set; }
+    public List<string> BeastDisplayNames { get; set; } = [];
+    public ConquestBeastBattleRulesDef Battle { get; set; } = new();
+    public ConquestBeastScalingDef BeastScaling { get; set; } = new();
+    public ConquestBeastRewardRulesDef Rewards { get; set; } = new();
+    public List<ConquestRewardPoolDef> Pools { get; set; } = [];
+}
+
+public sealed class ConquestBeastBattleRulesDef
+{
+    public int DurationSeconds { get; set; } = 180;
+    public int MaxRounds { get; set; } = 30;
+    public int PlayerActionCooldownSeconds { get; set; } = 6;
+    public int AutoAttackWhenIdleSeconds { get; set; } = 12;
+    public bool FailureConsumesToken { get; set; } = true;
+    public bool FailureExtraPenalty { get; set; }
+    public bool AutoResolve { get; set; } = true;
+    public double PlayerWinPowerRatio { get; set; } = 0.92;
+}
+
+public sealed class ConquestBeastScalingDef
+{
+    public string LevelSource { get; set; } = "playerLevel";
+    public double TokenLevelMultiplierPerLevel { get; set; } = 0.03;
+    public double BasePowerRatio { get; set; } = 0.88;
+    public double BaseHpMultiplier { get; set; } = 8;
+    public double BaseAttackMultiplier { get; set; } = 1.2;
+    public double BaseDefenseMultiplier { get; set; } = 1;
+}
+
+public sealed class ConquestBeastRewardRulesDef
+{
+    public string PoolKey { get; set; } = "";
+    public bool WinRequired { get; set; } = true;
+}

@@ -66,6 +66,12 @@
       "aliases": []
     },
     {
+      "name": "GM\u53EC\u5524\u517D",
+      "handler": "GmConquestBeast",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u5929\u673A",
       "handler": "GmTianjiPointsCommand",
       "help": "",
@@ -870,6 +876,18 @@
       "aliases": []
     },
     {
+      "name": "\u53EC\u5524\u517D",
+      "handler": "ConquestBeastHome",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u53EC\u5524\u517D\u6218\u6597",
+      "handler": "ConquestBeastBattleStatus",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5408\u6210\u7075\u5BA0",
       "handler": "MergePet",
       "help": "",
@@ -1182,6 +1200,12 @@
     {
       "name": "\u5F81\u4F10\u526F\u672C\u6311\u6218",
       "handler": "ExpeditionDungeonFight",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5F81\u4F10\u53EC\u5524",
+      "handler": "ConquestSummon",
       "help": "",
       "aliases": []
     },

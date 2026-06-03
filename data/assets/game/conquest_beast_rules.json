@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "version": 1,
+  "module": "conquest-beast-rules",
+  "note": "阶段21B：征伐召唤兽临时战斗 MVP（自动结算，非永久宠物）",
+  "beastDisplayNames": ["征伐灵兽·赤焰", "征伐灵兽·玄甲", "征伐灵兽·风影"],
+  "battle": {
+    "durationSeconds": 180,
+    "maxRounds": 30,
+    "playerActionCooldownSeconds": 6,
+    "autoAttackWhenIdleSeconds": 12,
+    "failureConsumesToken": true,
+    "failureExtraPenalty": false,
+    "autoResolve": true,
+    "playerWinPowerRatio": 0.92
+  },
+  "beastScaling": {
+    "levelSource": "playerLevel",
+    "tokenLevelMultiplierPerLevel": 0.03,
+    "basePowerRatio": 0.88,
+    "baseHpMultiplier": 8.0,
+    "baseAttackMultiplier": 1.2,
+    "baseDefenseMultiplier": 1.0
+  },
+  "rewards": {
+    "poolKey": "conquest_beast_basic",
+    "winRequired": true
+  },
+  "pools": [
+    {
+      "poolKey": "conquest_beast_basic",
+      "displayName": "召唤兽胜利基础池",
+      "guaranteed": true,
+      "entries": [
+        { "itemKey": "lingcao", "weight": 100, "minCount": 5, "maxCount": 15 },
+        { "itemKey": "xiancao", "weight": 60, "minCount": 1, "maxCount": 3 }
+      ],
+      "cultivation": { "min": 3000, "max": 8000 }
+    }
+  ]
+}
