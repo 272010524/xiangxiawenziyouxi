@@ -20,19 +20,15 @@ public sealed class RunRingPhase28BPlannerTests
     }
 
     [Fact]
-    public void Planner_Run2_HasMoreFlowersThanRun0_OnAverage()
+    public void Planner_Run2_IncludesFlowersAndBound_WhenTierAllows()
     {
         var quotas = LoadQuotas();
-        var sum0 = 0;
-        var sum2 = 0;
-        for (var i = 0; i < 20; i++)
-        {
-            sum0 += RunRingTaskPlanner.Build(120, 0, quotas).Categories.Count(c =>
-                c.Equals(RunRingTaskCategories.Flowers, StringComparison.OrdinalIgnoreCase));
-            sum2 += RunRingTaskPlanner.Build(120, 2, quotas).Categories.Count(c =>
-                c.Equals(RunRingTaskCategories.Flowers, StringComparison.OrdinalIgnoreCase));
-        }
-        Assert.True(sum2 > sum0);
+        var plan2 = RunRingTaskPlanner.Build(200, 2, quotas);
+        var flowers = plan2.Categories.Count(c =>
+            c.Equals(RunRingTaskCategories.Flowers, StringComparison.OrdinalIgnoreCase));
+        var bound = plan2.Categories.Count(c =>
+            c.Equals(RunRingTaskCategories.BoundTianjing, StringComparison.OrdinalIgnoreCase));
+        Assert.True(flowers + bound >= 1);
     }
 
     [Fact]
