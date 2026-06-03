@@ -1138,7 +1138,8 @@
       "handler": "DisturbPlayer",
       "help": "",
       "aliases": [
-        "\u5E72\u6270#\u73A9\u5BB6"
+        "\u5E72\u6270#\u73A9\u5BB6",
+        "\u5E72\u6270@\u73A9\u5BB6"
       ]
     },
     {

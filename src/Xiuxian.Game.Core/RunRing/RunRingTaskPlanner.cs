@@ -38,9 +38,6 @@ public static class RunRingTaskPlanner
 
         foreach (var (key, limit) in quotas.Per100RingLimits)
         {
-            if (quotas.RequiredCategoriesPer100Rings.Any(r =>
-                    string.Equals(r, key, StringComparison.OrdinalIgnoreCase)))
-                continue;
             var need = Math.Max(0, limit.Min - counts.GetValueOrDefault(key));
             if (need > 0) Place(key, need);
         }
@@ -48,10 +45,12 @@ public static class RunRingTaskPlanner
         var ftTier = quotas.FlowersAndBoundTianjingByPlayerLevel
             .FirstOrDefault(t => playerLevel >= t.MinLevel && playerLevel <= t.MaxLevel)
             ?? quotas.FlowersAndBoundTianjingByPlayerLevel.LastOrDefault();
+        var bias = RunRingTaskQuotaService.QuotaBias(quotas, runIndex);
         if (ftTier is not null)
         {
-            var minTotal = BiasedMin(runIndex, ftTier.TotalOccurrencesMin, ftTier.TotalOccurrencesMax);
-            var maxTotal = ftTier.TotalOccurrencesMax;
+            var minTotal = BiasedMin(runIndex, ftTier.TotalOccurrencesMin, ftTier.TotalOccurrencesMax, bias);
+            var maxTotal = (int)Math.Min(ftTier.TotalOccurrencesMax,
+                Math.Ceiling(ftTier.TotalOccurrencesMax * Math.Max(1.0, bias)));
             var total = Random.Shared.Next(minTotal, maxTotal + 1);
             var flowersTarget = quotas.Per100RingLimits.GetValueOrDefault(RunRingTaskCategories.Flowers);
             var flowersMax = flowersTarget?.Max ?? 5;
@@ -64,7 +63,7 @@ public static class RunRingTaskPlanner
         var equipMax = quotas.EquipmentTaskRules.MaxPer100Rings;
         var equipLimit = quotas.Per100RingLimits.GetValueOrDefault(RunRingTaskCategories.SubmitEquipmentByRealm);
         var equipNeed = Math.Max(equipLimit?.Min ?? 1, equipMax > 0 ? 1 : 0);
-        equipNeed = Math.Min(equipNeed, equipMax);
+        equipNeed = Math.Min(equipMax, (int)Math.Ceiling(equipNeed * Math.Max(1.0, bias)));
         Place(RunRingTaskCategories.SubmitEquipmentByRealm,
             Math.Max(0, equipNeed - counts.GetValueOrDefault(RunRingTaskCategories.SubmitEquipmentByRealm)));
 
@@ -95,10 +94,12 @@ public static class RunRingTaskPlanner
         return new PlanResult(slots.ToList(), forcedRing);
     }
 
-    private static int BiasedMin(int runIndex, int tierMin, int tierMax)
+    private static int BiasedMin(int runIndex, int tierMin, int tierMax, double quotaBias = 1.0)
     {
         var span = Math.Max(0, tierMax - tierMin);
         var bump = runIndex * Math.Max(1, (span + 2) / 3);
-        return Math.Clamp(tierMin + bump, tierMin, tierMax);
+        var baseMin = Math.Clamp(tierMin + bump, tierMin, tierMax);
+        if (quotaBias <= 1.0) return baseMin;
+        return Math.Clamp((int)Math.Ceiling(baseMin * quotaBias), tierMin, tierMax);
     }
 }

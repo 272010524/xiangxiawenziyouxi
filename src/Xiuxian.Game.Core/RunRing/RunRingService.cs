@@ -29,7 +29,7 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         EnsureWeek(state);
         if (state.RunIndex >= config.RunRing.WeeklyMaxRuns)
             return "本周跑环已满（3轮），可使用【跑环重置】（每周1次）或等待下周一刷新。";
-        EnsureTask(state, p.Level, p.MaxMapUnlocked);
+        EnsureTask(state, p);
         var decay = GetDecay(state.RunIndex);
         var (cult, stone) = GetRingReward(state.CurrentRing, decay, p.Level);
         var runLabel = state.RunIndex switch { 0 => "第一轮", 1 => "第二轮", 2 => "第三轮", _ => $"第{state.RunIndex + 1}轮" };
@@ -101,7 +101,7 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         else
         {
             ClearTask(state);
-            EnsureTask(state, p.Level, p.MaxMapUnlocked);
+            EnsureTask(state, p);
         }
 
         SaveState(p, state);
@@ -151,7 +151,7 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
             state.SkipsRemaining = config.RunRing.FreeSkipsPerRun;
         }
         ClearTask(state);
-        EnsureTask(state, p.Level, p.MaxMapUnlocked);
+        EnsureTask(state, p);
         SaveState(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
@@ -173,6 +173,8 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         var data = EquipmentStateHelper.Load(p);
         var entry = data.Bag.FirstOrDefault(e => e.Id == bagId);
         if (entry is null) return (false, $"背包无编号 {bagId} 的装备");
+        if (data.Equipped.Values.Contains(bagId))
+            return (false, "已穿戴装备不可提交跑环，请先卸下");
         if (entry.Locked) return (false, "锁定装备不可上交征伐");
         if (state.TaskType == RunRingTaskTypes.SubmitEquipmentByRealm)
         {
@@ -219,7 +221,7 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         state.SkipsRemaining = config.RunRing.FreeSkipsPerRun;
         state.MilestoneClaims.RemoveAll(c => c.RunIndex == state.RunIndex);
         ClearTask(state);
-        EnsureTask(state, p.Level, p.MaxMapUnlocked);
+        EnsureTask(state, p);
         SaveState(p, state);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
@@ -255,7 +257,9 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         if (p is null) return;
         var state = ParseState(p);
         if (state.TaskType != RunRingTaskTypes.ExploreOnce) return;
-        state.ExploreDone = true;
+        var today = RunRingExploreBaseline.ReadExploresToday(p);
+        if (today > state.ExploreBaselineExploresToday)
+            state.ExploreDone = true;
         SaveState(p, state);
         await db.SaveChangesAsync(cancellationToken);
     }
@@ -271,11 +275,20 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
             return (false, "当前跑环任务不需要干扰");
         if (state.DisturbDone)
             return (true, "本环干扰已完成，请【提交跑环】");
+        var cdMin = config.RunRingTaskQuotas.InterfereTask.CooldownMinutes;
+        if (cdMin > 0 && state.LastDisturbAtUnix > 0)
+        {
+            var elapsed = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - state.LastDisturbAtUnix;
+            if (elapsed < cdMin * 60L)
+                return (false, $"干扰行为冷却中（{cdMin}分钟，本阶段仅用于跑环任务完成，不施加负面效果）");
+        }
         state.DisturbDone = true;
+        state.LastDisturbAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         SaveState(p, state);
         await db.SaveChangesAsync(ct);
         var targetNote = string.IsNullOrWhiteSpace(targetWxId) ? "任意仙友" : targetWxId;
-        return (true, $"已对【{targetNote}】施展神识干扰（跑环记录已达成），可【提交跑环】");
+        return (true,
+            $"已对【{targetNote}】记录干扰行为（跑环任务已达成；本阶段无负面效果），可【提交跑环】");
     }
 
     public Task RecordAlchemyAsync(string wxId, CancellationToken cancellationToken = default) =>
@@ -303,22 +316,30 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
 
     private void ApplyTaskCost(Infrastructure.Data.Entities.PlayerEntity p, RunRingState state)
     {
-        if ((state.TaskType is RunRingTaskTypes.SubmitItem or RunRingTaskTypes.SubmitSpeedToken) &&
-            state.ItemKey is not null)
+        if (state.TaskType == RunRingTaskTypes.SubmitBoundTianjing)
+            p.BoundTianJing -= state.NeedCount;
+        else if (state.TaskType == RunRingTaskTypes.SubmitSpeedToken)
+        {
+            var inv = InventoryHelper.Parse(p.InventoryJson);
+            InventoryHelper.Add(inv, "speed_token", -state.NeedCount);
+            InventoryHelper.Save(p, inv);
+        }
+        else if (state.TaskType == RunRingTaskTypes.SubmitItem && state.ItemKey is not null)
         {
             var inv = InventoryHelper.Parse(p.InventoryJson);
             InventoryHelper.Add(inv, state.ItemKey, -state.NeedCount);
             InventoryHelper.Save(p, inv);
         }
         else if (state.TaskType == "submit_spirit_stones")
-        {
             p.SpiritStones -= state.NeedCount;
-        }
     }
 
     private bool CheckTask(Infrastructure.Data.Entities.PlayerEntity p, RunRingState state) => state.TaskType switch
     {
-        "submit_item" => InventoryHelper.Get(InventoryHelper.Parse(p.InventoryJson), state.ItemKey!) >= state.NeedCount,
+        "submit_item" => state.ItemKey == "bound_tianjing_pack"
+            ? p.BoundTianJing >= state.NeedCount
+            : InventoryHelper.Get(InventoryHelper.Parse(p.InventoryJson), state.ItemKey!) >= state.NeedCount,
+        RunRingTaskTypes.SubmitBoundTianjing => p.BoundTianJing >= state.NeedCount,
         "submit_spirit_stones" => p.SpiritStones >= state.NeedCount,
         "afk_lilian" => state.LilianProgress >= state.NeedMinutes,
         "explore_once" => state.ExploreDone,
@@ -349,15 +370,17 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         if (!config.IsRunRingTaskQuotasActive) return;
         if (state.RingPlan.Count == config.RunRing.RingsPerRun && state.PlanRunIndex == state.RunIndex)
             return;
-        var plan = RunRingTaskPlanner.Build(playerLevel, state.RunIndex, config.RunRingTaskQuotas);
+        var plan = RunRingTaskQuotaService.BuildPlan(playerLevel, state.RunIndex, config.RunRingTaskQuotas);
         state.RingPlan = plan.Categories;
         state.PlanRunIndex = state.RunIndex;
         state.ForcedLowerRealmRing = plan.ForcedLowerRealmRingIndex;
     }
 
-    private void EnsureTask(RunRingState state, int playerLevel, int maxMapUnlocked)
+    private void EnsureTask(RunRingState state, Infrastructure.Data.Entities.PlayerEntity p)
     {
         if (!string.IsNullOrEmpty(state.CurrentTaskDesc)) return;
+        var playerLevel = p.Level;
+        var maxMapUnlocked = p.MaxMapUnlocked;
         EnsureRingPlan(state, playerLevel);
         var zone = GetMaterialZone(playerLevel);
         var pool = config.RunRing.TaskPool
@@ -389,6 +412,14 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         state.NeedCount = t.Count > 0 ? t.Count : 1;
         if (t.Type is RunRingTaskTypes.SubmitItem or RunRingTaskTypes.SubmitSpiritStones)
             state.NeedCount = ScaleMaterialCount(state.NeedCount, state.RunIndex);
+        if (plannedCategory == RunRingTaskCategories.BoundTianjing ||
+            t.Type == RunRingTaskTypes.SubmitBoundTianjing ||
+            (t.Type == RunRingTaskTypes.SubmitItem && t.Item == "bound_tianjing_pack"))
+        {
+            state.TaskType = RunRingTaskTypes.SubmitBoundTianjing;
+            state.ItemKey = null;
+            state.NeedCount = PickBoundTianjingSubmitCount(playerLevel, state.RunIndex);
+        }
         state.NeedMinutes = t.Minutes > 0 ? t.Minutes : t.Count;
         state.ClientName = string.IsNullOrWhiteSpace(t.Client) ? ZhengfaRunRingTexts.PickClient() : t.Client;
         state.ExploreDone = false;
@@ -401,6 +432,8 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         state.RefineDone = 0;
         state.EquipSubmitted = false;
         state.DisturbDone = false;
+        if (t.Type == RunRingTaskTypes.ExploreOnce)
+            state.ExploreBaselineExploresToday = RunRingExploreBaseline.ReadExploresToday(p);
         state.MinEquipGrade = string.IsNullOrWhiteSpace(t.Item) ? "C" : t.Item.Trim().ToUpperInvariant();
         state.LifeSkillKey = t.Skill ?? "";
         state.LifeSkillTargetLevel = t.TargetLevel > 0 ? t.TargetLevel : t.Count;
@@ -448,7 +481,9 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
                 RunRingTaskTypes.SubmitEquipmentByRealm =>
                     $"【提交装备#背包编号】上交{EquipmentStateHelper.SlotCn.GetValueOrDefault(state.RequiredEquipSlot, state.RequiredEquipSlot)}（{RealmDisplayName(state.RequiredEquipRealmKey)}境界）",
                 RunRingTaskTypes.SubmitSpeedToken => $"提交速通令×{state.NeedCount}",
-                RunRingTaskTypes.DisturbOnce => "对任意玩家【干扰】或【干扰#玩家】一次",
+                RunRingTaskTypes.SubmitBoundTianjing => $"提交绑定天晶×{state.NeedCount}（不足不扣）",
+                RunRingTaskTypes.DisturbOnce =>
+                    "对任意玩家【干扰@玩家】【干扰#玩家】一次（本阶段仅跑环完成，无负面效果）",
                 _ => t.Desc
             };
             state.SubmitHint = ZhengfaRunRingTexts.FormatSubmitHint(t.Type, rawHint);
@@ -492,12 +527,26 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         state.DisturbDone = false;
     }
 
-    private static int ScaleMaterialCount(int count, int runIndex)
+    private int ScaleMaterialCount(int count, int runIndex) =>
+        config.IsRunRingTaskQuotasActive && config.RunRingTaskQuotas.RoundDifficulty.Count > 0
+            ? RunRingTaskQuotaService.ScaleMaterialCount(count, runIndex, config.RunRingTaskQuotas)
+            : runIndex <= 0
+                ? count
+                : runIndex == 1
+                    ? Math.Max(1, (int)Math.Round(count * (0.7 + Random.Shared.NextDouble() * 0.3)))
+                    : count;
+
+    private int PickBoundTianjingSubmitCount(int playerLevel, int runIndex)
     {
-        if (runIndex <= 0) return count;
-        if (runIndex == 1)
-            return Math.Max(1, (int)Math.Round(count * (0.7 + Random.Shared.NextDouble() * 0.3)));
-        return count;
+        var tier = config.RunRingTaskQuotas.FlowersAndBoundTianjingByPlayerLevel
+            .FirstOrDefault(t => playerLevel >= t.MinLevel && playerLevel <= t.MaxLevel)
+            ?? config.RunRingTaskQuotas.FlowersAndBoundTianjingByPlayerLevel.LastOrDefault();
+        if (tier is null) return 1;
+        var mode = RunRingTaskQuotaService.GetRoundDifficulty(config.RunRingTaskQuotas, runIndex)?.MaterialMode ?? "random";
+        var raw = mode == "max"
+            ? tier.TotalOccurrencesMax
+            : Random.Shared.Next(tier.TotalOccurrencesMin, tier.TotalOccurrencesMax + 1);
+        return Math.Max(1, RunRingTaskQuotaService.ScaleMaterialCount(raw, runIndex, config.RunRingTaskQuotas));
     }
 
     private string RealmDisplayName(string realmKey) =>

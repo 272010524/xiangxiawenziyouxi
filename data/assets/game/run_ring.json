@@ -599,14 +599,63 @@
       "story": "去找一名仙友，悄悄施展一次神识干扰，看看能否影响到对方的心神。"
     },
     {
-      "type": "submit_item",
-      "item": "bound_tianjing_pack",
+      "type": "submit_bound_tianjing",
       "count": 1,
       "minLevel": 91,
       "maxLevel": 9999,
-      "desc": "上交绑定天晶袋×1",
+      "desc": "提交绑定天晶",
       "client": "都时粮官",
-      "story": "筹措军饷：上交绑定天晶袋。"
+      "story": "筹措军饷：提交绑定天晶（扣除角色绑定天晶，不足不扣）。"
+    },
+    {
+      "type": "submit_item",
+      "item": "life_skill_book_herb",
+      "count": 1,
+      "minLevel": 91,
+      "maxLevel": 9999,
+      "desc": "上交采药技能书×1",
+      "client": "征伐令使",
+      "story": "军需处征集采药技能书。"
+    },
+    {
+      "type": "submit_item",
+      "item": "life_skill_book_mine",
+      "count": 1,
+      "minLevel": 91,
+      "maxLevel": 9999,
+      "desc": "上交挖矿技能书×1",
+      "client": "征伐令使",
+      "story": "军需处征集挖矿技能书。"
+    },
+    {
+      "type": "submit_item",
+      "item": "life_skill_book_forge",
+      "count": 1,
+      "minLevel": 91,
+      "maxLevel": 9999,
+      "desc": "上交锻造技能书×1",
+      "client": "军械坊主",
+      "story": "军需处征集锻造技能书。"
+    },
+    {
+      "type": "submit_item",
+      "item": "life_skill_book_alchemy",
+      "count": 1,
+      "minLevel": 91,
+      "maxLevel": 9999,
+      "desc": "上交炼丹技能书×1",
+      "client": "前线医官",
+      "story": "医帐征集炼丹技能书。"
+    },
+    {
+      "type": "submit_item",
+      "item": "life_skill_book_fishing",
+      "count": 1,
+      "minLevel": 91,
+      "maxLevel": 9999,
+      "desc": "上交钓鱼技能书×1",
+      "client": "征伐令使",
+      "story": "军需处征集钓鱼技能书。"
     },
     {
       "type": "submit_equipment_by_realm",

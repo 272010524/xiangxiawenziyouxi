@@ -36,6 +36,7 @@ public static class RunRingTaskCategories
             RunRingTaskTypes.AlchemyOnce => AlchemyOnce,
             RunRingTaskTypes.ForgeOnce => ForgeOnce,
             RunRingTaskTypes.LifeSkillLevel => LifeSkillBooks,
+            RunRingTaskTypes.SubmitBoundTianjing => BoundTianjing,
             RunRingTaskTypes.SubmitSpiritStones => SpiritStonesSubmit,
             RunRingTaskTypes.SubmitEquipmentByRealm => SubmitEquipmentByRealm,
             RunRingTaskTypes.SubmitEquipment => PillsOrEquipment,
@@ -52,6 +53,8 @@ public static class RunRingTaskCategories
         "weijianding_xianyuan" => UnidentifiedTreasure,
         "xianhua" => Flowers,
         "bound_tianjing_pack" => BoundTianjing,
+        "life_skill_book_herb" or "life_skill_book_mine" or "life_skill_book_forge"
+            or "life_skill_book_alchemy" or "life_skill_book_fishing" => LifeSkillBooks,
         "lingcao" or "xiancao" or "xuantie" => LingcaoXuantie,
         "zhuxueguo" or "dixinshen" or "shenge_fragment" or "tiandao_fragment" => HerbMiningZoneMaterial,
         "xilian_shi" => RefineStone,

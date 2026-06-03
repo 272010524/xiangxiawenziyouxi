@@ -50,6 +50,8 @@ public static class RunRingStateHelper
         public string RequiredEquipRealmKey { get; set; } = "";
         public string RequiredEquipSlot { get; set; } = "";
         public bool DisturbDone { get; set; }
+        public long ExploreBaselineExploresToday { get; set; }
+        public long LastDisturbAtUnix { get; set; }
     }
 
     public sealed class RunRingMilestoneClaim

@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.72] - 2026-06-03
+
+### Added
+- 阶段 28B 二期：跑环任务池配额规划强化（`run_ring_task_quotas.json` + `RunRingTaskQuotaService`）。
+- 百环 `RingPlan` 持久化；探索接取后新探索才算完成；干扰 `干扰@/#`、5 分钟 CD、无负面效果。
+- 绑定天晶字段提交、生活技能书上交、境界+部位装备环（拒绝已穿戴）；二三轮 `quotaBias` / `materialMode`。
+- 任务类型 `submit_bound_tianjing`；Doctor `RunRingTaskQuotaConfigValidation`；`commands.json` 含干扰别名。
+- 文档 `docs/66`、`docs/67`；测试 `RunRing*Phase28B*`（+24）。
+
+### Not in this release
+- 宝盒/收益/征伐令/祖神套装/召唤兽增强/昆仑/战场等（见阶段边界）。
+
 ## [2.19.71] - 2026-06-03
 
 ### Added

@@ -43,5 +43,20 @@
   "equipmentTaskRules": {
     "maxPer100Rings": 5,
     "forcedLowerRealmLevelsBelow": 6
+  },
+  "rules": {
+    "ringsPerRun": 100,
+    "planningMode": "quota",
+    "fallbackToWeightedPool": true
+  },
+  "roundDifficulty": [
+    { "runIndex": 1, "materialMode": "random", "quotaBias": 1.0 },
+    { "runIndex": 2, "materialMode": "highRange", "quotaBias": 1.2 },
+    { "runIndex": 3, "materialMode": "max", "quotaBias": 1.5 }
+  ],
+  "interfereTask": {
+    "mode": "behaviorOnly",
+    "cooldownMinutes": 5,
+    "requiresSuccess": false
   }
 }
