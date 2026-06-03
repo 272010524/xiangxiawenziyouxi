@@ -109,6 +109,23 @@ public sealed class PlayerFlagsState
     /// <summary>征伐令基础（阶段 21A，存于 PlayerFlagsJson）。</summary>
     [JsonPropertyName("conquest")]
     public ConquestTokenState? Conquest { get; set; }
+
+    /// <summary>灵根·技能运行时（阶段 27A，存于 PlayerFlagsJson）。</summary>
+    [JsonPropertyName("spiritualRoot")]
+    public SpiritualRootGameplayState? SpiritualRoot { get; set; }
+}
+
+public sealed class SpiritualRootGameplayState
+{
+    public string? BaseRoot { get; set; }
+    public string? MutatedRoot { get; set; }
+    public string ActiveRootType { get; set; } = "";
+    public HashSet<string> LearnedSkills { get; set; } = [];
+    public Dictionary<string, int> SkillLevels { get; set; } = new();
+    public Dictionary<string, int> SkillExp { get; set; } = new();
+    public int RootAptitude { get; set; }
+    public DateTimeOffset? LastChangedAt { get; set; }
+    public bool BaseRootLocked { get; set; }
 }
 
 public sealed class LevelGrowthBonusState

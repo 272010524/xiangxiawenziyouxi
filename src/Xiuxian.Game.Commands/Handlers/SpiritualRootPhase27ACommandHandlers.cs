@@ -1,0 +1,93 @@
+using Xiuxian.Game.Abstractions.Commands;
+using Xiuxian.Game.Abstractions.SpiritRoot;
+using Xiuxian.Game.Content;
+using Xiuxian.Game.Core.SpiritualRoot;
+using Xiuxian.Infrastructure.Data;
+
+namespace Xiuxian.Game.Commands.Handlers;
+
+public sealed class ViewSpiritualRootHandler(
+    GameConfigStore config,
+    ISpiritualRootGameplayService gameplay,
+    ISpiritRootService legacy) : ICommandHandler
+{
+    public string Name => "查看灵根";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct) =>
+        CommandResult.Reply(config.IsSpiritualRootGameplayActive
+            ? await gameplay.ShowRootAsync(context.Message.SenderWxId, ct)
+            : await legacy.ShowSpiritRootAsync(context.Message.SenderWxId, ct));
+}
+
+public sealed class ViewSpiritualSkillsHandler(
+    GameConfigStore config,
+    ISpiritualRootGameplayService gameplay) : ICommandHandler
+{
+    public string Name => "查看技能";
+    public IEnumerable<string> Aliases => ["技能增幅", "灵根技能"];
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        if (!config.IsSpiritualRootGameplayActive)
+            return CommandResult.Reply("❌灵根技能玩法未激活");
+        return CommandResult.Reply(await gameplay.ShowSkillsAsync(context.Message.SenderWxId, ct));
+    }
+}
+
+public sealed class LearnSpiritualSkillHandler(
+    GameConfigStore config,
+    ISpiritualRootGameplayService gameplay) : ICommandHandler
+{
+    public string Name => "学习技能";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        if (!config.IsSpiritualRootGameplayActive)
+            return CommandResult.Reply("❌灵根技能玩法未激活");
+        var key = context.Args.FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(key))
+            return CommandResult.Reply("用法：【学习技能#技能名】");
+        var (ok, reply) = await gameplay.LearnSkillAsync(context.Message.SenderWxId, key, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class GmSpiritualRootHandler(XiuxianDbContext db, SpiritualRootGmOps gm) : ICommandHandler
+{
+    public string Name => "GM灵根";
+    public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
+    {
+        var deny = await GmGuard.RequireGmAsync(db, ctx, ct);
+        if (deny is not null) return deny;
+        if (ctx.Args.Count < 2)
+            return CommandResult.Reply("格式：GM灵根#玩家#清除|基础|变异|解锁基础#灵根");
+        var rootArg = ctx.Args.Count >= 3 ? ctx.Args[2] : null;
+        var (ok, reply) = await gm.AdjustRootAsync(ctx.Message.SenderWxId, ctx.Args[0], ctx.Args[1], rootArg, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class GmSpiritualAptitudeHandler(XiuxianDbContext db, SpiritualRootGmOps gm) : ICommandHandler
+{
+    public string Name => "GM资质";
+    public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
+    {
+        var deny = await GmGuard.RequireGmAsync(db, ctx, ct);
+        if (deny is not null) return deny;
+        if (ctx.Args.Count < 3 || !int.TryParse(ctx.Args[2], out var value))
+            return CommandResult.Reply("格式：GM资质#玩家#增加|减少|设置#数值");
+        var (ok, reply) = await gm.AdjustAptitudeAsync(ctx.Message.SenderWxId, ctx.Args[0], ctx.Args[1], value, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class GmSpiritualSkillHandler(XiuxianDbContext db, SpiritualRootGmOps gm) : ICommandHandler
+{
+    public string Name => "GM技能";
+    public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
+    {
+        var deny = await GmGuard.RequireGmAsync(db, ctx, ct);
+        if (deny is not null) return deny;
+        if (ctx.Args.Count < 4 || !int.TryParse(ctx.Args[3], out var value))
+            return CommandResult.Reply("格式：GM技能#玩家#技能名#学会|清除|等级|经验#数值");
+        var (ok, reply) = await gm.AdjustSkillAsync(ctx.Message.SenderWxId, ctx.Args[0], ctx.Args[1], ctx.Args[2], value, ct);
+        return CommandResult.Reply(reply);
+    }
+}

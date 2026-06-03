@@ -4,7 +4,7 @@
   "version": 1,
   "module": "domain-definitions",
   "phaseGate": "27D",
-  "note": "13 领域；体质/灵根称谓变化不加属性，加成来自领域效果（待客户确认）。",
+  "note": "13 领域；体质/灵根称谓不加属性（客户2026-06-03已确认）。",
   "domains": [
     { "id": 1, "key": "wanfa_jieming", "name": "万法皆鸣", "summary": "无灵根限制，可学任意灵根技能" },
     { "id": 2, "key": "liudao_lunhui", "name": "六道轮回", "summary": "领域关闭后不再叠加属性，本场已叠加仍生效" },

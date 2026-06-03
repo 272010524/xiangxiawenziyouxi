@@ -195,6 +195,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISpecializationService, SpecializationService>();
         services.AddScoped<IConstitutionService, ConstitutionService>();
         services.AddScoped<ISpiritRootService, SpiritRootService>();
+        services.AddScoped<ISpiritualRootGameplayService, SpiritualRoot.SpiritualRootGameplayService>();
+        services.AddScoped<SpiritualRoot.SpiritualRootGmOps>();
         services.AddScoped<IDaoFruitService, DaoFruitService>();
         services.AddScoped<IMentorshipService, MentorshipService>();
         services.AddScoped<IEquipmentRefineService, EquipmentRefineService>();

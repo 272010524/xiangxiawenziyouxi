@@ -1,14 +1,20 @@
 using Xiuxian.Game.Abstractions.Commands;
 using Xiuxian.Game.Abstractions.DaoFruit;
 using Xiuxian.Game.Abstractions.SpiritRoot;
+using Xiuxian.Game.Content;
 
 namespace Xiuxian.Game.Commands.Handlers;
 
-public sealed class SpiritRootMenuHandler(ISpiritRootService root) : ICommandHandler
+public sealed class SpiritRootMenuHandler(
+    GameConfigStore config,
+    ISpiritualRootGameplayService gameplay,
+    ISpiritRootService root) : ICommandHandler
 {
     public string Name => "灵根";
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct) =>
-        CommandResult.Reply(await root.ShowSpiritRootAsync(context.Message.SenderWxId, ct));
+        CommandResult.Reply(config.IsSpiritualRootGameplayActive
+            ? await gameplay.ShowRootAsync(context.Message.SenderWxId, ct)
+            : await root.ShowSpiritRootAsync(context.Message.SenderWxId, ct));
 }
 
 public sealed class ChooseSpiritRootHandler(ISpiritRootService root) : ICommandHandler

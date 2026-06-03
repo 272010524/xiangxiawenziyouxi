@@ -223,60 +223,7 @@ public sealed class KunlunTrialRankDef
     public int StarsPerStage { get; set; }
 }
 
-// --- 阶段 27.0 灵根·领域·道果草案（未加载 GameConfigStore）---
-
-public sealed class SpiritualRootsGameplayConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public string? Note { get; set; }
-    public List<object> BaseRoots { get; set; } = [];
-    public List<object> VariantRoots { get; set; } = [];
-    public object? Rules { get; set; }
-}
-
-public sealed class SpiritualRootSkillsConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> DivineSkills { get; set; } = [];
-    public List<object> CommandsDraft { get; set; } = [];
-}
-
-public sealed class SpiritualRootRestraintsConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> WuxingRestraints { get; set; } = [];
-    public List<object> VariantRestraints { get; set; } = [];
-}
-
-public sealed class SpiritualSkillProgressionConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public object? Proficiency { get; set; }
-    public object? Aptitude { get; set; }
-    public object? DamageFormula { get; set; }
-}
-
-public sealed class SpiritualSkillCostsConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> Costs { get; set; } = [];
-    public object? DomainSoulPerTurn { get; set; }
-}
+// --- 阶段 27.0 领域·道果草案（灵根 27A 见 SpiritualRootGameplayConfig.cs）---
 
 public sealed class DomainDefinitionsConfigFile
 {

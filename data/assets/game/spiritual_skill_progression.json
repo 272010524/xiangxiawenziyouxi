@@ -1,28 +1,22 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
-  "version": 1,
+  "status": "active",
+  "version": 3,
   "module": "spiritual-skill-progression",
-  "phaseGate": "27B",
-  "formula": "finalDamagePercent = basePercent + proficiencyBonusPercent + aptitudeBonusPercent",
+  "phaseGate": "27A",
+  "formula": "finalDamagePercent = baseDamagePercent + proficiencyBonusPercent + aptitudeBonusPercent",
   "proficiency": {
     "maxLevel": 10,
     "expPerLevelIncrement": 20000,
-    "level1ExpToNext": 20000,
-    "level10CumulativeExp": 200000,
-    "maxBonusPercentStated": 10,
-    "customerConflict": "示例出现技能增幅+14%，与「最多提升10%」矛盾"
+    "expByLevel": [20000, 40000, 60000, 80000, 100000, 120000, 140000, 160000, 180000, 200000],
+    "maxBonusPercent": 10,
+    "separateFromAptitude": true
   },
   "aptitude": {
+    "initial": 0,
+    "maxPoints": 100,
     "bonusPer10PointsPercent": 1,
-    "maxPoints": "待确认",
-    "source": "元婴面板（客户原文）"
-  },
-  "exampleThunder": {
-    "aptitude": 50,
-    "skill1": { "base": 120, "proficiencyLevel": 2, "proficiencyBonus": 2, "aptitudeBonus": 5, "final": 127 },
-    "skill2": { "base": 130, "proficiencyBonus": 8, "final": 138 },
-    "note": "神技真数千手/天道一击为领域授予，非变异灵根本体技能"
-  },
-  "rangeSkillDisplay": "取最大值，如龙凰天舞显示上限百分比"
+    "sourcePending": "元婴神识篇（客户2026-06-03：后续给出）",
+    "phase27A": "gmAndDisplayOnly"
+  }
 }

@@ -1,10 +1,14 @@
 using Xiuxian.Game.Abstractions.Commands;
 using Xiuxian.Game.Abstractions.SpiritRoot;
+using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Zhengfa;
 
 namespace Xiuxian.Game.Commands.Handlers;
 
-public sealed class ChooseBasicSpiritRootHandler(ISpiritRootService spiritRoot) : ICommandHandler
+public sealed class ChooseBasicSpiritRootHandler(
+    GameConfigStore config,
+    ISpiritualRootGameplayService gameplay,
+    ISpiritRootService spiritRoot) : ICommandHandler
 {
     public string Name => "选择基础灵根";
     public IEnumerable<string> Aliases => ["选择灵根", "基础灵根"];
@@ -12,21 +16,36 @@ public sealed class ChooseBasicSpiritRootHandler(ISpiritRootService spiritRoot) 
     {
         if (context.Args.Count == 0)
             return CommandResult.Reply("用法：【选择基础灵根#金/木/水/火/土系】");
-        var (ok, reply) = await spiritRoot.ChooseBasicSeriesAsync(context.Message.SenderWxId, context.Args[0], ct);
-        return CommandResult.Reply(reply);
+        if (config.IsSpiritualRootGameplayActive)
+        {
+            var (ok, reply) = await gameplay.ChooseBaseRootAsync(context.Message.SenderWxId, context.Args[0], ct);
+            return CommandResult.Reply(reply);
+        }
+        var (legacyOk, legacyReply) = await spiritRoot.ChooseBasicSeriesAsync(context.Message.SenderWxId, context.Args[0], ct);
+        return CommandResult.Reply(legacyReply);
     }
 }
 
-public sealed class ChooseVariantSpiritRootHandler(ISpiritRootService spiritRoot) : ICommandHandler
+public sealed class ChooseVariantSpiritRootHandler(
+    GameConfigStore config,
+    ISpiritualRootGameplayService gameplay,
+    ISpiritRootService spiritRoot) : ICommandHandler
 {
     public string Name => "选择变异灵根";
     public IEnumerable<string> Aliases => ["变异灵根"];
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
     {
+        if (config.IsSpiritualRootGameplayActive)
+        {
+            if (context.Args.Count == 0)
+                return CommandResult.Reply("用法：【选择变异灵根#雷/风/冰/阳/暗系】");
+            var (ok, reply) = await gameplay.ChooseVariantRootAsync(context.Message.SenderWxId, context.Args[0], ct);
+            return CommandResult.Reply(reply);
+        }
         if (context.Args.Count == 0)
             return CommandResult.Reply(await spiritRoot.ShowVariantSpiritRootAsync(context.Message.SenderWxId, ct));
-        var (ok, reply) = await spiritRoot.ChooseVariantSeriesAsync(context.Message.SenderWxId, context.Args[0], ct);
-        return CommandResult.Reply(reply);
+        var (legacyOk, legacyReply) = await spiritRoot.ChooseVariantSeriesAsync(context.Message.SenderWxId, context.Args[0], ct);
+        return CommandResult.Reply(legacyReply);
     }
 }
 

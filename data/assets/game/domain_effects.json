@@ -111,13 +111,14 @@
       "domainKey": "zhouzhu_huixiang",
       "passiveL1": { "soulCapBonus": 2000, "afkExpPercent": 10, "bossHpDrainHalved": true },
       "markPerTurn": true,
-      "skillsVersions": ["domain_query_v1", "appendix_draft_v2"],
+      "canonicalVersion": "domain_query",
+      "deprecatedVersion": "appendix_draft_v2",
       "constitutionL1": { "body": "灾厄体" },
       "constitutionL2": { "body": "咒灵魔体" }
     }
   ],
   "constitutionNamingOnly": {
     "noStatBonusFromLabelAlone": true,
-    "customerConfirmRequired": true
+    "customerConfirmed": "2026-06-03"
   }
 }

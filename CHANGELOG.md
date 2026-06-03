@@ -2,6 +2,16 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.65] - 2026-06-03
+
+### Added
+- 阶段 27.2：灵根领域客户 24 问对账；时间/空间果实确认（回溯/神威）。
+- 阶段 27A：灵根技能基础运行时（`SpiritualRootGameplayService`、查看/选择灵根、学习/查看技能、GM灵根/资质/技能）。
+- 5 个 `spiritual_*` 配置 `status=active` 接入 `GameConfigStore`；玩家状态 `PlayerFlagsJson.spiritualRoot`。
+
+### Not in this release
+- 克制/技能实战伤害、领域战斗、道果被动、灵力魂力精力战斗消耗（27B+）。
+
 ## [2.19.64] - 2026-06-02
 
 ### Reverted

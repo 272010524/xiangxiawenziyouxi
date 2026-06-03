@@ -94,6 +94,18 @@ public sealed class GameConfigStore
     public KunlunTrialRulesConfigFile KunlunTrialRules { get; private set; } = new();
     public ConquestTokenRulesConfigFile ConquestTokenRules { get; private set; } = new();
     public ConquestSweepRewardsConfigFile ConquestSweepRewards { get; private set; } = new();
+    public SpiritualRootsGameplayConfigFile SpiritualRootsGameplay { get; private set; } = new();
+    public SpiritualRootSkillsConfigFile SpiritualRootSkills { get; private set; } = new();
+    public SpiritualRootRestraintsConfigFile SpiritualRootRestraints { get; private set; } = new();
+    public SpiritualSkillProgressionConfigFile SpiritualSkillProgression { get; private set; } = new();
+    public SpiritualSkillCostsConfigFile SpiritualSkillCosts { get; private set; } = new();
+
+    public bool IsSpiritualRootGameplayActive =>
+        string.Equals(SpiritualRootsGameplay.Status, "active", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(SpiritualRootSkills.Status, "active", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(SpiritualRootRestraints.Status, "active", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(SpiritualSkillProgression.Status, "active", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(SpiritualSkillCosts.Status, "active", StringComparison.OrdinalIgnoreCase);
 
     public bool IsConquestTokenActive =>
         string.Equals(ConquestTokenRules.Status, "active", StringComparison.OrdinalIgnoreCase)
@@ -231,6 +243,16 @@ public sealed class GameConfigStore
             ConquestSweepRewards = await LoadActiveOptionalAsync<ConquestSweepRewardsConfigFile>(
                                        "conquest_sweep_rewards.json", cancellationToken)
                                    ?? new ConquestSweepRewardsConfigFile();
+            SpiritualRootsGameplay = await LoadActiveRequiredAsync<SpiritualRootsGameplayConfigFile>(
+                                         "spiritual_roots.json", cancellationToken);
+            SpiritualRootSkills = await LoadActiveRequiredAsync<SpiritualRootSkillsConfigFile>(
+                                      "spiritual_root_skills.json", cancellationToken);
+            SpiritualRootRestraints = await LoadActiveRequiredAsync<SpiritualRootRestraintsConfigFile>(
+                                          "spiritual_root_restraints.json", cancellationToken);
+            SpiritualSkillProgression = await LoadActiveRequiredAsync<SpiritualSkillProgressionConfigFile>(
+                                            "spiritual_skill_progression.json", cancellationToken);
+            SpiritualSkillCosts = await LoadActiveRequiredAsync<SpiritualSkillCostsConfigFile>(
+                                      "spiritual_skill_costs.json", cancellationToken);
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
             _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 80);

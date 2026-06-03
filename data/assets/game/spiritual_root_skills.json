@@ -1,51 +1,56 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
-  "version": 1,
+  "status": "active",
+  "version": 3,
   "module": "spiritual-root-skills",
   "phaseGate": "27A",
-  "midTierDivineSkills": {
-    "baseDamagePercent": 140,
-    "names": [
-      "菊花残", "大寂灭指", "千手浮屠", "真数千手", "太阳圣剑", "天道一击",
-      "大天造化掌", "九天之月", "幽冥白虎破", "翩若惊鸿", "神避"
-    ]
-  },
-  "highTierDivineSkills": {
-    "baseDamagePercent": 150,
-    "byConstitution": {
-      "转世佛体": "真数千手",
-      "万乘佛体": "天道一击",
-      "荒古圣体": "无我一刀",
-      "神魔体": "无我一刀",
-      "先天道体": "神乐火之舞",
-      "混沌神体": "神乐火之舞",
-      "太极圣体": "大寂灭指",
-      "天师道体": "大天造化掌",
-      "阎魔圣体": "幽冥白虎破",
-      "天魔圣体": "修罗",
-      "紫霞仙体": "翩若惊鸿",
-      "洛神体": "婉若游龙",
-      "剑仙体": "圣屠",
-      "剑神体": "决绝",
-      "太初神瞳": "九天之月",
-      "天逆眸": "神避",
-      "元灵仙体": null,
-      "万瑶宝体": null,
-      "通灵王体": null,
-      "御神体": null,
-      "天生魅体": null,
-      "魅魔体": null,
-      "灾厄体": null,
-      "咒灵魔体": null
+  "skills": [
+    { "skillKey": "void_cut", "rootId": "metal", "displayName": "虚空切割", "unlockLevel": 1, "baseDamagePercent": 110, "costKey": "elementBaseSkill" },
+    { "skillKey": "thorn_bind", "rootId": "wood", "displayName": "荆棘缠绕", "unlockLevel": 1, "baseDamagePercent": 110, "costKey": "elementBaseSkill" },
+    { "skillKey": "cloud_rain", "rootId": "water", "displayName": "翻云覆雨", "unlockLevel": 1, "baseDamagePercent": 110, "costKey": "elementBaseSkill" },
+    { "skillKey": "flame_strike", "rootId": "fire", "displayName": "烈焰冲击", "unlockLevel": 1, "baseDamagePercent": 110, "costKey": "elementBaseSkill" },
+    { "skillKey": "dust_ion", "rootId": "earth", "displayName": "尘界离子", "unlockLevel": 1, "baseDamagePercent": 110, "costKey": "elementBaseSkill" },
+    { "skillKey": "qilin", "rootId": "thunder", "displayName": "麒麟", "unlockLevel": 91, "baseDamagePercent": 120, "costKey": "variantPrimarySkill" },
+    { "skillKey": "recursive_erase", "rootId": "thunder", "displayName": "递归抹除", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "variantPrimarySkill" },
+    { "skillKey": "spiral_orb", "rootId": "wind", "displayName": "螺旋丸", "unlockLevel": 91, "baseDamagePercent": 120, "costKey": "variantPrimarySkill" },
+    { "skillKey": "all_return_silence", "rootId": "wind", "displayName": "万象归寂", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "variantPrimarySkill" },
+    { "skillKey": "sleeve_white_snow", "rootId": "ice", "displayName": "袖白雪", "unlockLevel": 91, "baseDamagePercent": 120, "costKey": "variantPrimarySkill" },
+    { "skillKey": "absolute_zero", "rootId": "ice", "displayName": "绝对零度", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "variantPrimarySkill" },
+    { "skillKey": "divine_radiance", "rootId": "yang", "displayName": "神辉", "unlockLevel": 91, "baseDamagePercent": 120, "costKey": "variantPrimarySkill" },
+    { "skillKey": "reincarnation_ten_directions", "rootId": "yang", "displayName": "轮回十方", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "variantPrimarySkill" },
+    { "skillKey": "shadow_kill", "rootId": "dark", "displayName": "影杀", "unlockLevel": 91, "baseDamagePercent": 120, "costKey": "variantPrimarySkill" },
+    { "skillKey": "demon_dragon_slash", "rootId": "dark", "displayName": "魔龙邪杀", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "variantPrimarySkill" }
+  ],
+  "divineSkills": {
+    "midTier": {
+      "baseDamagePercent": 140,
+      "costKey": "divineMidTier",
+      "names": [
+        "菊花残", "大寂灭指", "千手浮屠", "真数千手", "太阳圣剑", "天道一击",
+        "大天造化掌", "九天之月", "幽冥白虎破", "翩若惊鸿", "神避"
+      ]
+    },
+    "highTier": {
+      "baseDamagePercent": 150,
+      "costKey": "divineHighTier",
+      "byConstitution": {
+        "转世佛体": "真数千手",
+        "万乘佛体": "天道一击",
+        "荒古圣体": "无我一刀",
+        "神魔体": "无我一刀",
+        "先天道体": "神乐火之舞",
+        "混沌神体": "神乐火之舞",
+        "太极圣体": "大寂灭指",
+        "天师道体": "大天造化掌",
+        "阎魔圣体": "幽冥白虎破",
+        "天魔圣体": "修罗",
+        "紫霞仙体": "翩若惊鸿",
+        "洛神体": "婉若游龙",
+        "剑仙体": "圣屠",
+        "剑神体": "决绝",
+        "太初神瞳": "九天之月",
+        "天逆眸": "神避"
+      }
     }
-  },
-  "commandsDraft": [
-    "选择基础灵根#元素",
-    "变异灵根#雷|暗|风|冰|阳",
-    "学习技能#技能名",
-    "查看技能",
-    "技能",
-    "查看灵根"
-  ]
+  }
 }

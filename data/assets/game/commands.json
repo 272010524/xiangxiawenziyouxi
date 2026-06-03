@@ -108,6 +108,12 @@
       "aliases": []
     },
     {
+      "name": "GM\u6280\u80FD",
+      "handler": "GmSpiritualSkill",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u6316\u77FF",
       "handler": "GmMineInstantCommand",
       "help": "",
@@ -124,6 +130,12 @@
     {
       "name": "GM\u6E05\u88C5\u5907",
       "handler": "GmClearEquipmentCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u7075\u6839",
+      "handler": "GmSpiritualRoot",
       "help": "",
       "aliases": []
     },
@@ -184,6 +196,12 @@
     {
       "name": "GM\u8BD5\u70BC\u6BB5\u4F4D",
       "handler": "GmTrialRank",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "GM\u8D44\u8D28",
+      "handler": "GmSpiritualAptitude",
       "help": "",
       "aliases": []
     },
@@ -1025,6 +1043,12 @@
       "aliases": []
     },
     {
+      "name": "\u5B66\u4E60\u6280\u80FD",
+      "handler": "LearnSpiritualSkill",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5B66\u4E60\u7075\u6839\u6280\u80FD",
       "handler": "LearnSpiritRootSkill",
       "help": "",
@@ -1580,6 +1604,21 @@
       "aliases": [
         "\u67E5\u770B\u9547\u502D\u5854\u5C5E\u6027"
       ]
+    },
+    {
+      "name": "\u67E5\u770B\u6280\u80FD",
+      "handler": "ViewSpiritualSkills",
+      "help": "",
+      "aliases": [
+        "\u6280\u80FD\u589E\u5E45",
+        "\u7075\u6839\u6280\u80FD"
+      ]
+    },
+    {
+      "name": "\u67E5\u770B\u7075\u6839",
+      "handler": "ViewSpiritualRoot",
+      "help": "",
+      "aliases": []
     },
     {
       "name": "\u67E5\u7EA2\u540D",

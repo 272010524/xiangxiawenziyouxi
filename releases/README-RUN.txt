@@ -1,4 +1,4 @@
-﻿Xiuxian v2.19.64
+﻿Xiuxian v2.19.65
 ================
 1. Run Xiuxian.exe in this folder (data\ is kept on upgrade)
 2. inject WeChat, callback http://127.0.0.1:5000/api/recvMsg
