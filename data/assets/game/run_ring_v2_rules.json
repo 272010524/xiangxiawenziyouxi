@@ -56,7 +56,8 @@
     "title": "=====🧙跑环🧙====="
   },
   "conquestTokenLevelingTable": {
-    "status": "out_of_scope_run_ring",
-    "phase": "28D"
+    "status": "implemented",
+    "phase": "28D",
+    "activeConfig": "conquest_token_leveling.json"
   }
 }

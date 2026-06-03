@@ -65,3 +65,20 @@ public sealed class ConquestCultivationRewardDef
     public long Min { get; set; }
     public long Max { get; set; }
 }
+
+public sealed class ConquestTokenLevelingConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public int Version { get; set; } = 1;
+    public string Module { get; set; } = "";
+    public string? Note { get; set; }
+    public List<ConquestTokenLevelingSegmentDef> Segments { get; set; } = [];
+}
+
+public sealed class ConquestTokenLevelingSegmentDef
+{
+    public int MinPlayerLevel { get; set; }
+    public int MaxPlayerLevel { get; set; }
+    public int UsesPerLevel { get; set; }
+}

@@ -5,6 +5,8 @@ namespace Xiuxian.Game.Core.Conquest;
 
 public sealed class ConquestTokenState
 {
+    public int TokenLevel { get; set; } = 1;
+    public int UsesTowardNextLevel { get; set; }
     public int DailyUsed { get; set; }
     public string DailyResetKey { get; set; } = "";
     public List<ConquestRecordEntry> Records { get; set; } = [];

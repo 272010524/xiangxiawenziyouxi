@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "version": 1,
+  "module": "conquest-token-leveling",
+  "note": "阶段28D：玩家等级段决定「征伐行动」累计 N 次升 1 级征伐令等级；行动含开启/扫荡/雇佣（消耗当日次数时）",
+  "segments": [
+    { "minPlayerLevel": 1, "maxPlayerLevel": 30, "usesPerLevel": 2 },
+    { "minPlayerLevel": 31, "maxPlayerLevel": 60, "usesPerLevel": 4 },
+    { "minPlayerLevel": 61, "maxPlayerLevel": 90, "usesPerLevel": 10 },
+    { "minPlayerLevel": 91, "maxPlayerLevel": 120, "usesPerLevel": 20 },
+    { "minPlayerLevel": 121, "maxPlayerLevel": 150, "usesPerLevel": 40 },
+    { "minPlayerLevel": 151, "maxPlayerLevel": 180, "usesPerLevel": 80 },
+    { "minPlayerLevel": 181, "maxPlayerLevel": 210, "usesPerLevel": 130 },
+    { "minPlayerLevel": 211, "maxPlayerLevel": 250, "usesPerLevel": 200 },
+    { "minPlayerLevel": 251, "maxPlayerLevel": 280, "usesPerLevel": 300 },
+    { "minPlayerLevel": 281, "maxPlayerLevel": 330, "usesPerLevel": 400 },
+    { "minPlayerLevel": 331, "maxPlayerLevel": 360, "usesPerLevel": 500 },
+    { "minPlayerLevel": 361, "maxPlayerLevel": 99999, "usesPerLevel": 800 }
+  ]
+}

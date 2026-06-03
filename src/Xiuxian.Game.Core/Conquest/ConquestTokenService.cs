@@ -17,6 +17,8 @@ public sealed class ConquestTokenService(
 {
     private ConquestTokenRulesConfigFile Rules => config.ConquestTokenRules;
     private ConquestSweepRewardsConfigFile Rewards => config.ConquestSweepRewards;
+    private ConquestTokenLevelingConfigFile Leveling => config.ConquestTokenLeveling;
+    private bool LevelingActive => config.IsConquestTokenLevelingActive;
 
     public bool IsActive =>
         string.Equals(Rules.Status, "active", StringComparison.OrdinalIgnoreCase)
@@ -34,9 +36,12 @@ public sealed class ConquestTokenService(
         var unlimited = conquest.GmUnlimitedConquest;
         var remain = ConquestTokenStateHelper.DailyRemaining(conquest, Rules.DailyLimit, unlimited);
         var dailyCap = unlimited ? "无限(GM)" : $"{conquest.DailyUsed}/{Rules.DailyLimit}";
+        var levelLine = LevelingActive
+            ? ConquestTokenLevelingHelper.FormatProgress(conquest, p.Level, Leveling)
+            : "";
         return $"""
             =====⚔征伐令⚔=====
-            🎫征伐令：{tokens}
+            {levelLine}🎫征伐令：{tokens}
             📅今日已用：{dailyCap}（剩余行动 {remain}）
             📜雇佣令可用：{conquest.MercenaryAvailable}（今日生成 {conquest.MercenaryCreatedToday}）
             💎购买：{Rules.TianjingPrice} 天晶 / 个
@@ -140,12 +145,18 @@ public sealed class ConquestTokenService(
         if (!unlimited && needDaily > 0 && remain < needDaily)
             return (false, $"❌今日行动次数不足，剩余 {remain}/{Rules.DailyLimit}");
 
+        ConquestTokenLevelingResult levelResult = ConquestTokenLevelingResult.None;
         if (!unlimited)
         {
             InventoryHelper.Add(inv, Rules.TokenItemKey, -needTokens);
             InventoryHelper.Save(issuer, inv);
             conquest.DailyUsed += needDaily;
+            if (LevelingActive && needDaily > 0)
+                levelResult = ConquestTokenLevelingHelper.ApplyActionUses(conquest, issuer.Level, needDaily, Leveling);
         }
+        else if (LevelingActive && needDaily > 0)
+            levelResult = ConquestTokenLevelingHelper.ApplyActionUses(conquest, issuer.Level, needDaily, Leveling);
+
         conquest.MercenaryCreatedToday += count;
 
         if (!ReferenceEquals(issuer, target))
@@ -183,7 +194,8 @@ public sealed class ConquestTokenService(
         target.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         var who = target.WxId == wxId ? "自己" : target.NickName ?? target.WxId;
-        return (true, $"✅已向【{who}】生成雇佣令×{count}（当日有效，0点失效）");
+        var suffix = levelResult.LevelUpLine;
+        return (true, $"{suffix}✅已向【{who}】生成雇佣令×{count}（当日有效，0点失效）");
     }
 
     public async Task<(bool Ok, string Reply)> UseMercenaryAsync(string wxId, CancellationToken cancellationToken = default)
@@ -242,12 +254,17 @@ public sealed class ConquestTokenService(
             summaries.Add(reward.Summary);
         }
 
+        ConquestTokenLevelingResult levelResult = ConquestTokenLevelingResult.None;
         if (!unlimited)
         {
             InventoryHelper.Add(inv, Rules.TokenItemKey, -needTokens);
             InventoryHelper.Save(p, inv);
             if (needDaily > 0) conquest.DailyUsed += needDaily;
+            if (LevelingActive && needDaily > 0)
+                levelResult = ConquestTokenLevelingHelper.ApplyActionUses(conquest, p.Level, needDaily, Leveling);
         }
+        else if (LevelingActive && needDaily > 0)
+            levelResult = ConquestTokenLevelingHelper.ApplyActionUses(conquest, p.Level, needDaily, Leveling);
 
         var merged = SummarizeRewards(summaries);
         ConquestTokenStateHelper.PushRecord(conquest, new ConquestRecordEntry
@@ -262,7 +279,7 @@ public sealed class ConquestTokenService(
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         var verb = recordType == ConquestTokenConstants.RecordSweep ? "扫荡" : "开启";
-        return (true, $"✅{verb}×{actions} 完成，消耗征伐令 {needTokens}，获得 {merged}（召唤兽战斗后续阶段接入）");
+        return (true, $"{levelResult.LevelUpLine}✅{verb}×{actions} 完成，消耗征伐令 {needTokens}，获得 {merged}（召唤兽战斗后续阶段接入）");
     }
 
     private void EnsureReset(ConquestTokenState conquest) =>

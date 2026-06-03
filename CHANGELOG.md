@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.70] - 2026-06-03
+
+### Added
+- 阶段 28D：征伐令升阶表（`conquest_token_leveling.json` + `ConquestTokenLevelingHelper`）。
+- 开启/扫荡/雇佣（计当日次数）累计进度；主页显示等级与进度；升级时回复提示。
+- 玩家状态 `conquest.tokenLevel` / `usesTowardNextLevel`；Doctor 段表校验。
+- 文档 `docs/59`、`docs/60`；测试 `ConquestTokenLevelingPhase28DTests`。
+
+### Not in this release
+- 征伐令等级对扫荡奖励加成；28B 二期段内材料表与指定装备名环。
+
 ## [2.19.69] - 2026-06-03
 
 ### Added
