@@ -77,6 +77,18 @@ public sealed class SpiritualRootGmPhase27ATests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task GmSkill_ClampsLevelTo10()
+    {
+        await SeedGmAndTargetAsync();
+        var (ok, _) = await _gm.AdjustSkillAsync("gm1", "wx1", "麒麟", "等级", 99, default);
+        Assert.True(ok);
+        var p = await _db.Players.FirstAsync(x => x.WxId == "wx1");
+        var st = SpiritualRootGameplayStateHelper.Load(PlayerFlagsHelper.Load(p));
+        var sk = _config.SpiritualRootSkills.Skills.First(s => s.DisplayName == "麒麟");
+        Assert.Equal(10, st.SkillLevels[sk.SkillKey]);
+    }
+
+    [Fact]
     public async Task Gm_RequiresGmFlag()
     {
         await SeedGmAndTargetAsync(isGm: false);

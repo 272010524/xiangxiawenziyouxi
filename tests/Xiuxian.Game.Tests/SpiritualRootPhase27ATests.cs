@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xiuxian.Game.Abstractions.SpiritRoot;
+using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Game.Core.SpiritualRoot;
@@ -86,6 +87,21 @@ public sealed class SpiritualRootPhase27ATests : IAsyncLifetime
         var text = await _service.ShowRootAsync("wx1");
         Assert.Contains("覆盖", text);
         Assert.Contains("雷系", text);
+    }
+
+    [Fact]
+    public async Task SpiritualRoot_DoesNotChangeCombatStats()
+    {
+        await SeedAsync("wx1", level: 95);
+        var p = await _db.Players.FirstAsync(x => x.WxId == "wx1");
+        var before = AttributeCalculator.CalcCombatStats(p, _config);
+        await _service.ChooseBaseRootAsync("wx1", "土系");
+        await _service.ChooseVariantRootAsync("wx1", "雷");
+        await _service.LearnSkillAsync("wx1", "麒麟");
+        p = await _db.Players.FirstAsync(x => x.WxId == "wx1");
+        var after = AttributeCalculator.CalcCombatStats(p, _config);
+        Assert.Equal(before.Atk, after.Atk);
+        Assert.Equal(before.Hp, after.Hp);
     }
 
     [Fact]

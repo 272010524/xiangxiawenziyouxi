@@ -105,6 +105,13 @@ public sealed class SpiritualRootGmOps(
         var flags = PlayerFlagsHelper.Load(target);
         var st = SpiritualRootGameplayStateHelper.Load(flags);
         var maxLv = config.SpiritualSkillProgression.Proficiency.MaxLevel;
+        mode = mode switch
+        {
+            "学习" => "学会",
+            "清空" => "清除",
+            "熟练度" => "等级",
+            _ => mode
+        };
         switch (mode)
         {
             case "学会":

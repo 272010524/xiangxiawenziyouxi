@@ -5,7 +5,7 @@
   "module": "time-space-powers",
   "phaseGate": "27F",
   "customerConfirmed": "2026-06-03",
-  "note": "空间果实客户正文仍写「时间之力」；被动为神威。27F前需最终命名确认。",
+  "note": "客户确认：时间果实×100→时间之力/回溯；空间果实×100→空间之力/神威（正文笔误已闭环）。27F前接入战斗。",
   "fruits": {
     "timeFruit": {
       "consumeCountForPower": 100,

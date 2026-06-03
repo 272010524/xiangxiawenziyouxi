@@ -78,6 +78,7 @@ public sealed class SpiritualSkillPhase27ATests : IAsyncLifetime
         await _service.ChooseBaseRootAsync("wx1", "土系");
         var text = await _service.ShowSkillsAsync("wx1");
         Assert.Contains("展示", text);
+        Assert.Contains("暂未接入实战伤害", text);
         Assert.Contains("尘界离子", text);
         Assert.Contains("110%", text);
     }

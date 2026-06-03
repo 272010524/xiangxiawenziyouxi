@@ -85,9 +85,43 @@ public sealed class GmSpiritualSkillHandler(XiuxianDbContext db, SpiritualRootGm
     {
         var deny = await GmGuard.RequireGmAsync(db, ctx, ct);
         if (deny is not null) return deny;
-        if (ctx.Args.Count < 4 || !int.TryParse(ctx.Args[3], out var value))
-            return CommandResult.Reply("格式：GM技能#玩家#技能名#学会|清除|等级|经验#数值");
-        var (ok, reply) = await gm.AdjustSkillAsync(ctx.Message.SenderWxId, ctx.Args[0], ctx.Args[1], ctx.Args[2], value, ct);
+        if (!TryParseGmSkillArgs(ctx.Args, out var target, out var skill, out var mode, out var value))
+            return CommandResult.Reply("格式：GM技能#玩家#技能名#学会|清除|等级|经验#数值（或 GM技能#玩家#学习#技能名）");
+        var (ok, reply) = await gm.AdjustSkillAsync(ctx.Message.SenderWxId, target, skill, mode, value, ct);
         return CommandResult.Reply(reply);
+    }
+
+    private static bool TryParseGmSkillArgs(
+        IReadOnlyList<string> args, out string target, out string skill, out string mode, out int value)
+    {
+        target = skill = mode = "";
+        value = 0;
+        if (args.Count < 2) return false;
+        target = args[0];
+        static string Norm(string m) => m switch
+        {
+            "学习" => "学会",
+            "清空" => "清除",
+            "熟练度" => "等级",
+            _ => m
+        };
+        static bool IsMode(string m) =>
+            m is "学会" or "清除" or "等级" or "经验" or "学习" or "清空" or "熟练度";
+
+        if (args.Count >= 3 && IsMode(args[1]))
+        {
+            mode = Norm(args[1]);
+            skill = args[2];
+            if (args.Count >= 4 && int.TryParse(args[3], out value)) return true;
+            return mode is "学会" or "清除";
+        }
+        if (args.Count >= 4 && IsMode(args[2]))
+        {
+            skill = args[1];
+            mode = Norm(args[2]);
+            if (int.TryParse(args[3], out value)) return true;
+            return mode is "学会" or "清除";
+        }
+        return false;
     }
 }

@@ -145,6 +145,7 @@ public sealed class SpiritualRootGameplayService(XiuxianDbContext db, GameConfig
         return $"""
             =====📜技能增幅(27A·展示)=====
             公式：基础倍率 + 熟练度 + 资质（未接战斗结算）
+            ⚠️当前版本暂未接入实战伤害
             灵根资质：{st.RootAptitude}（+{aptitudeBonus}%）
             {string.Join("\n", lines)}
             =================

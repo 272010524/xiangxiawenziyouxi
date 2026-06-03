@@ -18,7 +18,7 @@
     { "key": "skill_book", "displayName": "技能书", "weightPercent": 3, "skipIfOwned": true, "reviewBefore27F": true },
     { "key": "great_dao_fragment", "displayName": "大道碎片", "weightPercent": 5 },
     { "key": "godhood", "displayName": "神格", "weightPercent": 2 },
-    { "key": "time_or_space_fruit", "displayName": "时间果实/空间果实", "weightPercent": 5 },
+    { "key": "time_or_space_fruit", "displayName": "时间果实/空间果实", "weightPercent": 5, "note": "时间×100→时间之力/回溯；空间×100→空间之力/神威（客户已确认）" },
     { "key": "soul_fruit", "displayName": "魂果", "weightPercent": null, "soulBonusRange": [50, 100], "tier": ["仙品", "神品"], "pendingCustomerWeight": true }
   ],
   "totalWeightPercentDeclared": 90,

@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.66] - 2026-06-03
+
+### Fixed
+- 阶段 27A.1：空间果实口径闭环（空间之力/神威）；`查看技能` 提示暂未接入实战伤害；GM技能别名（学习/熟练度/清空）。
+- Git/tag/release 与最终 HEAD 对齐；新增 `docs/48` 灵根技能实机验收清单。
+
+### Added
+- 测试：GM 熟练度上限截断、灵根不改变 `AttributeCalculator` 战力。
+
+### Not in this release
+- 克制/技能实战伤害、领域战斗、道果被动、灵力魂力精力战斗消耗（27B+）。
+
 ## [2.19.65] - 2026-06-03
 
 ### Added
