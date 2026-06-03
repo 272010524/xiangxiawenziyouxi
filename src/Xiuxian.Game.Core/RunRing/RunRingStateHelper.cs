@@ -44,6 +44,12 @@ public static class RunRingStateHelper
         public bool EquipSubmitted { get; set; }
         public bool WeeklyResetUsed { get; set; }
         public List<RunRingMilestoneClaim> MilestoneClaims { get; set; } = [];
+        public List<string> RingPlan { get; set; } = [];
+        public int PlanRunIndex { get; set; } = -1;
+        public int ForcedLowerRealmRing { get; set; } = -1;
+        public string RequiredEquipRealmKey { get; set; } = "";
+        public string RequiredEquipSlot { get; set; } = "";
+        public bool DisturbDone { get; set; }
     }
 
     public sealed class RunRingMilestoneClaim

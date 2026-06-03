@@ -1116,6 +1116,14 @@
       "aliases": []
     },
     {
+      "name": "\u5E72\u6270",
+      "handler": "DisturbPlayer",
+      "help": "",
+      "aliases": [
+        "\u5E72\u6270#\u73A9\u5BB6"
+      ]
+    },
+    {
       "name": "\u5F00\u542F\u5F81\u4F10\u4EE4",
       "handler": "ConquestOpen",
       "help": "",

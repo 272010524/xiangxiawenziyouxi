@@ -52,6 +52,7 @@
     { "key": "dao_guo_fragment", "name": "大道碎片", "type": "material" },
     { "key": "delay_token", "name": "延时令", "type": "consumable" },
     { "key": "fubenlingpai", "name": "副本令牌", "type": "material" },
+    { "key": "speed_token", "name": "速通令", "type": "material" },
     { "key": "xilian_shi", "name": "洗练石", "type": "material" },
     { "key": "xianjie_fu", "name": "仙阶附灵符", "type": "material" },
     { "key": "qiankun_box", "name": "乾坤宝盒", "type": "chest" },

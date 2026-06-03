@@ -165,7 +165,7 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         if (!MeetsRunRingLevel(p.Level))
             return (false, LevelGateMessage);
         var state = ParseState(p);
-        if (state.TaskType != RunRingTaskTypes.SubmitEquipment)
+        if (state.TaskType is not (RunRingTaskTypes.SubmitEquipment or RunRingTaskTypes.SubmitEquipmentByRealm))
             return (false, "当前跑环任务不需要提交装备");
         if (state.EquipSubmitted)
             return (false, "本环装备已提交，请【提交跑环】");
@@ -174,7 +174,18 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         var entry = data.Bag.FirstOrDefault(e => e.Id == bagId);
         if (entry is null) return (false, $"背包无编号 {bagId} 的装备");
         if (entry.Locked) return (false, "锁定装备不可上交征伐");
-        if (!MeetsGrade(entry.Grade, state.MinEquipGrade))
+        if (state.TaskType == RunRingTaskTypes.SubmitEquipmentByRealm)
+        {
+            if (!string.Equals(entry.Slot, state.RequiredEquipSlot, StringComparison.OrdinalIgnoreCase))
+                return (false, $"需要{EquipmentStateHelper.SlotCn.GetValueOrDefault(state.RequiredEquipSlot, state.RequiredEquipSlot)}，当前为{EquipmentStateHelper.SlotCn.GetValueOrDefault(entry.Slot, entry.Slot)}");
+            if (!string.IsNullOrWhiteSpace(entry.RealmBand) &&
+                !string.Equals(entry.RealmBand, state.RequiredEquipRealmKey, StringComparison.OrdinalIgnoreCase))
+            {
+                var band = config.EquipmentRealms.RealmBands.FirstOrDefault(b => b.Key == state.RequiredEquipRealmKey);
+                return (false, $"需要【{band?.DisplayName ?? state.RequiredEquipRealmKey}】境界装备");
+            }
+        }
+        else if (!MeetsGrade(entry.Grade, state.MinEquipGrade))
             return (false, $"需要评级≥{state.MinEquipGrade}，当前【{entry.Name}】为{entry.Grade}");
 
         data.Bag.Remove(entry);
@@ -243,10 +254,28 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return;
         var state = ParseState(p);
-        if (state.TaskType != "explore_once") return;
+        if (state.TaskType != RunRingTaskTypes.ExploreOnce) return;
         state.ExploreDone = true;
         SaveState(p, state);
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<(bool Ok, string Reply)> RecordDisturbAsync(string wxId, string? targetWxId, CancellationToken ct = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, ct);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (!MeetsRunRingLevel(p.Level))
+            return (false, LevelGateMessage);
+        var state = ParseState(p);
+        if (state.TaskType != RunRingTaskTypes.DisturbOnce)
+            return (false, "当前跑环任务不需要干扰");
+        if (state.DisturbDone)
+            return (true, "本环干扰已完成，请【提交跑环】");
+        state.DisturbDone = true;
+        SaveState(p, state);
+        await db.SaveChangesAsync(ct);
+        var targetNote = string.IsNullOrWhiteSpace(targetWxId) ? "任意仙友" : targetWxId;
+        return (true, $"已对【{targetNote}】施展神识干扰（跑环记录已达成），可【提交跑环】");
     }
 
     public Task RecordAlchemyAsync(string wxId, CancellationToken cancellationToken = default) =>
@@ -274,7 +303,8 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
 
     private void ApplyTaskCost(Infrastructure.Data.Entities.PlayerEntity p, RunRingState state)
     {
-        if (state.TaskType == "submit_item" && state.ItemKey is not null)
+        if ((state.TaskType is RunRingTaskTypes.SubmitItem or RunRingTaskTypes.SubmitSpeedToken) &&
+            state.ItemKey is not null)
         {
             var inv = InventoryHelper.Parse(p.InventoryJson);
             InventoryHelper.Add(inv, state.ItemKey, -state.NeedCount);
@@ -299,6 +329,9 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         "refine_once" => state.RefineDone >= state.NeedCount,
         "life_skill_level" => CheckLifeSkillLevel(p, state),
         RunRingTaskTypes.SubmitEquipment => state.EquipSubmitted,
+        RunRingTaskTypes.SubmitEquipmentByRealm => state.EquipSubmitted,
+        RunRingTaskTypes.SubmitSpeedToken => InventoryHelper.Get(InventoryHelper.Parse(p.InventoryJson), "speed_token") >= state.NeedCount,
+        RunRingTaskTypes.DisturbOnce => state.DisturbDone,
         "free" => true,
         _ => true
     };
@@ -311,9 +344,21 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         return zones.LastOrDefault(z => playerLevel >= z.MinLevel) ?? zones[0];
     }
 
+    private void EnsureRingPlan(RunRingState state, int playerLevel)
+    {
+        if (!config.IsRunRingTaskQuotasActive) return;
+        if (state.RingPlan.Count == config.RunRing.RingsPerRun && state.PlanRunIndex == state.RunIndex)
+            return;
+        var plan = RunRingTaskPlanner.Build(playerLevel, state.RunIndex, config.RunRingTaskQuotas);
+        state.RingPlan = plan.Categories;
+        state.PlanRunIndex = state.RunIndex;
+        state.ForcedLowerRealmRing = plan.ForcedLowerRealmRingIndex;
+    }
+
     private void EnsureTask(RunRingState state, int playerLevel, int maxMapUnlocked)
     {
         if (!string.IsNullOrEmpty(state.CurrentTaskDesc)) return;
+        EnsureRingPlan(state, playerLevel);
         var zone = GetMaterialZone(playerLevel);
         var pool = config.RunRing.TaskPool
             .Where(t => t.MinLevel <= playerLevel && (t.MaxLevel <= 0 || t.MaxLevel >= playerLevel))
@@ -323,10 +368,27 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
             pool = config.RunRing.TaskPool.Where(t => t.MinLevel <= playerLevel).ToList();
         if (pool.Count == 0) pool = config.RunRing.TaskPool;
         if (pool.Count == 0) return;
+
+        string? plannedCategory = null;
+        if (config.IsRunRingTaskQuotasActive &&
+            state.RingPlan.Count >= state.CurrentRing &&
+            state.CurrentRing >= 1)
+            plannedCategory = state.RingPlan[state.CurrentRing - 1];
+
+        if (!string.IsNullOrWhiteSpace(plannedCategory) &&
+            !string.Equals(plannedCategory, "filler", StringComparison.OrdinalIgnoreCase))
+        {
+            var catPool = pool.Where(t =>
+                RunRingTaskCategories.MatchesCategory(plannedCategory, t.Type, t.Item, t.Skill)).ToList();
+            if (catPool.Count > 0) pool = catPool;
+        }
+
         var t = RunRingTaskPicker.Pick(pool, playerLevel, config.RunRing);
         state.TaskType = t.Type;
         state.ItemKey = t.Item;
         state.NeedCount = t.Count > 0 ? t.Count : 1;
+        if (t.Type is RunRingTaskTypes.SubmitItem or RunRingTaskTypes.SubmitSpiritStones)
+            state.NeedCount = ScaleMaterialCount(state.NeedCount, state.RunIndex);
         state.NeedMinutes = t.Minutes > 0 ? t.Minutes : t.Count;
         state.ClientName = string.IsNullOrWhiteSpace(t.Client) ? ZhengfaRunRingTexts.PickClient() : t.Client;
         state.ExploreDone = false;
@@ -338,9 +400,23 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         state.TaofaMapId = 0;
         state.RefineDone = 0;
         state.EquipSubmitted = false;
+        state.DisturbDone = false;
         state.MinEquipGrade = string.IsNullOrWhiteSpace(t.Item) ? "C" : t.Item.Trim().ToUpperInvariant();
         state.LifeSkillKey = t.Skill ?? "";
         state.LifeSkillTargetLevel = t.TargetLevel > 0 ? t.TargetLevel : t.Count;
+
+        if (t.Type == RunRingTaskTypes.SubmitEquipmentByRealm ||
+            (plannedCategory == RunRingTaskCategories.SubmitEquipmentByRealm &&
+             t.Type == RunRingTaskTypes.SubmitEquipment))
+        {
+            state.TaskType = RunRingTaskTypes.SubmitEquipmentByRealm;
+            var forceLower = state.ForcedLowerRealmRing == state.CurrentRing - 1;
+            var below = config.RunRingTaskQuotas.EquipmentTaskRules.ForcedLowerRealmLevelsBelow;
+            (state.RequiredEquipRealmKey, state.RequiredEquipSlot) =
+                RunRingRealmBandHelper.PickEquipmentRequirement(config, playerLevel, forceLower, below);
+        }
+        else if (t.Type == RunRingTaskTypes.SubmitSpeedToken)
+            state.ItemKey = "speed_token";
 
         if (t.Type == "map_taofa")
         {
@@ -369,6 +445,10 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
                 "refine_once" => "【洗练】或装备精炼流程 1 次",
                 "life_skill_level" => $"{SkillName(state.LifeSkillKey)}等级≥{state.LifeSkillTargetLevel}",
                 RunRingTaskTypes.SubmitEquipment => $"【提交装备#背包编号】上交评级≥{state.MinEquipGrade}的征伐装备",
+                RunRingTaskTypes.SubmitEquipmentByRealm =>
+                    $"【提交装备#背包编号】上交{EquipmentStateHelper.SlotCn.GetValueOrDefault(state.RequiredEquipSlot, state.RequiredEquipSlot)}（{RealmDisplayName(state.RequiredEquipRealmKey)}境界）",
+                RunRingTaskTypes.SubmitSpeedToken => $"提交速通令×{state.NeedCount}",
+                RunRingTaskTypes.DisturbOnce => "对任意玩家【干扰】或【干扰#玩家】一次",
                 _ => t.Desc
             };
             state.SubmitHint = ZhengfaRunRingTexts.FormatSubmitHint(t.Type, rawHint);
@@ -407,7 +487,21 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         state.TaofaDone = false;
         state.EquipSubmitted = false;
         state.MinEquipGrade = "C";
+        state.RequiredEquipRealmKey = "";
+        state.RequiredEquipSlot = "";
+        state.DisturbDone = false;
     }
+
+    private static int ScaleMaterialCount(int count, int runIndex)
+    {
+        if (runIndex <= 0) return count;
+        if (runIndex == 1)
+            return Math.Max(1, (int)Math.Round(count * (0.7 + Random.Shared.NextDouble() * 0.3)));
+        return count;
+    }
+
+    private string RealmDisplayName(string realmKey) =>
+        config.EquipmentRealms.RealmBands.FirstOrDefault(b => b.Key == realmKey)?.DisplayName ?? realmKey;
 
     private static int GradeRank(string grade) => grade.ToUpperInvariant() switch
     {

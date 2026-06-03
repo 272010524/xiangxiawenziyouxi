@@ -29,6 +29,7 @@ public sealed class EquipEntry
     public string AffixLabel { get; set; } = "";
     public int RefineBonus { get; set; }
     public bool Locked { get; set; }
+    public string RealmBand { get; set; } = "";
 }
 
 public static class EquipmentStateHelper

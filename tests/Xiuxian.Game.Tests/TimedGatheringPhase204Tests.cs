@@ -232,5 +232,7 @@ public sealed class TimedGatheringPhase204Tests : IAsyncLifetime
         public Task RecordForgeAsync(string wxId, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task RecordDungeonClearAsync(string wxId, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task RecordRefineAsync(string wxId, CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task<(bool Ok, string Reply)> RecordDisturbAsync(string wxId, string? targetWxId, CancellationToken cancellationToken = default) =>
+            Task.FromResult((false, ""));
     }
 }

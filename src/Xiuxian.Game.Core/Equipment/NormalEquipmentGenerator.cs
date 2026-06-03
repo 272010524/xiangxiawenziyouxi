@@ -49,6 +49,7 @@ public static class NormalEquipmentGenerator
             Grade = grade,
             Name = displayName,
             Description = description ?? "",
+            RealmBand = band.Key,
         };
 
         switch (slotDef.PrimaryStat)

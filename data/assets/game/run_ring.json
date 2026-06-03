@@ -578,6 +578,44 @@
       "desc": "炼丹等级达3",
       "client": "前线医官",
       "story": "医帐考核炼丹技艺。"
+    },
+    {
+      "type": "submit_speed_token",
+      "item": "speed_token",
+      "count": 1,
+      "minLevel": 91,
+      "maxLevel": 9999,
+      "desc": "提交速通令×1",
+      "client": "征伐令使",
+      "story": "前线急需速通令打通粮道副本。"
+    },
+    {
+      "type": "disturb_once",
+      "count": 1,
+      "minLevel": 91,
+      "maxLevel": 9999,
+      "desc": "对仙友施展神识干扰一次",
+      "client": "东倭审判官",
+      "story": "去找一名仙友，悄悄施展一次神识干扰，看看能否影响到对方的心神。"
+    },
+    {
+      "type": "submit_item",
+      "item": "bound_tianjing_pack",
+      "count": 1,
+      "minLevel": 91,
+      "maxLevel": 9999,
+      "desc": "上交绑定天晶袋×1",
+      "client": "都时粮官",
+      "story": "筹措军饷：上交绑定天晶袋。"
+    },
+    {
+      "type": "submit_equipment_by_realm",
+      "count": 1,
+      "minLevel": 91,
+      "maxLevel": 9999,
+      "desc": "上交指定境界部位装备",
+      "client": "军械坊主",
+      "story": "征伐军征集一件符合境界与部位的征伐装备。"
     }
   ]
 }

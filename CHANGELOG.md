@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.69] - 2026-06-03
+
+### Added
+- 阶段 28B 一期：跑环任务池 2.0 配额规划（`run_ring_task_quotas.json` + `RunRingTaskPlanner`）。
+- 干扰任务：`干扰` / `干扰#玩家`；速通令 `speed_token`；绑定天晶袋任务；境界+部位装备环 `submit_equipment_by_realm`。
+- 二/三轮材料提交数量抬高；装备 `RealmBand` 字段。
+- 文档 `docs/57`、`docs/58`；测试 `RunRingPhase28BPlannerTests`。
+
+### Not in this release
+- 28D 征伐令升阶表；28B 二期段内材料预算全表、指定装备名称环。
+
 ## [2.19.68] - 2026-06-03
 
 ### Added

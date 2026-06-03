@@ -24,6 +24,7 @@ public static class GameConfigTypeRegistry
             ["dungeons.json"] = ("副本配置", typeof(DungeonsConfigFile)),
             ["run_ring.json"] = ("跑环任务", typeof(RunRingConfigFile)),
             ["run_ring_boxes.json"] = ("跑环宝盒", typeof(RunRingBoxesConfigFile)),
+            ["run_ring_task_quotas.json"] = ("跑环任务配额", typeof(RunRingTaskQuotasConfigFile)),
             ["nascent_soul.json"] = ("元婴系统", typeof(NascentSoulConfigFile)),
             ["xianyuan.json"] = ("仙缘", typeof(XianYuanConfigFile)),
             ["guild.json"] = ("宗门基础", typeof(GuildConfigFile)),

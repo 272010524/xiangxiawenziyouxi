@@ -14,10 +14,14 @@ public static class RunRingTaskTypes
     public const string RefineOnce = "refine_once";
     public const string LifeSkillLevel = "life_skill_level";
     public const string SubmitEquipment = "submit_equipment";
+    public const string SubmitEquipmentByRealm = "submit_equipment_by_realm";
+    public const string SubmitSpeedToken = "submit_speed_token";
+    public const string DisturbOnce = "disturb_once";
 
     public static readonly HashSet<string> Implemented =
     [
         SubmitItem, SubmitSpiritStones, AfkLilian, ExploreOnce, AlchemyOnce, ForgeOnce,
-        DungeonOnce, MapTaofa, Free, RefineOnce, LifeSkillLevel, SubmitEquipment
+        DungeonOnce, MapTaofa, Free, RefineOnce, LifeSkillLevel, SubmitEquipment,
+        SubmitEquipmentByRealm, SubmitSpeedToken, DisturbOnce
     ];
 }

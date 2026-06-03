@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "version": 1,
+  "module": "run-ring-task-quotas",
+  "ringsPerPlan": 100,
+  "requiredCategoriesPer100Rings": [
+    "speed_token",
+    "disturb_player",
+    "explore_once",
+    "refine_stone",
+    "dungeon_token",
+    "xinfa_canjuan",
+    "unidentified_treasure",
+    "spirit_stones_submit",
+    "lingcao_xuantie",
+    "herb_mining_zone_material",
+    "flowers",
+    "bound_tianjing",
+    "pills_or_equipment",
+    "alchemy_once",
+    "forge_once",
+    "life_skill_books",
+    "map_taofa",
+    "submit_equipment_by_realm"
+  ],
+  "per100RingLimits": {
+    "explore_once": { "min": 1, "max": 5 },
+    "flowers": { "min": 1, "max": 5 },
+    "random_dungeon_ring": { "min": 2, "max": 5 },
+    "submit_equipment_by_realm": { "min": 1, "max": 5 },
+    "map_taofa": { "min": 2, "max": 5 },
+    "speed_token": { "min": 1, "max": 3 },
+    "disturb_player": { "min": 1, "max": 3 },
+    "bound_tianjing": { "min": 1, "max": 5 }
+  },
+  "flowersAndBoundTianjingByPlayerLevel": [
+    { "minLevel": 91, "maxLevel": 160, "totalOccurrencesMin": 1, "totalOccurrencesMax": 2 },
+    { "minLevel": 161, "maxLevel": 220, "totalOccurrencesMin": 2, "totalOccurrencesMax": 5 },
+    { "minLevel": 221, "maxLevel": 280, "totalOccurrencesMin": 3, "totalOccurrencesMax": 6 },
+    { "minLevel": 281, "maxLevel": 2147483647, "totalOccurrencesMin": 4, "totalOccurrencesMax": 8 }
+  ],
+  "equipmentTaskRules": {
+    "maxPer100Rings": 5,
+    "forcedLowerRealmLevelsBelow": 6
+  }
+}

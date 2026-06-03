@@ -174,8 +174,9 @@
 | `使用乾坤宝盒` / `#数量` | 开乾坤宝盒，无周上限 |
 | `使用鸿蒙宝盒` / `#数量` | 开鸿蒙宝盒，每周 10 次；每 5 次保底 `hongmeng_xianqi` |
 | `使用鸿蒙仙气` | 每日 1 次，按等级段增加修为 |
+| `干扰` / `干扰#玩家` | 跑环干扰任务完成记录（28B） |
 
-- GM 测试：`【GM发物品#qiankun_box#10】`、`【GM发物品#hongmeng_box#10】`、`【GM发物品#hongmeng_xianqi#5】`  
+- GM 测试：`【GM发物品#qiankun_box#10】`、`【GM发物品#hongmeng_box#10】`、`【GM发物品#hongmeng_xianqi#5】`、`【GM发物品#speed_token#5】`  
 - 跑环进度：`【GM跑环清空#玩家】`（28A）  
 - 说明：`docs/55-v2.19.68-跑环宝盒开箱说明.md`
 

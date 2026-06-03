@@ -243,6 +243,8 @@ internal static class RealmTestServices
         public Task RecordForgeAsync(string wxId, CancellationToken ct = default) => Task.CompletedTask;
         public Task RecordDungeonClearAsync(string wxId, CancellationToken ct = default) => Task.CompletedTask;
         public Task RecordRefineAsync(string wxId, CancellationToken ct = default) => Task.CompletedTask;
+        public Task<(bool Ok, string Reply)> RecordDisturbAsync(string wxId, string? targetWxId, CancellationToken ct = default) =>
+            Task.FromResult((false, ""));
     }
 
     private sealed class StubCharm : ICharmService
