@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "version": 1,
+  "module": "run-ring-boxes",
+  "boxes": [
+    {
+      "boxKey": "qiankun_box",
+      "displayName": "乾坤宝盒",
+      "weeklyOpenLimit": null,
+      "guaranteeEvery": null,
+      "guaranteeItemKey": "",
+      "rewardPoolKey": "qiankun_box_basic"
+    },
+    {
+      "boxKey": "hongmeng_box",
+      "displayName": "鸿蒙宝盒",
+      "weeklyOpenLimit": 10,
+      "guaranteeEvery": 5,
+      "guaranteeItemKey": "hongmeng_xianqi",
+      "rewardPoolKey": "hongmeng_box_basic"
+    }
+  ],
+  "pools": [
+    {
+      "poolKey": "qiankun_box_basic",
+      "entries": [
+        { "rewardType": "item", "itemKey": "lingcao", "weight": 80, "minCount": 3, "maxCount": 8 },
+        { "rewardType": "item", "itemKey": "xiancao", "weight": 60, "minCount": 1, "maxCount": 3 },
+        { "rewardType": "item", "itemKey": "xuantie", "weight": 70, "minCount": 2, "maxCount": 6 },
+        { "rewardType": "item", "itemKey": "xinfa_canjuan", "weight": 40, "minCount": 1, "maxCount": 2 },
+        { "rewardType": "item", "itemKey": "chest_mid", "weight": 25, "minCount": 1, "maxCount": 2 },
+        { "rewardType": "item", "itemKey": "pill_chupin_julong", "weight": 30, "minCount": 1, "maxCount": 2 },
+        { "rewardType": "spiritual_skill_exp", "itemKey": "", "weight": 15, "minCount": 10, "maxCount": 10 },
+        { "rewardType": "life_skill_exp", "lifeSkillKey": "herb", "weight": 12, "minCount": 10, "maxCount": 10 },
+        { "rewardType": "life_skill_exp", "lifeSkillKey": "alchemy", "weight": 10, "minCount": 10, "maxCount": 10 }
+      ]
+    },
+    {
+      "poolKey": "hongmeng_box_basic",
+      "entries": [
+        { "rewardType": "item", "itemKey": "xiancao", "weight": 70, "minCount": 2, "maxCount": 5 },
+        { "rewardType": "item", "itemKey": "xuantie", "weight": 65, "minCount": 3, "maxCount": 8 },
+        { "rewardType": "item", "itemKey": "xinfa_canjuan", "weight": 50, "minCount": 1, "maxCount": 3 },
+        { "rewardType": "item", "itemKey": "chest_high", "weight": 35, "minCount": 1, "maxCount": 2 },
+        { "rewardType": "item", "itemKey": "pill_zhongpin_julong", "weight": 40, "minCount": 1, "maxCount": 2 },
+        { "rewardType": "item", "itemKey": "tiandao_fragment", "weight": 15, "minCount": 1, "maxCount": 1 },
+        { "rewardType": "spiritual_skill_exp", "itemKey": "", "weight": 25, "minCount": 10, "maxCount": 10 },
+        { "rewardType": "life_skill_exp", "lifeSkillKey": "forge", "weight": 18, "minCount": 10, "maxCount": 10 },
+        { "rewardType": "life_skill_exp", "lifeSkillKey": "mine", "weight": 15, "minCount": 10, "maxCount": 10 },
+        { "rewardType": "life_skill_exp", "lifeSkillKey": "fishing", "weight": 8, "minCount": 10, "maxCount": 10 }
+      ]
+    }
+  ],
+  "hongmengXianqi": {
+    "itemKey": "hongmeng_xianqi",
+    "dailyUseLimit": 1,
+    "expPercentByLevel": [
+      { "minLevel": 1, "maxLevel": 160, "percent": 1.0 },
+      { "minLevel": 161, "maxLevel": 200, "percent": 0.7 },
+      { "minLevel": 201, "maxLevel": 230, "percent": 0.6 },
+      { "minLevel": 231, "maxLevel": 250, "percent": 0.45 },
+      { "minLevel": 251, "maxLevel": 2147483647, "percent": 0.3333 }
+    ]
+  }
+}

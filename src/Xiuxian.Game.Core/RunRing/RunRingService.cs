@@ -44,7 +44,7 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
             🎡本轮收益：{(int)(decay * 100)}%（第一轮100% · 第二轮50% · 第三轮20%）
             ⏩跳过剩余：{state.SkipsRemaining}（用尽后需{config.RunRing.PaidSkipTianJing}仙玉）
             🎁50环获得乾坤宝盒，100环获得鸿蒙宝盒。
-            📦宝盒开箱规则将在后续版本接入。
+            📦宝盒开箱与鸿蒙仙气：【跑环宝盒】
             📌门槛：91级（元婴神识）方可接取跑环。
             🧚‍♂委托人：{state.ClientName}
             📋内容：{state.CurrentTaskDesc}

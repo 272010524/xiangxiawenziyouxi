@@ -113,6 +113,10 @@ public sealed class PlayerFlagsState
     /// <summary>灵根·技能运行时（阶段 27A，存于 PlayerFlagsJson）。</summary>
     [JsonPropertyName("spiritualRoot")]
     public SpiritualRootGameplayState? SpiritualRoot { get; set; }
+
+    /// <summary>跑环宝盒开箱与鸿蒙仙气（阶段 28C）。</summary>
+    [JsonPropertyName("runRingBox")]
+    public RunRing.RunRingBoxStateHelper.RunRingBoxState? RunRingBox { get; set; }
 }
 
 public sealed class SpiritualRootGameplayState

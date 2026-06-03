@@ -25,6 +25,7 @@ public sealed class GameConfigStore
     public WorldBossConfigFile WorldBoss { get; private set; } = new();
     public DungeonsConfigFile Dungeons { get; private set; } = new();
     public RunRingConfigFile RunRing { get; private set; } = new();
+    public RunRingBoxesConfigFile RunRingBoxes { get; private set; } = new();
     public NascentSoulConfigFile NascentSoul { get; private set; } = new();
     public XianYuanConfigFile XianYuan { get; private set; } = new();
     public GuildConfigFile Guild { get; private set; } = new();
@@ -125,6 +126,9 @@ public sealed class GameConfigStore
     public bool IsTianjiShopActive =>
         string.Equals(TianjiShop.Status, "active", StringComparison.OrdinalIgnoreCase);
 
+    public bool IsRunRingBoxesActive =>
+        string.Equals(RunRingBoxes.Status, "active", StringComparison.OrdinalIgnoreCase);
+
     public GameConfigStore(DataPaths paths, ILogger<GameConfigStore> logger)
     {
         _paths = paths;
@@ -152,6 +156,7 @@ public sealed class GameConfigStore
             WorldBoss = await LoadRequiredAsync<WorldBossConfigFile>("world_boss.json", cancellationToken);
             Dungeons = await LoadRequiredAsync<DungeonsConfigFile>("dungeons.json", cancellationToken);
             RunRing = await LoadRequiredAsync<RunRingConfigFile>("run_ring.json", cancellationToken);
+            RunRingBoxes = await LoadActiveRequiredAsync<RunRingBoxesConfigFile>("run_ring_boxes.json", cancellationToken);
             NascentSoul = await LoadRequiredAsync<NascentSoulConfigFile>("nascent_soul.json", cancellationToken);
             XianYuan = await LoadRequiredAsync<XianYuanConfigFile>("xianyuan.json", cancellationToken);
             Guild = await LoadRequiredAsync<GuildConfigFile>("guild.json", cancellationToken);

@@ -2,6 +2,19 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.68] - 2026-06-03
+
+### Added
+- 阶段 28C：跑环宝盒开箱与鸿蒙仙气使用（`RunRingBoxService` + `run_ring_boxes.json` active）。
+- 指令：`跑环宝盒`、`使用乾坤宝盒[#数量]`、`使用鸿蒙宝盒[#数量]`、`使用鸿蒙仙气`。
+- 鸿蒙宝盒每周开 10 次、每 5 次保底 `hongmeng_xianqi`；仙气每日 1 次、等级段修为百分比。
+- 奖池支持物品、灵根熟练度 +10（无已学技能改发心法残卷）、生活技能经验 +10。
+- 玩家状态 `PlayerFlagsJson.runRingBox`；Doctor `RunRingBoxConfigValidation`。
+- 文档：`docs/55`、`docs/56`；测试 `RunRingBoxPhase28CTests` 等。
+
+### Not in this release
+- 28B 任务池 2.0、干扰、装备环；28D 征伐令升阶表。
+
 ## [2.19.67] - 2026-06-03
 
 ### Added

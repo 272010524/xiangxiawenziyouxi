@@ -466,6 +466,14 @@
       "aliases": []
     },
     {
+      "name": "\u4F7F\u7528\u4E7E\u5764\u5B9D\u76D2",
+      "handler": "OpenQiankunBox",
+      "help": "",
+      "aliases": [
+        "\u4F7F\u7528\u4E7E\u5764\u5B9D\u76D2#\u6570\u91CF"
+      ]
+    },
+    {
       "name": "\u4F7F\u7528\u5EF6\u65F6\u4EE4",
       "handler": "UseDelayToken",
       "help": "",
@@ -502,6 +510,20 @@
       "handler": "ConquestUseMercenary",
       "help": "",
       "aliases": []
+    },
+    {
+      "name": "\u4F7F\u7528\u9E3F\u8499\u4ED9\u6C14",
+      "handler": "UseHongmengXianqi",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4F7F\u7528\u9E3F\u8499\u5B9D\u76D2",
+      "handler": "OpenHongmengBox",
+      "help": "",
+      "aliases": [
+        "\u4F7F\u7528\u9E3F\u8499\u5B9D\u76D2#\u6570\u91CF"
+      ]
     },
     {
       "name": "\u4FEE\u70BC",
@@ -2185,6 +2207,12 @@
     {
       "name": "\u8DD1\u73AF",
       "handler": "RunRing",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u8DD1\u73AF\u5B9D\u76D2",
+      "handler": "RunRingBoxHome",
       "help": "",
       "aliases": []
     },

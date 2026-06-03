@@ -23,6 +23,7 @@ public static class GameConfigTypeRegistry
             ["world_boss.json"] = ("世界首领", typeof(WorldBossConfigFile)),
             ["dungeons.json"] = ("副本配置", typeof(DungeonsConfigFile)),
             ["run_ring.json"] = ("跑环任务", typeof(RunRingConfigFile)),
+            ["run_ring_boxes.json"] = ("跑环宝盒", typeof(RunRingBoxesConfigFile)),
             ["nascent_soul.json"] = ("元婴系统", typeof(NascentSoulConfigFile)),
             ["xianyuan.json"] = ("仙缘", typeof(XianYuanConfigFile)),
             ["guild.json"] = ("宗门基础", typeof(GuildConfigFile)),

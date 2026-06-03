@@ -134,6 +134,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILifeSkillService, LifeSkillService>();
         services.AddScoped<IDungeonService, DungeonService>();
         services.AddScoped<IRunRingService, RunRingService>();
+        services.AddScoped<IRunRingBoxService, RunRingBoxService>();
         services.AddScoped<IPotentialService, PotentialService>();
         services.AddScoped<INascentSoulService, NascentSoulService>();
         services.AddScoped<IPvpService, PvpService>();
