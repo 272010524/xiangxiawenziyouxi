@@ -197,9 +197,15 @@ if ($gousiSrc) {
     Copy-Item -Path (Join-Path $gousiSrc.FullName '*') -Destination $gousiDst -Recurse -Force
 }
 
+$gitCommit = ""
+try {
+    $gitCommit = (git -C $Root rev-parse --short HEAD 2>$null).Trim()
+} catch { }
+
 @{
     version = $Version
     publishedAt = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
+    gitCommit = $gitCommit
     configuration = $Configuration
     selfContained = -not [bool]$FrameworkDependent
     runtime = if ($FrameworkDependent) { "framework-dependent" } else { $Runtime }
