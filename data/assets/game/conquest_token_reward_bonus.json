@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "status": "draft",
+  "version": 2,
+  "module": "conquest-token-reward-bonus",
+  "customerConfirmed": "2026-06-03",
+  "note": "21D.1 客户新口径草案；作废 21D.0 +2%/级。不接入 GameConfigStore。",
+  "supersedes": "21D.0-bonusPerLevel-0.02",
+  "mode": "experienceOnlyByContribution",
+  "appliesTo": ["conquestBeastParticipation"],
+  "excluded": [
+    "ancestorSetDropChance",
+    "ancestorSetPity",
+    "itemDropProbability",
+    "runRing"
+  ],
+  "experience": {
+    "basePool": "beastLevelExpFraction",
+    "fractionOfBeastLevelExp": 0.01,
+    "participantShare": "damageRatio",
+    "lowLevelScaling": "shareOnly",
+    "openRewardMultiplierCandidate": 0.9,
+    "notes": "0.9 系数含义待客户确认；188升199疑似笔误，见 docs/74 #1"
+  },
+  "items": {
+    "dropProbabilityUnchanged": true,
+    "dropTablePending": true
+  }
+}

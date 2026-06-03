@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "conquest-beast-participation",
+  "customerConfirmed": "2026-06-03",
+  "note": "21D.1 参与式召唤兽战斗草案；不接入 GameConfigStore。运行时仍为 21B 自动 MVP。",
+  "battle": {
+    "participationMode": "groupAAndSkill",
+    "replacesAutoResolveMvp": "pendingCustomerConfirm",
+    "displayPanel": ["name", "level", "hp", "attack", "defense"]
+  },
+  "beastScaling": {
+    "levelSource": "playerLevel",
+    "style": "runRingMonsterLike",
+    "hpMultiplier": "slightlyThick",
+    "otherStats": "weakerThanPlayer"
+  },
+  "experience": {
+    "poolSource": "beastLevelExpFraction",
+    "fractionOfBeastLevelExp": 0.01,
+    "distribution": "damageContributionRatio",
+    "lowLevelRule": "shareOnlyNoFullCarry"
+  },
+  "items": {
+    "dropTablePending": true,
+    "probabilityUnchangedByTokenLevel": true
+  }
+}

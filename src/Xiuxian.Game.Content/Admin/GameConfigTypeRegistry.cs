@@ -102,6 +102,8 @@ public static class GameConfigTypeRegistry
             ["artifact_set_effects.json"] = ("仙器套装效果(草案)", typeof(ArtifactSetEffectsConfigFile)),
             ["conquest_token_rules.json"] = ("征伐令规则", typeof(ConquestTokenRulesConfigFile)),
             ["conquest_token_leveling.json"] = ("征伐令升阶", typeof(ConquestTokenLevelingConfigFile)),
+            ["conquest_token_reward_bonus.json"] = ("征伐令奖励经验贡献(草案)", typeof(ConquestTokenRewardBonusConfigFile)),
+            ["conquest_beast_participation_rules.json"] = ("召唤兽参与战斗(草案)", typeof(ConquestBeastParticipationRulesConfigFile)),
             ["conquest_beast_rules.json"] = ("征伐召唤兽战斗", typeof(ConquestBeastRulesConfigFile)),
             ["conquest_sweep_rewards.json"] = ("征伐扫荡奖励", typeof(ConquestSweepRewardsConfigFile)),
             ["conquest_beast_pools.json"] = ("征伐召唤兽池(草案)", typeof(ConquestBeastPoolsConfigFile)),
