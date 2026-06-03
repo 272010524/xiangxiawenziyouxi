@@ -26,6 +26,13 @@ public sealed class DungeonDef
 
 public sealed class RunRingConfigFile
 {
+    public int MinPlayerLevel { get; set; } = 91;
+    public int WeeklyResetChances { get; set; } = 1;
+    public bool ResetChanceCarriesOver { get; set; }
+    public string RewardCurveMode { get; set; } = "level_percent";
+    public RunRingHundredRingLingshiConfig HundredRingLingshi { get; set; } = new();
+    public long Level361PlusCultivationPerHundred { get; set; } = 100_000_000;
+    public List<RunRingExpPercentTier> HundredRingExpPercentTiers { get; set; } = [];
     public int WeeklyMaxRuns { get; set; } = 3;
     public int RingsPerRun { get; set; } = 100;
     public List<double> RewardDecay { get; set; } = [1, 0.5, 0.2];
@@ -51,6 +58,20 @@ public sealed class RunRingMaterialZone
     public int MaxLevel { get; set; } = 9999;
     public string Name { get; set; } = "";
     public string Hint { get; set; } = "";
+}
+
+public sealed class RunRingHundredRingLingshiConfig
+{
+    public long Level91 { get; set; } = 2_000_000;
+    public long Level360 { get; set; } = 20_000_000;
+    public long Level361Plus { get; set; } = 20_000_000;
+}
+
+public sealed class RunRingExpPercentTier
+{
+    public int MinLevel { get; set; }
+    public int MaxLevel { get; set; } = 9999;
+    public int PercentOfLevelExp { get; set; }
 }
 
 public sealed class RunRingRewardSample

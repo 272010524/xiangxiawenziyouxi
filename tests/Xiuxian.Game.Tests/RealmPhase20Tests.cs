@@ -236,6 +236,7 @@ internal static class RealmTestServices
         public Task<(bool Ok, string Reply)> SubmitEquipmentForRunRingAsync(string wxId, int bagId, CancellationToken ct = default) => Task.FromResult((false, ""));
         public Task<(bool Ok, string Reply)> SkipRunRingAsync(string wxId, CancellationToken ct = default) => Task.FromResult((false, ""));
         public Task<(bool Ok, string Reply)> ResetRunRingAsync(string wxId, CancellationToken ct = default) => Task.FromResult((false, ""));
+        public Task<(bool Ok, string Reply)> AdminClearRunRingAsync(string wxId, CancellationToken ct = default) => Task.FromResult((false, ""));
         public Task RecordLilianMinutesAsync(string wxId, int minutes, CancellationToken ct = default) => Task.CompletedTask;
         public Task RecordExploreAsync(string wxId, CancellationToken ct = default) => Task.CompletedTask;
         public Task RecordAlchemyAsync(string wxId, CancellationToken ct = default) => Task.CompletedTask;

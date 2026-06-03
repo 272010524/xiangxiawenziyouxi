@@ -225,6 +225,7 @@ public sealed class TimedGatheringPhase204Tests : IAsyncLifetime
         public Task<(bool Ok, string Reply)> SubmitEquipmentForRunRingAsync(string wxId, int bagId, CancellationToken cancellationToken = default) => Task.FromResult((false, ""));
         public Task<(bool Ok, string Reply)> SkipRunRingAsync(string wxId, CancellationToken cancellationToken = default) => Task.FromResult((false, ""));
         public Task<(bool Ok, string Reply)> ResetRunRingAsync(string wxId, CancellationToken cancellationToken = default) => Task.FromResult((false, ""));
+        public Task<(bool Ok, string Reply)> AdminClearRunRingAsync(string wxId, CancellationToken cancellationToken = default) => Task.FromResult((false, ""));
         public Task RecordLilianMinutesAsync(string wxId, int minutes, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task RecordExploreAsync(string wxId, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task RecordAlchemyAsync(string wxId, CancellationToken cancellationToken = default) => Task.CompletedTask;

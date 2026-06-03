@@ -7,6 +7,7 @@ public interface IRunRingService
     Task<(bool Ok, string Reply)> SubmitEquipmentForRunRingAsync(string wxId, int bagId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> SkipRunRingAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> ResetRunRingAsync(string wxId, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> AdminClearRunRingAsync(string wxId, CancellationToken cancellationToken = default);
     Task RecordLilianMinutesAsync(string wxId, int minutes, CancellationToken cancellationToken = default);
     Task RecordExploreAsync(string wxId, CancellationToken cancellationToken = default);
     Task RecordAlchemyAsync(string wxId, CancellationToken cancellationToken = default);

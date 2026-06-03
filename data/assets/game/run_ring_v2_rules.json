@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 2,
+  "module": "run-ring-v2-rules",
+  "phaseGate": "28A-documented-28B-28C-pending",
+  "note": "客户 2026.6.3-2 已确认；不接入 GameConfigStore；线上以 run_ring.json 为准。",
+  "minLevel": 91,
+  "weeklyResetChance": 1,
+  "weeklyResetChanceCarriesOver": false,
+  "maxWeeklyRuns": 3,
+  "qiankunBoxMaxPerWeek": 3,
+  "hongmengBoxMaxEarnPerWeek": 3,
+  "hongmengBoxOpenLimitPerWeek": 10,
+  "hongmengBoxGuaranteeEvery": 5,
+  "hongmengGuaranteeItemKey": "hongmeng_xianqi",
+  "hongmengXianqiUseLimitDaily": 1,
+  "rewardCurveMode": "currentLevelExpThenDistribute",
+  "conquestLevelTableOutOfScope": true,
+  "taskQuotaDifficultyFocus": ["boundTianjing", "flowers", "currentRealmEquipment"],
+  "unlock": {
+    "minPlayerLevel": 91,
+    "requiresNascentSoul": true,
+    "customerQuote": "91级元婴神识方可跑环"
+  },
+  "weekly": {
+    "maxRuns": 3,
+    "rewardDecay": [1.0, 0.5, 0.2],
+    "ringsPerRun": 100,
+    "freeSkipsPerRun": 1,
+    "paidSkipTianJing": 50,
+    "manualResetPerWeek": 1,
+    "resetOnMonday": true
+  },
+  "exploreRule": {
+    "mustStartNewExplore": true,
+    "staleOpportunityPageInvalid": true
+  },
+  "firstRunExpBonusByLevel": [
+    { "minLevel": 91, "maxLevel": 140, "bonusPercentOfLevelExp": 200 },
+    { "minLevel": 141, "maxLevel": 220, "bonusPercentOfLevelExp": 100 },
+    { "minLevel": 221, "maxLevel": 260, "bonusPercentOfLevelExp": 50 },
+    { "minLevel": 261, "maxLevel": 280, "bonusPercentOfLevelExp": 35 },
+    { "minLevel": 281, "maxLevel": 330, "bonusPercentOfLevelExp": 30 },
+    { "minLevel": 331, "maxLevel": 360, "bonusPercentOfLevelExp": 20 }
+  ],
+  "level361PlusCultivationPerHundred": 100000000,
+  "hundredRingLingshiLevel91": 2000000,
+  "hundredRingLingshiLevel360": 20000000,
+  "level361PlusLingshi": 20000000,
+  "milestones": [
+    { "ring": 50, "itemKey": "qiankun_box", "count": 1 },
+    { "ring": 100, "itemKey": "hongmeng_box", "count": 1 }
+  ],
+  "panelCopy": {
+    "title": "=====🧙跑环🧙====="
+  },
+  "conquestTokenLevelingTable": {
+    "status": "out_of_scope_run_ring",
+    "phase": "28D"
+  }
+}

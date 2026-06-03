@@ -304,3 +304,31 @@ public sealed class ResourceEnergyRulesConfigFile
     public object? SpiritPower { get; set; }
     public object? SoulPower { get; set; }
 }
+
+public sealed class RunRingV2RulesDraftConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public string Module { get; set; } = "";
+}
+
+public sealed class RunRingV2TaskQuotasDraftConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public string Module { get; set; } = "";
+}
+
+public sealed class RunRingV2RewardsDraftConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public string Module { get; set; } = "";
+}
+
+public sealed class RunRingV2BoxesDraftConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public string Module { get; set; } = "";
+}

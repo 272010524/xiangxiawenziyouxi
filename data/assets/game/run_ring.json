@@ -1,5 +1,23 @@
 {
-  "version": 4,
+  "version": 5,
+  "minPlayerLevel": 91,
+  "weeklyResetChances": 1,
+  "resetChanceCarriesOver": false,
+  "rewardCurveMode": "level_percent",
+  "hundredRingLingshi": {
+    "level91": 2000000,
+    "level360": 20000000,
+    "level361Plus": 20000000
+  },
+  "level361PlusCultivationPerHundred": 100000000,
+  "hundredRingExpPercentTiers": [
+    { "minLevel": 91, "maxLevel": 140, "percentOfLevelExp": 200 },
+    { "minLevel": 141, "maxLevel": 220, "percentOfLevelExp": 100 },
+    { "minLevel": 221, "maxLevel": 260, "percentOfLevelExp": 50 },
+    { "minLevel": 261, "maxLevel": 280, "percentOfLevelExp": 35 },
+    { "minLevel": 281, "maxLevel": 330, "percentOfLevelExp": 30 },
+    { "minLevel": 331, "maxLevel": 360, "percentOfLevelExp": 20 }
+  ],
   "weeklyMaxRuns": 3,
   "ringsPerRun": 100,
   "rewardDecay": [

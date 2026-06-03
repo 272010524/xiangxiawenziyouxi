@@ -117,6 +117,10 @@ public static class GameConfigTypeRegistry
             ["dao_fruit_pools.json"] = ("道果奖池(草案)", typeof(DaoFruitPoolsConfigFile)),
             ["time_space_powers.json"] = ("时间空间之力(草案)", typeof(TimeSpacePowersConfigFile)),
             ["resource_energy_rules.json"] = ("精力灵力魂力(草案)", typeof(ResourceEnergyRulesConfigFile)),
+            ["run_ring_v2_rules.json"] = ("跑环2.0规则(草案)", typeof(RunRingV2RulesDraftConfigFile)),
+            ["run_ring_v2_task_quotas.json"] = ("跑环2.0任务配额(草案)", typeof(RunRingV2TaskQuotasDraftConfigFile)),
+            ["run_ring_v2_rewards.json"] = ("跑环2.0收益(草案)", typeof(RunRingV2RewardsDraftConfigFile)),
+            ["run_ring_v2_boxes.json"] = ("跑环2.0宝盒(草案)", typeof(RunRingV2BoxesDraftConfigFile)),
         };
 
     private static readonly Dictionary<string, string> ExtraDisplayNames = new(StringComparer.OrdinalIgnoreCase);

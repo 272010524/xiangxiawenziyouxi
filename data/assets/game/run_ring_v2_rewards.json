@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 2,
+  "module": "run-ring-v2-rewards",
+  "phaseGate": "28A-active-in-run_ring.json",
+  "note": "28A 已写入 active run_ring.json；本文件为对账副本。",
+  "rewardCurveMode": "currentLevelExpThenDistribute",
+  "hundredRingLingshiLevel91": 2000000,
+  "hundredRingLingshiLevel360": 20000000,
+  "level361PlusLingshi": 20000000,
+  "level361PlusCultivation": 100000000,
+  "hundredRingExpPercentTiers": [
+    { "minLevel": 91, "maxLevel": 140, "percentOfLevelExp": 200 },
+    { "minLevel": 141, "maxLevel": 220, "percentOfLevelExp": 100 },
+    { "minLevel": 221, "maxLevel": 260, "percentOfLevelExp": 50 },
+    { "minLevel": 261, "maxLevel": 280, "percentOfLevelExp": 35 },
+    { "minLevel": 281, "maxLevel": 330, "percentOfLevelExp": 30 },
+    { "minLevel": 331, "maxLevel": 360, "percentOfLevelExp": 20 }
+  ],
+  "weeklyDecay": [1.0, 0.5, 0.2],
+  "perRingDistribution": "weights_1_to_100"
+}

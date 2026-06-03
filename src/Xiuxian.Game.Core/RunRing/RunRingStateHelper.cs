@@ -42,5 +42,13 @@ public static class RunRingStateHelper
         public int LifeSkillTargetLevel { get; set; }
         public string MinEquipGrade { get; set; } = "C";
         public bool EquipSubmitted { get; set; }
+        public bool WeeklyResetUsed { get; set; }
+        public List<RunRingMilestoneClaim> MilestoneClaims { get; set; } = [];
+    }
+
+    public sealed class RunRingMilestoneClaim
+    {
+        public int RunIndex { get; set; }
+        public int Ring { get; set; }
     }
 }

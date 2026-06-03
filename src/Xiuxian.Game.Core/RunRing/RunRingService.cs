@@ -16,28 +16,36 @@ using RunRingState = RunRingStateHelper.RunRingState;
 
 public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) : IRunRingService
 {
-    private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
+    private const string LevelGateMessage = "❌元婴境后凝结神识，91级方可接取跑环。";
+    private const string UnderLevelContinueHint = "达到91级后可继续提交跑环。";
 
     public async Task<string> ShowRunRingAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return ZhengfaTexts.NeedRegister;
+        if (!MeetsRunRingLevel(p.Level))
+            return LevelGateMessage;
         var state = ParseState(p);
         EnsureWeek(state);
         if (state.RunIndex >= config.RunRing.WeeklyMaxRuns)
-            return "本周征伐委托已满（3轮），可【跑环重置】或等待新周自动刷新。";
+            return "本周跑环已满（3轮），可使用【跑环重置】（每周1次）或等待下周一刷新。";
         EnsureTask(state, p.Level, p.MaxMapUnlocked);
         var decay = GetDecay(state.RunIndex);
-        var (cult, stone) = GetRingReward(state.CurrentRing, decay);
-        var zone = GetMaterialZone(p.Level);
+        var (cult, stone) = GetRingReward(state.CurrentRing, decay, p.Level);
         var runLabel = state.RunIndex switch { 0 => "第一轮", 1 => "第二轮", 2 => "第三轮", _ => $"第{state.RunIndex + 1}轮" };
+        var resetAvail = state.WeeklyResetUsed ? 0 : config.RunRing.WeeklyResetChances;
+        var resetMax = config.RunRing.WeeklyResetChances;
         return $"""
-            =====🧙征伐委托·跑环🧙=====
-            📦物资分区：{zone.Name}（Lv.{zone.MinLevel}-{zone.MaxLevel}）
-            🔁本周轮次：{Math.Min(state.RunIndex + 1, config.RunRing.WeeklyMaxRuns)}/{config.RunRing.WeeklyMaxRuns}（{runLabel}）
-            🛞当前：第{state.CurrentRing}/{config.RunRing.RingsPerRun}环
-            🎡本轮收益：{(int)(decay * 100)}%（2/3轮50%/20%）
+            =====🧙跑环🧙=====
+            🎚当前等级：{p.Level}
+            🔁本周完成轮数：{Math.Min(state.RunIndex, config.RunRing.WeeklyMaxRuns)}/{config.RunRing.WeeklyMaxRuns}
+            🌀当前：{runLabel} · 第{state.CurrentRing}/{config.RunRing.RingsPerRun}环
+            🔄本周重置机会：{resetAvail}/{resetMax}（每周一0点补充，不累计）
+            🎡本轮收益：{(int)(decay * 100)}%（第一轮100% · 第二轮50% · 第三轮20%）
             ⏩跳过剩余：{state.SkipsRemaining}（用尽后需{config.RunRing.PaidSkipTianJing}仙玉）
+            🎁50环获得乾坤宝盒，100环获得鸿蒙宝盒。
+            📦宝盒开箱规则将在后续版本接入。
+            📌门槛：91级（元婴神识）方可接取跑环。
             🧚‍♂委托人：{state.ClientName}
             📋内容：{state.CurrentTaskDesc}
             🛅提交：{state.SubmitHint}
@@ -51,10 +59,12 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (!MeetsRunRingLevel(p.Level))
+            return (false, HasRunRingProgress(ParseState(p)) ? UnderLevelContinueHint : LevelGateMessage);
         var state = ParseState(p);
         EnsureWeek(state);
         if (state.RunIndex >= config.RunRing.WeeklyMaxRuns)
-            return (false, "本周征伐委托次数已用完。");
+            return (false, "本周跑环次数已用完（最多3轮）。");
         var flags = Players.PlayerFlagsHelper.Load(p);
         var mercSkip = flags.ActiveMercenary == "runring_skip";
         if (!CheckTask(p, state))
@@ -71,19 +81,13 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
             Players.PlayerFlagsHelper.Save(p, flags);
         }
         var decay = GetDecay(state.RunIndex);
-        var (cult, stone) = GetRingReward(state.CurrentRing, decay);
+        var (cult, stone) = GetRingReward(state.CurrentRing, decay, p.Level);
         p.Cultivation += cult;
         p.SpiritStones += CurrencyBoostHelper.ApplySpiritStoneBonus(p, config, stone);
 
-        var milestone = config.RunRing.Milestones.FirstOrDefault(m => m.Ring == state.CurrentRing);
         string? bonus = null;
-        if (milestone is not null)
-        {
-            var inv = InventoryHelper.Parse(p.InventoryJson);
-            InventoryHelper.Add(inv, milestone.Item, milestone.Count);
-            InventoryHelper.Save(p, inv);
-            bonus = $"🎁{config.GetItemName(milestone.Item)}×{milestone.Count}";
-        }
+        if (TryGrantMilestone(p, state, state.CurrentRing, out var milestoneBonus))
+            bonus = milestoneBonus;
 
         state.CurrentRing++;
         var finishedRun = state.CurrentRing > config.RunRing.RingsPerRun;
@@ -116,10 +120,12 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (!MeetsRunRingLevel(p.Level))
+            return (false, LevelGateMessage);
         var state = ParseState(p);
         EnsureWeek(state);
         if (state.RunIndex >= config.RunRing.WeeklyMaxRuns)
-            return (false, "本周征伐委托次数已用完。");
+            return (false, "本周跑环次数已用完（最多3轮）。");
 
         if (state.SkipsRemaining > 0)
             state.SkipsRemaining--;
@@ -131,9 +137,10 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         }
 
         var decay = GetDecay(state.RunIndex);
-        var (cult, stone) = GetRingReward(state.CurrentRing, decay);
+        var (cult, stone) = GetRingReward(state.CurrentRing, decay, p.Level);
         p.Cultivation += cult;
         p.SpiritStones += CurrencyBoostHelper.ApplySpiritStoneBonus(p, config, stone);
+        TryGrantMilestone(p, state, state.CurrentRing, out _);
         if (state.TaskType == "map_taofa")
             state.TaofaDone = true;
         state.CurrentRing++;
@@ -155,6 +162,8 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, ct);
         if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (!MeetsRunRingLevel(p.Level))
+            return (false, LevelGateMessage);
         var state = ParseState(p);
         if (state.TaskType != RunRingTaskTypes.SubmitEquipment)
             return (false, "当前跑环任务不需要提交装备");
@@ -183,9 +192,38 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, ZhengfaTexts.NeedRegister);
-        p.RunRingJson = "";
+        if (!MeetsRunRingLevel(p.Level))
+            return (false, LevelGateMessage);
+        var state = ParseState(p);
+        EnsureWeek(state);
+        if (state.WeeklyResetUsed)
+            return (false, "本周跑环重置机会已使用（每周一0点补充1次，不累计）。");
+        if (!HasRunRingProgress(state))
+            return (false, "当前没有进行中的跑环，无需重置。");
+        if (state.RunIndex >= config.RunRing.WeeklyMaxRuns)
+            return (false, "本周3轮跑环已全部完成，无法重置进行中进度。");
+
+        state.WeeklyResetUsed = true;
+        state.CurrentRing = 1;
+        state.SkipsRemaining = config.RunRing.FreeSkipsPerRun;
+        state.MilestoneClaims.RemoveAll(c => c.RunIndex == state.RunIndex);
+        ClearTask(state);
+        EnsureTask(state, p.Level, p.MaxMapUnlocked);
+        SaveState(p, state);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return (true, "征伐跑环已重置（环数/轮次/本周进度），可重新开始。");
+        return (true,
+            $"🔄已重置当前跑环：回到第{state.RunIndex + 1}轮第1环，50/100环宝盒可再次领取。\n本周重置机会已用尽（0/{config.RunRing.WeeklyResetChances}）。");
+    }
+
+    public async Task<(bool Ok, string Reply)> AdminClearRunRingAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        p.RunRingJson = "";
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, "跑环状态已清空（GM），可重新【跑环】。");
     }
 
     public async Task RecordLilianMinutesAsync(string wxId, int minutes, CancellationToken cancellationToken = default)
@@ -402,34 +440,31 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
     private double GetDecay(int runIndex) =>
         runIndex < config.RunRing.RewardDecay.Count ? config.RunRing.RewardDecay[runIndex] : 0.2;
 
-    private (long Cult, long Stone) GetRingReward(int ring, double decay)
+    private (long Cult, long Stone) GetRingReward(int ring, double decay, int playerLevel) =>
+        RunRingPhase28ARewardCalculator.ForRing(ring, playerLevel, decay, config, config.RunRing);
+
+    private bool MeetsRunRingLevel(int level) => level >= config.RunRing.MinPlayerLevel;
+
+    private static bool HasRunRingProgress(RunRingState state) =>
+        state.RunIndex > 0 ||
+        state.CurrentRing > 1 ||
+        !string.IsNullOrWhiteSpace(state.TaskType) ||
+        state.MilestoneClaims.Count > 0;
+
+    private bool TryGrantMilestone(Infrastructure.Data.Entities.PlayerEntity p, RunRingState state, int ring, out string? bonus)
     {
-        var samples = config.RunRing.RingRewardSamples.OrderBy(s => s.Ring).ToList();
-        if (samples.Count == 0)
-            return ((long)(2000 * ring * decay), (long)(1000 * ring * decay));
-
-        if (ring <= samples[0].Ring)
-            return Scale(samples[0], decay);
-        if (ring >= samples[^1].Ring)
-            return Scale(samples[^1], decay);
-
-        for (var i = 0; i < samples.Count - 1; i++)
-        {
-            var a = samples[i];
-            var b = samples[i + 1];
-            if (ring >= a.Ring && ring <= b.Ring)
-            {
-                var t = (ring - a.Ring) / (double)(b.Ring - a.Ring);
-                var cult = (long)((a.Cultivation + (b.Cultivation - a.Cultivation) * t) * decay);
-                var stone = (long)((a.SpiritStones + (b.SpiritStones - a.SpiritStones) * t) * decay);
-                return (cult, stone);
-            }
-        }
-        return Scale(samples[^1], decay);
+        bonus = null;
+        var milestone = config.RunRing.Milestones.FirstOrDefault(m => m.Ring == ring);
+        if (milestone is null) return false;
+        if (state.MilestoneClaims.Any(c => c.RunIndex == state.RunIndex && c.Ring == ring))
+            return false;
+        var inv = InventoryHelper.Parse(p.InventoryJson);
+        InventoryHelper.Add(inv, milestone.Item, milestone.Count);
+        InventoryHelper.Save(p, inv);
+        state.MilestoneClaims.Add(new RunRingStateHelper.RunRingMilestoneClaim { RunIndex = state.RunIndex, Ring = ring });
+        bonus = $"🎁{config.GetItemName(milestone.Item)}×{milestone.Count}";
+        return true;
     }
-
-    private static (long, long) Scale(RunRingRewardSample s, double decay) =>
-        ((long)(s.Cultivation * decay), (long)(s.SpiritStones * decay));
 
     private static void EnsureWeek(RunRingState state)
     {
@@ -439,6 +474,8 @@ public sealed class RunRingService(XiuxianDbContext db, GameConfigStore config) 
         state.RunIndex = 0;
         state.CurrentRing = 1;
         state.SkipsRemaining = 1;
+        state.WeeklyResetUsed = false;
+        state.MilestoneClaims.Clear();
         ClearTask(state);
     }
 

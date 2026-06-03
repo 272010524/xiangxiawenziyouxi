@@ -2,6 +2,16 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.67] - 2026-06-03
+
+### Added
+- 阶段 28.1 + 28A：跑环 2.0 客户回复对账；91 级门槛；跑环面板 2.0；每周 1 次 `跑环重置`（当前轮回第 1 环、50/100 宝盒可再领）；百环经验方案 C + 灵石线性/361+ 固定；`GM跑环清空`。
+- 配置：`run_ring.json` v5；`run_ring_v2_*` 草案同步客户确认值。
+- 文档：`docs/52`、`docs/53`；测试 `RunRingPhase28A*`。
+
+### Not in this release
+- 宝盒开箱、鸿蒙仙气使用、任务池 2.0、干扰、征伐令升阶表（28B–28D）。
+
 ## [2.19.66] - 2026-06-03
 
 ### Fixed

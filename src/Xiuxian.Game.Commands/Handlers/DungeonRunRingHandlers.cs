@@ -1,8 +1,11 @@
+using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Commands;
 using Xiuxian.Game.Abstractions.Dungeons;
 using Xiuxian.Game.Abstractions.ExpeditionDungeons;
 using Xiuxian.Game.Abstractions.HardDungeons;
 using Xiuxian.Game.Abstractions.RunRing;
+using Xiuxian.Game.Core.Gm;
+using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Commands.Handlers;
 
@@ -125,6 +128,26 @@ public sealed class RunRingResetHandler(IRunRingService runRing) : ICommandHandl
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
     {
         var (_, reply) = await runRing.ResetRunRingAsync(context.Message.SenderWxId, cancellationToken);
+        return CommandResult.Reply(reply ?? "");
+    }
+}
+
+public sealed class GmRunRingClearHandler(XiuxianDbContext db, IRunRingService runRing) : ICommandHandler
+{
+    public string Name => "GM跑环清空";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken cancellationToken)
+    {
+        var deny = await GmGuard.RequireGmAsync(db, context, cancellationToken);
+        if (deny is not null) return deny;
+        var target = context.Args.FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(target))
+            return CommandResult.Reply("格式：【GM跑环清空#玩家】");
+        var wxId = target is "自己" or "我"
+            ? context.Message.SenderWxId
+            : (await db.Players.FirstOrDefaultAsync(
+                p => p.WxId == target || p.NickName == target, cancellationToken))?.WxId;
+        if (wxId is null) return CommandResult.Reply($"未找到玩家：{target}");
+        var (_, reply) = await runRing.AdminClearRunRingAsync(wxId, cancellationToken);
         return CommandResult.Reply(reply ?? "");
     }
 }

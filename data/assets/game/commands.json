@@ -206,6 +206,12 @@
       "aliases": []
     },
     {
+      "name": "GM\u8DD1\u73AF\u6E05\u7A7A",
+      "handler": "GmRunRingClear",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "GM\u91C7\u836F",
       "handler": "GmHerbInstantCommand",
       "help": "",

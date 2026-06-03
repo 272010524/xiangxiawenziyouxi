@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 1,
+  "module": "run-ring-v2-task-quotas",
+  "phaseGate": "28B",
+  "note": "百环内任务种类必出与次数上限草案；随机顺序但配额约束。",
+  "requiredCategoriesPer100Rings": [
+    "speed_token",
+    "disturb_player",
+    "explore_once",
+    "refine_stone",
+    "dungeon_token",
+    "xinfa_canjuan",
+    "unidentified_treasure",
+    "spirit_stones_submit",
+    "lingcao_xuantie",
+    "herb_mining_zone_material",
+    "flowers",
+    "bound_tianjing",
+    "pills_or_equipment",
+    "alchemy_once",
+    "forge_once",
+    "life_skill_books",
+    "map_taofa",
+    "submit_equipment_by_realm"
+  ],
+  "per100RingLimits": {
+    "explore_once": { "min": 1, "max": 5 },
+    "flowers": { "min": 1, "max": 5 },
+    "random_dungeon_ring": { "min": 2, "max": 5 },
+    "submit_equipment_by_realm": { "min": 1, "max": 5 },
+    "map_taofa": { "min": 2, "max": 5 }
+  },
+  "flowersAndBoundTianjingByPlayerLevel": [
+    { "minLevel": 91, "maxLevel": 160, "totalOccurrencesMin": 1, "totalOccurrencesMax": 2 },
+    { "minLevel": 161, "maxLevel": 220, "totalOccurrencesMin": 2, "totalOccurrencesMax": 5 },
+    { "minLevel": 221, "maxLevel": 280, "totalOccurrencesMin": 3, "totalOccurrencesMax": 6 },
+    { "minLevel": 281, "maxLevel": 9999, "totalOccurrencesMin": 4, "totalOccurrencesMax": 8 }
+  ],
+  "equipmentTaskRules": {
+    "maxPer100Rings": 5,
+    "realmFrom": "juexing",
+    "realmTo": "player_current_realm",
+    "forcedLowerRealmOnce": {
+      "enabled": true,
+      "levelsBelowPlayer": 6,
+      "customerExample": "187级玩家181境界装备环必出1次"
+    },
+    "namedEquipmentAllowed": true,
+    "customerExamples": ["乾坤法杖", "龙麟铠甲", "紫电枪", "天道镯"]
+  },
+  "ringSegmentMaterialBudgets": [
+    {
+      "ringStart": 1,
+      "ringEnd": 20,
+      "lifeSkillBooks": 1,
+      "alchemyCount": 1,
+      "forgeCount": 1,
+      "unidentifiedTreasure": 1,
+      "flowers": 2,
+      "refineStones": 2,
+      "dungeonTokens": 2,
+      "xinfaCanjuan": 5,
+      "spiritStonesRange": [2000, 20000],
+      "lingcaoRange": [2, 101],
+      "xuantieRange": [3, 99],
+      "boundTianjing": 3
+    },
+    {
+      "ringStart": 81,
+      "ringEnd": 100,
+      "lifeSkillBooks": 5,
+      "alchemyCount": 5,
+      "forgeCount": 5,
+      "spiritStonesRange": [131000, 270000],
+      "boundTianjing": 15
+    }
+  ],
+  "taofaRules": {
+    "monsterLevelEqualsPlayer": true,
+    "preferClearedWeakMaps": true,
+    "customerQuote": "生成与玩家等级一样的讨伐怪，已通关属性拉胯容易打"
+  },
+  "disturbTask": {
+    "command": "干扰@玩家",
+    "mustAffectRealPlayer": null,
+    "pendingCustomerConfirm": true
+  },
+  "speedTokenTask": {
+    "displayName": "速通令",
+    "pendingItemKeyInItemsJson": "speed_token",
+    "currentProduction": "任务池未含速通令；副本仅展示剩余"
+  },
+  "gapVsCurrentRunRing": [
+    "无任务种类必出配额",
+    "无绑定天晶上交任务",
+    "无生活技能书任务",
+    "无干扰任务类型",
+    "装备任务为B/A评级非境界/指定名称"
+  ]
+}

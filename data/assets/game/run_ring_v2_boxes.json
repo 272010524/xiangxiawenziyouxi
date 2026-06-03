@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "version": 2,
+  "module": "run-ring-v2-boxes",
+  "phaseGate": "28C",
+  "note": "宝盒开箱与仙气使用已客户确认，本阶段不实现；Doctor 仅 WARN。",
+  "qiankunBoxMaxPerWeek": 3,
+  "hongmengBoxMaxEarnPerWeek": 3,
+  "hongmengBoxOpenLimitPerWeek": 10,
+  "hongmengBoxGuaranteeEvery": 5,
+  "hongmengGuaranteeItemKey": "hongmeng_xianqi",
+  "hongmengXianqiUseLimitDaily": 1,
+  "hongmengXianqiExpBonusByLevel": [
+    { "minLevel": 1, "maxLevel": 160, "percent": 100 },
+    { "minLevel": 161, "maxLevel": 200, "percent": 70 },
+    { "minLevel": 201, "maxLevel": 230, "percent": 60 },
+    { "minLevel": 231, "maxLevel": 250, "percent": 45 },
+    { "minLevel": 251, "maxLevel": 9999, "percent": 33.33 }
+  ],
+  "noDailyBoxOpenLimit": true,
+  "currentProduction": {
+    "milestoneGrantOnly": true,
+    "openViaUseCommand": false
+  }
+}
