@@ -13,6 +13,7 @@ internal static class ConquestConfigValidation
             ValidateSweepRewards(root, file, report, knownItemIds);
         if (name.Equals("conquest_token_leveling.json", StringComparison.OrdinalIgnoreCase))
             ValidateTokenLeveling(root, file, report);
+        ConquestBeastConfigValidation.Validate(root, file, report, knownItemIds);
     }
 
     private static void ValidateTokenRules(JsonElement root, string file, DoctorReport report)
