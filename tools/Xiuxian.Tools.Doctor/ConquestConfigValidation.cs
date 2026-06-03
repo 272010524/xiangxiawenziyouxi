@@ -11,6 +11,8 @@ internal static class ConquestConfigValidation
             ValidateTokenRules(root, file, report);
         if (name.Equals("conquest_sweep_rewards.json", StringComparison.OrdinalIgnoreCase))
             ValidateSweepRewards(root, file, report, knownItemIds);
+        if (name.Equals("conquest_token_leveling.json", StringComparison.OrdinalIgnoreCase))
+            ValidateTokenLeveling(root, file, report);
     }
 
     private static void ValidateTokenRules(JsonElement root, string file, DoctorReport report)
@@ -35,6 +37,33 @@ internal static class ConquestConfigValidation
         var poolKey = root.GetProperty("baseRewardPoolKey").GetString() ?? "";
         if (string.IsNullOrWhiteSpace(poolKey))
             report.AddError("conquest-token", file, "baseRewardPoolKey required");
+    }
+
+    private static void ValidateTokenLeveling(JsonElement root, string file, DoctorReport report)
+    {
+        if (!string.Equals(root.GetProperty("status").GetString(), "active", StringComparison.OrdinalIgnoreCase))
+            return;
+        if (!root.TryGetProperty("segments", out var segments) || segments.GetArrayLength() == 0)
+        {
+            report.AddError("conquest-leveling", file, "segments must not be empty when active");
+            return;
+        }
+        var prevMax = 0;
+        foreach (var seg in segments.EnumerateArray())
+        {
+            var min = seg.GetProperty("minPlayerLevel").GetInt32();
+            var max = seg.GetProperty("maxPlayerLevel").GetInt32();
+            var uses = seg.GetProperty("usesPerLevel").GetInt32();
+            if (min < 1 || max < min)
+                report.AddError("conquest-leveling", file, $"invalid level range {min}-{max}");
+            if (uses < 1)
+                report.AddError("conquest-leveling", file, $"usesPerLevel must be >= 1 for {min}-{max}");
+            if (prevMax > 0 && min != prevMax + 1)
+                report.AddError("conquest-leveling", file, $"gap or overlap after level {prevMax}, next min {min}");
+            prevMax = max;
+        }
+        if (prevMax < 361)
+            report.AddError("conquest-leveling", file, "last segment must cover level 361+");
     }
 
     private static void ValidateSweepRewards(JsonElement root, string file, DoctorReport report, HashSet<string>? knownItemIds)
