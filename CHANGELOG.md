@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.86] - 2026-06-01
+
+### Added
+- **Hook 会话恢复**（`HookSessionRecoveryHostedService`）：exe 启动后自动同步 `config.ini`、TCP 脉冲重连、`wechat_init`；周期检测「API 在线但无 TCP/回调」并恢复。**不**启动 inject.exe。
+- 配置：`EnableSessionRecovery`（默认 true）、`SessionRecoveryMaxAttempts`、`OrphanTcpRecoverySeconds`。
+
+### Fixed
+- 修复 v2.19.85 删除自动刷新后，已 inject 微信在 exe 重启后无法收消息的问题。
+
 ## [2.19.85] - 2026-06-01
 
 ### Removed

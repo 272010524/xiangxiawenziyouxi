@@ -157,6 +157,9 @@ elseif ((Test-Path $cfgSrc) -and (Test-Path $cfgDst)) {
                 "TcpConnectWhenPortBusy",
                 "TcpDualConnect",
                 "HttpCallbackIncludeRecvPath",
+                "EnableSessionRecovery",
+                "SessionRecoveryMaxAttempts",
+                "OrphanTcpRecoverySeconds",
                 "EnableHookApiProbe",
                 "PassiveStatusIntervalSeconds",
                 "HealthCheckIntervalSeconds"

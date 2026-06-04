@@ -31,6 +31,12 @@ public sealed class HookSessionCoordinator(
         await TryWeChatInitAsync("TCP 首次连入", cancellationToken);
     }
 
+    /// <summary>允许 TCP 断开后再次触发首次连入逻辑（会话恢复用）。</summary>
+    public void ResetForSessionRecovery()
+    {
+        Interlocked.Exchange(ref _tcpSessionInitOnce, 0);
+    }
+
     public async Task TryWeChatInitAsync(string reason, CancellationToken cancellationToken = default, bool bypassCooldown = false)
     {
         if (!bypassCooldown && DateTimeOffset.UtcNow - _lastInitAt < TimeSpan.FromMinutes(10))

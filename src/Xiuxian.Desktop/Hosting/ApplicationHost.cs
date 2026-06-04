@@ -106,6 +106,7 @@ public sealed class ApplicationHost : IAsyncDisposable
         builder.Services.AddSingleton<HookContactDirectorySync>();
         builder.Services.AddSingleton<HookSessionCoordinator>();
         builder.Services.AddHostedService<HookConnectionMonitor>();
+        builder.Services.AddHostedService<HookSessionRecoveryHostedService>();
 
         _webApp = builder.Build();
         ConnectionState = _webApp.Services.GetRequiredService<ConnectionState>();
@@ -128,20 +129,22 @@ public sealed class ApplicationHost : IAsyncDisposable
         var recvMode = hookOpts.ReceiveMode;
         var callbackFull = $"{hookOpts.CallbackListenUrl.TrimEnd('/')}{hookOpts.RecvMsgPath}";
         Log.Information(
-            "回调服务已启动 ReceiveMode={Mode} HTTP={HttpUrl} HookAPI={HookApi} TCP={TcpPort}（手动注入，本程序不启动 inject）",
+            "回调服务已启动 ReceiveMode={Mode} HTTP={HttpUrl} HookAPI={HookApi} TCP={TcpPort}（外部 inject + 自动会话恢复）",
             recvMode, callbackFull, hookOpts.HookApiBaseUrl, tcpPort);
         var httpBase = hookOpts.CallbackListenUrl.TrimEnd('/');
         LogBroadcaster.Publish(new LogEntry(
             DateTimeOffset.UtcNow,
             LogCategory.System,
             "INFO",
-            $"手动注入模式 | 入站 HTTP {httpBase} | TCP 听 {hookOpts.TcpListenAddress}:{tcpPort} | 发消息 {hookOpts.HookApiBaseUrl}",
+            $"入站 HTTP {httpBase} | TCP 听 {hookOpts.TcpListenAddress}:{tcpPort} | 发消息 {hookOpts.HookApiBaseUrl} | 会话恢复={hookOpts.EnableSessionRecovery}",
             null));
         LogBroadcaster.Publish(new LogEntry(
             DateTimeOffset.UtcNow,
             LogCategory.System,
             "INFO",
-            $"请先在外部完成微信 Hook 注入并登录，再确保 Hook 连到本机 TCP/HTTP | 健康检查 GET {callbackFull}",
+            hookOpts.EnableSessionRecovery
+                ? "已登录微信时：打开 exe 将自动同步 config 并重连 TCP；若仍无消息请在外部重新 inject 一次"
+                : "会话恢复已关闭：请自行确保 Hook 连到本机 TCP/HTTP",
             null));
     }
 

@@ -21,6 +21,12 @@ public sealed class HookOptions
     public bool TcpDualConnect { get; set; }
     /// <summary>false=Hook PUT 到 http://host:5000/；true=含 RecvMsgPath。</summary>
     public bool HttpCallbackIncludeRecvPath { get; set; }
+    /// <summary>exe 启动后自动同步 config、TCP 脉冲、wechat_init（不启动 inject）。</summary>
+    public bool EnableSessionRecovery { get; set; } = true;
+    /// <summary>启动恢复最大尝试次数。</summary>
+    public int SessionRecoveryMaxAttempts { get; set; } = 5;
+    /// <summary>Hook API 在线但无 TCP/回调持续该秒数后触发孤儿恢复。</summary>
+    public int OrphanTcpRecoverySeconds { get; set; } = 15;
     /// <summary>周期性 GET Hook API（19088）探测在线状态；默认关闭。</summary>
     public bool EnableHookApiProbe { get; set; }
     /// <summary>被动状态刷新间隔（秒），未开启 API 探测时使用。</summary>

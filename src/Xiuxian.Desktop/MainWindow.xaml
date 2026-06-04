@@ -92,7 +92,7 @@
                     <Run Text=" · 累计 "/><Run x:Name="TotalCallbacksText" Foreground="{StaticResource Brush.Warning}"/>
                 </TextBlock>
                 <TextBlock Margin="0,6,0,0" Style="{StaticResource MutedSmallStyle}"
-                           Text="请在外部手动注入微信 Hook；本程序仅接收回调并回复，不启动 inject。"/>
+                           Text="外部手动 inject；打开 exe 后自动同步 config 并重连 TCP（不启动 inject）。"/>
             </StackPanel>
         </Border>
 
