@@ -1,18 +1,24 @@
 {
-  "schemaVersion": 1,
-  "status": "draft",
-  "version": 1,
+  "schemaVersion": 2,
+  "status": "active",
+  "version": 2,
   "module": "domain-heart-method-requirements",
   "phaseGate": "27E",
-  "activation": {
-    "domainLevel1": { "heartMethodKey": "yuan_chu_wu_shang", "requiredLevel": 50 },
-    "domainLevel2": { "heartMethodKey": "shen_mo_guan_xiang", "requiredLevel": 50 }
-  },
   "customerConfirmed": "2026-06-03",
-  "soulPowerPerTurnWhenActive": { "domainLevel1": 1500, "domainLevel2": 2000 },
-  "soulSkillsNoExtraCostWhenDomainActive": true,
+  "activation": {
+    "domainLevel1": {
+      "heartMethodKey": "yuan_chu_wu_shang",
+      "requiredLevel": 50,
+      "minSoulToOpen": 1500,
+      "soulPerTurn": 1500
+    },
+    "domainLevel2": {
+      "heartMethodKey": "shen_mo_guan_xiang",
+      "requiredLevel": 50,
+      "minSoulToOpen": 2000,
+      "soulPerTurn": 2000
+    }
+  },
   "insufficientSoulAutoCloseDomain": true,
-  "combatScopePhase1": ["kunlun_trial"],
-  "priorityOverEquipmentSet": true,
-  "canonicalZhouzhuVersion": "domain_query"
+  "priorityOverEquipmentSet": true
 }

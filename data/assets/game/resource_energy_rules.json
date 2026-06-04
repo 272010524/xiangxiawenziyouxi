@@ -1,41 +1,24 @@
 {
-  "schemaVersion": 1,
-  "status": "draft",
-  "version": 2,
+  "schemaVersion": 2,
+  "status": "active",
+  "version": 3,
   "module": "resource-energy-rules",
   "phaseGate": "27C",
   "customerConfirmed": "2026-06-03",
-  "stamina": {
-    "initial": 100,
-    "perLevelFrom180": 1,
-    "tianjieBonusPerTier": 20,
-    "tianjieTiers": ["V1", "V2", "V3", "V4", "V5"],
-    "cap": 300,
-    "serverWideNaturalRecovery": {
-      "intervalHours": 48,
-      "restoreToFull": true,
-      "scheduleNote": "逢2/4/6号过0点全体恢复满；与个体是否消耗无关"
-    },
-    "meditate": {
-      "perHour": 15,
-      "requiresCave": true,
-      "personalExtraRecovery": true
-    }
-  },
   "spiritPower": {
     "initial": 500,
     "perLevelFrom1": 10,
     "cap": 10000,
-    "fromExplorationAndRing": true,
+    "regenIntervalSeconds": 6,
+    "regenPerTick": 10,
     "insufficientFailSkill": true
   },
   "soulPower": {
     "initial": 500,
     "perLevelFrom91": 10,
     "cap": 15000,
-    "fromSoulFruitAndNecklace": true,
-    "regenPerSecond": 10,
-    "domainPerTurn": { "domainLevel1": 1500, "domainLevel2": 2000 },
+    "regenIntervalSeconds": 6,
+    "regenPerTick": 10,
     "insufficientAutoCloseDomain": true
   }
 }

@@ -2685,6 +2685,18 @@
       "aliases": []
     },
     {
+      "name": "\u9886\u57DF\u67E5\u8BE2",
+      "handler": "DomainQuery",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u57DF\u9009\u62E9",
+      "handler": "DomainSelect",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u9886\u609F\u795E\u6280",
       "handler": "LearnDivineSkill",
       "help": "",

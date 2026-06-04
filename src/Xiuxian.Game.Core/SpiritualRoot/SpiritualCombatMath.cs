@@ -83,6 +83,13 @@ public static class SpiritualCombatMath
 
     public static int DomainSoulUpkeepPerRound(GameConfigStore config, int domainLevel)
     {
+        if (config.IsDomainGameplayActive)
+        {
+            var gate = domainLevel >= 2
+                ? config.DomainHeartMethodRequirements.Activation.DomainLevel2
+                : config.DomainHeartMethodRequirements.Activation.DomainLevel1;
+            return gate.SoulPerTurn;
+        }
         var rules = config.SpiritualSkillCosts.DomainSoulRules?.SoulPerTurnWhenExpanded;
         if (rules is null || rules.Count == 0) return 0;
         var key = domainLevel >= 2 ? "domainLevel2" : "domainLevel1";

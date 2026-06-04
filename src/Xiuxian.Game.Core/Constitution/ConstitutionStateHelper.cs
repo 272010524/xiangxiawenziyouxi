@@ -5,10 +5,14 @@ using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.Constitution;
 
-internal sealed class ConstitutionPlayerState
+public sealed class ConstitutionPlayerState
 {
-    public bool DomainEnabled { get; set; } = true;
-    public int DomainLevel { get; set; } = 1;
+    public string? DomainKey { get; set; }
+    public bool DomainEnabled { get; set; }
+    /// <summary>战斗领域等级 0/1/2；0 仅展示名称。</summary>
+    public int DomainLevel { get; set; }
+    public int Tier1Progress { get; set; }
+    public int Tier2Progress { get; set; }
     public List<string> OwnedKeys { get; set; } = ["innate"];
     public List<string> LearnedDivineSkills { get; set; } = [];
 }
@@ -42,16 +46,13 @@ internal static class ConstitutionStateHelper
         if (!state.DomainEnabled) return 1.0;
         var def = GetActiveDef(p, config);
         if (def is null) return 1.0;
-        var effectiveLevel = Math.Max(state.DomainLevel, minDomainLevel);
-        var domainBonus = effectiveLevel >= 2
-            ? def.DomainLevel2BonusPercent
-            : def.DomainLevel1BonusPercent;
+        // 客户确认：体质/领域称谓不加永久战力%；神技加成仍保留（待道果技能书体系）
         var skillBonus = 0;
         foreach (var skKey in state.LearnedDivineSkills)
         {
             var sk = def.DivineSkills.FirstOrDefault(s => s.Key == skKey);
             if (sk is not null) skillBonus += sk.PowerBonusPercent;
         }
-        return 1.0 + (domainBonus + skillBonus) / 100.0;
+        return skillBonus > 0 ? 1.0 + skillBonus / 100.0 : 1.0;
     }
 }

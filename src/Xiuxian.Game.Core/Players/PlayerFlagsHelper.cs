@@ -114,6 +114,14 @@ public sealed class PlayerFlagsState
     [JsonPropertyName("spiritualRoot")]
     public SpiritualRootGameplayState? SpiritualRoot { get; set; }
 
+    /// <summary>昆仑扩展心法等级（源初无上经、神魔观想法）。</summary>
+    [JsonPropertyName("kunlunHeart")]
+    public KunlunExtendedHeartMethodState? KunlunHeartMethods { get; set; }
+
+    /// <summary>时间/空间果实计数与已激活被动。</summary>
+    [JsonPropertyName("timeSpace")]
+    public TimeSpacePlayerState? TimeSpace { get; set; }
+
     /// <summary>跑环宝盒开箱与鸿蒙仙气（阶段 28C）。</summary>
     [JsonPropertyName("runRingBox")]
     public RunRing.RunRingBoxStateHelper.RunRingBoxState? RunRingBox { get; set; }
@@ -121,6 +129,19 @@ public sealed class PlayerFlagsState
     /// <summary>征伐召唤兽临时战斗（阶段 21B，非永久宠物）。</summary>
     [JsonPropertyName("conquestBeast")]
     public ConquestBeastState? ConquestBeast { get; set; }
+}
+
+public sealed class KunlunExtendedHeartMethodState
+{
+    public Dictionary<string, int> Levels { get; set; } = new();
+}
+
+public sealed class TimeSpacePlayerState
+{
+    public int TimeFruitCount { get; set; }
+    public int SpaceFruitCount { get; set; }
+    public bool HasHuisu { get; set; }
+    public bool HasShenwei { get; set; }
 }
 
 public sealed class SpiritualRootGameplayState

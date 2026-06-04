@@ -1,47 +1,32 @@
 {
-  "schemaVersion": 1,
-  "status": "draft",
-  "version": 2,
+  "schemaVersion": 2,
+  "status": "active",
+  "version": 3,
   "module": "time-space-powers",
   "phaseGate": "27F",
   "customerConfirmed": "2026-06-03",
-  "note": "客户确认：时间果实×100→时间之力/回溯；空间果实×100→空间之力/神威（正文笔误已闭环）。27F前接入战斗。",
   "fruits": {
-    "timeFruit": {
-      "consumeCountForPower": 100,
-      "grants": "时间之力",
-      "passiveKey": "huisu"
-    },
-    "spaceFruit": {
-      "consumeCountForPower": 100,
-      "grants": "空间之力",
-      "passiveKey": "shenwei",
-      "passiveName": "神威"
-    }
+    "timeFruit": { "consumeCountForPower": 100, "grants": "时间之力", "passiveKey": "huisu" },
+    "spaceFruit": { "consumeCountForPower": 100, "grants": "空间之力", "passiveKey": "shenwei" }
   },
   "passives": [
     {
       "key": "huisu",
       "name": "回溯",
-      "sourceFruit": "timeFruit",
-      "trigger": "致命伤害",
-      "effect": "回到上回合自身状态并清除负面",
+      "trigger": "hp_below_percent",
+      "hpBelowPercent": 50,
       "maxPerDuel": 1,
-      "costSpiritSoul": false
+      "priority": 1,
+      "restoreLastRound": true
     },
     {
       "key": "shenwei",
       "name": "神威",
-      "sourceFruit": "spaceFruit",
-      "trigger": "受到攻击",
-      "effect": "100%闪避1次，无视任何规则（含恶魔必中）",
+      "trigger": "hp_below_percent",
+      "hpBelowPercent": 50,
       "maxPerDuel": 1,
-      "costSpiritSoul": false,
-      "confirmedName": "神威"
+      "priority": 2,
+      "dodgeNextAttack": true
     }
-  ],
-  "legacyDraft": {
-    "xukong": "原草案「虚空」；2026-06-03客户回复改为神威，保留备查"
-  },
-  "combatIntegration": "27F草案；27G试炼→27H全场"
+  ]
 }

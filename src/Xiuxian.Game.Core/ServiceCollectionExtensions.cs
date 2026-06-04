@@ -57,6 +57,7 @@ using Xiuxian.Game.Core.Constitution;
 using Xiuxian.Game.Core.Cooldown;
 using Xiuxian.Game.Core.Daily;
 using Xiuxian.Game.Core.DaoFruit;
+using Xiuxian.Game.Core.Domain;
 using Xiuxian.Game.Core.Dungeons;
 using Xiuxian.Game.Core.Endgame;
 using Xiuxian.Game.Core.Equipment;
@@ -203,6 +204,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICaveService, CaveService>();
         services.AddScoped<IFarmService, FarmService>();
         services.AddScoped<ISpecializationService, SpecializationService>();
+        services.AddScoped<DomainGameplayService>();
         services.AddScoped<IConstitutionService, ConstitutionService>();
         services.AddScoped<ISpiritRootService, SpiritRootService>();
         services.AddScoped<ISpiritualRootGameplayService, SpiritualRoot.SpiritualRootGameplayService>();

@@ -2,6 +2,18 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.77] - 2026-06-03
+
+### Added
+- 阶段 27C–27F（基础层）：`resource_energy_rules`、`dao_fruit_pools`、`time_space_powers`、`domain_definitions`、`domain_restrictions`、`domain_heart_method_requirements`、`domain_upgrade_progression` **active**（WPF 配置页可热改）。
+- 领域：`领域查询`/`领域选择#编号`/`升级领域`/`领域开|关`；13 领域选择与灵根限制；养成段 0–9（感悟/灵晶/残卷/真解）；属性收益接入 `AttributeCalculator`；体质称谓**不再**加领域战力%。
+- 道果：无每日上限；池子含仙品魂果 10%/+50、神品 5%/+100；时间/空间果实计数→回溯/神威被动注册。
+- 战斗：灵力/魂力每 6 秒 +10；血量低于 50% 触发回溯（优先）与神威（各 1 次/场）；领域魂力 1500/2000 与不足自动关闭（沿用 27B 门闩）。
+
+### Not in this release
+- 13 领域**战斗效果**（分身/致盲/暴君套冲突等）仍见 `domain_effects.json` draft，属 **27G–27H**。
+- 源初/神魔 50 级心法升级命令、道果双倍经验 buff、魂果永久加魂力面板字段待接。
+
 ## [2.19.76] - 2026-06-03
 
 ### Added

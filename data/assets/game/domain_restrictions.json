@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 2,
   "module": "domain-restrictions",
   "phaseGate": "27D",

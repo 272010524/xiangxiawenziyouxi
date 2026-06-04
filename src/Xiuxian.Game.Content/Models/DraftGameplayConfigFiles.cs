@@ -212,28 +212,6 @@ public sealed class KunlunTrialRankDef
     public int StarsPerStage { get; set; }
 }
 
-// --- 阶段 27.0 领域·道果草案（灵根 27A 见 SpiritualRootGameplayConfig.cs）---
-
-public sealed class DomainDefinitionsConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> Domains { get; set; } = [];
-    public List<object> CommandsDraft { get; set; } = [];
-    public object? Economy { get; set; }
-}
-
-public sealed class DomainRestrictionsConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> Restrictions { get; set; } = [];
-}
-
 public sealed class DomainEffectsConfigFile
 {
     public int SchemaVersion { get; set; } = 1;
@@ -244,16 +222,6 @@ public sealed class DomainEffectsConfigFile
     public object? ConstitutionNamingOnly { get; set; }
 }
 
-public sealed class DomainHeartMethodRequirementsConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public object? Activation { get; set; }
-    public object? SoulPowerPerTurnWhenActive { get; set; }
-}
-
 public sealed class KunlunHeartMethodExtendedConfigFile
 {
     public int SchemaVersion { get; set; } = 1;
@@ -262,36 +230,6 @@ public sealed class KunlunHeartMethodExtendedConfigFile
     public string Module { get; set; } = "";
     public List<object> Methods { get; set; } = [];
     public string? ExchangeDraft { get; set; }
-}
-
-public sealed class DaoFruitPoolsConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> Drops { get; set; } = [];
-}
-
-public sealed class TimeSpacePowersConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public object? Fruits { get; set; }
-    public List<object> Passives { get; set; } = [];
-}
-
-public sealed class ResourceEnergyRulesConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public object? Stamina { get; set; }
-    public object? SpiritPower { get; set; }
-    public object? SoulPower { get; set; }
 }
 
 public sealed class RunRingV2RulesDraftConfigFile

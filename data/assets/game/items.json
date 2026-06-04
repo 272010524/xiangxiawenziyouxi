@@ -50,6 +50,8 @@
     { "key": "seed_cult_big", "name": "修为种子·大", "type": "seed" },
     { "key": "dao_guo", "name": "道果", "type": "consumable" },
     { "key": "dao_guo_fragment", "name": "大道碎片", "type": "material" },
+    { "key": "time_fruit", "name": "时间果实", "type": "material" },
+    { "key": "space_fruit", "name": "空间果实", "type": "material" },
     { "key": "delay_token", "name": "延时令", "type": "consumable" },
     { "key": "fubenlingpai", "name": "副本令牌", "type": "material" },
     { "key": "speed_token", "name": "速通令", "type": "material" },

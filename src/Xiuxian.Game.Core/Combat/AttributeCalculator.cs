@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Core.Domain;
 using Xiuxian.Game.Core.Equipment;
 using Xiuxian.Game.Core.Babies;
 using Xiuxian.Game.Core.HeartMethods;
@@ -224,6 +225,11 @@ public static class AttributeCalculator
             ArtifactSetBonusCalculator.ApplyPercentBonuses(
                 ref hp, ref atk, ref def, ref hit, ref dodge, ref crit, ref res,
                 preSet, setBonus, config, equipped);
+            var (dHp, dAtk, dDef, dHpPct, _) = DomainBonusCalculator.SumBonuses(p, config);
+            hp += dHp;
+            atk += dAtk;
+            def += dDef;
+            if (dHpPct > 0) hp += (long)(hp * dHpPct / 100.0);
         }
 
         ApplyGmAdjustments(p, ref hp, ref atk, ref def, ref hit, ref dodge, ref crit, ref res);

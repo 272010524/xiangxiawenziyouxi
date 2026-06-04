@@ -2,11 +2,12 @@ using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.Constitution;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
+using Xiuxian.Game.Core.Domain;
 using Xiuxian.Infrastructure.Data;
 
 namespace Xiuxian.Game.Core.Constitution;
 
-public sealed class ConstitutionService(XiuxianDbContext db, GameConfigStore config) : IConstitutionService
+public sealed class ConstitutionService(XiuxianDbContext db, GameConfigStore config, DomainGameplayService domain) : IConstitutionService
 {
     public async Task<string> ShowConstitutionAsync(string wxId, CancellationToken cancellationToken = default)
     {
@@ -88,38 +89,12 @@ public sealed class ConstitutionService(XiuxianDbContext db, GameConfigStore con
         return (true, $"🔄切换为【{def.Name}】");
     }
 
-    public async Task<(bool Ok, string Reply)> SetDomainAsync(
-        string wxId, bool enabled, CancellationToken cancellationToken = default)
-    {
-        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
-        if (p is null) return (false, "请先【注册】");
-        var state = ConstitutionStateHelper.Load(p);
-        state.DomainEnabled = enabled;
-        ConstitutionStateHelper.Save(p, state);
-        p.UpdatedAt = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync(cancellationToken);
-        return (true, enabled ? "🌀领域已开启（比武场等战斗生效）" : "🌀领域已关闭");
-    }
+    public Task<(bool Ok, string Reply)> SetDomainAsync(
+        string wxId, bool enabled, CancellationToken cancellationToken = default) =>
+        domain.SetDomainEnabledAsync(wxId, enabled, cancellationToken);
 
-    public async Task<(bool Ok, string Reply)> UpgradeDomainAsync(string wxId, CancellationToken cancellationToken = default)
-    {
-        var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
-        if (p is null) return (false, "请先【注册】");
-        if (p.Level < config.Constitution.MinLevel) return (false, $"需要 Lv.{config.Constitution.MinLevel}");
-        var state = ConstitutionStateHelper.Load(p);
-        if (state.DomainLevel >= 2) return (false, "领域已达2级");
-        var costCult = 300_000L;
-        var costInsight = 20_000L;
-        if (p.Cultivation < costCult) return (false, $"需要修为×{costCult}");
-        if (p.Insight < costInsight) return (false, $"需要感悟×{costInsight}");
-        p.Cultivation -= costCult;
-        p.Insight -= costInsight;
-        state.DomainLevel = 2;
-        ConstitutionStateHelper.Save(p, state);
-        p.UpdatedAt = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync(cancellationToken);
-        return (true, "🌀领域升至2级！可领悟2级神技");
-    }
+    public Task<(bool Ok, string Reply)> UpgradeDomainAsync(string wxId, CancellationToken cancellationToken = default) =>
+        domain.UpgradeDomainProgressAsync(wxId, cancellationToken);
 
     public async Task<(bool Ok, string Reply)> LearnDivineSkillAsync(
         string wxId, string skillKey, CancellationToken cancellationToken = default)

@@ -51,6 +51,10 @@ internal sealed class CombatSession
     public string? FlowCampaignKey { get; set; }
     public int BossIndex { get; set; }
     public bool BossSkillTriggered { get; set; }
+    public bool PendingDodgeAttack { get; set; }
+    public Dictionary<string, CombatRoundSnapshot> LastRoundSnapshot { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, CombatPassiveUseCount> PassiveUseCount { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public DateTimeOffset LastResourceRegenAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
 internal sealed class DungeonCombatant

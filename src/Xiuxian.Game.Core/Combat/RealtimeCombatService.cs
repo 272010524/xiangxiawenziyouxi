@@ -690,7 +690,31 @@ public sealed class RealtimeCombatService(
             session.EnemyHp = Math.Max(0, session.EnemyHp - dmg);
 
         if (session.Mode != CombatMode.Duel)
-            session.PlayerHp = Math.Max(0, session.PlayerHp - turn.DamageTaken);
+        {
+            if (TimeSpaceCombatPassives.ConsumePendingDodge(session))
+                turn = turn with { DamageTaken = 0 };
+            else
+            {
+                var passiveLine = TimeSpaceCombatPassives.TryOnIncomingDamage(
+                    session, p.WxId, session.PlayerHp, turn.DamageTaken, session.PlayerMaxHp, p, config);
+                if (passiveLine is not null)
+                {
+                    var earlyNarr = ZhengfaNarratives.AttackNarrative(session.EnemyName, skill?.Name, isCrit).TrimEnd()
+                                    + (isCrit ? "暴击💥" : "🗡");
+                    TimeSpaceCombatPassives.SnapshotEndOfRound(session, p.WxId, session.PlayerHp, session.PlayerMp);
+                    return $"""
+                        {earlyNarr}{dmg}点伤害
+                        {passiveLine}
+                        我方剩余血量🩸{session.PlayerHp}/{session.PlayerMaxHp}
+                        我方剩余灵力🧿{session.PlayerMp}/{session.PlayerMaxMp}
+                        敌方剩余血量🩸{session.EnemyHp}/{session.EnemyMaxHp}
+                        """;
+                }
+                session.PlayerHp = Math.Max(0, session.PlayerHp - turn.DamageTaken);
+            }
+        }
+        TimeSpaceCombatPassives.SnapshotEndOfRound(session, p.WxId, session.PlayerHp, session.PlayerMp);
+        CombatResourceRegen.TickMpSoul(session, config, now);
         if (skill is not null)
         {
             if (config.IsSpiritualRootGameplayActive && skill.SpiritCost > 0)

@@ -107,6 +107,27 @@ public sealed class GameConfigStore
     public SpiritualSkillProgressionConfigFile SpiritualSkillProgression { get; private set; } = new();
     public SpiritualSkillCostsConfigFile SpiritualSkillCosts { get; private set; } = new();
     public ArtifactSetEffectsConfigFile ArtifactSetEffects { get; private set; } = new();
+    public DomainDefinitionsConfigFile DomainDefinitions { get; private set; } = new();
+    public DomainRestrictionsConfigFile DomainRestrictions { get; private set; } = new();
+    public DomainHeartMethodRequirementsConfigFile DomainHeartMethodRequirements { get; private set; } = new();
+    public DomainUpgradeProgressionConfigFile DomainUpgradeProgression { get; private set; } = new();
+    public DaoFruitPoolsConfigFile DaoFruitPools { get; private set; } = new();
+    public TimeSpacePowersConfigFile TimeSpacePowers { get; private set; } = new();
+    public ResourceEnergyRulesConfigFile ResourceEnergyRules { get; private set; } = new();
+
+    public bool IsDomainGameplayActive =>
+        string.Equals(DomainDefinitions.Status, "active", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(DomainUpgradeProgression.Status, "active", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsDaoFruitPoolsActive =>
+        string.Equals(DaoFruitPools.Status, "active", StringComparison.OrdinalIgnoreCase)
+        && DaoFruitPools.Drops.Count > 0;
+
+    public bool IsTimeSpacePowersActive =>
+        string.Equals(TimeSpacePowers.Status, "active", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsResourceEnergyActive =>
+        string.Equals(ResourceEnergyRules.Status, "active", StringComparison.OrdinalIgnoreCase);
 
     public bool IsSpiritualRootGameplayActive =>
         string.Equals(SpiritualRootsGameplay.Status, "active", StringComparison.OrdinalIgnoreCase)
@@ -302,6 +323,27 @@ public sealed class GameConfigStore
             ArtifactSetEffects = await LoadActiveOptionalAsync<ArtifactSetEffectsConfigFile>(
                                        "artifact_set_effects.json", cancellationToken)
                                    ?? new ArtifactSetEffectsConfigFile();
+            DomainDefinitions = await LoadActiveOptionalAsync<DomainDefinitionsConfigFile>(
+                                      "domain_definitions.json", cancellationToken)
+                                  ?? new DomainDefinitionsConfigFile();
+            DomainRestrictions = await LoadActiveOptionalAsync<DomainRestrictionsConfigFile>(
+                                       "domain_restrictions.json", cancellationToken)
+                                   ?? new DomainRestrictionsConfigFile();
+            DomainHeartMethodRequirements = await LoadActiveOptionalAsync<DomainHeartMethodRequirementsConfigFile>(
+                                                    "domain_heart_method_requirements.json", cancellationToken)
+                                                ?? new DomainHeartMethodRequirementsConfigFile();
+            DomainUpgradeProgression = await LoadActiveOptionalAsync<DomainUpgradeProgressionConfigFile>(
+                                             "domain_upgrade_progression.json", cancellationToken)
+                                         ?? new DomainUpgradeProgressionConfigFile();
+            DaoFruitPools = await LoadActiveOptionalAsync<DaoFruitPoolsConfigFile>(
+                                  "dao_fruit_pools.json", cancellationToken)
+                              ?? new DaoFruitPoolsConfigFile();
+            TimeSpacePowers = await LoadActiveOptionalAsync<TimeSpacePowersConfigFile>(
+                                  "time_space_powers.json", cancellationToken)
+                              ?? new TimeSpacePowersConfigFile();
+            ResourceEnergyRules = await LoadActiveOptionalAsync<ResourceEnergyRulesConfigFile>(
+                                        "resource_energy_rules.json", cancellationToken)
+                                    ?? new ResourceEnergyRulesConfigFile();
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
             _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 80);

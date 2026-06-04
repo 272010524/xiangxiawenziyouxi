@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "version": 1,
+  "module": "domain-upgrade-progression",
+  "phaseGate": "27D",
+  "customerConfirmed": "2026-06-03",
+  "note": "参数可后台热改；战斗效果见 domain_effects(draft/27G)",
+  "tier1": {
+    "heartMethodKey": "yuan_chu_wu_shang",
+    "heartMethodDisplayName": "源初无上经",
+    "heartMethodLevelRequired": 50,
+    "maxSubLevel": 9,
+    "scrollItemKey": "xinfa_canjuan",
+    "zhenjieItemKey": "xinfa_zhenjie",
+    "subLevelCosts": [
+      { "toLevel": 1, "insight": 100000, "spiritCrystals": 20, "scrolls": 20, "zhenjie": 1 },
+      { "toLevel": 2, "insight": 20000000, "spiritCrystals": 5000, "scrolls": 1000, "zhenjie": 1 },
+      { "toLevel": 3, "insight": 30000000, "spiritCrystals": 6000, "scrolls": 1200, "zhenjie": 1 },
+      { "toLevel": 4, "insight": 40000000, "spiritCrystals": 7000, "scrolls": 1500, "zhenjie": 2 },
+      { "toLevel": 5, "insight": 50000000, "spiritCrystals": 8000, "scrolls": 1800, "zhenjie": 2 },
+      { "toLevel": 6, "insight": 60000000, "spiritCrystals": 9000, "scrolls": 2000, "zhenjie": 2 },
+      { "toLevel": 7, "insight": 70000000, "spiritCrystals": 10000, "scrolls": 2200, "zhenjie": 3 },
+      { "toLevel": 8, "insight": 80000000, "spiritCrystals": 11000, "scrolls": 2400, "zhenjie": 3 },
+      { "toLevel": 9, "insight": 90000000, "spiritCrystals": 12000, "scrolls": 2600, "zhenjie": 3 }
+    ],
+    "cumulativeRewards": { "hp": 10000, "attack": 5000, "defense": 5000, "soulCapBonus": 3000 }
+  },
+  "tier2": {
+    "heartMethodKey": "shen_mo_guan_xiang",
+    "heartMethodDisplayName": "神魔观想法",
+    "heartMethodLevelRequired": 50,
+    "maxSubLevel": 9,
+    "scrollItemKey": "xinfa_canjuan",
+    "zhenjieItemKey": "xinfa_zhenjie",
+    "subLevelCosts": [
+      { "toLevel": 1, "insight": 1000000, "spiritCrystals": 50, "scrolls": 50, "zhenjie": 1 },
+      { "toLevel": 2, "insight": 50000000, "spiritCrystals": 15000, "scrolls": 8000, "zhenjie": 1 },
+      { "toLevel": 3, "insight": 60000000, "spiritCrystals": 16000, "scrolls": 8500, "zhenjie": 2 },
+      { "toLevel": 4, "insight": 70000000, "spiritCrystals": 17000, "scrolls": 9000, "zhenjie": 2 },
+      { "toLevel": 5, "insight": 80000000, "spiritCrystals": 18000, "scrolls": 9500, "zhenjie": 3 },
+      { "toLevel": 6, "insight": 90000000, "spiritCrystals": 19000, "scrolls": 10000, "zhenjie": 3 },
+      { "toLevel": 7, "insight": 100000000, "spiritCrystals": 20000, "scrolls": 10500, "zhenjie": 3 },
+      { "toLevel": 8, "insight": 110000000, "spiritCrystals": 21000, "scrolls": 11000, "zhenjie": 3 },
+      { "toLevel": 9, "insight": 120000000, "spiritCrystals": 22000, "scrolls": 11500, "zhenjie": 3 }
+    ],
+    "cumulativeRewards": { "hp": 20000, "attack": 10000, "defense": 10000, "hpPercent": 10 }
+  }
+}

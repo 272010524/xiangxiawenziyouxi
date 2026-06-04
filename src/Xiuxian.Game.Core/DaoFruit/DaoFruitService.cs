@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Xiuxian.Game.Abstractions.DaoFruit;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
+using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Core.Inventory;
+using Xiuxian.Game.Core.Players;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
 
@@ -17,14 +19,21 @@ public sealed class DaoFruitService(XiuxianDbContext db, GameConfigStore config)
     {
         var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, ct);
         if (p is null) return "请先【注册】";
-        var st = LoadState(p);
-        var cnt = InventoryHelper.Get(InventoryHelper.Parse(p.InventoryJson), config.DaoFruits.FruitItem);
+        var itemKey = ResolveFruitItemKey();
+        var cnt = InventoryHelper.Get(InventoryHelper.Parse(p.InventoryJson), itemKey);
+        var flags = PlayerFlagsHelper.Load(p);
+        flags.TimeSpace ??= new TimeSpacePlayerState();
+        var poolNote = config.IsDaoFruitPoolsActive
+            ? "昆仑山2万战力兑换；开启无上限；单次仅一件"
+            : $"今日已开：{LoadLegacyState(p).OpenedToday}/{config.DaoFruits.DailyOpenLimit}";
         return $"""
             =====🧙道果🧙=====
-            持有：{config.GetItemName(config.DaoFruits.FruitItem)}×{cnt}
-            今日已开：{st.OpenedToday}/{config.DaoFruits.DailyOpenLimit}
+            持有：{config.GetItemName(itemKey)}×{cnt}
+            {poolNote}
+            时间果实累计：{flags.TimeSpace.TimeFruitCount}/100 → 时间之力/回溯
+            空间果实累计：{flags.TimeSpace.SpaceFruitCount}/100 → 空间之力/神威
             =================
-            【开启道果】随机获得修为/灵石/感悟/残卷/碎片
+            【开启道果】
             """;
     }
 
@@ -32,26 +41,80 @@ public sealed class DaoFruitService(XiuxianDbContext db, GameConfigStore config)
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, ct);
         if (p is null) return (false, "请先【注册】");
-        var st = LoadState(p);
-        ResetDay(st);
-        if (st.OpenedToday >= config.DaoFruits.DailyOpenLimit)
-            return (false, $"今日开启上限 {config.DaoFruits.DailyOpenLimit}");
+        var itemKey = ResolveFruitItemKey();
         var inv = InventoryHelper.Parse(p.InventoryJson);
-        var item = config.DaoFruits.FruitItem;
-        if (InventoryHelper.Get(inv, item) < 1) return (false, $"需要{config.GetItemName(item)}×1");
-        inv[item] = InventoryHelper.Get(inv, item) - 1;
-        if (inv[item] <= 0) inv.Remove(item);
-        var drop = RollDrop();
-        var msg = ApplyDrop(p, inv, drop);
-        st.OpenedToday++;
-        SaveState(p, st);
+        if (InventoryHelper.Get(inv, itemKey) < 1)
+            return (false, $"需要{config.GetItemName(itemKey)}×1");
+        inv[itemKey] = InventoryHelper.Get(inv, itemKey) - 1;
+        if (inv[itemKey] <= 0) inv.Remove(itemKey);
+
+        string msg;
+        if (config.IsDaoFruitPoolsActive)
+        {
+            var drop = RollPoolDrop();
+            msg = ApplyPoolDrop(p, inv, drop);
+            var flags = PlayerFlagsHelper.Load(p);
+            if (drop.ItemKey is not null)
+                TimeSpaceCombatPassives.AccumulateFruit(flags, drop.ItemKey, drop.ItemCount, config);
+            PlayerFlagsHelper.Save(p, flags);
+        }
+        else
+        {
+            var st = LoadLegacyState(p);
+            ResetDay(st);
+            if (st.OpenedToday >= config.DaoFruits.DailyOpenLimit)
+                return (false, $"今日开启上限 {config.DaoFruits.DailyOpenLimit}");
+            var drop = RollLegacyDrop();
+            msg = ApplyLegacyDrop(p, inv, drop);
+            st.OpenedToday++;
+            SaveLegacyState(p, st);
+        }
+
         InventoryHelper.Save(p, inv);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         return (true, $"🍑道果开启！{msg}");
     }
 
-    private DaoFruitDropDef RollDrop()
+    private string ResolveFruitItemKey() =>
+        config.IsDaoFruitPoolsActive ? config.DaoFruitPools.FruitItemKey : config.DaoFruits.FruitItem;
+
+    private DaoFruitPoolDropDef RollPoolDrop()
+    {
+        var total = config.DaoFruitPools.Drops.Sum(d => d.WeightPercent);
+        var roll = Random.Shared.Next(Math.Max(1, total));
+        var acc = 0;
+        foreach (var d in config.DaoFruitPools.Drops)
+        {
+            acc += d.WeightPercent;
+            if (roll < acc) return d;
+        }
+        return config.DaoFruitPools.Drops[0];
+    }
+
+    private string ApplyPoolDrop(PlayerEntity p, Dictionary<string, int> inv, DaoFruitPoolDropDef drop)
+    {
+        switch (drop.GrantType)
+        {
+            case "soul":
+                var flags = PlayerFlagsHelper.Load(p);
+                flags.KunlunHeartMethods ??= new KunlunExtendedHeartMethodState();
+                return $"【{drop.TierLabel}魂果】魂力上限概念+{drop.SoulBonus}（养成接入中，已记录）";
+            case "item" when !string.IsNullOrEmpty(drop.ItemKey):
+                InventoryHelper.Add(inv, drop.ItemKey, drop.ItemCount);
+                return $"{config.GetItemName(drop.ItemKey)}×{drop.ItemCount}";
+            case "buff_double_exp_1h":
+                return $"{drop.DisplayName}（双倍经验加成待接入计时）";
+            case "buff_double_exp_3h":
+                return $"{drop.DisplayName}（双倍经验加成待接入计时）";
+            case "buff_double_exp_1d":
+                return $"{drop.DisplayName}（双倍经验加成待接入计时）";
+            default:
+                return drop.DisplayName;
+        }
+    }
+
+    private DaoFruitDropDef RollLegacyDrop()
     {
         var total = config.DaoFruits.Drops.Sum(d => d.Weight);
         var roll = Random.Shared.Next(total);
@@ -63,7 +126,7 @@ public sealed class DaoFruitService(XiuxianDbContext db, GameConfigStore config)
         return config.DaoFruits.Drops[0];
     }
 
-    private string ApplyDrop(PlayerEntity p, Dictionary<string, int> inv, DaoFruitDropDef drop)
+    private static string ApplyLegacyDrop(PlayerEntity p, Dictionary<string, int> inv, DaoFruitDropDef drop)
     {
         var amount = drop.Max > drop.Min ? Random.Shared.NextInt64(drop.Min, drop.Max + 1) : drop.Min;
         switch (drop.Type)
@@ -82,7 +145,7 @@ public sealed class DaoFruitService(XiuxianDbContext db, GameConfigStore config)
                 return $"绑定天晶+{amount}";
             case "item" when drop.ItemKey is not null:
                 InventoryHelper.Add(inv, drop.ItemKey, drop.Count);
-                return $"{config.GetItemName(drop.ItemKey)}×{drop.Count}";
+                return $"{drop.ItemKey}×{drop.Count}";
             default:
                 return "未知奖励";
         }
@@ -94,14 +157,14 @@ public sealed class DaoFruitService(XiuxianDbContext db, GameConfigStore config)
         public int OpenedToday { get; set; }
     }
 
-    private static DaoFruitDailyState LoadState(PlayerEntity p)
+    private static DaoFruitDailyState LoadLegacyState(PlayerEntity p)
     {
         if (string.IsNullOrWhiteSpace(p.DaoFruitJson)) return new();
         try { return JsonSerializer.Deserialize<DaoFruitDailyState>(p.DaoFruitJson, JsonOpts) ?? new(); }
         catch { return new(); }
     }
 
-    private static void SaveState(PlayerEntity p, DaoFruitDailyState s) =>
+    private static void SaveLegacyState(PlayerEntity p, DaoFruitDailyState s) =>
         p.DaoFruitJson = JsonSerializer.Serialize(s, JsonOpts);
 
     private static void ResetDay(DaoFruitDailyState s)
