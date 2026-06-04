@@ -2,6 +2,22 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.84] - 2026-06-03
+
+### Added
+- **元婴系统（客户《探索 元婴》）**：七重凝练（凝丝→法相）、化婴丹+先天灵液 roll、元婴升级（灵髓+元力曲线）、重凝/定灵重凝。
+- 探索：`nascent_explore.json` 28 图、神识门槛、探索度、机遇三选一、灵髓/元力/未鉴定仙缘；`一键探索`。
+- 秘境：8 人房 `NascentRelicMatchStore`、报名/满员结算排名、领取奖励。
+- 仙缘：`xianyuan.json` 12 类 + 收集档位加成；鉴定/一键鉴定。
+- 干扰：3 分钟 CD、偷灵石/失败，跑环完成仍记任务（`DisturbAsync`）。
+- 命令：元婴境界、元婴重凝、定灵重凝、机遇1~3、秘境列表/报名/领取等；`NascentSoulCalculatorTests`。
+
+### Changed
+- 替换旧 MVP（仅 `RealmTier++` + 修为升级 + 随机神力探索）。
+
+### Note
+- 探索事件池、100% 里程碑、大道树/神兵碎片、秘境 15 分钟定时开赛与详细战报等为 **MVP+**，见 `docs/75` §2.9。
+
 ## [2.19.83] - 2026-06-03
 
 ### Added

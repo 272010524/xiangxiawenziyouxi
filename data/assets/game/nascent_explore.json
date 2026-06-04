@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "status": "active",
+  "maps": [
+    { "id": 1, "name": "东胜道州", "requiredDivineSense": 0 },
+    { "id": 2, "name": "南离火洲", "requiredDivineSense": 50 },
+    { "id": 3, "name": "西漠流沙", "requiredDivineSense": 100 },
+    { "id": 4, "name": "北冥寒原", "requiredDivineSense": 200 },
+    { "id": 5, "name": "中州腹地", "requiredDivineSense": 300 },
+    { "id": 6, "name": "忘川之地", "requiredDivineSense": 400 },
+    { "id": 7, "name": "沉默钟楼", "requiredDivineSense": 400 },
+    { "id": 8, "name": "绝龙渊", "requiredDivineSense": 600 },
+    { "id": 9, "name": "流云洞天", "requiredDivineSense": 800 },
+    { "id": 10, "name": "回声沙漠", "requiredDivineSense": 1000 },
+    { "id": 11, "name": "荆棘峡谷", "requiredDivineSense": 1200 },
+    { "id": 12, "name": "泣道崖", "requiredDivineSense": 1500 },
+    { "id": 13, "name": "风羽高原", "requiredDivineSense": 1800 },
+    { "id": 14, "name": "璀璨冰原", "requiredDivineSense": 1800 },
+    { "id": 15, "name": "焚天路", "requiredDivineSense": 2100 },
+    { "id": 16, "name": "永夜林海", "requiredDivineSense": 2400 },
+    { "id": 17, "name": "高天原", "requiredDivineSense": 2800 },
+    { "id": 18, "name": "九州山脉", "requiredDivineSense": 3200 },
+    { "id": 19, "name": "魔道深渊", "requiredDivineSense": 3600 },
+    { "id": 20, "name": "绝情谷", "requiredDivineSense": 4000 },
+    { "id": 21, "name": "常世之海", "requiredDivineSense": 4500 },
+    { "id": 22, "name": "坠星岭", "requiredDivineSense": 5000 },
+    { "id": 23, "name": "鸿蒙灵池", "requiredDivineSense": 5500 },
+    { "id": 24, "name": "天之神域", "requiredDivineSense": 6000 },
+    { "id": 25, "name": "大八岛国", "requiredDivineSense": 6500 },
+    { "id": 26, "name": "陨石巨坑", "requiredDivineSense": 6800 },
+    { "id": 27, "name": "大道树残骸", "requiredDivineSense": 7600 },
+    { "id": 28, "name": "宇宙洪荒", "requiredDivineSense": 9300 }
+  ],
+  "progressPerExplore": [6, 12],
+  "spiritMarrowEventChancePermille": 67,
+  "spiritMarrowByMapTier": [
+    { "mapFrom": 1, "mapTo": 10, "min": 2, "max": 6 },
+    { "mapFrom": 11, "mapTo": 15, "min": 5, "max": 7 },
+    { "mapFrom": 16, "mapTo": 20, "min": 7, "max": 8 },
+    { "mapFrom": 21, "mapTo": 25, "min": 8, "max": 10 },
+    { "mapFrom": 26, "mapTo": 28, "min": 10, "max": 12 }
+  ],
+  "yuanLiBaseByMap": 800,
+  "yuanLiPerMap": 120,
+  "specialEventPity": [
+    { "mapFrom": 1, "mapTo": 10, "chancePermille": 100, "pity": 10 },
+    { "mapFrom": 11, "mapTo": 25, "chancePermille": 50, "pity": 60 },
+    { "mapFrom": 26, "mapTo": 28, "chancePermille": 33, "pity": 80 }
+  ],
+  "specialMilestones": [
+    { "mapFrom": 1, "mapTo": 5, "eventsRequired": 2 },
+    { "mapFrom": 6, "mapTo": 10, "eventsRequired": 3 },
+    { "mapFrom": 11, "mapTo": 15, "eventsRequired": 4 },
+    { "mapFrom": 16, "mapTo": 20, "eventsRequired": 5 },
+    { "mapFrom": 21, "mapTo": 25, "eventsRequired": 7 },
+    { "mapFrom": 26, "mapTo": 28, "eventsRequired": 8 }
+  ]
+}

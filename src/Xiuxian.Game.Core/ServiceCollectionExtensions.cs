@@ -137,6 +137,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRunRingService, RunRingService>();
         services.AddScoped<IRunRingBoxService, RunRingBoxService>();
         services.AddScoped<IPotentialService, PotentialService>();
+        services.AddSingleton<NascentRelicMatchStore>();
         services.AddScoped<INascentSoulService, NascentSoulService>();
         services.AddScoped<IPvpService, PvpService>();
         services.AddScoped<IDuelService, DuelService>();

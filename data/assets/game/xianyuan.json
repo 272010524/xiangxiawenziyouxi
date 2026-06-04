@@ -1,10 +1,26 @@
 {
-  "version": 1,
+  "version": 2,
+  "status": "active",
   "unidentifiedItem": "weijianding_xianyuan",
+  "identifyDivineSenseMin": 1000,
   "entries": [
-    { "id": "xy_lingyun", "name": "凌云仙缘", "bonus": "攻击+1%" },
-    { "id": "xy_huti", "name": "护体仙缘", "bonus": "防御+1%" },
-    { "id": "xy_changsheng", "name": "长生仙缘", "bonus": "生命+2%" },
-    { "id": "xy_pozhan", "name": "破斩仙缘", "bonus": "暴击+1%" }
-  ]
+    { "id": "fozu", "name": "佛祖庇佑", "category": "life", "stat": "life" },
+    { "id": "daozu", "name": "道祖真言", "category": "life", "stat": "life" },
+    { "id": "fenghuang", "name": "凤凰灵韵", "category": "life", "stat": "life" },
+    { "id": "nvwa", "name": "女娲福泽", "category": "attack", "stat": "attack" },
+    { "id": "pangu", "name": "盘古真意", "category": "attack", "stat": "attack" },
+    { "id": "baihu", "name": "白虎意志", "category": "attack", "stat": "attack" },
+    { "id": "kuafu", "name": "夸父遗泽", "category": "defense", "stat": "defense" },
+    { "id": "sanqing", "name": "三清赐福", "category": "defense", "stat": "defense" },
+    { "id": "xuanwu", "name": "玄武真解", "category": "defense", "stat": "defense" },
+    { "id": "fuxi", "name": "伏羲传影", "category": "sense", "stat": "sense" },
+    { "id": "yuelao", "name": "月老祝福", "category": "sense", "stat": "sense" },
+    { "id": "tudi", "name": "土地功德", "category": "sense", "stat": "sense" }
+  ],
+  "collectionTiers": [
+    { "maxTotalLevel": 999, "perCount": 3, "lifeFlat": 22, "attackFlat": 11, "defenseFlat": 11, "senseFlat": 11 },
+    { "maxTotalLevel": 1999, "perCount": 4, "lifeFlat": 22, "attackFlat": 11, "defenseFlat": 11, "senseFlat": 11 },
+    { "maxTotalLevel": 999999, "perCount": 5, "lifeFlat": 22, "attackFlat": 11, "defenseFlat": 11, "senseFlat": 11 }
+  ],
+  "senseLocationChancePermille": 100
 }

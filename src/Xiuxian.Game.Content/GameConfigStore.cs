@@ -28,6 +28,7 @@ public sealed class GameConfigStore
     public RunRingBoxesConfigFile RunRingBoxes { get; private set; } = new();
     public RunRingTaskQuotasConfigFile RunRingTaskQuotas { get; private set; } = new();
     public NascentSoulConfigFile NascentSoul { get; private set; } = new();
+    public NascentExploreConfigFile NascentExplore { get; private set; } = new();
     public XianYuanConfigFile XianYuan { get; private set; } = new();
     public GuildConfigFile Guild { get; private set; } = new();
     public DailyTasksConfigFile DailyTasks { get; private set; } = new();
@@ -242,6 +243,7 @@ public sealed class GameConfigStore
             RunRingBoxes = await LoadActiveRequiredAsync<RunRingBoxesConfigFile>("run_ring_boxes.json", cancellationToken);
             RunRingTaskQuotas = await LoadActiveRequiredAsync<RunRingTaskQuotasConfigFile>("run_ring_task_quotas.json", cancellationToken);
             NascentSoul = await LoadRequiredAsync<NascentSoulConfigFile>("nascent_soul.json", cancellationToken);
+            NascentExplore = await LoadRequiredAsync<NascentExploreConfigFile>("nascent_explore.json", cancellationToken);
             XianYuan = await LoadRequiredAsync<XianYuanConfigFile>("xianyuan.json", cancellationToken);
             Guild = await LoadRequiredAsync<GuildConfigFile>("guild.json", cancellationToken);
             DailyTasks = await LoadRequiredAsync<DailyTasksConfigFile>("daily_tasks.json", cancellationToken);

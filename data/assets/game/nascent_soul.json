@@ -1,17 +1,63 @@
 {
-  "version": 1,
+  "version": 2,
+  "status": "active",
+  "module": "nascent-soul",
+  "customerConfirmed": "2026-06-03",
   "minPlayerLevel": 91,
   "dailyExploreLimit": 20,
-  "exploreCostDivinePower": 5,
-  "maxDivinePower": 100,
-  "levelUpCostCultivation": 50000,
+  "maxNascentLevel": 200,
+  "identifyDivineSenseMin": 1000,
+  "items": {
+    "huayingPill": "huayingdan",
+    "innateFluid": "xiantian_lingye",
+    "dinglingCharm": "yuanying_dingling",
+    "spiritMarrow": "lingsui"
+  },
   "realmTiers": [
-    { "tier": 1, "name": "一重·凝形", "pills": 3 },
-    { "tier": 2, "name": "二重·化虚", "pills": 10 },
-    { "tier": 3, "name": "三重·通神", "pills": 30 },
-    { "tier": 4, "name": "四重·法相", "pills": 60 },
-    { "tier": 5, "name": "五重·合道", "pills": 100 },
-    { "tier": 6, "name": "六重·渡劫", "pills": 150 },
-    { "tier": 7, "name": "七重·大乘", "pills": 220 }
-  ]
+    { "tier": 1, "name": "一重·凝丝", "pills": 3, "innateFluid": 1, "capAptitude": 5, "capDivineSense": 5, "capLife": 11, "capAttack": 4.5, "capDefense": 4.5, "specialCount": 0 },
+    { "tier": 2, "name": "二重·分念", "pills": 10, "innateFluid": 2, "capAptitude": 8, "capDivineSense": 6, "capLife": 12, "capAttack": 5, "capDefense": 5, "specialCount": 0 },
+    { "tier": 3, "name": "三重·照微", "pills": 30, "innateFluid": 3, "capAptitude": 11, "capDivineSense": 7, "capLife": 13, "capAttack": 5.5, "capDefense": 5.5, "specialCount": 1 },
+    { "tier": 4, "name": "四重·雷音", "pills": 60, "innateFluid": 4, "capAptitude": 14, "capDivineSense": 8, "capLife": 14, "capAttack": 6, "capDefense": 6, "specialCount": 1 },
+    { "tier": 5, "name": "五重·摄物", "pills": 100, "innateFluid": 5, "capAptitude": 17, "capDivineSense": 9, "capLife": 15, "capAttack": 6.5, "capDefense": 6.5, "specialCount": 2 },
+    { "tier": 6, "name": "六重·化道", "pills": 150, "innateFluid": 6, "capAptitude": 20, "capDivineSense": 10, "capLife": 16, "capAttack": 7, "capDefense": 7, "specialCount": 2 },
+    { "tier": 7, "name": "七重·法相", "pills": 220, "innateFluid": 7, "capAptitude": 25, "capDivineSense": 11, "capLife": 17, "capAttack": 8, "capDefense": 8, "specialCount": 3 }
+  ],
+  "aptitudeElements": ["雷", "风", "冰", "阳", "暗"],
+  "specialStatKinds": ["生命", "攻击", "防御"],
+  "specialPercentMin": 1.1,
+  "specialPercentMax": 6.0,
+  "specialPercentDecimalMin": 0.1,
+  "specialPercentDecimalMax": 0.9,
+  "dinglingCostOneLock": 1,
+  "dinglingCostTwoLock": 3,
+  "levelUpYuanLi": { "baseLevel1": 100, "level100": 500000, "level101": 1000000 },
+  "spiritMarrowCost": {
+    "tier1Base": 10,
+    "brackets": [
+      { "fromLevel": 1, "toLevel": 20, "incrementPerLevel": 2 },
+      { "fromLevel": 21, "toLevel": 30, "incrementPerLevel": 4 },
+      { "fromLevel": 31, "toLevel": 40, "incrementPerLevel": 6 },
+      { "fromLevel": 41, "toLevel": 50, "incrementPerLevel": 8 },
+      { "fromLevel": 51, "toLevel": 60, "incrementPerLevel": 10 },
+      { "fromLevel": 61, "toLevel": 70, "incrementPerLevel": 13 },
+      { "fromLevel": 71, "toLevel": 80, "incrementPerLevel": 16 },
+      { "fromLevel": 81, "toLevel": 90, "incrementPerLevel": 19 },
+      { "fromLevel": 91, "toLevel": 100, "incrementPerLevel": 23 },
+      { "fromLevel": 101, "toLevel": 200, "incrementPerLevel": 26 }
+    ]
+  },
+  "disturb": {
+    "cooldownSeconds": 180,
+    "stealSpiritStonesChancePermille": 100,
+    "stealMin": 100,
+    "stealMax": 3000,
+    "failChancePermille": 500
+  },
+  "relic": {
+    "maxPlayers": 8,
+    "openWaitMinutes": 15,
+    "spawnChancePermille": 50,
+    "spawnChanceLast3MapsPermille": 33,
+    "pityExplores": 60
+  }
 }

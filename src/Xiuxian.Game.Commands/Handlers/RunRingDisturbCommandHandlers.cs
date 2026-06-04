@@ -1,9 +1,9 @@
 using Xiuxian.Game.Abstractions.Commands;
-using Xiuxian.Game.Abstractions.RunRing;
+using Xiuxian.Game.Abstractions.NascentSoul;
 
 namespace Xiuxian.Game.Commands.Handlers;
 
-public sealed class DisturbPlayerHandler(IRunRingService runRing) : ICommandHandler
+public sealed class DisturbPlayerHandler(INascentSoulService nascent) : ICommandHandler
 {
     public string Name => "干扰";
     public IEnumerable<string> Aliases => ["干扰#玩家", "干扰@玩家"];
@@ -16,7 +16,9 @@ public sealed class DisturbPlayerHandler(IRunRingService runRing) : ICommandHand
             if (hash < 0) hash = ctx.CommandName.IndexOf('@');
             if (hash >= 0) target = ctx.CommandName[(hash + 1)..];
         }
-        var (ok, reply) = await runRing.RecordDisturbAsync(ctx.Message.SenderWxId, target, ct);
+        if (string.IsNullOrWhiteSpace(target) && ctx.Message.MentionedWxIds.Count > 0)
+            target = ctx.Message.MentionedWxIds[0];
+        var (ok, reply) = await nascent.DisturbAsync(ctx.Message.SenderWxId, target, ct);
         return CommandResult.Reply(reply);
     }
 }

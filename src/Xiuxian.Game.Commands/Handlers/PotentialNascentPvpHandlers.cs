@@ -93,15 +93,6 @@ public sealed class XianYuanCommandHandler(INascentSoulService nascent) : IComma
         CommandResult.Reply(await nascent.ShowXianYuanAsync(context.Message.SenderWxId, ct));
 }
 
-public sealed class IdentifyXianYuanHandler(INascentSoulService nascent) : ICommandHandler
-{
-    public string Name => "鉴定仙缘";
-    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
-    {
-        var (ok, reply) = await nascent.IdentifyXianYuanAsync(context.Message.SenderWxId, ct);
-        return CommandResult.Reply(reply);
-    }
-}
 
 public sealed class QueryRedNameHandler(IPvpService pvp) : ICommandHandler
 {

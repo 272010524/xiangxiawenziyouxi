@@ -289,6 +289,12 @@
       "aliases": []
     },
     {
+      "name": "\u4E00\u952E\u63A2\u7D22",
+      "handler": "BatchExplore",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u4E00\u952E\u6536\u83B7",
       "handler": "HarvestFarm",
       "help": "",
@@ -305,6 +311,12 @@
     {
       "name": "\u4E00\u952E\u79CD\u690D",
       "handler": "PlantAllFarm",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u4E00\u952E\u9274\u5B9A\u4ED9\u7F18",
+      "handler": "IdentifyXianYuanBatch",
       "help": "",
       "aliases": []
     },
@@ -572,6 +584,20 @@
     {
       "name": "\u5143\u5A74\u5347\u7EA7",
       "handler": "NascentLevelUp",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5143\u5A74\u5883\u754C",
+      "handler": "NascentRealmCommand",
+      "help": "",
+      "aliases": [
+        "\u5143\u5A74\u5883\u754C#2"
+      ]
+    },
+    {
+      "name": "\u5143\u5A74\u91CD\u51DD",
+      "handler": "NascentRerefine",
       "help": "",
       "aliases": []
     },
@@ -1159,6 +1185,12 @@
       "aliases": []
     },
     {
+      "name": "\u5B9A\u7075\u91CD\u51DD",
+      "handler": "NascentDinglingRerefine",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5BA3\u6218",
       "handler": "GuildWarDeclare",
       "help": "",
@@ -1495,6 +1527,14 @@
       "aliases": [
         "\u6218\u4E89\u53F7\u89D2",
         "\u8D2D\u4E70\u6218\u4E89\u53F7\u89D2"
+      ]
+    },
+    {
+      "name": "\u62A5\u540D\u79D8\u5883",
+      "handler": "RelicSignup",
+      "help": "",
+      "aliases": [
+        "\u62A5\u540D\u9057\u8FF9#\u7F16\u53F7"
       ]
     },
     {
@@ -2025,6 +2065,14 @@
       "handler": "FarmMenu",
       "help": "",
       "aliases": []
+    },
+    {
+      "name": "\u79D8\u5883",
+      "handler": "RelicList",
+      "help": "",
+      "aliases": [
+        "\u9057\u8FF9\u5217\u8868"
+      ]
     },
     {
       "name": "\u79D8\u5883",
@@ -2671,7 +2719,7 @@
     },
     {
       "name": "\u9274\u5B9A\u4ED9\u7F18",
-      "handler": "IdentifyXianYuan",
+      "handler": "IdentifyXianYuanCount",
       "help": "",
       "aliases": []
     },
@@ -2870,6 +2918,14 @@
       "help": "",
       "aliases": [
         "\u7B7E\u5230"
+      ]
+    },
+    {
+      "name": "\u9886\u53D6\u79D8\u5883",
+      "handler": "RelicClaim",
+      "help": "",
+      "aliases": [
+        "\u9886\u53D6\u9057\u8FF9"
       ]
     },
     {

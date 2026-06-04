@@ -31,6 +31,8 @@
     { "key": "pill_zhongpin_julong", "name": "中品龙虎丹", "type": "pill", "attack": 4 },
     { "key": "pill_jingling", "name": "静灵丹", "type": "pill", "hit": 3 },
     { "key": "huayingdan", "name": "化婴丹", "type": "material" },
+    { "key": "xiantian_lingye", "name": "先天灵液", "type": "material" },
+    { "key": "lingsui", "name": "灵髓", "type": "material" },
     { "key": "weijianding_xianyuan", "name": "未鉴定的仙缘", "type": "special" },
     { "key": "shemianling", "name": "赦免令", "type": "consumable" },
     { "key": "chest_low", "name": "低级宝箱", "type": "chest" },
