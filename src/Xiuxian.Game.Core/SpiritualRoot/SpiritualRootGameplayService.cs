@@ -70,6 +70,7 @@ public sealed class SpiritualRootGameplayService(XiuxianDbContext db, GameConfig
         st.BaseRoot = rootId;
         st.ActiveRootType = "base";
         st.BaseRootLocked = true;
+        flags.BasicRootChosen = true;
         AutoLearnRootSkills(st, rootId, p.Level);
         SpiritualRootGameplayStateHelper.Touch(st);
         PlayerFlagsHelper.Save(p, flags);
@@ -104,6 +105,7 @@ public sealed class SpiritualRootGameplayService(XiuxianDbContext db, GameConfig
             return (false, "❌已选变异灵根，不可更换");
         st.MutatedRoot = rootId;
         st.ActiveRootType = "variant";
+        flags.BasicRootChosen = true;
         AutoLearnRootSkills(st, rootId, p.Level);
         SpiritualRootGameplayStateHelper.Touch(st);
         PlayerFlagsHelper.Save(p, flags);

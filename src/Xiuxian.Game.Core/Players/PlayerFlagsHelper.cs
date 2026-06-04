@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Xiuxian.Game.Core.Conquest;
+using Xiuxian.Game.Core.SpiritualRoot;
 using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.Players;
@@ -259,6 +260,11 @@ public static class PlayerFlagsHelper
 
     public static void Save(PlayerEntity p, PlayerFlagsState s) =>
         p.PlayerFlagsJson = JsonSerializer.Serialize(s, JsonOpts);
+
+    /// <summary>征伐入门门槛：旧版 BasicRootChosen 或 27A spiritualRoot 已选基础/变异。</summary>
+    public static bool HasChosenBasicSpiritRoot(PlayerFlagsState flags) =>
+        flags.BasicRootChosen ||
+        SpiritualRootGameplayStateHelper.ActiveRootId(SpiritualRootGameplayStateHelper.Load(flags)) is not null;
 
     public static int GetMaxAfkHours(PlayerEntity p, int normal, int extended) =>
         Load(p).AfkExtendedHours ? extended : normal;

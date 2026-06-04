@@ -57,6 +57,18 @@ public sealed class SpiritualRootPhase27ATests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ChooseBaseRoot_SetsBasicRootChosen_AllowsAfkGate()
+    {
+        await SeedAsync("wx_afk", level: 1);
+        var (ok, _) = await _service.ChooseBaseRootAsync("wx_afk", "金");
+        Assert.True(ok);
+        var p = await _db.Players.FirstAsync(x => x.WxId == "wx_afk");
+        var flags = PlayerFlagsHelper.Load(p);
+        Assert.True(flags.BasicRootChosen);
+        Assert.True(PlayerFlagsHelper.HasChosenBasicSpiritRoot(flags));
+    }
+
+    [Fact]
     public async Task ChooseBaseRoot_BlockedAfterVariant()
     {
         await SeedAsync("wx1", level: 95);

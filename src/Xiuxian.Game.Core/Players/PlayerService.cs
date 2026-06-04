@@ -41,7 +41,7 @@ public sealed class PlayerService(
     public async Task<bool> HasBasicSpiritRootAsync(string wxId, CancellationToken cancellationToken = default)
     {
         var p = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
-        return p is not null && PlayerFlagsHelper.Load(p).BasicRootChosen;
+        return p is not null && PlayerFlagsHelper.HasChosenBasicSpiritRoot(PlayerFlagsHelper.Load(p));
     }
 
     public async Task<(bool Created, PlayerSnapshot Player, string? Error)> RegisterAsync(
@@ -96,7 +96,7 @@ public sealed class PlayerService(
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, ZhengfaTexts.NeedRegister);
-        if (!PlayerFlagsHelper.Load(p).BasicRootChosen)
+        if (!PlayerFlagsHelper.HasChosenBasicSpiritRoot(PlayerFlagsHelper.Load(p)))
             return (false, ZhengfaTexts.NeedBasicRoot);
 
         var maxLevel = await endgame.GetMaxLevelAsync(wxId, cancellationToken);
@@ -152,7 +152,7 @@ public sealed class PlayerService(
     {
         var p = await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, cancellationToken);
         if (p is null) return (false, ZhengfaTexts.NeedRegister);
-        if (!PlayerFlagsHelper.Load(p).BasicRootChosen)
+        if (!PlayerFlagsHelper.HasChosenBasicSpiritRoot(PlayerFlagsHelper.Load(p)))
             return (false, ZhengfaTexts.NeedBasicRoot);
         if (!string.IsNullOrEmpty(p.AfkType))
             return (false, $"❌已在【{p.AfkType}】中，请先结束当前状态");

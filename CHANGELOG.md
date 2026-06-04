@@ -2,6 +2,11 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.87] - 2026-06-04
+
+### Fixed
+- **27A 灵根与历练门槛不一致**：`选择基础灵根` 走 `SpiritualRootGameplayService` 时未写 `PlayerFlagsJson.BasicRootChosen`，导致已选灵根仍提示「请先选择基础灵根」。现选灵根时同步写标志，且 `历练/升级` 门槛同时认可 `spiritualRoot` 已选状态（已选玩家无需重选）。
+
 ## [2.19.86] - 2026-06-01
 
 ### Added
