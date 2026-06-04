@@ -214,6 +214,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMentorshipService, MentorshipService>();
         services.AddScoped<IEquipmentRefineService, EquipmentRefineService>();
         services.AddScoped<IZhengfaEquipmentService, ZhengfaEquipmentService>();
+        services.AddScoped<IArtifactEquipmentService, ArtifactEquipmentService>();
         services.AddScoped<IWorldBossService, WorldBossService>();
         services.AddScoped<IRunRingRaidService, RunRingRaidService>();
         services.AddScoped<IXianqiService, XianqiService>();

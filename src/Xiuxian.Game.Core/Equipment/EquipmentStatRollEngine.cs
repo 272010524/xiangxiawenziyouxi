@@ -17,6 +17,19 @@ public static class EquipmentStatRollEngine
         SyncLegacyFlatStats(entry);
     }
 
+    public static void RollArtifact(EquipEntry entry, GameConfigStore config, EquipmentRealmBandDef band)
+    {
+        entry.IsArtifact = true;
+        entry.Grade = RollGrade(config, allowEx: true);
+        var gradeMul = config.EquipmentPowerFormula.GradeMultipliers.GetValueOrDefault(entry.Grade, 1.0);
+        var scale = band.StatScale * gradeMul;
+        ApplyPrimary(entry, scale);
+        SetCaps(entry, scale);
+        RollArtifactAffixes(entry, config);
+        entry.Grade = EvaluateGrade(entry, config);
+        SyncLegacyFlatStats(entry);
+    }
+
     public static void RerollOnWash(EquipEntry entry, GameConfigStore config)
     {
         var band = config.EquipmentRealms.RealmBands.FirstOrDefault(b => b.Key == entry.RealmBand)
@@ -126,6 +139,29 @@ public static class EquipmentStatRollEngine
         if (entry.Hp > 0) entry.Hp = (int)(entry.Hp * jitter);
     }
 
+    private static void RollArtifactAffixes(EquipEntry entry, GameConfigStore config)
+    {
+        entry.Affixes.Clear();
+        var roll = config.IsArtifactForgeActive
+            ? config.ArtifactForgeRules.ArtifactAffix
+            : null;
+        var onlyOne = config.EquipmentGradeRates.AffixRoll.OnlyOneSecondaryDenominator > 0
+                      && Random.Shared.Next(config.EquipmentGradeRates.AffixRoll.OnlyOneSecondaryDenominator) == 0;
+        var count = onlyOne ? 1 : 2;
+
+        var thirdDenom = roll?.ThirdAffixDenominator ?? 1000;
+        var fourthDenom = roll?.FourthAffixGivenThirdDenominator ?? 1000;
+        var forceThird = roll?.ExMandatoryThirdAffix == true && entry.Grade == "EX";
+        if (forceThird || (thirdDenom > 0 && Random.Shared.Next(thirdDenom) == 0))
+            count = Math.Max(count, 3);
+        if (count >= 3 && fourthDenom > 0 && Random.Shared.Next(fourthDenom) == 0)
+            count = 4;
+
+        AppendAffixLines(entry, count, config.EquipmentGradeRates.AffixRoll.FourDimWeightPercent);
+        if (forceThird && entry.Affixes.Count < 3)
+            AppendSpecialAffix(entry, EquipmentAffixCatalog.AllFourStats);
+    }
+
     private static void RollSecondaryAffixes(EquipEntry entry, GameConfigStore config)
     {
         entry.Affixes.Clear();
@@ -139,6 +175,11 @@ public static class EquipmentStatRollEngine
                        && Random.Shared.Next(roll.FourthAffixGivenThirdDenominator) == 0)
             count = 4;
 
+        AppendAffixLines(entry, count, roll.FourDimWeightPercent);
+    }
+
+    private static void AppendAffixLines(EquipEntry entry, int count, int fourDimWeightPercent)
+    {
         string? thirdKind = null;
         for (var i = 0; i < count; i++)
         {
@@ -151,31 +192,19 @@ public static class EquipmentStatRollEngine
                 else kind = kind == EquipmentAffixCatalog.AllFourStats
                     ? EquipmentAffixCatalog.AllPotential
                     : EquipmentAffixCatalog.AllFourStats;
-                entry.Affixes.Add(new EquipAffixLine
-                {
-                    Key = kind,
-                    Value = Random.Shared.Next(30, 200)
-                });
+                AppendSpecialAffix(entry, kind);
                 continue;
             }
-            var pool = Random.Shared.Next(100) < roll.FourDimWeightPercent
+            var pool = Random.Shared.Next(100) < fourDimWeightPercent
                 ? EquipmentAffixCatalog.FourDimPool
                 : EquipmentAffixCatalog.PotentialPool;
             var key = pool[Random.Shared.Next(pool.Length)];
-            entry.Affixes.Add(new EquipAffixLine { Key = key, Value = Random.Shared.Next(4, 80) });
-        }
-
-        if (entry.IsArtifact && entry.Grade == "EX" && entry.Affixes.Count < 3)
-        {
-            entry.Affixes.Add(new EquipAffixLine
-            {
-                Key = Random.Shared.Next(2) == 0
-                    ? EquipmentAffixCatalog.AllFourStats
-                    : EquipmentAffixCatalog.AllPotential,
-                Value = Random.Shared.Next(20, 50)
-            });
+            entry.Affixes.Add(new EquipAffixLine { Key = key, Value = Random.Shared.Next(4, 120) });
         }
     }
+
+    private static void AppendSpecialAffix(EquipEntry entry, string kind) =>
+        entry.Affixes.Add(new EquipAffixLine { Key = kind, Value = Random.Shared.Next(30, 200) });
 
     private static string EvaluateGrade(EquipEntry entry, GameConfigStore config)
     {

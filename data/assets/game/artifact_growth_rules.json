@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "artifact-growth-rules",
-  "growthRules": [],
-  "transferRules": [],
-  "notes": "阶段19草案：仙器成长与转移规则，未接入运行时"
+  "phaseGate": "23E",
+  "maxGrowthLevel": 5,
+  "feedCountPerLevel": [10, 20, 30, 40, 50],
+  "transferCrystalCost": 100,
+  "weaponBracelet": { "attack": 600 },
+  "clothesShoes": { "defense": 600 },
+  "hatBelt": { "hp": 1200 }
 }

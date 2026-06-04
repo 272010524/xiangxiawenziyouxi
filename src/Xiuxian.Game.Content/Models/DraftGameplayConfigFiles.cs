@@ -12,30 +12,6 @@ public sealed class EquipmentRefineLevelRangeDef
     public int MaxLevel { get; set; } = 100;
 }
 
-public sealed class ArtifactForgeRulesConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    [Display(Name = "器胚锻造规则")]
-    public List<object> BlankForgeRules { get; set; } = [];
-    [Display(Name = "仙器锻造规则")]
-    public List<object> ArtifactForgeRules { get; set; } = [];
-    public string? Notes { get; set; }
-}
-
-public sealed class ArtifactGrowthRulesConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> GrowthRules { get; set; } = [];
-    public List<object> TransferRules { get; set; } = [];
-    public string? Notes { get; set; }
-}
-
 public sealed class ArtifactSetRulesConfigFile
 {
     public int SchemaVersion { get; set; } = 1;

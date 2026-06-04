@@ -86,7 +86,7 @@ public sealed class NormalEquipmentForgeService(XiuxianDbContext db, GameConfigS
             @{Display(p)}
             🆗锻造成功【{entry.Name}】
             ⭐评级:{entry.Grade}
-            {EquipmentDisplayFormatter.FormatEntryBlock(entry, showCaps: true)}
+            {EquipmentDisplayFormatter.FormatEntryBlock(entry, showCaps: true, config: config)}
             🔝锻造经验:{rule.ForgeExpGain}
             🍫扣除精力:{rule.EnergyCost}
             🆔装备编号:{entry.Id}

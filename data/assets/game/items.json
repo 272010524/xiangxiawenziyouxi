@@ -39,6 +39,7 @@
     { "key": "kunlun_box", "name": "昆仑山声望宝箱", "type": "chest" },
     { "key": "xinfa_zhenjie", "name": "昆仑山心法真解", "type": "material" },
     { "key": "xianqi_qiling", "name": "仙器器灵", "type": "material" },
+    { "key": "xianqi_qipei", "name": "仙器器胚", "type": "material" },
     { "key": "hongmeng_xianqi", "name": "鸿蒙仙气", "type": "material" },
     { "key": "xinfa_canjuan", "name": "心法残卷", "type": "material" },
     { "key": "zhengfaling", "name": "征伐令", "type": "consumable" },

@@ -13,7 +13,20 @@ public sealed class ZhengfaEquipmentData
     public Dictionary<string, int> AffixScrolls { get; set; } = new();
     public Dictionary<string, SlotRefineProgress> SlotRefine { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public EquipmentTransferSession Transfer { get; set; } = new();
+    public ArtifactBlankForgeSession BlankForge { get; set; } = new();
+    public ArtifactGrowthTransferSession GrowthTransfer { get; set; } = new();
     public int NextBagId { get; set; } = 1;
+}
+
+public sealed class ArtifactBlankForgeSession
+{
+    public List<int> MaterialBagIds { get; set; } = [];
+}
+
+public sealed class ArtifactGrowthTransferSession
+{
+    public int? FirstBagId { get; set; }
+    public int? SecondBagId { get; set; }
 }
 
 public sealed class SlotRefineProgress
@@ -56,6 +69,7 @@ public sealed class EquipEntry
     public bool IsArtifact { get; set; }
     public int GrowthLevel { get; set; }
     public int GrowthValue { get; set; }
+    public int GrowthFedProgress { get; set; }
     public List<EquipAffixLine> Affixes { get; set; } = [];
     public EquipEnchantData? Enchant { get; set; }
 }

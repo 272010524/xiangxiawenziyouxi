@@ -391,6 +391,12 @@
       ]
     },
     {
+      "name": "\u4ED9\u5668",
+      "handler": "ArtifactMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u4ED9\u5974",
       "handler": "XianNuMenu",
       "help": "",
@@ -1201,6 +1207,12 @@
       "aliases": []
     },
     {
+      "name": "\u5F00\u59CB\u6210\u957F\u8F6C\u79FB",
+      "handler": "StartGrowthTransfer",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5F00\u59CB\u6311\u6218",
       "handler": "StartDungeonChallenge",
       "help": "",
@@ -1209,6 +1221,12 @@
     {
       "name": "\u5F00\u59CB\u79FB\u7075",
       "handler": "ExecuteTransfer",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u5F00\u59CB\u953B\u9020",
+      "handler": "StartBlankForge",
       "help": "",
       "aliases": []
     },
@@ -1301,6 +1319,12 @@
     {
       "name": "\u611F\u609F\u8F6C\u5316",
       "handler": "ConvertInsight",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6210\u957F\u503C\u8F6C\u79FB",
+      "handler": "GrowthTransferMenu",
       "help": "",
       "aliases": []
     },
@@ -1585,8 +1609,20 @@
       "aliases": []
     },
     {
+      "name": "\u653E\u5165\u4ED9\u5668",
+      "handler": "PutGrowthArtifact",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u653E\u5165\u79FB\u7075",
       "handler": "PutTransferSource",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u653E\u5165\u953B\u9020",
+      "handler": "PutBlankForge",
       "help": "",
       "aliases": []
     },
@@ -1829,6 +1865,12 @@
     {
       "name": "\u6E05\u7A7A\u79FB\u7075",
       "handler": "ClearTransfer",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6E05\u7A7A\u953B\u9020",
+      "handler": "ClearBlankForge",
       "help": "",
       "aliases": []
     },
@@ -2115,6 +2157,12 @@
         "\u6307\u4EE4",
         "\u73A9\u6CD5\u63D0\u793A"
       ]
+    },
+    {
+      "name": "\u878D\u5408\u4ED9\u5668",
+      "handler": "FuseArtifactGrowth",
+      "help": "",
+      "aliases": []
     },
     {
       "name": "\u878D\u5408\u9644\u7075",
@@ -2576,6 +2624,24 @@
     {
       "name": "\u953B\u9020",
       "handler": "ForgeCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u953B\u9020\u4ED9\u5668",
+      "handler": "ForgeArtifact",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u953B\u9020\u5668\u80DA",
+      "handler": "BlankForgeMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u953B\u9020\u5957\u88C5\u4ED9\u5668",
+      "handler": "ForgeSetArtifact",
       "help": "",
       "aliases": []
     },

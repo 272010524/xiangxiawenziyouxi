@@ -1,8 +1,10 @@
+using Xiuxian.Game.Content;
+
 namespace Xiuxian.Game.Core.Equipment;
 
 public static class EquipmentDisplayFormatter
 {
-    public static string FormatEntryBlock(EquipEntry e, bool showCaps = false)
+    public static string FormatEntryBlock(EquipEntry e, bool showCaps = false, GameConfigStore? config = null)
     {
         var emoji = EquipmentStateHelper.SlotEmoji.GetValueOrDefault(e.Slot, "📦");
         var setTag = EquipmentStateHelper.FormatSetTag(e);
@@ -11,8 +13,8 @@ public static class EquipmentDisplayFormatter
             $"{emoji}{setTag}{e.Name}🔒",
             $"🌟评分:{e.Grade} 💧洗练:{e.WashCount}"
         };
-        if (e.GrowthLevel > 0)
-            lines.Add($"🆙成长:{e.GrowthValue}[{e.GrowthLevel}/5]");
+        if (e.IsArtifact && config is not null)
+            lines.Add(ArtifactGrowthHelper.FormatGrowthLine(e, config));
         AppendPrimary(lines, e, showCaps);
         foreach (var a in e.Affixes)
             lines.Add(EquipmentAffixCatalog.Display(a.Key, a.Value));

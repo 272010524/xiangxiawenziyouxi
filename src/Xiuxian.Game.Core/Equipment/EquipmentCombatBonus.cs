@@ -28,6 +28,13 @@ public static class EquipmentCombatBonus
                 def += e.Enchant.FlatDefense;
                 hp += e.Enchant.FlatHp;
             }
+            if (e.IsArtifact && config.IsArtifactGrowthActive)
+            {
+                var (gAtk, gDef, gHp) = ArtifactGrowthHelper.GrowthBonuses(e, config);
+                atk += gAtk;
+                def += gDef;
+                hp += gHp;
+            }
             equipped.Add(e);
         }
 

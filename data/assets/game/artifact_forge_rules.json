@@ -1,9 +1,30 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "artifact-forge-rules",
-  "blankForgeRules": [],
-  "artifactForgeRules": [],
-  "notes": "阶段19草案：仙器/器胚锻造规则，未接入运行时"
+  "phaseGate": "23E",
+  "customerConfirmed": "2026-06-03",
+  "blankItemKey": "xianqi_qipei",
+  "qilingItemKey": "xianqi_qiling",
+  "benyuanItemKey": "xianqi_benyuan",
+  "blankMaterialCount": 3,
+  "minMaterialGrade": "S",
+  "requireSameRealmBand": true,
+  "baseSuccessPercent": 10,
+  "maxSuccessPercent": 75,
+  "forgeLevelBonusPercent": 0.65,
+  "artifactAffix": {
+    "exMandatoryThirdAffix": true,
+    "thirdAffixDenominator": 1000,
+    "fourthAffixGivenThirdDenominator": 1000
+  },
+  "artifactForgeRules": [
+    { "realmBand": "91", "displayRealm": "天尊", "energyCost": 30, "blankCost": 1, "qilingCost": 1, "statScale": 2.2 },
+    { "realmBand": "271", "displayRealm": "混沌", "energyCost": 50, "blankCost": 1, "qilingCost": 1, "statScale": 3.0 }
+  ],
+  "setForgeRules": [
+    { "realmBand": "91", "benyuanCost": 1, "energyCost": 40 },
+    { "realmBand": "271", "benyuanCost": 1, "energyCost": 50 }
+  ]
 }

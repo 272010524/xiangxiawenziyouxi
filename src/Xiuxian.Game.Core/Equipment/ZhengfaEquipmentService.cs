@@ -36,7 +36,7 @@ public sealed class ZhengfaEquipmentService(
             }
             var setTag = EquipmentStateHelper.FormatSetTag(e);
             var affix = string.IsNullOrEmpty(e.AffixLabel) ? "" : $"\n🌀{e.AffixLabel}";
-            lines.Add(EquipmentDisplayFormatter.FormatEntryBlock(e) + affix + "\n---------------");
+            lines.Add(EquipmentDisplayFormatter.FormatEntryBlock(e, config: config) + affix + "\n---------------");
         }
         var refine = data.RefineEnabled ? "已开启🔓" : "已关闭🔒";
         var affixSt = data.AffixEnabled ? "已开启🔓" : "已关闭🔒";

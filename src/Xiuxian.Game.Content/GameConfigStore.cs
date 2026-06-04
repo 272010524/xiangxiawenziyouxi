@@ -120,6 +120,14 @@ public sealed class GameConfigStore
     public EquipmentRefineRulesConfigFile EquipmentRefineRules { get; private set; } = new();
     public EquipmentEnchantRulesConfigFile EquipmentEnchantRules { get; private set; } = new();
     public EquipmentTransferRulesConfigFile EquipmentTransferRules { get; private set; } = new();
+    public ArtifactForgeRulesConfigFile ArtifactForgeRules { get; private set; } = new();
+    public ArtifactGrowthRulesConfigFile ArtifactGrowthRules { get; private set; } = new();
+
+    public bool IsArtifactForgeActive =>
+        string.Equals(ArtifactForgeRules.Status, "active", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsArtifactGrowthActive =>
+        string.Equals(ArtifactGrowthRules.Status, "active", StringComparison.OrdinalIgnoreCase);
 
     public bool IsEquipmentWashActive =>
         string.Equals(EquipmentWashRules.Status, "active", StringComparison.OrdinalIgnoreCase);
@@ -383,6 +391,12 @@ public sealed class GameConfigStore
             EquipmentTransferRules = await LoadActiveOptionalAsync<EquipmentTransferRulesConfigFile>(
                                          "equipment_transfer_rules.json", cancellationToken)
                                      ?? new EquipmentTransferRulesConfigFile();
+            ArtifactForgeRules = await LoadActiveOptionalAsync<ArtifactForgeRulesConfigFile>(
+                                     "artifact_forge_rules.json", cancellationToken)
+                                 ?? new ArtifactForgeRulesConfigFile();
+            ArtifactGrowthRules = await LoadActiveOptionalAsync<ArtifactGrowthRulesConfigFile>(
+                                      "artifact_growth_rules.json", cancellationToken)
+                                  ?? new ArtifactGrowthRulesConfigFile();
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
             _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 80);
