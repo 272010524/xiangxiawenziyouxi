@@ -45,5 +45,8 @@
     "loseDeduct": false,
     "afkDeduct": false
   },
-  "note": "试炼战功已废弃；仅段位星星；开战扣次；公平模板可调"
+  "banLiftBoundTianjingCost": 100,
+  "instantTrialEnabled": true,
+  "open24Hours": true,
+  "note": "试炼战功已废弃；仅段位星星；开战扣次；公平模板可调；即时试炼不加减星；24h开放"
 }

@@ -39,7 +39,9 @@ public sealed class KunlunTrialService(
             =================
             【试炼规则】【试炼记录】【试炼段位】
             【匹配试炼】【匹配试炼#1V1】【匹配试炼#2V2】【匹配试炼#3V3】
+            【即时试炼】固定属性练习（不加减⭐）
             【取消试炼】【进入试炼】【移动试炼】【复活试炼】
+            【消除试炼挂机惩罚】消耗绑定天晶×{Rules.BanLiftBoundTianjingCost}
             """;
     }
 
@@ -54,7 +56,9 @@ public sealed class KunlunTrialService(
             · 战斗 {Rules.BattleDurationSeconds / 60} 分钟 / 先达 {Rules.KillTarget} 杀；超时比总伤害
             · 仅段位⭐：胜加星/升段，负扣星；无试炼战功
             · 真传弟子首次达成：仙气×5（终生一次），之后星星冻结
-            · 挂机：禁赛（不扣战功）
+            · 开放时间：全天 24 小时
+            · 挂机：禁赛（不扣战功）；解除【消除试炼挂机惩罚】绑定天晶×{Rules.BanLiftBoundTianjingCost}
+            · 【即时试炼】：固定公平属性，不加减⭐（仍扣每日次数）
             · 公平属性模板（装备/仙器/套装不参与）
             · A / A#编号 / 技能名 / 技能名#编号
             =================
@@ -161,6 +165,54 @@ public sealed class KunlunTrialService(
         KunlunTrialStateHelper.Save(p, aux);
         await db.SaveChangesAsync(cancellationToken);
         return (true, "✅已取消试炼匹配");
+    }
+
+    public async Task<(bool Ok, string Reply)> StartInstantTrialAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        if (!Rules.InstantTrialEnabled)
+            return (false, "❌即时试炼暂未开放");
+        var p = await RequirePlayerAsync(wxId, cancellationToken);
+        if (p is null) return (false, "❌请先注册角色");
+        if (p.Level < config.Kunlun.MinPlayerLevel)
+            return (false, $"❌需 Lv.{config.Kunlun.MinPlayerLevel} 方可试炼");
+
+        var guard = await KunlunTrialActivityGuard.CheckCanStartTrialAsync(db, combatStore, wxId, cancellationToken);
+        if (guard.Blocked) return (false, guard.Message);
+
+        var aux = KunlunTrialStateHelper.Load(p);
+        KunlunTrialStateHelper.EnsureDailyReset(aux, DateTimeOffset.UtcNow, Rules.ResetHour);
+        if (KunlunTrialStateHelper.IsBanned(aux, DateTimeOffset.UtcNow))
+            return (false, $"❌试炼禁赛中，至 {aux.BannedUntil!.Value.ToOffset(TimeSpan.FromHours(8)):MM-dd HH:mm}");
+        if (KunlunTrialStateHelper.IsQueueOrMatchActive(aux))
+            return (false, "❌已在匹配中，请先取消试炼");
+
+        var pending = BuildInstantTeamMatch(wxId, "1V1", p, aux);
+        pending.SkipStarProgression = true;
+        matchStore.SavePending(pending);
+        aux.MatchedTrialId = pending.TrialId;
+        aux.QueuedTrialId = null;
+        aux.TrialMode = "1V1";
+        KunlunTrialStateHelper.Save(p, aux);
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, "🆗即时试炼已就绪（固定属性、不加减⭐），请【进入试炼】开战");
+    }
+
+    public async Task<(bool Ok, string Reply)> ClearTrialAfkBanAsync(string wxId, CancellationToken cancellationToken = default)
+    {
+        var p = await RequirePlayerAsync(wxId, cancellationToken);
+        if (p is null) return (false, "❌请先注册角色");
+        var aux = KunlunTrialStateHelper.Load(p);
+        if (aux.BannedUntil is null || aux.BannedUntil <= DateTimeOffset.UtcNow)
+            return (false, "❌当前没有试炼禁赛");
+        var cost = Rules.BanLiftBoundTianjingCost;
+        if (p.BoundTianJing < cost)
+            return (false, $"需要绑定天晶×{cost}");
+        p.BoundTianJing -= cost;
+        aux.BannedUntil = null;
+        KunlunTrialStateHelper.Save(p, aux);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, $"✅已解除试炼禁赛（消耗绑定天晶×{cost}）");
     }
 
     public async Task<(bool Ok, string Reply)> EnterTrialAsync(string wxId, CancellationToken cancellationToken = default)
@@ -381,11 +433,12 @@ public sealed class KunlunTrialService(
         {
             TrialId = pending.TrialId,
             Mode = pending.Mode,
-            CreatedUtc = DateTimeOffset.UtcNow
+            CreatedUtc = DateTimeOffset.UtcNow,
+            SkipStarProgression = pending.SkipStarProgression
         };
         foreach (var m in pending.Roster)
         {
-            var scale = 1.0 + m.TrialRankId * 0.02;
+            var scale = pending.SkipStarProgression ? 1.0 : 1.0 + m.TrialRankId * 0.02;
             var name = m.IsAi
                 ? $"试炼道友{m.Side}{m.Slot}"
                 : (string.Equals(m.WxId, anchor.WxId, StringComparison.Ordinal) ? anchor.NickName : null)

@@ -10,5 +10,7 @@ public interface IKunlunTrialService
     Task<(bool Ok, string Reply)> StartMatchAsync(string wxId, string? mode, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> CancelMatchAsync(string wxId, CancellationToken cancellationToken = default);
     Task<(bool Ok, string Reply)> EnterTrialAsync(string wxId, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> StartInstantTrialAsync(string wxId, CancellationToken cancellationToken = default);
+    Task<(bool Ok, string Reply)> ClearTrialAfkBanAsync(string wxId, CancellationToken cancellationToken = default);
     void TickMatchmaking(DateTimeOffset now);
 }

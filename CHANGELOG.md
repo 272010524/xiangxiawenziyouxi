@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.82] - 2026-06-03
+
+### Added
+- 昆仑试炼二期（客户确认）：【即时试炼】固定公平属性、不加减⭐；【消除试炼挂机惩罚】绑定天晶×100；规则文案 24h 开放。
+- `kunlun_trial_rules` 增补 `banLiftBoundTianjingCost` / `instantTrialEnabled` / `open24Hours`。
+
+### Changed
+- `kunlun_cultivation_room.json` 草案对齐客户口径（120万/时基础、无双修倍率、双人取高洞府加成）；**修炼室运行时仍未接入**。
+
 ## [2.19.81] - 2026-06-03
 
 ### Added

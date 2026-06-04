@@ -55,6 +55,7 @@ public sealed class KunlunTrialCombatInstance
     public int TeamAKills { get; set; }
     public int TeamBKills { get; set; }
     public List<KunlunTrialCombatParticipant> Participants { get; set; } = [];
+    public bool SkipStarProgression { get; set; }
 }
 
 public sealed class KunlunTrialMatchTicket
@@ -85,4 +86,5 @@ public sealed class KunlunTrialPendingMatch
     public List<KunlunTrialMatchTicket> Tickets { get; set; } = [];
     public DateTimeOffset CreatedUtc { get; set; }
     public bool ReadyToEnter { get; set; } = true;
+    public bool SkipStarProgression { get; set; }
 }

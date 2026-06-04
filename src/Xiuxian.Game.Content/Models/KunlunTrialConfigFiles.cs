@@ -51,6 +51,9 @@ public sealed class KunlunTrialRulesConfigFile
     [JsonIgnore]
     [Obsolete]
     public int AfkPenaltyMerit { get; set; }
+    public int BanLiftBoundTianjingCost { get; set; } = 100;
+    public bool InstantTrialEnabled { get; set; } = true;
+    public bool Open24Hours { get; set; } = true;
     public string? Note { get; set; }
 
     public IReadOnlyList<string> ResolveEnabledModes()

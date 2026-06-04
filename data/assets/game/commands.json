@@ -856,6 +856,12 @@
       "aliases": []
     },
     {
+      "name": "\u5373\u65F6\u8BD5\u70BC",
+      "handler": "KunlunTrialInstant",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5386\u7EC3",
       "handler": "LianliCommand",
       "help": "",
@@ -1865,6 +1871,12 @@
     {
       "name": "\u6D88\u9664\u6302\u673A\u60E9\u7F5A",
       "handler": "ClearBattlefieldAfk",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6D88\u9664\u8BD5\u70BC\u6302\u673A\u60E9\u7F5A",
+      "handler": "ClearTrialAfkBan",
       "help": "",
       "aliases": []
     },

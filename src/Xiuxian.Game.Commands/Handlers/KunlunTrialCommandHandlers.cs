@@ -73,6 +73,26 @@ public sealed class KunlunTrialCancelHandler(IKunlunTrialService trial) : IComma
     }
 }
 
+public sealed class KunlunTrialInstantHandler(IKunlunTrialService trial) : ICommandHandler
+{
+    public string Name => "即时试炼";
+    public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
+    {
+        var (ok, reply) = await trial.StartInstantTrialAsync(ctx.Message.SenderWxId, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class ClearTrialAfkBanHandler(IKunlunTrialService trial) : ICommandHandler
+{
+    public string Name => "消除试炼挂机惩罚";
+    public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
+    {
+        var (ok, reply) = await trial.ClearTrialAfkBanAsync(ctx.Message.SenderWxId, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
 public sealed class KunlunTrialEnterHandler(IKunlunTrialService trial) : ICommandHandler
 {
     public string Name => "进入试炼";

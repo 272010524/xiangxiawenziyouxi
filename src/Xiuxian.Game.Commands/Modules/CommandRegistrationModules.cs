@@ -98,7 +98,8 @@ public static class CommandRegistrationModules
         Register<GmLevelUpCommandHandler>(services); Register<GmBattlefieldRankCommandHandler>(services); Register<GmBattlefieldRewardCommandHandler>(services);
         Register<KunlunTrialHomeHandler>(services); Register<KunlunTrialRulesHandler>(services); Register<KunlunTrialRecordsHandler>(services);
         Register<KunlunTrialMeritHandler>(services); Register<KunlunTrialRankHandler>(services);
-        Register<KunlunTrialMatchHandler>(services); Register<KunlunTrialCancelHandler>(services);
+        Register<KunlunTrialMatchHandler>(services); Register<KunlunTrialInstantHandler>(services);
+        Register<KunlunTrialCancelHandler>(services); Register<ClearTrialAfkBanHandler>(services);
         Register<KunlunTrialEnterHandler>(services); Register<KunlunTrialMoveHandler>(services); Register<KunlunTrialReviveHandler>(services);
         Register<GmTrialEntriesHandler>(services); Register<GmTrialMeritHandler>(services); Register<GmTrialRankHandler>(services);
         Register<ConquestTokenHomeHandler>(services); Register<ConquestBuyTokenHandler>(services); Register<ConquestOpenHandler>(services);

@@ -250,7 +250,7 @@ public sealed class KunlunTrialCombatService(
 
             string rewardLine = "";
             KunlunTrialStarResult? starResult = null;
-            if (!part.AfkStrikeApplied)
+            if (!part.AfkStrikeApplied && !combat.SkipStarProgression)
             {
                 starResult = KunlunTrialRankProgression.ApplyBattleOutcome(aux, won, ranks, rules);
                 if (starResult.GrantedTrueDiscipleReward)
