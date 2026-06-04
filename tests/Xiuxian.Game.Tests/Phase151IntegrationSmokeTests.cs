@@ -41,7 +41,7 @@ public sealed class Phase151IntegrationSmokeTests : IAsyncLifetime
         await _db.SaveChangesAsync();
         _config = new GameConfigStore(new DataPaths(RepoPaths.FindRepoRoot()), NullLogger<GameConfigStore>.Instance);
         await _config.LoadAsync();
-        _kunlun = new KunlunService(_db, _config, (_, _) => 18);
+        _kunlun = new KunlunService(_db, _config, new StubKunlunCultivationRoomService(), (_, _) => 18);
         _bf = new BattlefieldService(_db, _config);
     }
 

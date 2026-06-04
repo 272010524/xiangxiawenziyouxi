@@ -30,7 +30,7 @@ public sealed class KunlunPhase13Tests : IAsyncLifetime
         await _db.SaveChangesAsync();
         _config = new GameConfigStore(new DataPaths(RepoPaths.FindRepoRoot()), NullLogger<GameConfigStore>.Instance);
         await _config.LoadAsync();
-        _kunlun = new KunlunService(_db, _config);
+        _kunlun = new KunlunService(_db, _config, new StubKunlunCultivationRoomService());
     }
 
     public async Task DisposeAsync()
@@ -176,7 +176,7 @@ public sealed class KunlunPhase13Tests : IAsyncLifetime
         InventoryHelper.Save(p, inv);
         p.KunlunReputation = 79990;
         await _db.SaveChangesAsync();
-        _kunlun = new KunlunService(_db, _config, (_, _) => 20);
+        _kunlun = new KunlunService(_db, _config, new StubKunlunCultivationRoomService(), (_, _) => 20);
         var (ok, reply) = await _kunlun.UseReputationChestAsync("wx-kl", 2);
         Assert.True(ok);
         var updated = await _db.Players.FirstAsync(x => x.WxId == "wx-kl");

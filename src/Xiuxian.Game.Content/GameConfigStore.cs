@@ -123,6 +123,10 @@ public sealed class GameConfigStore
     public ArtifactForgeRulesConfigFile ArtifactForgeRules { get; private set; } = new();
     public ArtifactGrowthRulesConfigFile ArtifactGrowthRules { get; private set; } = new();
     public EquipmentSetReforgeRulesConfigFile EquipmentSetReforgeRules { get; private set; } = new();
+    public KunlunCultivationRoomConfigFile KunlunCultivationRoom { get; private set; } = new();
+
+    public bool IsKunlunCultivationRoomActive =>
+        string.Equals(KunlunCultivationRoom.Status, "active", StringComparison.OrdinalIgnoreCase);
 
     public bool IsArtifactForgeActive =>
         string.Equals(ArtifactForgeRules.Status, "active", StringComparison.OrdinalIgnoreCase);
@@ -404,6 +408,9 @@ public sealed class GameConfigStore
             EquipmentSetReforgeRules = await LoadActiveOptionalAsync<EquipmentSetReforgeRulesConfigFile>(
                                            "equipment_set_reforge_rules.json", cancellationToken)
                                        ?? new EquipmentSetReforgeRulesConfigFile();
+            KunlunCultivationRoom = await LoadActiveOptionalAsync<KunlunCultivationRoomConfigFile>(
+                                        "kunlun_cultivation_room.json", cancellationToken)
+                                    ?? new KunlunCultivationRoomConfigFile();
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
             _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 80);

@@ -7,14 +7,18 @@ namespace Xiuxian.Game.Core.Cave;
 public static class CaveBonusHelper
 {
     public static (double CultMul, double InsightMul) GetDazuoMultipliers(
-        PlayerEntity p, GameConfigStore config, int veinAfkBonusPercent = 0)
+        PlayerEntity p, GameConfigStore config, int veinAfkBonusPercent = 0) =>
+        GetDazuoMultipliers(p.CaveLevel, p.SpiritArrayLevel, config, veinAfkBonusPercent);
+
+    public static (double CultMul, double InsightMul) GetDazuoMultipliers(
+        int caveLevel, int spiritArrayLevel, GameConfigStore config, int veinAfkBonusPercent = 0)
     {
         var c = config.Cave;
-        var cult = 1.0 + p.CaveLevel * c.CaveCultBonusPerLevel
-                      + p.SpiritArrayLevel * c.ArrayCultBonusPerLevel
+        var cult = 1.0 + caveLevel * c.CaveCultBonusPerLevel
+                      + spiritArrayLevel * c.ArrayCultBonusPerLevel
                       + veinAfkBonusPercent / 100.0;
-        var insight = 1.0 + p.CaveLevel * c.CaveInsightBonusPerLevel
-                         + p.SpiritArrayLevel * c.ArrayInsightBonusPerLevel
+        var insight = 1.0 + caveLevel * c.CaveInsightBonusPerLevel
+                         + spiritArrayLevel * c.ArrayInsightBonusPerLevel
                          + veinAfkBonusPercent / 100.0;
         return (cult, insight);
     }

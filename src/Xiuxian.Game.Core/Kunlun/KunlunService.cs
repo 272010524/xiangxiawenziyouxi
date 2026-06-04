@@ -12,6 +12,7 @@ namespace Xiuxian.Game.Core.Kunlun;
 public sealed class KunlunService(
     XiuxianDbContext db,
     GameConfigStore config,
+    IKunlunCultivationRoomService cultivationRoom,
     Func<int, int, int>? reputationChestRoller = null) : IKunlunService
 {
     private readonly Func<int, int, int> _chestRoll = reputationChestRoller
@@ -37,7 +38,7 @@ public sealed class KunlunService(
             -----兑换-----
             {shop}
             =================
-            【昆仑山捐献】【昆仑山兑换#编号】【领取昆仑山】
+            【昆仑山捐献】【昆仑山兑换#编号】【领取昆仑山】【昆仑山修炼】
             【昆仑山药材】【昆仑山矿石】【昆仑山丹药】【昆仑山装备】
             【使用昆仑山声望宝箱#数量】
             """;
@@ -247,22 +248,11 @@ public sealed class KunlunService(
 
     public async Task<(bool Ok, string Reply)> CultivateAsync(string wxId, int hours, CancellationToken cancellationToken = default)
     {
-        if (hours < 1 || hours > 12) return (false, KunlunTexts.CmdError);
-        var p = await RequirePlayerAsync(wxId, cancellationToken);
-        if (p is null) return (false, KunlunTexts.NeedRegister);
-        var levelErr = LevelError(p);
-        if (levelErr is not null) return (false, levelErr);
-        if (!string.IsNullOrEmpty(p.AfkType))
-            return (false, $"请先结束【{p.AfkType}】");
-        var totalCost = config.Kunlun.CultivateEntryCost + config.Kunlun.CultivateCrystalPerHour * hours;
-        if (p.SpiritCrystals < totalCost)
-            return (false, $"需要灵晶×{totalCost}");
-        p.SpiritCrystals -= totalCost;
-        var cult = config.Kunlun.CultivateCultivationPerHour * hours * Math.Max(1, p.Level / 30);
-        p.Cultivation += cult;
-        p.UpdatedAt = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync(cancellationToken);
-        return (true, $"🧘昆仑山修炼{hours}小时，修为+{cult}");
+        if (!config.IsKunlunCultivationRoomActive)
+            return (false, "❌昆仑修炼室未激活，请查看【昆仑山修炼】");
+        var enter = await cultivationRoom.EnterRoomAsync(wxId, 1, cancellationToken);
+        if (!enter.Ok) return enter;
+        return await cultivationRoom.StartCultivateAsync(wxId, hours, cancellationToken);
     }
 
     public async Task<(bool Ok, string Reply)> DonateCrystalsAsync(string wxId, int units, CancellationToken cancellationToken = default)

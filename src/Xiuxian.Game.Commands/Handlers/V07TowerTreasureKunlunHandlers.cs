@@ -157,7 +157,7 @@ public sealed class KunlunCultivateHandler(IKunlunService kunlun) : ICommandHand
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
     {
         if (!int.TryParse(context.Args.FirstOrDefault(), out var hours))
-            return CommandResult.Reply("用法：【修炼#小时】昆仑山修炼室，1-12小时");
+            return CommandResult.Reply("用法：【修炼#小时】须先【移动修炼室】，1-24小时");
         var (ok, reply) = await kunlun.CultivateAsync(context.Message.SenderWxId, hours, ct);
         return CommandResult.Reply(reply);
     }

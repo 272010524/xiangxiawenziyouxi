@@ -60,15 +60,20 @@ public sealed class KunlunCultivationRoomConfigFile
     public int MaxHoursPerSession { get; set; }
     [Display(Name = "最少计费小时")]
     public int MinBillableHours { get; set; } = 1;
+    public long BaseCultivationPerHour { get; set; } = 1_200_000;
     [Display(Name = "修炼室倍率")]
-    public double RoomCultivationMultiplier { get; set; }
+    public double RoomCultivationMultiplier { get; set; } = 1;
     [Display(Name = "双人修炼倍率")]
-    public double DualCultivationMultiplier { get; set; }
+    public double DualCultivationMultiplier { get; set; } = 1;
+    public bool DualUsesHigherCaveBonuses { get; set; } = true;
     [Display(Name = "双人需道侣")]
     public bool DualRequiresPartner { get; set; }
+    public int DualAutoDelayTokenAfterHours { get; set; } = 12;
+    public int ReferenceMapId { get; set; } = 28;
     public bool RedNameBlocked { get; set; }
     public bool BaseExpUsesHighestMapRate { get; set; }
     public bool InheritsCaveBonuses { get; set; }
+    public int SkillProficiencyPerCaveLevelPerHour { get; set; } = 15;
     public Dictionary<string, string> Commands { get; set; } = new();
 }
 

@@ -148,6 +148,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILundaoService, LundaoService>();
         services.AddScoped<ITowerService, TowerService>();
         services.AddScoped<ITreasureService, TreasureService>();
+        services.AddScoped<IKunlunCultivationRoomService, KunlunCultivationRoomService>();
+        services.AddScoped<KunlunCultivationRoomService>();
         services.AddScoped<IKunlunService, KunlunService>();
         services.AddSingleton<Kunlun.Trial.KunlunTrialMatchStore>();
         services.AddSingleton<Kunlun.Trial.KunlunTrialCombatStore>();

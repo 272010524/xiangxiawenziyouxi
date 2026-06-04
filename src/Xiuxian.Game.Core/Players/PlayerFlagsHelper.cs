@@ -132,6 +132,23 @@ public sealed class PlayerFlagsState
     /// <summary>征伐召唤兽临时战斗（阶段 21B，非永久宠物）。</summary>
     [JsonPropertyName("conquestBeast")]
     public ConquestBeastState? ConquestBeast { get; set; }
+
+    [JsonPropertyName("kunlunRoom")]
+    public KunlunCultivationRoomState? KunlunRoom { get; set; }
+}
+
+public sealed class KunlunCultivationRoomState
+{
+    public bool InRoom { get; set; }
+    public int RoomSlot { get; set; } = 1;
+    public DateTimeOffset? EnteredAtUtc { get; set; }
+    public int PlannedHours { get; set; }
+    public bool UsedDelayToken { get; set; }
+    public string? DualPartnerWxId { get; set; }
+    public string? DualInviteFromWxId { get; set; }
+    public bool DualActive { get; set; }
+    public int PartnerSettledHours { get; set; }
+    public bool PartnerEndedEarly { get; set; }
 }
 
 public sealed class KunlunExtendedHeartMethodState

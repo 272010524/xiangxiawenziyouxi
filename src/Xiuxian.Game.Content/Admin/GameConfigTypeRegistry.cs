@@ -111,7 +111,7 @@ public static class GameConfigTypeRegistry
             ["conquest_drop_pools.json"] = ("征伐掉落池(草案)", typeof(ConquestDropPoolsConfigFile)),
             ["kunlun_trial_ranks.json"] = ("昆仑试炼段位", typeof(KunlunTrialRanksConfigFile)),
             ["kunlun_trial_rules.json"] = ("昆仑试炼规则", typeof(KunlunTrialRulesConfigFile)),
-            ["kunlun_cultivation_room.json"] = ("昆仑修炼室(草案)", typeof(KunlunCultivationRoomConfigFile)),
+            ["kunlun_cultivation_room.json"] = ("昆仑修炼室", typeof(KunlunCultivationRoomConfigFile)),
             ["spiritual_roots.json"] = ("灵根体系(27A)", typeof(SpiritualRootsGameplayConfigFile)),
             ["spiritual_root_skills.json"] = ("灵根技能与神技(27A)", typeof(SpiritualRootSkillsConfigFile)),
             ["spiritual_root_restraints.json"] = ("灵根克制(27A)", typeof(SpiritualRootRestraintsConfigFile)),

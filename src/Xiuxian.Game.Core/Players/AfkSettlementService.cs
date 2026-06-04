@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Xiuxian.Game.Abstractions.Kunlun;
 using Xiuxian.Game.Abstractions.LifeSkills;
 using Xiuxian.Game.Abstractions.Messages;
 using Xiuxian.Game.Abstractions.Players;
 using Xiuxian.Game.Abstractions.WeChat;
 using Xiuxian.Game.Content;
+using Xiuxian.Game.Core.Kunlun;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
 
@@ -15,6 +17,7 @@ public sealed class AfkSettlementService(
     GameConfigStore config,
     IPlayerService players,
     ILifeSkillService lifeSkills,
+    KunlunCultivationRoomService cultivationRoom,
     IMarchChainService marchChain,
     IPlayerActivityService activity,
     IWeChatSender sender,
@@ -72,6 +75,14 @@ public sealed class AfkSettlementService(
         {
             var (ok, msg) = await players.EndAfkAsync(wxId, cancellationToken);
             return (ok, msg);
+        }
+
+        if (afkType == KunlunCultivationRoomTexts.AfkType)
+        {
+            var msg = await cultivationRoom.SettleAndClearAsync(p, notifyPartnerEarlyEnd: true, cancellationToken);
+            p.UpdatedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(cancellationToken);
+            return (true, msg);
         }
 
         if (afkType is "挖矿" or "采药")

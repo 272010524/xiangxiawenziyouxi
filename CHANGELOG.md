@@ -2,6 +2,16 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.83] - 2026-06-03
+
+### Added
+- 昆仑修炼室（客户 6.1 确认）：`kunlun_cultivation_room.json` **active**；入场/修炼/结束、双人邀请/同意/结束/领取；`【修炼#小时】` 兼容入场+开始。
+- `KunlunCultivationRoomService`：30 灵晶入场与预扣、单人基础 120 万修为/时、无双修倍率、双人取高洞府/灵阵感悟与熟练度；>12h 自动扣延时令（上限 24h）；与历练/打坐/采药/挖矿互斥；红名≥100 禁入。
+- 挂机 `昆仑修炼` 由 `AfkSettlementService` 自动结算；单元测试 `KunlunCultivationRoomTests`。
+
+### Changed
+- 旧 `KunlunService.CultivateAsync` 即时扣费路径在修炼室 active 时改由修炼室服务承接说明页与兼容命令。
+
 ## [2.19.82] - 2026-06-03
 
 ### Added

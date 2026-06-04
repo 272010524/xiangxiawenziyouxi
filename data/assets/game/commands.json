@@ -940,6 +940,12 @@
       "aliases": []
     },
     {
+      "name": "\u540C\u610F\u4FEE\u70BC",
+      "handler": "AcceptDualCultivate",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u540C\u610F\u51B3\u6597",
       "handler": "DuelAccept",
       "help": "",
@@ -1711,6 +1717,12 @@
       "aliases": []
     },
     {
+      "name": "\u6606\u4ED1\u5C71\u4FEE\u70BC",
+      "handler": "KunlunCultivationMenu",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u6606\u4ED1\u5C71\u5151\u6362",
       "handler": "KunlunExchange",
       "help": "",
@@ -2021,6 +2033,12 @@
       "aliases": []
     },
     {
+      "name": "\u79FB\u52A8\u4FEE\u70BC\u5BA4",
+      "handler": "EnterKunlunRoom",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u79FB\u52A8\u56F0\u96BE\u5730\u56FE",
       "handler": "MoveHardMap",
       "help": "",
@@ -2122,12 +2140,24 @@
       "aliases": []
     },
     {
+      "name": "\u7ED3\u675F\u4FEE\u70BC",
+      "handler": "EndKunlunCultivate",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u7ED3\u675F\u5386\u7EC3",
       "handler": "EndLianliCommand",
       "help": "",
       "aliases": [
         "\u6B62\u5386\u7EC3"
       ]
+    },
+    {
+      "name": "\u7ED3\u675F\u53CC\u4EBA\u4FEE\u70BC",
+      "handler": "EndDualCultivate",
+      "help": "",
+      "aliases": []
     },
     {
       "name": "\u7ED3\u675F\u6253\u5750",
@@ -2574,6 +2604,12 @@
       "aliases": []
     },
     {
+      "name": "\u9080\u8BF7\u53CC\u4EBA\u4FEE\u70BC",
+      "handler": "InviteDualCultivate",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u9080\u8BF7\u6218\u573A\u7EC4\u961F",
       "handler": "InviteBattlefieldTeam",
       "help": "",
@@ -2771,6 +2807,12 @@
     {
       "name": "\u9886\u53D6\u526F\u672C",
       "handler": "ClaimDungeon",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u9886\u53D6\u53CC\u4EBA\u4FEE\u70BC",
+      "handler": "ClaimDualCultivate",
       "help": "",
       "aliases": []
     },
