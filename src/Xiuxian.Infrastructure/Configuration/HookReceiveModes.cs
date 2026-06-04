@@ -2,11 +2,13 @@ namespace Xiuxian.Infrastructure.Configuration;
 
 public static class HookReceiveModes
 {
-    /// <summary>inject recivemode=tcp，本机监听 61108。</summary>
+    /// <summary>Hook 以 TCP 连入本机监听端口（如 61108）。</summary>
     public const string Tcp = "tcp";
-    /// <summary>inject recivemode=http，Hook PUT 到 5000 根路径下各回调路径。</summary>
+
+    /// <summary>Hook HTTP 推送到 CallbackListenUrl。</summary>
     public const string Http = "http";
-    /// <summary>默认：TCP 61108 + HTTP 5000 同时开启（推荐）。</summary>
+
+    /// <summary>TCP + HTTP 同时开启（推荐）。</summary>
     public const string Both = "both";
 
     public static bool EnablesTcpInbound(string? mode)
@@ -14,5 +16,12 @@ public static class HookReceiveModes
         var m = (mode ?? Both).Trim().ToLowerInvariant();
         return m is Tcp or Both;
     }
-}
 
+    /// <summary>写入 WechatTools config.ini 的 RecvMessageMode（both 时按 tcp）。</summary>
+    public static string ResolveConfigRecvMessageMode(string? receiveMode)
+    {
+        var m = (receiveMode ?? Both).Trim().ToLowerInvariant();
+        if (m == Both) return Tcp;
+        return m == Http ? Http : Tcp;
+    }
+}

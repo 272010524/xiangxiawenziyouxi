@@ -80,25 +80,20 @@
 
         <!-- 顶栏 -->
         <Border Grid.Row="0" Background="{StaticResource Brush.Card}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,0,1" Padding="24,0">
-            <Grid VerticalAlignment="Center">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock x:Name="StatusText" Foreground="{StaticResource Brush.Success}" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Margin="0,4,0,0" Style="{StaticResource MutedSmallStyle}">
-                        <Run Text="HTTP "/><Run x:Name="CallbackUrlText" Foreground="{StaticResource Brush.Foreground}"/>
-                    </TextBlock>
-                    <TextBlock Style="{StaticResource MutedSmallStyle}">
-                        <Run Text="TCP "/><Run x:Name="TcpInboundText" Foreground="{StaticResource Brush.Foreground}"/>
-                        <Run Text=" · Hook "/><Run x:Name="HookApiText" Foreground="{StaticResource Brush.Foreground}"/>
-                        <Run Text=" · 回调 "/><Run x:Name="LastCallbackText" Foreground="{StaticResource Brush.Warning}"/>
-                        <Run Text=" · 累计 "/><Run x:Name="TotalCallbacksText" Foreground="{StaticResource Brush.Warning}"/>
-                    </TextBlock>
-                </StackPanel>
-                <Button Grid.Column="1" Content="复制 Inject 命令" Style="{StaticResource BtnSecondary}" Click="OnCopyInject"/>
-            </Grid>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="StatusText" Foreground="{StaticResource Brush.Success}" FontSize="14" FontWeight="SemiBold"/>
+                <TextBlock Margin="0,4,0,0" Style="{StaticResource MutedSmallStyle}">
+                    <Run Text="HTTP "/><Run x:Name="CallbackUrlText" Foreground="{StaticResource Brush.Foreground}"/>
+                </TextBlock>
+                <TextBlock Style="{StaticResource MutedSmallStyle}">
+                    <Run Text="TCP "/><Run x:Name="TcpInboundText" Foreground="{StaticResource Brush.Foreground}"/>
+                    <Run Text=" · Hook "/><Run x:Name="HookApiText" Foreground="{StaticResource Brush.Foreground}"/>
+                    <Run Text=" · 回调 "/><Run x:Name="LastCallbackText" Foreground="{StaticResource Brush.Warning}"/>
+                    <Run Text=" · 累计 "/><Run x:Name="TotalCallbacksText" Foreground="{StaticResource Brush.Warning}"/>
+                </TextBlock>
+                <TextBlock Margin="0,6,0,0" Style="{StaticResource MutedSmallStyle}"
+                           Text="请在外部手动注入微信 Hook；本程序仅接收回调并回复，不启动 inject。"/>
+            </StackPanel>
         </Border>
 
         <Grid Grid.Row="1">
@@ -395,7 +390,7 @@
 
         <Border Grid.Row="2" Padding="24,8" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,1,0,0">
             <TextBlock Style="{StaticResource MutedSmallStyle}"
-                       Text="单实例运行：请勿重复启动。inject 后回调 http://127.0.0.1:5000/api/recvMsg · 数据目录 data/"/>
+                       Text="单实例运行：请勿重复启动。手动 Hook 后回调 http://127.0.0.1:5000/api/recvMsg · 数据目录 data/"/>
         </Border>
     </Grid>
 </Window>

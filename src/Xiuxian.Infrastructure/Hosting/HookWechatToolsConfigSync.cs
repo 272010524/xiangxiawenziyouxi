@@ -44,7 +44,7 @@ public sealed class HookWechatToolsConfigSync(
                 DateTimeOffset.UtcNow,
                 LogCategory.System,
                 "INFO",
-                $"已强制刷新 Hook TCP 连接（RecvTcp={desired["RecvTcp"]}）。若仍无回调请完全退出微信后重新 inject。",
+                $"已强制刷新 Hook TCP 连接（RecvTcp={desired["RecvTcp"]}）。若仍无回调请在外部重新注入 Hook 并连入本机 TCP。",
                 null));
             return true;
         }
@@ -97,7 +97,7 @@ public sealed class HookWechatToolsConfigSync(
                 DateTimeOffset.UtcNow,
                 LogCategory.System,
                 "INFO",
-                $"已修正 Hook config.ini（{changed.Count} 项）→ {configPath}。若仍收不到消息请完全退出微信后重新 inject。",
+                $"已修正 Hook config.ini（{changed.Count} 项）→ {configPath}。若仍收不到消息请在外部重新注入 Hook。",
                 string.Join(Environment.NewLine, changed)));
             logger.LogInformation("Updated WechatTools config: {Path}", configPath);
             return true;
@@ -116,8 +116,7 @@ public sealed class HookWechatToolsConfigSync(
 
     private static Dictionary<string, string> BuildDesiredSettings(HookOptions opts, HookTcpListenState tcpListenState)
     {
-        var injectMode = HookInjectArgsBuilder.ReadInjectReciveMode(opts.InjectJsonArgs)
-                           ?? HookInjectArgsBuilder.ToInjectReciveMode(opts.ReceiveMode);
+        var recvMode = HookReceiveModes.ResolveConfigRecvMessageMode(opts.ReceiveMode);
         var callbackBase = opts.CallbackListenUrl.TrimEnd('/');
         var tcpPort = tcpListenState.ActivePort > 0 ? tcpListenState.ActivePort : opts.TcpPort;
         var tcpTarget = $"{opts.TcpListenAddress}:{tcpPort}";
@@ -127,11 +126,6 @@ public sealed class HookWechatToolsConfigSync(
         var wsUrl = Uri.TryCreate(callbackBase, UriKind.Absolute, out var httpUri)
             ? $"ws://{httpUri.Host}:{httpUri.Port}{wsPath}"
             : $"ws://127.0.0.1:5000{wsPath}";
-
-        var recvMode = HookInjectArgsBuilder.ReadInjectReciveMode(opts.InjectJsonArgs)
-                         ?? HookInjectArgsBuilder.ToInjectReciveMode(opts.ReceiveMode);
-        if (string.Equals(opts.ReceiveMode, HookReceiveModes.Both, StringComparison.OrdinalIgnoreCase))
-            recvMode = HookReceiveModes.Tcp;
 
         return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

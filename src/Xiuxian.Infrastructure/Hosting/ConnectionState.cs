@@ -172,23 +172,6 @@ public sealed class ConnectionState
             PublishChanged();
     }
 
-    /// <summary>假死急救：清除回调时间戳，回到「API 在线但未收消息」状态。</summary>
-    public void ResetForStaleRecovery(string? reason = null)
-    {
-        var changed = false;
-        lock (_lock)
-        {
-            changed = _lastCallbackAt is not null ||
-                      _status != HookConnectionStatus.HookApiOnline ||
-                      _lastError != reason;
-            _lastCallbackAt = null;
-            _status = HookConnectionStatus.HookApiOnline;
-            _lastError = reason;
-        }
-        if (changed)
-            PublishChanged();
-    }
-
     private void PublishChanged()
     {
         lock (_lock)

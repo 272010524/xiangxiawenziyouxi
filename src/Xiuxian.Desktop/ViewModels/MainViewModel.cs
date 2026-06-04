@@ -42,8 +42,6 @@ public sealed partial class MainViewModel : IDisposable
     private HookConnectionStatus _lastUiConnectionStatus = HookConnectionStatus.Unknown;
     private long _lastUiTotalCallbacks = -1;
     private string? _lastUiLastCallbackText;
-    private string _lastInjectCommandText = "";
-
     public DashboardPage CurrentPage { get; private set; } = DashboardPage.Home;
 
     public string ConnectionStatusText { get; private set; } = "启动中…";
@@ -52,7 +50,6 @@ public sealed partial class MainViewModel : IDisposable
     public string HookApiUrl { get; private set; } = "";
     public string LastCallbackText { get; private set; } = "-";
     public string TotalCallbacksText { get; private set; } = "0";
-    public string InjectCommandText { get; private set; } = "";
     public int RegisteredPlayerCount { get; private set; }
     public int BoundGroupCount { get; private set; }
     public string DataPathsHintText { get; private set; } = "";
@@ -90,8 +87,6 @@ public sealed partial class MainViewModel : IDisposable
         CallbackUrl = $"{httpBase.TrimEnd('/')}{recvPath}（健康检查）| Hook推送→{httpBase.TrimEnd('/')}/主动推送…";
         TcpInboundUrl = $"{tcpAddr}:{tcpPort}（TCP 兜底接收，HTTP 同时可用）";
         HookApiUrl = _host.Configuration["Hook:HookApiBaseUrl"] ?? "";
-        InjectCommandText = BuildInjectCommand();
-        _lastInjectCommandText = InjectCommandText;
         _host.ConnectionState.Changed += OnConnectionChanged;
         _host.BotSettings.Changed += OnBotSettingsChanged;
         LogDirectoryText = _host.DataPaths.LogsDir;
@@ -277,15 +272,6 @@ public sealed partial class MainViewModel : IDisposable
         return 500;
     }
 
-    public string RefreshInjectCommandText()
-    {
-        InjectCommandText = BuildInjectCommand();
-        StateChanged?.Invoke();
-        return InjectCommandText;
-    }
-
-    public bool TryCopyInjectToClipboard() => ClipboardHelper.TrySetText(InjectCommandText);
-
     public async Task<(bool Ok, string Message)> ClearAllGameDataAsync(CancellationToken cancellationToken = default)
     {
         var sp = _host.Services;
@@ -326,30 +312,18 @@ public sealed partial class MainViewModel : IDisposable
         var tcpPort = _host.Configuration["Hook:TcpPort"] ?? "61108";
         var activePort = _host.Services?.GetService<HookTcpListenState>()?.ActivePort;
         var effectivePort = activePort is > 0 ? activePort.Value.ToString() : tcpPort;
-        var hookOpts = new Infrastructure.Configuration.HookOptions
-        {
-            AutoStartInject = string.Equals(_host.Configuration["Hook:AutoStartInject"], "true", StringComparison.OrdinalIgnoreCase),
-            AutoRefreshInject = !string.Equals(_host.Configuration["Hook:AutoRefreshInject"], "false", StringComparison.OrdinalIgnoreCase)
-        };
-        var autoReconnect = HookInjectRefreshPolicy.ShouldReconnectSession(hookOpts);
         CallbackHintText = s.TotalCallbacks == 0 && s.Status != HookConnectionStatus.Disconnected
-            ? autoReconnect
-                ? $"尚未收到消息。请确认微信已 inject 并登录（TCP {effectivePort}）；程序将自动重连 TCP，不会弹出微信登录。"
-                : $"尚未收到消息。请先手动 inject 并登录微信，再启动本程序（TCP {effectivePort}）。"
+            ? $"尚未收到消息。请先在外部完成微信 Hook 注入并登录，再确保 Hook 连到本机 TCP {effectivePort} 或 HTTP 回调。"
             : s.Status == HookConnectionStatus.FullyConnected
                 ? "消息入站正常。玩家发【菜单】或任意指令后，请在「日志」页查看。"
                 : s.TcpListening
                     ? $"TCP 通道就绪 ({s.TcpEndpoint ?? "—"})。"
                     : "";
 
-        InjectCommandText = BuildInjectCommand();
-        var injectChanged = !string.Equals(InjectCommandText, _lastInjectCommandText, StringComparison.Ordinal);
-        _lastInjectCommandText = InjectCommandText;
-
         var statusChanged = s.Status != _lastUiConnectionStatus;
         var callbacksChanged = s.TotalCallbacks != _lastUiTotalCallbacks;
         var lastCbChanged = LastCallbackText != _lastUiLastCallbackText;
-        if (!statusChanged && !callbacksChanged && !lastCbChanged && !injectChanged)
+        if (!statusChanged && !callbacksChanged && !lastCbChanged)
             return;
 
         _lastUiConnectionStatus = s.Status;
@@ -445,27 +419,6 @@ public sealed partial class MainViewModel : IDisposable
         await using var scope = sp.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<XiuxianDbContext>();
         return await db.Players.CountAsync(cancellationToken);
-    }
-
-    private string BuildInjectCommand()
-    {
-        var inject = _host.Configuration["Hook:InjectExePath"] ?? "x64 inject.exe";
-        var weixin = _host.Configuration["Hook:WeixinExePath"] ?? "";
-        var dll = _host.Configuration["Hook:InjectDllPath"] ?? "";
-        var defaultTcp = int.TryParse(_host.Configuration["Hook:TcpPort"], out var p) ? p : 61108;
-        var activeTcp = _host.Services?.GetService<HookTcpListenState>()?.ActivePort ?? 0;
-        var opts = new Infrastructure.Configuration.HookOptions
-        {
-            CallbackListenUrl = _host.Configuration["Hook:CallbackListenUrl"] ?? "http://127.0.0.1:5000",
-            RecvMsgPath = _host.Configuration["Hook:RecvMsgPath"] ?? "/api/recvMsg",
-            ReceiveMode = _host.Configuration["Hook:ReceiveMode"] ?? Infrastructure.Configuration.HookReceiveModes.Tcp,
-            HookApiBaseUrl = _host.Configuration["Hook:HookApiBaseUrl"] ?? "http://127.0.0.1:19088",
-            TcpPort = activeTcp > 0 ? activeTcp : defaultTcp,
-            TcpListenAddress = _host.Configuration["Hook:TcpListenAddress"] ?? "127.0.0.1"
-        };
-        var json = Infrastructure.Configuration.HookInjectArgsBuilder.Build(opts, opts.TcpPort);
-
-        return $"\"{inject}\" \"{weixin}\" \"{dll}\" \"{json}\"";
     }
 
     public void Dispose()

@@ -19,14 +19,12 @@
 .\scripts\publish.ps1 -SelfContained
 ```
 
-### 推荐启动顺序（v2.19.3+）
+### 推荐启动顺序
 
-1. 启动 `Xiuxian.exe`（日志：`手动 inject 模式`）  
-2. 确认 TCP 已监听（61108 或 61109）  
-3. **手动 inject** 登录微信  
+1. 启动 `Xiuxian.exe`  
+2. 确认 TCP/HTTP 已监听（61108 或 61109 / 5000）  
+3. **在外部手动 inject** 登录微信（本程序不启动 inject）  
 4. 群内发 `【菜单】` 验证  
-
-`data/assets/config/appsettings.json` 默认 `AutoStartInject: false`。
 
 ---
 

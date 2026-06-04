@@ -23,12 +23,12 @@ cd d:\xiuxian
 
 脚本会：编译 → 发布到 **`releases/`** → 自动 `git commit` + 标签 **`vX.Y.Z`**（本地存档，不 push）。发布与治理规则见 AI 入口文档。
 
-### 3. 运行（手动 inject）
+### 3. 运行（外部手动 inject）
 
 1. 启动 **`releases\Xiuxian.exe`**（**只开一个**；重复启动会提示已在运行）
-2. 使用窗口 **左侧导航**：运营概览 → 绑定群 → 成员 / 配置 / 日志
-3. **自行 inject 登录微信**（默认 `AutoStartInject=false`）
-4. 绑定群后，群内发送：`【ping】` / `【菜单】` / `【注册#昵称#男|女】`
+2. 确认顶栏 HTTP/TCP 监听地址正常
+3. **在外部手动 inject** 并登录微信（本程序不启动 inject、不提供复制命令）
+4. WPF：绑定群 → 群内 `【ping】` / `【菜单】` / `【注册#昵称#男|女】`
 
 管理界面为内置 **WPF（Dark Luxury）**。**不需要** Node.js 或浏览器。
 
@@ -45,21 +45,22 @@ releases/
     ephemeral/logs/
 ```
 
-修改 `data/assets/config/appsettings.json` 中的 inject 路径；保持 `AutoStartInject: false` 除非你明确需要自动注入。
+修改 `data/assets/config/appsettings.json` 的 `Hook` 节（端口、`ReceiveMode` 等）；inject 参数在外部工具中配置，须与监听端口一致。
 
 ## 文档
 
-> **唯一主入口**：`docs/ai/00-AI-ENTRY.md`
->
-> 旧文档已迁移到 `docs/archive/`，仅作历史参考，不作为当前实现依据。
+> **`docs/` 仅保留 8 份文档**，入口：`docs/项目总览.md`
 
 | 文档 | 说明 |
 |------|------|
-| AI / 开发代理入口 | `docs/ai/00-AI-ENTRY.md` |
-| 文档导航（精简后约 20 篇根文档） | `docs/00-文档索引.md` |
-| 玩法 / 进度 / 玩家指令 | `docs/75-玩法现状与进度收口.md` |
-| 客户介绍 | `docs/customer/PRODUCT-INTRO.md` |
-| 自动生成统计 | `docs/generated/` |
+| 项目总览 | `docs/项目总览.md` |
+| 玩法规则总纲 | `docs/玩法规则总纲.md` |
+| 玩家指令手册 | `docs/玩家指令手册.md` |
+| 系统架构与消息链路 | `docs/系统架构与消息链路.md` |
+| 数据模型与状态说明 | `docs/数据模型与状态说明.md` |
+| 接口与中间件文档 | `docs/接口与中间件文档.md` |
+| 测试与验收文档 | `docs/测试与验收文档.md` |
+| 部署配置与排障文档 | `docs/部署配置与排障文档.md` |
 | 版本变更记录 | `CHANGELOG.md` |
 
 ## 解决方案结构
@@ -77,9 +78,9 @@ tests/Xiuxian.Game.Tests 单元测试（数量以 Doctor/生成统计为准）
 
 - 当前版本以 `VERSION` 为准。
 - 变更历史以 `CHANGELOG.md` 为准。
-- AI / 开发理解以 `docs/ai/00-AI-ENTRY.md` 为准。
-- 质量门禁以 `docs/ai/04-DEVELOPMENT-GOVERNANCE.md` 与 Doctor 工具为准。
-- 指令/统计以 `docs/generated/` 与 Doctor 结果为准。
+- 开发理解以 `docs/项目总览.md` 及同目录 8 份文档为准。
+- 质量门禁以 `docs/测试与验收文档.md` 与 Doctor 工具为准。
+- 全量指令以 `data/assets/game/commands.json` 为准。
 
 
 

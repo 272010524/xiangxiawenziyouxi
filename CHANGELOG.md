@@ -2,6 +2,16 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.85] - 2026-06-01
+
+### Removed
+- **Hook inject 减法**：删除 `HookInjectLauncher`、`HookAutoInjectHostedService`、`HookOrphanTcpRecoveryHostedService`、`HookInjectRefreshPolicy`、`HookInjectArgsBuilder`、Inject 命令对话框与「复制 Inject」UI。
+- 配置项：`AutoStartInject`、`AutoRefreshInject`、`InjectExePath`、`InjectJsonArgs`、`EnableStaleRecovery` 等；不再由本程序启动/刷新 inject 或假死 re-inject。
+
+### Changed
+- 宿主仅保留 HTTP/TCP 入站、19088 发消息、TCP 首次连入时 `wechat_init` + `config.ini` 同步。
+- `HookOptions` 精简；`publish.ps1` 合并键与文档改为「外部手动 inject」流程。
+
 ## [2.19.84] - 2026-06-03
 
 ### Added
@@ -16,7 +26,7 @@
 - 替换旧 MVP（仅 `RealmTier++` + 修为升级 + 随机神力探索）。
 
 ### Note
-- 探索事件池、100% 里程碑、大道树/神兵碎片、秘境 15 分钟定时开赛与详细战报等为 **MVP+**，见 `docs/75` §2.9。
+- 探索事件池、100% 里程碑、大道树/神兵碎片、秘境 15 分钟定时开赛与详细战报等为 **MVP+**，见 `docs/玩法规则总纲.md` 附录 A。
 
 ## [2.19.83] - 2026-06-03
 

@@ -254,27 +254,6 @@ public partial class MainWindow : Window
 
     private void OnNavLogs(object sender, RoutedEventArgs e) => SetActiveNav(DashboardPage.Logs);
 
-    private void OnCopyInject(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var cmd = _vm.RefreshInjectCommandText();
-            var ok = _vm.TryCopyInjectToClipboard();
-            if (ok)
-            {
-                MessageBox.Show("Inject 命令已复制到剪贴板。", "复制 Inject",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-
-            new InjectCommandDialog(cmd, this).ShowDialog();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"操作失败：{ex.Message}", "复制 Inject", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
-
     private void OnClearLogs(object sender, RoutedEventArgs e) => _vm.ClearLogs();
 
     private async void OnSyncChatRooms(object sender, RoutedEventArgs e)

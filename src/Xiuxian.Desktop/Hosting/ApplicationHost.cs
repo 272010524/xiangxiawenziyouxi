@@ -80,16 +80,9 @@ public sealed class ApplicationHost : IAsyncDisposable
         builder.Services.Configure<HookOptions>(Configuration.GetSection(HookOptions.SectionName));
         builder.Services.PostConfigure<HookOptions>(o =>
         {
-            HookInjectArgsBuilder.AlignReceiveModeWithInjectArgs(o);
             o.CallbackListenUrl = LoopbackUrlEnforcer.EnforceListenUrl(o.CallbackListenUrl);
             if (LoopbackUrlEnforcer.IsDangerousOrNonLoopbackHost(o.TcpListenAddress))
                 o.TcpListenAddress = LoopbackUrlEnforcer.LoopbackHost;
-
-            var refreshRaw = Configuration["Hook:AutoRefreshInject"];
-            if (string.IsNullOrWhiteSpace(refreshRaw))
-                o.AutoRefreshInject = true;
-            else
-                o.AutoRefreshInject = string.Equals(refreshRaw, "true", StringComparison.OrdinalIgnoreCase);
         });
 
         builder.Services.AddHttpClient("HookApi", c =>
@@ -109,13 +102,10 @@ public sealed class ApplicationHost : IAsyncDisposable
         builder.Services.AddXiuxianCommands();
 
         builder.Services.AddSingleton<HookTcpListenState>();
-        builder.Services.AddSingleton<HookInjectLauncher>();
         builder.Services.AddSingleton<HookWechatToolsConfigSync>();
         builder.Services.AddSingleton<HookContactDirectorySync>();
         builder.Services.AddSingleton<HookSessionCoordinator>();
         builder.Services.AddHostedService<HookConnectionMonitor>();
-        builder.Services.AddHostedService<HookOrphanTcpRecoveryHostedService>();
-        builder.Services.AddHostedService<HookAutoInjectHostedService>();
 
         _webApp = builder.Build();
         ConnectionState = _webApp.Services.GetRequiredService<ConnectionState>();
@@ -137,24 +127,21 @@ public sealed class ApplicationHost : IAsyncDisposable
         await _webApp.Services.GetRequiredService<HookWechatToolsConfigSync>().TryApplyAsync(cancellationToken);
         var recvMode = hookOpts.ReceiveMode;
         var callbackFull = $"{hookOpts.CallbackListenUrl.TrimEnd('/')}{hookOpts.RecvMsgPath}";
-        var injectMode = HookInjectArgsBuilder.ReadInjectReciveMode(hookOpts.InjectJsonArgs) ?? "?";
         Log.Information(
-            "回调服务已启动 ReceiveMode={Mode} inject.recivemode={InjectMode} HTTP={HttpUrl} HookAPI={HookApi} TCP={TcpPort}",
-            recvMode, injectMode, callbackFull, hookOpts.HookApiBaseUrl, tcpPort);
+            "回调服务已启动 ReceiveMode={Mode} HTTP={HttpUrl} HookAPI={HookApi} TCP={TcpPort}（手动注入，本程序不启动 inject）",
+            recvMode, callbackFull, hookOpts.HookApiBaseUrl, tcpPort);
         var httpBase = hookOpts.CallbackListenUrl.TrimEnd('/');
-        var wsPathLog = hookOpts.WebSocketPath;
-        var injectModeNote = HookInjectRefreshPolicy.ModeDescription(hookOpts);
         LogBroadcaster.Publish(new LogEntry(
             DateTimeOffset.UtcNow,
             LogCategory.System,
             "INFO",
-            $"{injectModeNote} | 入站 HTTP {httpBase} | TCP 听 {hookOpts.TcpListenAddress}:{tcpPort} | 发消息 {hookOpts.HookApiBaseUrl}",
+            $"手动注入模式 | 入站 HTTP {httpBase} | TCP 听 {hookOpts.TcpListenAddress}:{tcpPort} | 发消息 {hookOpts.HookApiBaseUrl}",
             null));
         LogBroadcaster.Publish(new LogEntry(
             DateTimeOffset.UtcNow,
             LogCategory.System,
             "INFO",
-            $"健康检查 GET {callbackFull} | Hook config.ini RecvHttpUrl 应为 {httpBase}（无路径）",
+            $"请先在外部完成微信 Hook 注入并登录，再确保 Hook 连到本机 TCP/HTTP | 健康检查 GET {callbackFull}",
             null));
     }
 
