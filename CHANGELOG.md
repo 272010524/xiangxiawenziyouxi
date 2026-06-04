@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.76] - 2026-06-03
+
+### Added
+- 阶段 26A：仙器套装**属性向**件数加成（2/4/6 件，无 3 件；侧重属性 +5%、4 件 +10% 防御、6 件 +10% 血攻防 +10000 战力）。
+- `artifact_set_effects.json` **active**（破晓/裁决/游龙/魅影/暴君/恶魔/不朽/涅槃）；`ArtifactSetBonusCalculator` 接入 `AttributeCalculator` 与穿戴反馈。
+- 百分比按套装生效前面板基数计算（与客户「5% 闪避 = 基础×5%」一致）；各档为累计总效果，避免 6 件防御叠成 20%。
+- 测试 `ArtifactSetBonusPhase26ATests`。
+
+### Not in this release
+- 套装战斗被动（魅影闪避反伤、沉默、涅槃、石化等）；`activationPassive.enabledInCombat=false`。
+
 ## [2.19.75] - 2026-06-03
 
 ### Added

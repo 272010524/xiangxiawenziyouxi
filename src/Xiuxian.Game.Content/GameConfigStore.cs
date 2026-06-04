@@ -106,6 +106,7 @@ public sealed class GameConfigStore
     public SpiritualRootRestraintsConfigFile SpiritualRootRestraints { get; private set; } = new();
     public SpiritualSkillProgressionConfigFile SpiritualSkillProgression { get; private set; } = new();
     public SpiritualSkillCostsConfigFile SpiritualSkillCosts { get; private set; } = new();
+    public ArtifactSetEffectsConfigFile ArtifactSetEffects { get; private set; } = new();
 
     public bool IsSpiritualRootGameplayActive =>
         string.Equals(SpiritualRootsGameplay.Status, "active", StringComparison.OrdinalIgnoreCase)
@@ -298,6 +299,9 @@ public sealed class GameConfigStore
                                             "spiritual_skill_progression.json", cancellationToken);
             SpiritualSkillCosts = await LoadActiveRequiredAsync<SpiritualSkillCostsConfigFile>(
                                       "spiritual_skill_costs.json", cancellationToken);
+            ArtifactSetEffects = await LoadActiveOptionalAsync<ArtifactSetEffectsConfigFile>(
+                                       "artifact_set_effects.json", cancellationToken)
+                                   ?? new ArtifactSetEffectsConfigFile();
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
             _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 80);

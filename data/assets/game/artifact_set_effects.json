@@ -1,9 +1,110 @@
 {
-  "schemaVersion": 1,
-  "status": "draft",
-  "version": 1,
+  "schemaVersion": 2,
+  "status": "active",
+  "version": 2,
   "module": "artifact-set-effects",
-  "effectProfiles": [],
-  "targetingPolicies": [],
-  "notes": "阶段19草案：套装战斗效果与群体作用规则，未接入运行时"
+  "phaseGate": "26A",
+  "customerConfirmed": "2026-06-03",
+  "note": "26A 属性向套装加成；无3件套；各档为累计总效果；战斗被动未接",
+  "sets": [
+    {
+      "key": "poxiao",
+      "displayName": "破晓",
+      "focusStat": "crit",
+      "nameMarkers": ["破晓", "『破晓』"],
+      "tiers": [
+        { "pieces": 2, "focusPct": 5 },
+        { "pieces": 4, "focusPct": 5, "defPct": 10 },
+        { "pieces": 6, "focusPct": 5, "hpPct": 10, "atkPct": 10, "defPct": 10, "combatPowerBonus": 10000 }
+      ],
+      "activationPassive": { "enabledInCombat": false, "description": "破晓套装激活属性（战斗未接）" }
+    },
+    {
+      "key": "caijue",
+      "displayName": "裁决",
+      "focusStat": "hit",
+      "nameMarkers": ["裁决", "『裁决』"],
+      "tiers": [
+        { "pieces": 2, "focusPct": 5 },
+        { "pieces": 4, "focusPct": 5, "defPct": 10 },
+        { "pieces": 6, "focusPct": 5, "hpPct": 10, "atkPct": 10, "defPct": 10, "combatPowerBonus": 10000 }
+      ],
+      "activationPassive": { "enabledInCombat": false }
+    },
+    {
+      "key": "youlong",
+      "displayName": "游龙",
+      "focusStat": "atk",
+      "nameMarkers": ["游龙", "『游龙』"],
+      "tiers": [
+        { "pieces": 2, "focusPct": 5 },
+        { "pieces": 4, "focusPct": 5, "defPct": 10 },
+        { "pieces": 6, "focusPct": 5, "hpPct": 10, "atkPct": 10, "defPct": 10, "combatPowerBonus": 10000 }
+      ],
+      "activationPassive": { "enabledInCombat": false }
+    },
+    {
+      "key": "meiying",
+      "displayName": "魅影",
+      "focusStat": "dodge",
+      "nameMarkers": ["魅影", "影舞", "『魅影』", "『影舞』"],
+      "tiers": [
+        { "pieces": 2, "focusPct": 5 },
+        { "pieces": 4, "focusPct": 5, "defPct": 10 },
+        { "pieces": 6, "focusPct": 5, "hpPct": 10, "atkPct": 10, "defPct": 10, "combatPowerBonus": 10000 }
+      ],
+      "activationPassive": {
+        "enabledInCombat": false,
+        "description": "闪避后对对方造成自身40%闪避值伤害，无视防御，不可吸血暴击反伤"
+      }
+    },
+    {
+      "key": "baojun",
+      "displayName": "暴君",
+      "focusStat": "atk",
+      "nameMarkers": ["暴君", "『暴君』"],
+      "tiers": [
+        { "pieces": 2, "focusPct": 5 },
+        { "pieces": 4, "focusPct": 5, "defPct": 10 },
+        { "pieces": 6, "focusPct": 5, "hpPct": 10, "atkPct": 10, "defPct": 10, "combatPowerBonus": 10000 }
+      ],
+      "activationPassive": { "enabledInCombat": false }
+    },
+    {
+      "key": "emo",
+      "displayName": "恶魔",
+      "focusStat": "crit",
+      "nameMarkers": ["恶魔", "『恶魔』"],
+      "tiers": [
+        { "pieces": 2, "focusPct": 5 },
+        { "pieces": 4, "focusPct": 5, "defPct": 10 },
+        { "pieces": 6, "focusPct": 5, "hpPct": 10, "atkPct": 10, "defPct": 10, "combatPowerBonus": 10000 }
+      ],
+      "activationPassive": { "enabledInCombat": false }
+    },
+    {
+      "key": "buxiu",
+      "displayName": "不朽",
+      "focusStat": "resilience",
+      "nameMarkers": ["不朽", "『不朽』"],
+      "tiers": [
+        { "pieces": 2, "focusPct": 5 },
+        { "pieces": 4, "focusPct": 5, "defPct": 10 },
+        { "pieces": 6, "focusPct": 5, "hpPct": 10, "atkPct": 10, "defPct": 10, "combatPowerBonus": 10000 }
+      ],
+      "activationPassive": { "enabledInCombat": false }
+    },
+    {
+      "key": "niepan",
+      "displayName": "涅槃",
+      "focusStat": "hp",
+      "nameMarkers": ["涅槃", "『涅槃』"],
+      "tiers": [
+        { "pieces": 2, "focusPct": 5 },
+        { "pieces": 4, "focusPct": 5, "defPct": 10 },
+        { "pieces": 6, "focusPct": 5, "hpPct": 10, "atkPct": 10, "defPct": 10, "combatPowerBonus": 10000 }
+      ],
+      "activationPassive": { "enabledInCombat": false }
+    }
+  ]
 }

@@ -102,17 +102,6 @@ public sealed class ArtifactSetRulesConfigFile
     public string? Notes { get; set; }
 }
 
-public sealed class ArtifactSetEffectsConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> EffectProfiles { get; set; } = [];
-    public List<object> TargetingPolicies { get; set; } = [];
-    public string? Notes { get; set; }
-}
-
 public sealed class ConquestBeastPoolsConfigFile
 {
     public int SchemaVersion { get; set; } = 1;

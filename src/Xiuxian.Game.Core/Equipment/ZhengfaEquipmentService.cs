@@ -167,16 +167,27 @@ public sealed class ZhengfaEquipmentService(
         var data = EquipmentStateHelper.Load(p);
         var entry = data.Bag.FirstOrDefault(e => e.Id == bagId) ?? data.Bag.ElementAtOrDefault(bagId - 1);
         if (entry is null) return (false, "装备不存在");
+        var snapBefore = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
         data.Equipped[entry.Slot] = entry.Id;
         EquipmentStateHelper.Save(p, data);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
-        var snapBefore = AttributeCalculator.CalcCombatStats(p, config);
-        var snapAfter = AttributeCalculator.CalcCombatStats(p, config);
-        return (true, $"""
-            🆗成功装备【{entry.Name}】
-            💪战力变化{snapAfter.Atk + snapAfter.Def - snapBefore.Atk - snapBefore.Def}
-            """);
+        var snapAfter = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
+        var setBonus = ArtifactSetBonusCalculator.Resolve(p, config);
+        var lines = new List<string>
+        {
+            $"🆗成功装备【{entry.Name}】{EquipmentStateHelper.FormatSetTag(entry)}"
+        };
+        if (entry.Attack > 0) lines.Add($"🗡攻击+{entry.Attack}");
+        if (entry.Defense > 0) lines.Add($"🛡防御+{entry.Defense}");
+        if (entry.Hp > 0) lines.Add($"🩸生命+{entry.Hp}");
+        var powerDelta = snapAfter.CombatPower - snapBefore.CombatPower;
+        lines.Add($"💪战力变化{(powerDelta >= 0 ? "+" : "")}{powerDelta}");
+        if (setBonus?.ActivationLine is not null)
+            lines.Add(setBonus.ActivationLine);
+        else if (setBonus?.SummaryLine is not null)
+            lines.Add($"套装【{setBonus.SetDisplayName}】{setBonus.PieceCount}件：{setBonus.SummaryLine}");
+        return (true, string.Join("\n", lines));
     }
 
     public async Task<(bool Ok, string Reply)> RefineByIndexAsync(string wxId, int bagId, CancellationToken ct = default)

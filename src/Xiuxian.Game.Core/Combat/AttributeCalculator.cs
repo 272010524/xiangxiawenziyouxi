@@ -18,7 +18,8 @@ public static class AttributeCalculator
     public static PlayerSnapshot ToSnapshot(PlayerEntity p, long expToNext, GameConfigStore? config = null)
     {
         var (hp, atk, def, hit, dodge, crit, res) = CalcCombatStats(p, config);
-        var power = CalcCombatPower(hp, atk, def, hit, dodge, crit, res) + GetGmCombatPowerBonus(p);
+        var setCp = config is not null ? ArtifactSetBonusCalculator.Resolve(p, config)?.CombatPowerFlat ?? 0 : 0;
+        var power = CalcCombatPower(hp, atk, def, hit, dodge, crit, res) + GetGmCombatPowerBonus(p) + setCp;
 
         return new PlayerSnapshot
         {
@@ -207,6 +208,22 @@ public static class AttributeCalculator
             var (eqAtk, eqDef) = ParseEquipment(p);
             atk += eqAtk;
             def += eqDef;
+        }
+
+        if (config is not null)
+        {
+            var preSet = (hp, atk, def, hit, dodge, crit, res);
+            var equipped = new List<EquipEntry>();
+            var eqData = EquipmentStateHelper.Load(p);
+            foreach (var slot in EquipmentStateHelper.SlotEmoji.Keys)
+            {
+                var worn = EquipmentStateHelper.GetEquipped(eqData, slot);
+                if (worn is not null) equipped.Add(worn);
+            }
+            var setBonus = ArtifactSetBonusCalculator.Resolve(p, config);
+            ArtifactSetBonusCalculator.ApplyPercentBonuses(
+                ref hp, ref atk, ref def, ref hit, ref dodge, ref crit, ref res,
+                preSet, setBonus, config, equipped);
         }
 
         ApplyGmAdjustments(p, ref hp, ref atk, ref def, ref hit, ref dodge, ref crit, ref res);
