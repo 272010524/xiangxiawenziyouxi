@@ -1,19 +1,26 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "equipment-enchant-rules",
-  "qualityTiers": [
-    "upper",
-    "middle",
-    "lower"
+  "phaseGate": "23C",
+  "specialAttrDenominator": 200,
+  "qualityRates": [
+    { "quality": "lower", "weight": 60 },
+    { "quality": "middle", "weight": 30 },
+    { "quality": "upper", "weight": 10 }
   ],
-  "specialAffixes": [
-    "true_damage",
-    "reflect_damage",
-    "critical_bonus",
-    "life_steal"
+  "specialAttrs": [
+    { "key": "reflect_damage", "display": "反伤+2%", "value": 2 },
+    { "key": "true_damage", "display": "真伤+2%", "value": 2 },
+    { "key": "critical_bonus", "display": "爆伤+6%", "value": 6 },
+    { "key": "life_steal", "display": "吸血+1.2%", "value": 1.2 }
   ],
-  "enchantRules": [],
-  "notes": "阶段19草案：附灵规则，未接入运行时"
+  "tiers": [
+    { "key": "tier_1", "displayName": "一阶", "scrollItemKey": "yijie_fuling", "minTier": 1, "maxTier": 3, "flatAttack": 80, "flatDefense": 60, "flatHp": 120 },
+    { "key": "tier_9", "displayName": "九阶", "scrollItemKey": "jiujie_fuling", "minTier": 4, "maxTier": 9, "flatAttack": 400, "flatDefense": 300, "flatHp": 600 },
+    { "key": "tier_10", "displayName": "十阶", "scrollItemKey": "shijie_fuling", "minTier": 10, "maxTier": 10, "flatAttack": 732, "flatDefense": 500, "flatHp": 1200 },
+    { "key": "xian", "displayName": "仙阶", "scrollItemKey": "xianjie_fu", "artifactOnly": true, "minTier": 0, "maxTier": 0, "flatAttack": 0, "flatDefense": 0, "flatHp": 3320 },
+    { "key": "shen", "displayName": "神阶", "scrollItemKey": "shenjie_fuling_fu", "artifactOnly": true, "minTier": 0, "maxTier": 0, "flatAttack": 500, "flatDefense": 400, "flatHp": 4000 }
+  ]
 }

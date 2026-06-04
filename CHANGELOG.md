@@ -2,6 +2,12 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.79] - 2026-06-03
+
+### Added
+- 阶段 23A–23D（客户 6.3 装备篇）：洗练/洗炼全属性重 roll、阶梯洗练石消耗；六部位精炼 1–100 + 熔炼得经验；附灵上中下品与 1/200 特殊属性；移灵 10 符 100% 转移。
+- `equipment_wash/refine/enchant/transfer_rules` 与评级概率、战力反算评级配置 active。
+
 ## [2.19.78] - 2026-06-03
 
 ### Added

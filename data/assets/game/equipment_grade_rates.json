@@ -1,18 +1,28 @@
 {
   "schemaVersion": 1,
   "status": "active",
-  "version": 1,
+  "version": 2,
   "module": "equipment-grade-rates",
   "grades": ["EX", "SSS", "SS", "S", "A", "B", "C", "D", "E"],
   "normalGrades": ["SSS", "SS", "S", "A", "B", "C", "D", "E"],
+  "normalUniformGrades": ["S", "A", "B", "C", "D", "E"],
+  "rareGradeRates": [
+    { "grade": "EX", "denominator": 10000, "artifactOnly": true },
+    { "grade": "SSS", "denominator": 100 },
+    { "grade": "SS", "denominator": 50 }
+  ],
+  "affixRoll": {
+    "onlyOneSecondaryDenominator": 50,
+    "thirdAffixArtifactProbability": 0.05,
+    "fourthAffixGivenThirdDenominator": 10000,
+    "fourDimWeightPercent": 65
+  },
   "defaultRates": [
-    { "grade": "E", "weight": 18 },
-    { "grade": "D", "weight": 22 },
-    { "grade": "C", "weight": 24 },
-    { "grade": "B", "weight": 16 },
-    { "grade": "A", "weight": 10 },
-    { "grade": "S", "weight": 6 },
-    { "grade": "SS", "weight": 3 },
-    { "grade": "SSS", "weight": 1 }
+    { "grade": "E", "weight": 1 },
+    { "grade": "D", "weight": 1 },
+    { "grade": "C", "weight": 1 },
+    { "grade": "B", "weight": 1 },
+    { "grade": "A", "weight": 1 },
+    { "grade": "S", "weight": 1 }
   ]
 }

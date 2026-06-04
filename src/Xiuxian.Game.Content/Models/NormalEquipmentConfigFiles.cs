@@ -25,6 +25,16 @@ public sealed class EquipmentGradeRatesConfigFile
     public List<string> Grades { get; set; } = [];
     public List<string> NormalGrades { get; set; } = [];
     public List<EquipmentGradeRateDef> DefaultRates { get; set; } = [];
+    public List<string> NormalUniformGrades { get; set; } = [];
+    public List<EquipmentRareGradeRateDef> RareGradeRates { get; set; } = [];
+    public EquipmentAffixRollConfigDef AffixRoll { get; set; } = new();
+}
+
+public sealed class EquipmentRareGradeRateDef
+{
+    public string Grade { get; set; } = "SS";
+    public int Denominator { get; set; } = 50;
+    public bool ArtifactOnly { get; set; }
 }
 
 public sealed class EquipmentGradeRateDef
@@ -66,10 +76,13 @@ public sealed class EquipmentSlotStatDef
 public sealed class EquipmentPowerFormulaConfigFile
 {
     public string Status { get; set; } = "draft";
-    public double AttackWeight { get; set; } = 3.0;
-    public double DefenseWeight { get; set; } = 2.5;
+    public double AttackWeight { get; set; } = 1.0;
+    public double DefenseWeight { get; set; } = 1.0;
     public double HpWeight { get; set; } = 0.5;
+    public double FourDimWeight { get; set; } = 2.0;
+    public double PotentialWeight { get; set; } = 6.65;
     public Dictionary<string, double> GradeMultipliers { get; set; } = new();
+    public List<EquipmentGradeThresholdDef> GradeThresholds { get; set; } = [];
 }
 
 public sealed class EquipmentNamePoolsConfigFile

@@ -6,62 +6,10 @@ namespace Xiuxian.Game.Content.Models;
 
 /// <summary>阶段 19+ 草案配置（已可视化编辑，运行时可能未加载）。</summary>
 
-public sealed class EquipmentWashRulesConfigFile
-{
-    [Display(Name = "结构版本")]
-    public int SchemaVersion { get; set; } = 1;
-    [Display(Name = "状态")]
-    public string Status { get; set; } = "draft";
-    [Display(Name = "版本")]
-    public int Version { get; set; } = 1;
-    [Display(Name = "模块")]
-    public string Module { get; set; } = "";
-    [Display(Name = "洗练规则")]
-    public List<object> WashRules { get; set; } = [];
-    [Display(Name = "命令别名")]
-    public List<string> AliasCommands { get; set; } = [];
-    [Display(Name = "备注")]
-    public string? Notes { get; set; }
-}
-
-public sealed class EquipmentRefineRulesConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public EquipmentRefineLevelRangeDef RefineLevelRange { get; set; } = new();
-    public List<object> RefineRules { get; set; } = [];
-    public string? Notes { get; set; }
-}
-
 public sealed class EquipmentRefineLevelRangeDef
 {
     public int MinLevel { get; set; } = 1;
     public int MaxLevel { get; set; } = 100;
-}
-
-public sealed class EquipmentEnchantRulesConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<string> QualityTiers { get; set; } = [];
-    public List<string> SpecialAffixes { get; set; } = [];
-    public List<object> EnchantRules { get; set; } = [];
-    public string? Notes { get; set; }
-}
-
-public sealed class EquipmentTransferRulesConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> TransferRules { get; set; } = [];
-    public List<object> Consumables { get; set; } = [];
-    public string? Notes { get; set; }
 }
 
 public sealed class ArtifactForgeRulesConfigFile

@@ -116,6 +116,22 @@ public sealed class GameConfigStore
     public ResourceEnergyRulesConfigFile ResourceEnergyRules { get; private set; } = new();
     public DomainEffectsConfigFile DomainEffects { get; private set; } = new();
     public KunlunHeartMethodExtendedConfigFile KunlunHeartMethodExtended { get; private set; } = new();
+    public EquipmentWashRulesConfigFile EquipmentWashRules { get; private set; } = new();
+    public EquipmentRefineRulesConfigFile EquipmentRefineRules { get; private set; } = new();
+    public EquipmentEnchantRulesConfigFile EquipmentEnchantRules { get; private set; } = new();
+    public EquipmentTransferRulesConfigFile EquipmentTransferRules { get; private set; } = new();
+
+    public bool IsEquipmentWashActive =>
+        string.Equals(EquipmentWashRules.Status, "active", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsEquipmentRefineRulesActive =>
+        string.Equals(EquipmentRefineRules.Status, "active", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsEquipmentEnchantActive =>
+        string.Equals(EquipmentEnchantRules.Status, "active", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsEquipmentTransferActive =>
+        string.Equals(EquipmentTransferRules.Status, "active", StringComparison.OrdinalIgnoreCase);
 
     public bool IsDomainGameplayActive =>
         string.Equals(DomainDefinitions.Status, "active", StringComparison.OrdinalIgnoreCase)
@@ -353,8 +369,20 @@ public sealed class GameConfigStore
                                   "domain_effects.json", cancellationToken)
                               ?? new DomainEffectsConfigFile();
             KunlunHeartMethodExtended = await LoadActiveOptionalAsync<KunlunHeartMethodExtendedConfigFile>(
-                                              "kunlun_heart_method_extended.json", cancellationToken)
-                                          ?? new KunlunHeartMethodExtendedConfigFile();
+                                          "kunlun_heart_method_extended.json", cancellationToken)
+                                      ?? new KunlunHeartMethodExtendedConfigFile();
+            EquipmentWashRules = await LoadActiveOptionalAsync<EquipmentWashRulesConfigFile>(
+                                       "equipment_wash_rules.json", cancellationToken)
+                                   ?? new EquipmentWashRulesConfigFile();
+            EquipmentRefineRules = await LoadActiveOptionalAsync<EquipmentRefineRulesConfigFile>(
+                                       "equipment_refine_rules.json", cancellationToken)
+                                   ?? new EquipmentRefineRulesConfigFile();
+            EquipmentEnchantRules = await LoadActiveOptionalAsync<EquipmentEnchantRulesConfigFile>(
+                                        "equipment_enchant_rules.json", cancellationToken)
+                                    ?? new EquipmentEnchantRulesConfigFile();
+            EquipmentTransferRules = await LoadActiveOptionalAsync<EquipmentTransferRulesConfigFile>(
+                                         "equipment_transfer_rules.json", cancellationToken)
+                                     ?? new EquipmentTransferRulesConfigFile();
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
             _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 80);

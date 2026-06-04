@@ -30,44 +30,20 @@ public static class NormalEquipmentGenerator
 
         var band = config.EquipmentRealms.RealmBands.FirstOrDefault(b => b.Key == realmBandKey)
                    ?? config.EquipmentRealms.RealmBands.OrderBy(b => b.MinLevel).First();
-        var grade = forcedGrade ?? RollGrade(config);
-        if (string.Equals(grade, "EX", StringComparison.OrdinalIgnoreCase))
-            grade = "SSS";
-
-        var slotDef = config.EquipmentStatCaps.SlotPrimary.FirstOrDefault(s => s.Slot == slot)
-                      ?? new EquipmentSlotStatDef { Slot = slot, PrimaryStat = "attack", BaseMultiplier = 1 };
-        var gradeMul = config.EquipmentPowerFormula.GradeMultipliers.GetValueOrDefault(grade, 1.0);
-        var scale = band.StatScale * gradeMul;
-        var baseVal = (int)Math.Max(1, Math.Round(10 * scale));
-
         var namingLevel = EquipmentNamePoolPicker.NamingLevelForBand(band);
         PickName(config, namingLevel, slot, band, onNamePoolFallback, out var displayName, out var description);
 
         var entry = new EquipEntry
         {
             Slot = slot,
-            Grade = grade,
             Name = displayName,
             Description = description ?? "",
             RealmBand = band.Key,
         };
 
-        switch (slotDef.PrimaryStat)
-        {
-            case "hp":
-                entry.Hp = baseVal * 4;
-                entry.Defense = baseVal / 2;
-                break;
-            case "defense":
-                entry.Defense = baseVal * 2;
-                entry.Hp = baseVal;
-                break;
-            default:
-                entry.Attack = baseVal * 2;
-                entry.Defense = Math.Max(1, baseVal / 3);
-                break;
-        }
-
+        EquipmentStatRollEngine.RollFull(entry, config, band, allowEx: false);
+        if (forcedGrade is not null)
+            entry.Grade = string.Equals(forcedGrade, "EX", StringComparison.OrdinalIgnoreCase) ? "SSS" : forcedGrade;
         return entry;
     }
 
@@ -76,19 +52,6 @@ public static class NormalEquipmentGenerator
         var f = config.EquipmentPowerFormula;
         var score = e.Attack * f.AttackWeight + e.Defense * f.DefenseWeight + e.Hp * f.HpWeight;
         return ((long)score).ToString();
-    }
-
-    private static string RollGrade(GameConfigStore config)
-    {
-        var pool = config.EquipmentGradeRates.DefaultRates;
-        var total = pool.Sum(x => x.Weight);
-        var roll = Random.Shared.NextDouble() * total;
-        foreach (var g in pool)
-        {
-            roll -= g.Weight;
-            if (roll <= 0) return g.Grade;
-        }
-        return "C";
     }
 
     private static void PickName(

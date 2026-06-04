@@ -101,8 +101,89 @@ public abstract class AffixSlotHandlerBase(IZhengfaEquipmentService eq) : IComma
 
     public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
     {
-        var tier = int.TryParse(context.Args.FirstOrDefault(), out var t) ? t : 1;
-        var (ok, reply) = await eq.AffixEquipAsync(context.Message.SenderWxId, SlotKey, tier, ct);
+        var arg = context.Args.FirstOrDefault() ?? "1";
+        string? label = null;
+        var tier = 1;
+        if (arg.Contains('仙', StringComparison.Ordinal)) label = "仙阶";
+        else if (arg.Contains('神', StringComparison.Ordinal)) label = "神阶";
+        else if (!int.TryParse(arg, out tier)) tier = 1;
+        var (ok, reply) = await eq.AffixEquipAsync(context.Message.SenderWxId, SlotKey, tier, label, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class WashAliasHandler(IZhengfaEquipmentService eq) : ICommandHandler
+{
+    public string Name => "洗炼";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        if (!int.TryParse(context.Args.FirstOrDefault(), out var id))
+            return CommandResult.Reply("用法：【洗炼#背包编号】");
+        var (ok, reply) = await eq.RefineByIndexAsync(context.Message.SenderWxId, id, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class TransferMenuHandler(IZhengfaEquipmentService eq) : ICommandHandler
+{
+    public string Name => "移灵";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct) =>
+        CommandResult.Reply(await eq.ShowTransferMenuAsync(context.Message.SenderWxId, ct));
+}
+
+public sealed class PutTransferSourceHandler(IZhengfaEquipmentService eq) : ICommandHandler
+{
+    public string Name => "放入移灵";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        if (!int.TryParse(context.Args.FirstOrDefault(), out var id))
+            return CommandResult.Reply("用法：【放入移灵#背包编号】");
+        var (ok, reply) = await eq.TransferPutSourceAsync(context.Message.SenderWxId, id, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class PutTransferTargetHandler(IZhengfaEquipmentService eq) : ICommandHandler
+{
+    public string Name => "放入附灵";
+    public IEnumerable<string> Aliases => ["放入附灵装备"];
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        if (!int.TryParse(context.Args.FirstOrDefault(), out var id))
+            return CommandResult.Reply("用法：【放入附灵#背包编号】");
+        var (ok, reply) = await eq.TransferPutTargetAsync(context.Message.SenderWxId, id, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class ClearTransferHandler(IZhengfaEquipmentService eq) : ICommandHandler
+{
+    public string Name => "清空移灵";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        var (ok, reply) = await eq.TransferClearAsync(context.Message.SenderWxId, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class ExecuteTransferHandler(IZhengfaEquipmentService eq) : ICommandHandler
+{
+    public string Name => "开始移灵";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        var (ok, reply) = await eq.TransferExecuteAsync(context.Message.SenderWxId, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class BulkSmeltHandler(IZhengfaEquipmentService eq) : ICommandHandler
+{
+    public string Name => "一键熔炼";
+    public IEnumerable<string> Aliases => ["一件熔炼"];
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        var realm = context.Args.FirstOrDefault();
+        var (ok, reply) = await eq.BulkSmeltAsync(context.Message.SenderWxId, realm, ct);
         return CommandResult.Reply(reply);
     }
 }

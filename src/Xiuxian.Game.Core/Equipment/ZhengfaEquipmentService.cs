@@ -36,13 +36,7 @@ public sealed class ZhengfaEquipmentService(
             }
             var setTag = EquipmentStateHelper.FormatSetTag(e);
             var affix = string.IsNullOrEmpty(e.AffixLabel) ? "" : $"\n🌀{e.AffixLabel}";
-            lines.Add($"""
-                {emoji}{EquipmentStateHelper.SlotCn[slot]}:{setTag}{e.Name}🔒
-                🌟评分:{e.Grade} 💧洗练:{e.WashCount}
-                🗡攻击:{e.Attack} 🛡防御:{e.Defense} 🩸生命:{e.Hp}
-                ⚒精炼+{e.RefineBonus}{affix}
-                ---------------
-                """);
+            lines.Add(EquipmentDisplayFormatter.FormatEntryBlock(e) + affix + "\n---------------");
         }
         var refine = data.RefineEnabled ? "已开启🔓" : "已关闭🔒";
         var affixSt = data.AffixEnabled ? "已开启🔓" : "已关闭🔒";
@@ -52,7 +46,7 @@ public sealed class ZhengfaEquipmentService(
             装备洗练状态：{refine}
             装备附灵状态：{affixSt}
             【装备背包】【装备指令】
-            【洗练#编号】【附灵】
+            【洗练#编号】【洗炼#编号】【附灵】【移灵】
             """;
     }
 
@@ -84,7 +78,7 @@ public sealed class ZhengfaEquipmentService(
             ===============
             【装备背包#{(page >= total ? 1 : page + 1)}】翻页（{page}/{total}）
             【装备#编号】穿上装备
-            【熔炼#编号】熔炼装备获灵石
+            【熔炼#编号】熔炼获精炼经验
             【装备指令】更多指令
             """;
     }
@@ -138,14 +132,7 @@ public sealed class ZhengfaEquipmentService(
         var p = await RequirePlayer(wxId, ct);
         if (p is null) return ZhengfaTexts.NeedRegister;
         var data = EquipmentStateHelper.Load(p);
-        return $"""
-            ====🧙装备精炼🧙====
-            ⚔武器    精炼等级：{data.WeaponRefineLevel}
-            🎩帽子    精炼等级：{Math.Max(0, data.WeaponRefineLevel - 2)}
-            🥋衣服    精炼等级：{Math.Max(0, data.WeaponRefineLevel - 3)}
-            ====================
-            【洗练#编号】消耗洗练石强化
-            """;
+        return EquipmentSlotRefineHelper.FormatRefinePanel(data, config);
     }
 
     public Task<string> ShowOreShopAsync(CancellationToken ct = default)
@@ -194,54 +181,62 @@ public sealed class ZhengfaEquipmentService(
     {
         var p = await RequirePlayer(wxId, ct);
         if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (!config.IsEquipmentWashActive) return (false, "洗练规则未激活");
         var data = EquipmentStateHelper.Load(p);
         if (!data.RefineEnabled) return (false, "洗练已关闭，【开启洗练】");
-        var entry = data.Bag.FirstOrDefault(e => e.Id == bagId) ?? data.Bag.ElementAtOrDefault(bagId - 1);
+        var entry = ResolveBagEntry(data, bagId);
         if (entry is null) return (false, "装备不存在");
+        var stoneKey = config.EquipmentWashRules.WashStoneItemKey;
+        var cost = EquipmentStatRollEngine.ResolveWashCost(entry, config);
         var inv = InventoryHelper.Parse(p.InventoryJson);
-        if (InventoryHelper.Get(inv, "xilian_shi") < 2)
-            return (false, "需要洗练石×2");
-        inv["xilian_shi"] = InventoryHelper.Get(inv, "xilian_shi") - 2;
-        if (inv["xilian_shi"] <= 0) inv.Remove("xilian_shi");
+        if (InventoryHelper.Get(inv, stoneKey) < cost)
+            return (false, $"需要{config.GetItemName(stoneKey)}×{cost}");
+        InventoryHelper.TryConsume(inv, new Dictionary<string, int> { [stoneKey] = cost });
         entry.WashCount++;
-        entry.Attack += Random.Shared.Next(1, 8);
-        entry.Defense += Random.Shared.Next(0, 5);
-        entry.Grade = entry.WashCount > 5 ? "A" : entry.WashCount > 2 ? "B" : "C";
-        if (entry.Slot == "weapon") data.WeaponRefineLevel++;
+        EquipmentStatRollEngine.RerollOnWash(entry, config);
         EquipmentStateHelper.Save(p, data);
         InventoryHelper.Save(p, inv);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         await runRing.RecordRefineAsync(wxId, ct);
         return (true, $"""
-            🆗洗练成功,消耗了2个洗练石
-            {entry.Name}
-            ⭐评级:{entry.Grade}
-            🗡攻击:{entry.Attack} 🛡防御:{entry.Defense}
+            🆗洗练成功,消耗了{cost}个{config.GetItemName(stoneKey)}
+            {EquipmentDisplayFormatter.FormatEntryBlock(entry)}
+            ✨该装备已洗练{entry.WashCount}次
             """);
     }
 
-    public async Task<(bool Ok, string Reply)> AffixEquipAsync(string wxId, string slotKey, int tier, CancellationToken ct = default)
+    public async Task<(bool Ok, string Reply)> AffixEquipAsync(
+        string wxId, string slotKey, int tier, string? tierLabel = null, CancellationToken ct = default)
     {
         var p = await RequirePlayer(wxId, ct);
         if (p is null) return (false, ZhengfaTexts.NeedRegister);
-        if (!ParseAffixSlot(slotKey, out var slot)) return (false, "部位错误，如【附灵武器#1】");
+        if (!ParseAffixSlot(slotKey, out var slot)) return (false, "部位错误，如【附灵武器#10】");
         var data = EquipmentStateHelper.Load(p);
         if (!data.AffixEnabled) return (false, "附灵已关闭");
         var entry = EquipmentStateHelper.GetEquipped(data, slot);
         if (entry is null) return (false, "该部位未装备");
-        var key = tier switch { 1 => "yijie_fuling", 9 => "jiujie_fuling", 10 => "shijie_fuling", _ => "yijie_fuling" };
-        if (data.AffixScrolls.GetValueOrDefault(key) < 1)
-            return (false, $"需要{TierName(tier)}附灵符×1");
-        data.AffixScrolls[key] = data.AffixScrolls.GetValueOrDefault(key) - 1;
-        entry.AffixTier = tier;
-        entry.AffixLabel = $"{tier}阶附灵【上】";
-        if (entry.Slot == "weapon") entry.Attack += tier * 80;
-        else entry.Defense += tier * 60;
+        var scrollKey = !string.IsNullOrEmpty(tierLabel)
+            ? EquipmentEnchantHelper.ScrollKeyForLabel(tierLabel)
+            : EquipmentEnchantHelper.ScrollKeyForTier(tier);
+        if (!TryConsumeScroll(data, p, scrollKey))
+            return (false, $"需要{config.GetItemName(scrollKey)}×1");
+        var (ok, err, enchant) = EquipmentEnchantHelper.TryEnchant(entry, tier, config, tierLabel);
+        if (!ok) return (false, err ?? "附灵失败");
         EquipmentStateHelper.Save(p, data);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
-        return (true, $"🆗{EquipmentStateHelper.SlotCn[slot]}附灵成功 {entry.AffixLabel}");
+        var em = EquipmentStateHelper.SlotEmoji.GetValueOrDefault(slot, "📦");
+        var lines = new List<string>
+        {
+            $"{em}{entry.Name}附灵成功",
+            $"⭐附灵结果：{enchant!.TierDisplay}{enchant.QualityDisplay}"
+        };
+        if (enchant.FlatAttack > 0) lines.Add($"🗡攻击+{enchant.FlatAttack}");
+        if (enchant.FlatDefense > 0) lines.Add($"🛡防御+{enchant.FlatDefense}");
+        if (enchant.FlatHp > 0) lines.Add($"🩸生命+{enchant.FlatHp}");
+        if (enchant.SpecialDisplay is not null) lines.Add($"✨{enchant.SpecialDisplay}");
+        return (true, string.Join("\n", lines));
     }
 
     public async Task<(bool Ok, string Reply)> MergeAffixAsync(string wxId, int tier, CancellationToken ct = default)
@@ -264,21 +259,133 @@ public sealed class ZhengfaEquipmentService(
     {
         var p = await RequirePlayer(wxId, ct);
         if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (!config.IsEquipmentRefineRulesActive) return (false, "精炼规则未激活");
         var data = EquipmentStateHelper.Load(p);
-        var entry = data.Bag.FirstOrDefault(e => e.Id == bagId) ?? data.Bag.ElementAtOrDefault(bagId - 1);
+        var entry = ResolveBagEntry(data, bagId);
         if (entry is null) return (false, "装备不存在");
         if (entry.Locked) return (false, "锁定装备无法熔炼");
         if (data.Equipped.ContainsValue(entry.Id))
             return (false, "请先卸下装备");
         if (ImmortalBabyMath.IsEquipmentUsedByBaby(p, entry.Id))
             return (false, "该装备正在仙宝身上，请先【取下仙宝装备#位置】");
+        var exp = EquipmentSlotRefineHelper.ResolveSmeltExp(entry, config);
+        var slotCn = EquipmentStateHelper.SlotCn.GetValueOrDefault(entry.Slot, entry.Slot);
         data.Bag.Remove(entry);
-        var stones = entry.Attack + entry.Defense + entry.Hp * 2 + 500;
-        p.SpiritStones += stones;
+        EquipmentSlotRefineHelper.AddExp(data, entry.Slot, exp, config);
         EquipmentStateHelper.Save(p, data);
         p.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
-        return (true, $"🆗熔炼【{entry.Name}】获得灵石{stones}");
+        return (true, $"🆗成功熔炼了【{entry.Name}】,获得了{exp}{slotCn}精炼经验");
+    }
+
+    public async Task<(bool Ok, string Reply)> BulkSmeltAsync(string wxId, string? realmFilter, CancellationToken ct = default)
+    {
+        var p = await RequirePlayer(wxId, ct);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        var data = EquipmentStateHelper.Load(p);
+        var equipped = data.Equipped.Values.ToHashSet();
+        var lines = new List<string>();
+        var toRemove = new List<EquipEntry>();
+        foreach (var e in data.Bag)
+        {
+            if (equipped.Contains(e.Id) || e.Locked) continue;
+            if (!string.IsNullOrEmpty(realmFilter) && e.RealmBand != realmFilter) continue;
+            if (IsSmeltProtected(e)) continue;
+            toRemove.Add(e);
+        }
+        var grouped = toRemove.GroupBy(e => e.Slot);
+        foreach (var g in grouped)
+        {
+            var totalExp = g.Sum(e => EquipmentSlotRefineHelper.ResolveSmeltExp(e, config));
+            EquipmentSlotRefineHelper.AddExp(data, g.Key, totalExp, config);
+            lines.Add($"🆗成功熔炼了【{g.First().Name}】等{g.Count()}件,获得了{totalExp}点{EquipmentStateHelper.SlotCn.GetValueOrDefault(g.Key, g.Key)}精炼经验");
+        }
+        foreach (var e in toRemove) data.Bag.Remove(e);
+        if (lines.Count == 0) return (false, "没有可熔炼的装备（已保留S+、未附灵与已穿戴）");
+        EquipmentStateHelper.Save(p, data);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(ct);
+        return (true, string.Join("\n", lines));
+    }
+
+    public Task<string> ShowTransferMenuAsync(string wxId, CancellationToken ct = default)
+    {
+        var p = db.Players.AsNoTracking().FirstOrDefault(x => x.WxId == wxId);
+        if (p is null) return Task.FromResult(ZhengfaTexts.NeedRegister);
+        var data = EquipmentStateHelper.Load(p);
+        var s = data.Transfer.SourceBagId is null ? "未选择" : $"#{data.Transfer.SourceBagId}";
+        var t = data.Transfer.TargetBagId is null ? "未选择" : $"#{data.Transfer.TargetBagId}";
+        return Task.FromResult($"""
+            =====🧙移灵🧙=====
+            移灵源（附灵装备）：{s}
+            移灵目标（无附灵）：{t}
+            【放入移灵#编号】【放入附灵#编号】
+            【清空移灵】【开始移灵】
+            """);
+    }
+
+    public async Task<(bool Ok, string Reply)> TransferPutSourceAsync(string wxId, int bagId, CancellationToken ct = default)
+    {
+        var (p, data, entry) = await RequireBagEntry(wxId, bagId, ct);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (entry!.Enchant is null) return (false, "该装备无附灵");
+        data!.Transfer.SourceBagId = entry.Id;
+        await SaveEquipment(p, data, ct);
+        return (true, $"🆗成功添加移灵装备{entry.Name}");
+    }
+
+    public async Task<(bool Ok, string Reply)> TransferPutTargetAsync(string wxId, int bagId, CancellationToken ct = default)
+    {
+        var (p, data, entry) = await RequireBagEntry(wxId, bagId, ct);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (entry!.Enchant is not null) return (false, "该装备已附灵");
+        data!.Transfer.TargetBagId = entry.Id;
+        await SaveEquipment(p, data, ct);
+        return (true, $"🆗成功添加附灵装备{entry.Name}");
+    }
+
+    public async Task<(bool Ok, string Reply)> TransferClearAsync(string wxId, CancellationToken ct = default)
+    {
+        var p = await RequirePlayer(wxId, ct);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        var data = EquipmentStateHelper.Load(p);
+        data.Transfer = new EquipmentTransferSession();
+        await SaveEquipment(p, data, ct);
+        return (true, "🆗已清空移灵队列");
+    }
+
+    public async Task<(bool Ok, string Reply)> TransferExecuteAsync(string wxId, CancellationToken ct = default)
+    {
+        var p = await RequirePlayer(wxId, ct);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (!config.IsEquipmentTransferActive) return (false, "移灵规则未激活");
+        var data = EquipmentStateHelper.Load(p);
+        var src = data.Bag.FirstOrDefault(e => e.Id == data.Transfer.SourceBagId);
+        var dst = data.Bag.FirstOrDefault(e => e.Id == data.Transfer.TargetBagId);
+        if (src is null || dst is null) return (false, "请先放入移灵源与目标装备");
+        if (src.Enchant is null) return (false, "源装备无附灵");
+        if (dst.Enchant is not null) return (false, "目标装备已附灵");
+        if (!string.Equals(src.Slot, dst.Slot, StringComparison.OrdinalIgnoreCase))
+            return (false, "附灵必须部位一致");
+        var cost = (src.IsArtifact || dst.IsArtifact)
+            ? config.EquipmentTransferRules.ArtifactScrollCost
+            : config.EquipmentTransferRules.NormalScrollCost;
+        var key = config.EquipmentTransferRules.ScrollItemKey;
+        var inv = InventoryHelper.Parse(p.InventoryJson);
+        if (InventoryHelper.Get(inv, key) < cost)
+            return (false, $"需要{config.GetItemName(key)}×{cost}");
+        InventoryHelper.TryConsume(inv, new Dictionary<string, int> { [key] = cost });
+        dst.Enchant = src.Enchant;
+        dst.AffixLabel = src.AffixLabel;
+        dst.AffixTier = src.AffixTier;
+        src.Enchant = null;
+        src.AffixLabel = "";
+        data.Transfer = new EquipmentTransferSession();
+        EquipmentStateHelper.Save(p, data);
+        InventoryHelper.Save(p, inv);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(ct);
+        return (true, $"🆗成功转移附灵\n🆗消耗移灵符{cost}张");
     }
 
     public async Task<(bool Ok, string Reply)> ToggleRefineAsync(string wxId, bool enable, CancellationToken ct = default)
@@ -362,6 +469,46 @@ public sealed class ZhengfaEquipmentService(
     }
 
     private static string TierName(int t) => t switch { 10 => "十", 9 => "九", _ => "一" };
+
+    private static EquipEntry? ResolveBagEntry(ZhengfaEquipmentData data, int bagId) =>
+        data.Bag.FirstOrDefault(e => e.Id == bagId) ?? data.Bag.ElementAtOrDefault(bagId - 1);
+
+    private static bool IsSmeltProtected(EquipEntry e)
+    {
+        if (e.Enchant is null) return true;
+        return e.Grade is "S" or "SS" or "SSS" or "EX" or "A";
+    }
+
+    private static bool TryConsumeScroll(ZhengfaEquipmentData data, Infrastructure.Data.Entities.PlayerEntity p, string key)
+    {
+        if (data.AffixScrolls.GetValueOrDefault(key) >= 1)
+        {
+            data.AffixScrolls[key]--;
+            return true;
+        }
+        var inv = InventoryHelper.Parse(p.InventoryJson);
+        if (InventoryHelper.Get(inv, key) < 1) return false;
+        InventoryHelper.TryConsume(inv, new Dictionary<string, int> { [key] = 1 });
+        InventoryHelper.Save(p, inv);
+        return true;
+    }
+
+    private async Task SaveEquipment(
+        Infrastructure.Data.Entities.PlayerEntity p, ZhengfaEquipmentData data, CancellationToken ct)
+    {
+        EquipmentStateHelper.Save(p, data);
+        p.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(ct);
+    }
+
+    private async Task<(Infrastructure.Data.Entities.PlayerEntity? P, ZhengfaEquipmentData? Data, EquipEntry? Entry)>
+        RequireBagEntry(string wxId, int bagId, CancellationToken ct)
+    {
+        var p = await RequirePlayer(wxId, ct);
+        if (p is null) return (null, null, null);
+        var data = EquipmentStateHelper.Load(p);
+        return (p, data, ResolveBagEntry(data, bagId));
+    }
 
     private async Task<Infrastructure.Data.Entities.PlayerEntity?> RequirePlayer(string wxId, CancellationToken ct) =>
         await db.Players.FirstOrDefaultAsync(x => x.WxId == wxId, ct);

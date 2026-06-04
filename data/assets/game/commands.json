@@ -295,6 +295,14 @@
       "aliases": []
     },
     {
+      "name": "\u4E00\u952E\u7194\u70BC",
+      "handler": "BulkSmelt",
+      "help": "",
+      "aliases": [
+        "\u4E00\u4EF6\u7194\u70BC"
+      ]
+    },
+    {
       "name": "\u4E00\u952E\u79CD\u690D",
       "handler": "PlantAllFarm",
       "help": "",
@@ -1199,6 +1207,12 @@
       "aliases": []
     },
     {
+      "name": "\u5F00\u59CB\u79FB\u7075",
+      "handler": "ExecuteTransfer",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5F81\u4F10",
       "handler": "ExpeditionMenu",
       "help": "",
@@ -1571,6 +1585,20 @@
       "aliases": []
     },
     {
+      "name": "\u653E\u5165\u79FB\u7075",
+      "handler": "PutTransferSource",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u653E\u5165\u9644\u7075",
+      "handler": "PutTransferTarget",
+      "help": "",
+      "aliases": [
+        "\u653E\u5165\u9644\u7075\u88C5\u5907"
+      ]
+    },
+    {
       "name": "\u654C\u65B9\u6218\u573A",
       "handler": "EnemyBattlefieldIntel",
       "help": "",
@@ -1769,6 +1797,12 @@
       ]
     },
     {
+      "name": "\u6D17\u70BC",
+      "handler": "WashAlias",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u6D17\u7EC3",
       "handler": "ZhengfaRefine",
       "help": "",
@@ -1789,6 +1823,12 @@
     {
       "name": "\u6DF7\u6C8C\u7A81\u7834",
       "handler": "ChaosBreakthrough",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6E05\u7A7A\u79FB\u7075",
+      "handler": "ClearTransfer",
       "help": "",
       "aliases": []
     },
@@ -1955,6 +1995,12 @@
     {
       "name": "\u79FB\u52A8\u91C7\u836F",
       "handler": "MoveHerbCommand",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u79FB\u7075",
+      "handler": "TransferMenu",
       "help": "",
       "aliases": []
     },

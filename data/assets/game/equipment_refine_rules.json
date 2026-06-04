@@ -1,12 +1,23 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "equipment-refine-rules",
-  "refineLevelRange": {
-    "minLevel": 1,
-    "maxLevel": 100
-  },
-  "refineRules": [],
-  "notes": "阶段19草案：精炼规则，未接入运行时"
+  "phaseGate": "23B",
+  "refineLevelRange": { "minLevel": 1, "maxLevel": 100 },
+  "maxLevelBonusAttack": 550,
+  "maxLevelBonusDefense": 550,
+  "maxLevelBonusHp": 1100,
+  "smeltYields": [
+    { "tierKey": "normal", "exp": 2 },
+    { "tierKey": "jinxian", "exp": 20 },
+    { "tierKey": "xianqi_set", "exp": 40 },
+    { "tierKey": "ancestor", "exp": 100 }
+  ],
+  "expPerLevel": [
+    { "level": 1, "expToNext": 10 },
+    { "level": 50, "expToNext": 200 },
+    { "level": 90, "expToNext": 800 },
+    { "level": 99, "expToNext": 5000 }
+  ]
 }

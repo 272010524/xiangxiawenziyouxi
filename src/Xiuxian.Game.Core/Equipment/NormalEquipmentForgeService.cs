@@ -82,14 +82,14 @@ public sealed class NormalEquipmentForgeService(XiuxianDbContext db, GameConfigS
         EquipmentStateHelper.Save(p, data);
         p.ForgeExp += rule.ForgeExpGain;
         await Save(p, cancellationToken);
-        var score = NormalEquipmentGenerator.FormatPowerScore(entry, config);
         return (true, $"""
             @{Display(p)}
-            🔨锻造成功！
-            {entry.Name} [{entry.Grade}]
-            🗡{entry.Attack} 🛡{entry.Defense} 🩸{entry.Hp}
-            评分约：{score}
-            背包编号：{data.Bag.Count}
+            🆗锻造成功【{entry.Name}】
+            ⭐评级:{entry.Grade}
+            {EquipmentDisplayFormatter.FormatEntryBlock(entry, showCaps: true)}
+            🔝锻造经验:{rule.ForgeExpGain}
+            🍫扣除精力:{rule.EnergyCost}
+            🆔装备编号:{entry.Id}
             """);
     }
 

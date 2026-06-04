@@ -1,9 +1,11 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "equipment-transfer-rules",
-  "transferRules": [],
-  "consumables": [],
-  "notes": "阶段19草案：移灵规则，未接入运行时"
+  "phaseGate": "23D",
+  "scrollItemKey": "yiling_fu",
+  "artifactScrollCost": 10,
+  "normalScrollCost": 10,
+  "successRate": 1.0
 }

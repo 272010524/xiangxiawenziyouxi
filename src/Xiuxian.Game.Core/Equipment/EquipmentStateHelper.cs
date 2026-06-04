@@ -11,7 +11,21 @@ public sealed class ZhengfaEquipmentData
     public bool AffixEnabled { get; set; } = true;
     public int WeaponRefineLevel { get; set; }
     public Dictionary<string, int> AffixScrolls { get; set; } = new();
+    public Dictionary<string, SlotRefineProgress> SlotRefine { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public EquipmentTransferSession Transfer { get; set; } = new();
     public int NextBagId { get; set; } = 1;
+}
+
+public sealed class SlotRefineProgress
+{
+    public int Level { get; set; }
+    public int Exp { get; set; }
+}
+
+public sealed class EquipmentTransferSession
+{
+    public int? SourceBagId { get; set; }
+    public int? TargetBagId { get; set; }
 }
 
 public sealed class EquipEntry
@@ -24,6 +38,9 @@ public sealed class EquipEntry
     public int Attack { get; set; }
     public int Defense { get; set; }
     public int Hp { get; set; }
+    public int CapAttack { get; set; }
+    public int CapDefense { get; set; }
+    public int CapHp { get; set; }
     public int WashCount { get; set; }
     public int AffixTier { get; set; }
     public string AffixLabel { get; set; } = "";
@@ -35,6 +52,32 @@ public sealed class EquipEntry
     public string SetName { get; set; } = "";
     public string PartCn { get; set; } = "";
     public string Quality { get; set; } = "";
+    public string WashTierKey { get; set; } = "normal";
+    public bool IsArtifact { get; set; }
+    public int GrowthLevel { get; set; }
+    public int GrowthValue { get; set; }
+    public List<EquipAffixLine> Affixes { get; set; } = [];
+    public EquipEnchantData? Enchant { get; set; }
+}
+
+public sealed class EquipAffixLine
+{
+    public string Key { get; set; } = "";
+    public int Value { get; set; }
+}
+
+public sealed class EquipEnchantData
+{
+    public string TierKey { get; set; } = "";
+    public string TierDisplay { get; set; } = "";
+    public string Quality { get; set; } = "middle";
+    public string QualityDisplay { get; set; } = "中品";
+    public int FlatAttack { get; set; }
+    public int FlatDefense { get; set; }
+    public int FlatHp { get; set; }
+    public string? SpecialKey { get; set; }
+    public string? SpecialDisplay { get; set; }
+    public double SpecialValue { get; set; }
 }
 
 public static class EquipmentStateHelper

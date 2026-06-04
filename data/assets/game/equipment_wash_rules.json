@@ -1,12 +1,17 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "active",
   "version": 1,
   "module": "equipment-wash-rules",
-  "washRules": [],
-  "aliasCommands": [
-    "洗练",
-    "洗炼"
-  ],
-  "notes": "阶段19草案：洗练规则，未接入运行时"
+  "phaseGate": "23A",
+  "customerConfirmed": "2026-06-03",
+  "washStoneItemKey": "xilian_shi",
+  "extraCostPerTenWashes": 2,
+  "aliasCommands": ["洗练", "洗炼"],
+  "costTiers": [
+    { "tierKey": "normal", "baseCost": 2, "perNamingLevel": 2 },
+    { "tierKey": "jinxian", "baseCost": 15, "perNamingLevel": 2 },
+    { "tierKey": "xianqi_set", "baseCost": 33, "perNamingLevel": 0 },
+    { "tierKey": "ancestor", "baseCost": 60, "perNamingLevel": 0 }
+  ]
 }

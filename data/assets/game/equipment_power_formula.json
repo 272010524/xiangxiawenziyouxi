@@ -1,11 +1,13 @@
 {
   "schemaVersion": 1,
   "status": "active",
-  "version": 1,
+  "version": 2,
   "module": "equipment-power-formula",
-  "attackWeight": 3.0,
-  "defenseWeight": 2.5,
+  "attackWeight": 1.0,
+  "defenseWeight": 1.0,
   "hpWeight": 0.5,
+  "fourDimWeight": 2.0,
+  "potentialWeight": 6.65,
   "gradeMultipliers": {
     "E": 0.6,
     "D": 0.75,
@@ -14,6 +16,18 @@
     "A": 1.5,
     "S": 1.85,
     "SS": 2.2,
-    "SSS": 2.8
-  }
+    "SSS": 2.8,
+    "EX": 3.5
+  },
+  "gradeThresholds": [
+    { "grade": "EX", "minCapRatio": 0.95 },
+    { "grade": "SSS", "minCapRatio": 0.90 },
+    { "grade": "SS", "minCapRatio": 0.85 },
+    { "grade": "S", "minCapRatio": 0.80 },
+    { "grade": "A", "minCapRatio": 0.70 },
+    { "grade": "B", "minCapRatio": 0.60 },
+    { "grade": "C", "minCapRatio": 0.50 },
+    { "grade": "D", "minCapRatio": 0.40 },
+    { "grade": "E", "minCapRatio": 0.0 }
+  ]
 }

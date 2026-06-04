@@ -16,9 +16,18 @@ public static class EquipmentCombatBonus
         {
             var e = EquipmentStateHelper.GetEquipped(data, slot);
             if (e is null) continue;
-            hp += e.Hp + e.RefineBonus * 2;
-            atk += e.Attack + e.RefineBonus;
-            def += e.Defense + e.RefineBonus / 2;
+            var (rAtk, rDef, rHp) = config.IsEquipmentRefineRulesActive
+                ? EquipmentSlotRefineHelper.SlotBonuses(slot, EquipmentSlotRefineHelper.GetOrCreate(data, slot).Level, config)
+                : (e.RefineBonus, e.RefineBonus / 2, e.RefineBonus * 2);
+            hp += e.Hp + rHp;
+            atk += e.Attack + rAtk;
+            def += e.Defense + rDef;
+            if (e.Enchant is not null)
+            {
+                atk += e.Enchant.FlatAttack;
+                def += e.Enchant.FlatDefense;
+                hp += e.Enchant.FlatHp;
+            }
             equipped.Add(e);
         }
 
