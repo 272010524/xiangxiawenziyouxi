@@ -13,9 +13,24 @@ public sealed class ArtifactForgeRulesConfigFile
     public double BaseSuccessPercent { get; set; } = 10;
     public double MaxSuccessPercent { get; set; } = 75;
     public double ForgeLevelBonusPercent { get; set; } = 0.65;
+    public double ForgeEnhanceBonusPercentPerLevel { get; set; } = 0.1;
+    public double TianjieCauldronBonusPercent { get; set; } = 5;
+    public string TianjieCauldronItemKey { get; set; } = "tianjie_forge_ding";
     public ArtifactAffixRollDef ArtifactAffix { get; set; } = new();
     public List<ArtifactForgeRuleDef> ArtifactForgeRules { get; set; } = [];
     public List<ArtifactSetForgeRuleDef> SetForgeRules { get; set; } = [];
+}
+
+public sealed class EquipmentSetReforgeRulesConfigFile
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Status { get; set; } = "draft";
+    public string MinGrade { get; set; } = "SSS";
+    public bool RequireEquipped { get; set; } = true;
+    public bool RequireArtifact { get; set; } = true;
+    public int RandomReforgeHammerCost { get; set; } = 3;
+    public int TargetedReforgeHammerCost { get; set; } = 5;
+    public string HammerItemKey { get; set; } = "set_reforge_hammer";
 }
 
 public sealed class ArtifactAffixRollDef

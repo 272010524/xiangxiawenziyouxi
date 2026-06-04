@@ -14,6 +14,9 @@
   "baseSuccessPercent": 10,
   "maxSuccessPercent": 75,
   "forgeLevelBonusPercent": 0.65,
+  "forgeEnhanceBonusPercentPerLevel": 0.1,
+  "tianjieCauldronBonusPercent": 5,
+  "tianjieCauldronItemKey": "tianjie_forge_ding",
   "artifactAffix": {
     "exMandatoryThirdAffix": true,
     "thirdAffixDenominator": 1000,

@@ -28,7 +28,7 @@ public sealed class ArtifactEquipmentService(
             【开始锻造】完成器胚
             【锻造仙器#境界#部位】如【锻造仙器#91#武器】
             【锻造套装仙器#境界#部位】额外消耗仙器本源
-            【成长值转移】【放入仙器#1#编号】【放入仙器#2#编号】【开始转移】
+            【成长值转移】【放入仙器#1#编号】【放入仙器#2#编号】【开始成长转移】
             【融合仙器#身上编号#材料编号】吞噬仙器升成长
             ==================
             """);
@@ -232,9 +232,7 @@ public sealed class ArtifactEquipmentService(
             InventoryHelper.TryConsume(inv, new Dictionary<string, int> { [benKey] = setRule.BenyuanCost });
         }
 
-        var rate = Math.Min(
-            config.ArtifactForgeRules.MaxSuccessPercent,
-            config.ArtifactForgeRules.BaseSuccessPercent + p.ForgeLevel * config.ArtifactForgeRules.ForgeLevelBonusPercent);
+        var rate = EquipmentForgeSuccessCalculator.CalcArtifactForgeSuccessPercent(p, config);
         var ok = Random.Shared.NextDouble() * 100 < rate;
         if (!ok)
         {

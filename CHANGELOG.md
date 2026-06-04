@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.81] - 2026-06-03
+
+### Added
+- 阶段 23F：套装重铸（随机×3 锤）/ 指定套装重铸（×5 锤）；仅已穿戴 SSS+ 套装仙器；`equipment_set_reforge_rules.json` active。
+- 洗练/洗炼限制为**已穿戴**装备；全潜能 affix 穿戴加点、取下/替换扣回（含已分配四维）。
+- 锻造成功率：`EquipmentForgeSuccessCalculator` 汇总锻造等级、强化成功率、天阶鼎（`tianjie_forge_ding`）与一次性神锻加成；仙器上限 75%，普通锻造同步 life skill 加成。
+
 ## [2.19.80] - 2026-06-03
 
 ### Added

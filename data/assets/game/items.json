@@ -136,6 +136,7 @@
     { "key": "hundun_shenlian", "name": "混沌神莲", "type": "herb" },
     { "key": "yuanying_dingling", "name": "元婴定灵符", "type": "consumable" },
     { "key": "potential_reshape_pill", "name": "潜能重塑丹", "type": "pill" },
-    { "key": "set_reforge_hammer", "name": "套装重铸锤", "type": "material" }
+    { "key": "set_reforge_hammer", "name": "套装重铸锤", "type": "material" },
+    { "key": "tianjie_forge_ding", "name": "天阶锻造鼎", "type": "material" }
   ]
 }

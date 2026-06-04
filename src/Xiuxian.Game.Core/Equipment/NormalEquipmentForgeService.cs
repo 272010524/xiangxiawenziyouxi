@@ -49,7 +49,8 @@ public sealed class NormalEquipmentForgeService(XiuxianDbContext db, GameConfigS
                 return (false, $"❌缺少{config.GetItemName(key)}×{need}");
         }
 
-        var okRoll = Random.Shared.NextDouble() < rule.SuccessRate;
+        var rate = EquipmentForgeSuccessCalculator.CalcNormalForgeSuccessRate(p, config, rule.SuccessRate);
+        var okRoll = Random.Shared.NextDouble() < rate;
         if (!okRoll && rule.FailPolicy != "keep_materials")
         {
             foreach (var (key, need) in rule.CostItems)
@@ -72,7 +73,7 @@ public sealed class NormalEquipmentForgeService(XiuxianDbContext db, GameConfigS
         {
             p.ForgeExp += Math.Max(1, rule.ForgeExpGain / 2);
             await Save(p, cancellationToken);
-            return (false, $"@{Display(p)}\n❌锻造失败，锻造经验+{rule.ForgeExpGain / 2}");
+            return (false, $"@{Display(p)}\n❌锻造失败（成功率{rate * 100:F1}%），锻造经验+{rule.ForgeExpGain / 2}");
         }
 
         var data = EquipmentStateHelper.Load(p);
@@ -155,6 +156,7 @@ public sealed class NormalEquipmentForgeService(XiuxianDbContext db, GameConfigS
         if (entry is null) return (false, "❌装备不存在");
         if (!data.Equipped.TryGetValue(entry.Slot, out var eqId) || eqId != entry.Id)
             return (false, "❌该装备未穿戴");
+        EquipmentPotentialHelper.OnUnequip(p, entry);
         data.Equipped.Remove(entry.Slot);
         EquipmentStateHelper.Save(p, data);
         await Save(p, cancellationToken);

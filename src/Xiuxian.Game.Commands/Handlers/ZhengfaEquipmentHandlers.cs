@@ -279,6 +279,32 @@ public sealed class BuyOreHandler(IZhengfaEquipmentService eq) : ICommandHandler
     }
 }
 
+public sealed class SetReforgeRandomHandler(IZhengfaEquipmentService eq) : ICommandHandler
+{
+    public string Name => "套装重铸";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        if (!int.TryParse(context.Args.FirstOrDefault(), out var id))
+            return CommandResult.Reply("用法：【套装重铸#背包编号】（须已穿戴 SSS+ 套装仙器）");
+        var (ok, reply) = await eq.ReforgeSetRandomAsync(context.Message.SenderWxId, id, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class SetReforgeTargetedHandler(IZhengfaEquipmentService eq) : ICommandHandler
+{
+    public string Name => "指定套装重铸";
+    public async Task<CommandResult> HandleAsync(CommandContext context, CancellationToken ct)
+    {
+        if (context.Args.Count < 2
+            || !int.TryParse(context.Args[0], out var id))
+            return CommandResult.Reply("用法：【指定套装重铸#编号#套装名】如【指定套装重铸#1#暴君】");
+        var (ok, reply) = await eq.ReforgeSetTargetedAsync(
+            context.Message.SenderWxId, id, context.Args[1], ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
 public sealed class SecretRealmHandler(IZhengfaEquipmentService eq) : ICommandHandler
 {
     public string Name => "秘境";

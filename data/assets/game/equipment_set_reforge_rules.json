@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "version": 1,
+  "module": "equipment-set-reforge-rules",
+  "phaseGate": "23F",
+  "minGrade": "SSS",
+  "requireEquipped": true,
+  "requireArtifact": true,
+  "randomReforgeHammerCost": 3,
+  "targetedReforgeHammerCost": 5,
+  "hammerItemKey": "set_reforge_hammer"
+}

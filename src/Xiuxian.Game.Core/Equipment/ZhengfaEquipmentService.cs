@@ -89,11 +89,13 @@ public sealed class ZhengfaEquipmentService(
             【我的装备】六部位详情
             【装备背包】背包装备
             【装备#编号】穿戴
-            【洗练#编号】洗练属性
+            【洗练#编号】洗练属性（须已穿戴）
             【附灵】【附灵武器#1】附灵
             【融合附灵#9】三同阶合一
             【装备精炼】精炼等级
             【熔炼#编号】分解装备
+            【套装重铸#编号】随机换套装
+            【指定套装重铸#编号#套装名】指定套装
             【开启洗练】【关闭洗练】
             【秘境#地图编号】秘境探索
             【购买矿石#编号#数量】
@@ -155,6 +157,12 @@ public sealed class ZhengfaEquipmentService(
         var entry = data.Bag.FirstOrDefault(e => e.Id == bagId) ?? data.Bag.ElementAtOrDefault(bagId - 1);
         if (entry is null) return (false, "装备不存在");
         var snapBefore = AttributeCalculator.ToSnapshot(p, config.GetExpToNext(p.Level), config);
+        if (data.Equipped.TryGetValue(entry.Slot, out var prevId) && prevId != entry.Id)
+        {
+            var prev = data.Bag.FirstOrDefault(e => e.Id == prevId);
+            if (prev is not null) EquipmentPotentialHelper.OnUnequip(p, prev);
+        }
+        EquipmentPotentialHelper.OnEquip(p, entry);
         data.Equipped[entry.Slot] = entry.Id;
         EquipmentStateHelper.Save(p, data);
         p.UpdatedAt = DateTimeOffset.UtcNow;
@@ -168,6 +176,8 @@ public sealed class ZhengfaEquipmentService(
         if (entry.Attack > 0) lines.Add($"🗡攻击+{entry.Attack}");
         if (entry.Defense > 0) lines.Add($"🛡防御+{entry.Defense}");
         if (entry.Hp > 0) lines.Add($"🩸生命+{entry.Hp}");
+        var potGrant = EquipmentPotentialHelper.SumAllPotentialGrant(entry);
+        if (potGrant > 0) lines.Add($"⭐全潜能+{potGrant}（可分配）");
         var powerDelta = snapAfter.CombatPower - snapBefore.CombatPower;
         lines.Add($"💪战力变化{(powerDelta >= 0 ? "+" : "")}{powerDelta}");
         if (setBonus?.ActivationLine is not null)
@@ -186,6 +196,8 @@ public sealed class ZhengfaEquipmentService(
         if (!data.RefineEnabled) return (false, "洗练已关闭，【开启洗练】");
         var entry = ResolveBagEntry(data, bagId);
         if (entry is null) return (false, "装备不存在");
+        if (!data.Equipped.ContainsValue(entry.Id))
+            return (false, "请先【装备#编号】穿上后再洗练");
         var stoneKey = config.EquipmentWashRules.WashStoneItemKey;
         var cost = EquipmentStatRollEngine.ResolveWashCost(entry, config);
         var inv = InventoryHelper.Parse(p.InventoryJson);
@@ -451,6 +463,66 @@ public sealed class ZhengfaEquipmentService(
         var mapName = config.Maps.Maps.FirstOrDefault(m => m.Id == mapId)?.Name ?? $"地图{mapId}";
         var wrapped = reply.Replace("元婴在", "你神识潜入秘境").Replace("探索", "摸索");
         return (true, $"{ZhengfaNarratives.SecretRealm(mapName)}\n{wrapped}");
+    }
+
+    public async Task<(bool Ok, string Reply)> ReforgeSetRandomAsync(string wxId, int bagId, CancellationToken ct = default)
+    {
+        if (!config.IsEquipmentSetReforgeActive) return (false, "套装重铸未激活");
+        var (p, data, entry) = await RequireBagEntry(wxId, bagId, ct);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (entry is null) return (false, "装备不存在");
+        var rules = config.EquipmentSetReforgeRules;
+        var (valid, err) = EquipmentSetReforgeHelper.ValidateTarget(entry, data!, rules);
+        if (!valid) return (false, err!);
+        var newSet = EquipmentSetReforgeHelper.PickRandomOtherSet(entry, config);
+        if (newSet is null) return (false, "无其他套装可重铸");
+        var hammerKey = rules.HammerItemKey;
+        var cost = rules.RandomReforgeHammerCost;
+        var inv = InventoryHelper.Parse(p.InventoryJson);
+        if (InventoryHelper.Get(inv, hammerKey) < cost)
+            return (false, $"需要{config.GetItemName(hammerKey)}×{cost}");
+        InventoryHelper.TryConsume(inv, new Dictionary<string, int> { [hammerKey] = cost });
+        InventoryHelper.Save(p, inv);
+        var oldName = entry.SetName;
+        EquipmentSetReforgeHelper.ApplySet(entry, newSet);
+        await SaveEquipment(p, data!, ct);
+        return (true, $"""
+            🆗套装重铸成功（消耗{config.GetItemName(hammerKey)}×{cost}）
+            {oldName} → {newSet.DisplayName}
+            {EquipmentDisplayFormatter.FormatEntryBlock(entry, config: config)}
+            """);
+    }
+
+    public async Task<(bool Ok, string Reply)> ReforgeSetTargetedAsync(
+        string wxId, int bagId, string setLabel, CancellationToken ct = default)
+    {
+        if (!config.IsEquipmentSetReforgeActive) return (false, "套装重铸未激活");
+        var (p, data, entry) = await RequireBagEntry(wxId, bagId, ct);
+        if (p is null) return (false, ZhengfaTexts.NeedRegister);
+        if (entry is null) return (false, "装备不存在");
+        var rules = config.EquipmentSetReforgeRules;
+        var (valid, err) = EquipmentSetReforgeHelper.ValidateTarget(entry, data!, rules);
+        if (!valid) return (false, err!);
+        var newSet = EquipmentSetReforgeHelper.ResolveSet(setLabel, config);
+        if (newSet is null)
+            return (false, "套装名无效（如暴君/游龙/破晓）");
+        if (string.Equals(newSet.Key, entry.SetKey, StringComparison.OrdinalIgnoreCase))
+            return (false, "已是该套装，无需重铸");
+        var hammerKey = rules.HammerItemKey;
+        var cost = rules.TargetedReforgeHammerCost;
+        var inv = InventoryHelper.Parse(p.InventoryJson);
+        if (InventoryHelper.Get(inv, hammerKey) < cost)
+            return (false, $"需要{config.GetItemName(hammerKey)}×{cost}");
+        InventoryHelper.TryConsume(inv, new Dictionary<string, int> { [hammerKey] = cost });
+        InventoryHelper.Save(p, inv);
+        var oldName = entry.SetName;
+        EquipmentSetReforgeHelper.ApplySet(entry, newSet);
+        await SaveEquipment(p, data!, ct);
+        return (true, $"""
+            🆗指定套装重铸成功（消耗{config.GetItemName(hammerKey)}×{cost}）
+            {oldName} → {newSet.DisplayName}
+            {EquipmentDisplayFormatter.FormatEntryBlock(entry, config: config)}
+            """);
     }
 
     private static bool ParseAffixSlot(string slotKey, out string slot)

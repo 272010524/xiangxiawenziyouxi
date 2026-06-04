@@ -22,5 +22,7 @@ public interface IZhengfaEquipmentService
     Task<(bool Ok, string Reply)> ToggleRefineAsync(string wxId, bool enable, CancellationToken ct = default);
     Task<(bool Ok, string Reply)> ToggleAffixAsync(string wxId, bool enable, CancellationToken ct = default);
     Task<(bool Ok, string Reply)> BuyOreAsync(string wxId, int oreId, int count, CancellationToken ct = default);
+    Task<(bool Ok, string Reply)> ReforgeSetRandomAsync(string wxId, int bagId, CancellationToken ct = default);
+    Task<(bool Ok, string Reply)> ReforgeSetTargetedAsync(string wxId, int bagId, string setLabel, CancellationToken ct = default);
     Task<(bool Ok, string Reply)> ExploreSecretRealmAsync(string wxId, int mapId, CancellationToken ct = default);
 }

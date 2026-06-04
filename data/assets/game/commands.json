@@ -1111,6 +1111,12 @@
       "aliases": []
     },
     {
+      "name": "\u5957\u88C5\u91CD\u94F8",
+      "handler": "SetReforgeRandom",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5B55\u80B2\u4ED9\u5B9D",
       "handler": "ImmortalBabyBirth",
       "help": "",
@@ -1494,6 +1500,12 @@
     {
       "name": "\u6302\u5355\u6536\u8D2D",
       "handler": "PostBuyOrder",
+      "help": "",
+      "aliases": []
+    },
+    {
+      "name": "\u6307\u5B9A\u5957\u88C5\u91CD\u94F8",
+      "handler": "SetReforgeTargeted",
       "help": "",
       "aliases": []
     },
