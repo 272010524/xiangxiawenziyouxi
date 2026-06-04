@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Xiuxian.Game.Abstractions.Battlefield;
 using Xiuxian.Game.Abstractions.Kunlun;
 using Xiuxian.Game.Abstractions.Commands;
+using Xiuxian.Game.Abstractions.Conquest;
 using Xiuxian.Game.Abstractions.Combat;
 using Xiuxian.Game.Abstractions.Guild;
 using Xiuxian.Game.Abstractions.RunRing;
@@ -182,6 +183,26 @@ public sealed class MessagePipeline(
                     message.SenderWxId, combatInput, cancellationToken);
                 if (handled && !string.IsNullOrEmpty(hReply))
                     reply = hReply;
+            }
+        }
+
+        if (reply is null)
+        {
+            var conquestBeast = scope.ServiceProvider.GetService<IConquestBeastParticipationService>();
+            if (conquestBeast is not null)
+            {
+                var inChat = await conquestBeast.HasActiveBattleInChatAsync(message.ChatId, cancellationToken);
+                if (inChat)
+                {
+                    var beastInput = InboundTextNormalizer.ExtractBossCombatInput(normalized) ?? normalized;
+                    if (conquestBeast.LooksLikeCombatInput(beastInput))
+                    {
+                        var (bHandled, bReply) = await conquestBeast.TryHandleCombatInputAsync(
+                            message.SenderWxId, message.ChatId, beastInput, cancellationToken);
+                        if (bHandled && !string.IsNullOrWhiteSpace(bReply))
+                            reply = bReply;
+                    }
+                }
             }
         }
 

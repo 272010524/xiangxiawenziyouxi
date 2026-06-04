@@ -94,7 +94,8 @@ public static class CommandRegistrationModules
         Register<GmTrialEntriesHandler>(services); Register<GmTrialMeritHandler>(services); Register<GmTrialRankHandler>(services);
         Register<ConquestTokenHomeHandler>(services); Register<ConquestBuyTokenHandler>(services); Register<ConquestOpenHandler>(services);
         Register<ConquestSweepHandler>(services); Register<ConquestHireHandler>(services); Register<ConquestMercenaryMenuHandler>(services);
-        Register<ConquestUseMercenaryHandler>(services); Register<ConquestRecordsHandler>(services);
+        Register<ConquestUseMercenaryHandler>(services); Register<ConquestOpenMercenaryHandler>(services);
+        Register<ConquestSweepMercenaryHandler>(services); Register<ConquestRecordsHandler>(services);
         Register<GmConquestTokenHandler>(services); Register<GmConquestDailyHandler>(services);
         Register<ConquestBeastHomeHandler>(services); Register<ConquestBeastBattleStatusHandler>(services);
         Register<ConquestSummonHandler>(services); Register<GmConquestBeastHandler>(services);

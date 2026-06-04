@@ -31,7 +31,9 @@ public sealed class ConquestTokenLevelingPhase28DTests : IAsyncLifetime
         await _config.LoadAsync();
         Assert.True(_config.IsConquestTokenLevelingActive);
         var beast = new ConquestBeastService(_db, _config);
-        _conquest = new ConquestTokenService(_db, _config, beast, NullLogger<ConquestTokenService>.Instance);
+        var partStore = new ConquestBeastParticipationStore();
+        var participation = new ConquestBeastParticipationService(_db, _config, partStore);
+        _conquest = new ConquestTokenService(_db, _config, beast, participation, NullLogger<ConquestTokenService>.Instance);
     }
 
     public async Task DisposeAsync()

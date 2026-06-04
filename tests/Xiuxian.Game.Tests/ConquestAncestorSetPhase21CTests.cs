@@ -33,7 +33,9 @@ public sealed class ConquestAncestorSetPhase21CTests : IAsyncLifetime
         await _config.LoadAsync();
         Assert.True(_config.IsConquestAncestorSetActive);
         _beast = new ConquestBeastService(_db, _config);
-        _conquest = new ConquestTokenService(_db, _config, _beast, NullLogger<ConquestTokenService>.Instance);
+        var partStore = new ConquestBeastParticipationStore();
+        var participation = new ConquestBeastParticipationService(_db, _config, partStore);
+        _conquest = new ConquestTokenService(_db, _config, _beast, participation, NullLogger<ConquestTokenService>.Instance);
     }
 
     public async Task DisposeAsync()

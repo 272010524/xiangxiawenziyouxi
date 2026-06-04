@@ -1,26 +1,21 @@
 {
-  "schemaVersion": 2,
-  "status": "draft",
-  "version": 2,
+  "schemaVersion": 3,
+  "status": "active",
+  "version": 3,
   "module": "conquest-token-reward-bonus",
   "customerConfirmed": "2026-06-03",
-  "note": "21D.1 客户新口径草案；作废 21D.0 +2%/级。不接入 GameConfigStore。",
-  "supersedes": "21D.0-bonusPerLevel-0.02",
-  "mode": "experienceOnlyByContribution",
-  "appliesTo": ["conquestBeastParticipation"],
-  "excluded": [
-    "ancestorSetDropChance",
-    "ancestorSetPity",
-    "itemDropProbability",
-    "runRing"
-  ],
+  "note": "仅修为倍率按开启方式区分；物品掉率固定不变",
+  "mode": "experienceRateByActionOnly",
   "experience": {
-    "basePool": "beastLevelExpFraction",
-    "fractionOfBeastLevelExp": 0.01,
+    "basePool": "hostLevelExpFraction",
+    "fractionOfLevelExp": 0.01,
     "participantShare": "damageRatio",
-    "lowLevelScaling": "shareOnly",
-    "openRewardMultiplierCandidate": 0.9,
-    "notes": "0.9 系数含义待客户确认；188升199疑似笔误，见 docs/74 #1"
+    "rates": {
+      "openConquestToken": 0.9,
+      "sweepConquestToken": 1.0,
+      "openMercenary": 0.8,
+      "sweepMercenary": 0.9
+    }
   },
   "items": {
     "dropProbabilityUnchanged": true,

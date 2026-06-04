@@ -2,6 +2,19 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.75] - 2026-06-03
+
+### Added
+- 阶段 21E：征伐召唤兽**参与式战斗**（群内 @我 A/技能、5 分钟、伤害分经验、复活 30 秒 CD）。
+- 命令：`开启雇佣令`、`扫荡雇佣令#次数`；`开启征伐令` 改为群内开启参与战。
+- 兽属性按玩家等级插值（1 级 1000/500/300 → 361+ 50 万/20 万/8 万）；经验池 = 开启者等级 `GetExpToNext×1%`。
+- 修为倍率：开启征伐 90%、扫荡征伐 100%、开启雇佣 80%、扫荡雇佣 90%；停用 `使用雇佣令`/`征伐召唤`。
+- `conquest_beast_participation_rules.json`、`conquest_token_reward_bonus.json` **active**。
+
+### Not in this release
+- 客户正式掉落概率表（仍用 `conquest_beast_rules` 占位池 + 随机分配捡取者）。
+- 召唤/击杀特别奖励（可忽略或后续 1%）；兽主动反击致玩家阵亡逻辑待加强。
+
 ## [2.19.74] - 2026-06-03
 
 ### Added

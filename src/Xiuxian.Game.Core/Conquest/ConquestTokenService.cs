@@ -14,6 +14,7 @@ public sealed class ConquestTokenService(
     XiuxianDbContext db,
     GameConfigStore config,
     IConquestBeastService beast,
+    IConquestBeastParticipationService participation,
     ILogger<ConquestTokenService> logger) : IConquestTokenService
 {
     private ConquestTokenRulesConfigFile Rules => config.ConquestTokenRules;
@@ -48,8 +49,8 @@ public sealed class ConquestTokenService(
             💎购买：{Rules.TianjingPrice} 天晶 / 个
             =================
             【购买征伐令#数量】【开启征伐令】【扫荡征伐令#次数】
-            【雇佣#数量】【征伐雇佣令】【使用雇佣令】【征伐记录】
-            ※【使用雇佣令】触发征伐召唤兽自动战斗（21B）
+            【雇佣#数量】【开启雇佣令】【扫荡雇佣令#次数】【征伐记录】
+            ※开启=群内参与战；扫荡=秒杀战报（经验按方式 90%/100%）
             """;
     }
 
@@ -69,7 +70,7 @@ public sealed class ConquestTokenService(
             可用次数：{conquest.MercenaryAvailable}
             今日已生成：{conquest.MercenaryCreatedToday}
             {string.Join("\n", lines)}
-            【使用雇佣令】结算基础奖励（不消耗征伐令）
+            【开启雇佣令】【扫荡雇佣令#次数】
             """;
     }
 
@@ -106,6 +107,16 @@ public sealed class ConquestTokenService(
     public async Task<(bool Ok, string Reply)> OpenAsync(string wxId, CancellationToken cancellationToken = default)
     {
         if (!IsActive) return (false, "❌征伐令玩法未开放");
+        if (participation.IsActive)
+            return (false, "❌请在群内发送【开启征伐令】并 @机器人（需绑定群）");
+        return await ExecuteActionsAsync(wxId, 1, Rules.OpenCostToken, ConquestTokenConstants.RecordOpen, consumeDaily: true, cancellationToken);
+    }
+
+    public async Task<(bool Ok, string Reply)> OpenInChatAsync(string wxId, string? chatId, CancellationToken cancellationToken = default)
+    {
+        if (!IsActive) return (false, "❌征伐令玩法未开放");
+        if (participation.IsActive)
+            return await participation.OpenConquestAsync(wxId, chatId, cancellationToken);
         return await ExecuteActionsAsync(wxId, 1, Rules.OpenCostToken, ConquestTokenConstants.RecordOpen, consumeDaily: true, cancellationToken);
     }
 
@@ -114,6 +125,8 @@ public sealed class ConquestTokenService(
         if (!IsActive) return (false, "❌征伐令玩法未开放");
         if (count < 1) return (false, "❌次数至少为 1");
         if (count > Rules.MaxBatchSweep) return (false, $"❌单次最多扫荡 {Rules.MaxBatchSweep} 次");
+        if (participation.IsActive)
+            return await participation.SweepConquestAsync(wxId, count, cancellationToken);
         return await ExecuteActionsAsync(wxId, count, Rules.SweepCostToken, ConquestTokenConstants.RecordSweep, consumeDaily: true, cancellationToken);
     }
 
@@ -202,6 +215,8 @@ public sealed class ConquestTokenService(
     public async Task<(bool Ok, string Reply)> UseMercenaryAsync(string wxId, CancellationToken cancellationToken = default)
     {
         if (!IsActive) return (false, "❌征伐令玩法未开放");
+        if (participation.IsActive)
+            return (false, "❌请使用【开启雇佣令】参与召唤兽战斗（【使用雇佣令】已停用）");
         if (beast.IsActive)
             return await beast.BattleViaMercenaryAsync(wxId, cancellationToken);
         var p = await RequirePlayerAsync(wxId, cancellationToken);

@@ -39,8 +39,8 @@ public sealed class ConquestBeastService(
             {(beast.ActiveBattleId is null ? "" : $"⚔进行中：{beast.LastBeastName ?? "召唤兽"}\n")}
             最近记录：
             {string.Join("\n", lines)}
-            【使用雇佣令】【征伐召唤】【召唤兽战斗】
-            ※自动结算 MVP；征伐令等级影响难度；奖励加成后续接入
+            【开启雇佣令】【扫荡雇佣令#次数】【召唤兽战斗】
+            ※参与式战斗（群内 @我 A/技能）；掉落表待客户补全
             """;
     }
 
@@ -58,10 +58,10 @@ public sealed class ConquestBeastService(
     }
 
     public Task<(bool Ok, string Reply)> BattleViaMercenaryAsync(string wxId, CancellationToken cancellationToken = default) =>
-        ResolveAutoBattleAsync(wxId, requireMercenary: true, consumeMercenary: true, ConquestBeastConstants.SourceMercenary, cancellationToken);
+        Task.FromResult((false, "❌请使用【开启雇佣令】（【使用雇佣令】已停用）"));
 
     public Task<(bool Ok, string Reply)> BattleViaSummonAsync(string wxId, CancellationToken cancellationToken = default) =>
-        ResolveAutoBattleAsync(wxId, requireMercenary: true, consumeMercenary: true, ConquestBeastConstants.SourceSummon, cancellationToken);
+        Task.FromResult((false, "❌【征伐召唤】已停用，请使用【开启征伐令】"));
 
     internal async Task<(bool Ok, string Reply)> ResolveAutoBattleAsync(
         string wxId,

@@ -1,29 +1,46 @@
 {
-  "schemaVersion": 1,
-  "status": "draft",
-  "version": 1,
+  "schemaVersion": 2,
+  "status": "active",
+  "version": 2,
   "module": "conquest-beast-participation",
+  "phaseGate": "21E",
   "customerConfirmed": "2026-06-03",
-  "note": "21D.1 参与式召唤兽战斗草案；不接入 GameConfigStore。运行时仍为 21B 自动 MVP。",
   "battle": {
+    "durationSeconds": 300,
+    "reviveCooldownSeconds": 30,
     "participationMode": "groupAAndSkill",
-    "replacesAutoResolveMvp": "pendingCustomerConfirm",
+    "replacesAutoResolveMvp": true,
     "displayPanel": ["name", "level", "hp", "attack", "defense"]
   },
   "beastScaling": {
-    "levelSource": "playerLevel",
-    "style": "runRingMonsterLike",
-    "hpMultiplier": "slightlyThick",
-    "otherStats": "weakerThanPlayer"
+    "levelSource": "hostPlayerLevel",
+    "capLevel": 361,
+    "hpAtLevel1": 1000,
+    "hpAtCap": 500000,
+    "attackAtLevel1": 500,
+    "attackAtCap": 200000,
+    "defenseAtLevel1": 300,
+    "defenseAtCap": 80000
   },
+  "beastDisplayNames": [
+    "破云狂犀", "碎星荒兽", "玄冰魔尊", "赤焰麒麟", "风影妖狼", "镇岳玄龟"
+  ],
   "experience": {
-    "poolSource": "beastLevelExpFraction",
-    "fractionOfBeastLevelExp": 0.01,
-    "distribution": "damageContributionRatio",
-    "lowLevelRule": "shareOnlyNoFullCarry"
+    "poolSource": "hostLevelExpToNext",
+    "fractionOfLevelExp": 0.01,
+    "distribution": "damageRatio",
+    "lowLevelRule": "shareOnly",
+    "rates": {
+      "openConquestToken": 0.9,
+      "sweepConquestToken": 1.0,
+      "openMercenary": 0.8,
+      "sweepMercenary": 0.9
+    }
   },
   "items": {
     "dropTablePending": true,
-    "probabilityUnchangedByTokenLevel": true
+    "probabilityUnchangedByTokenLevel": true,
+    "usePlaceholderPoolFromBeastRules": true,
+    "randomAssignAmongParticipants": true
   }
 }

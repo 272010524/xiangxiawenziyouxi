@@ -38,7 +38,7 @@ public sealed class ConquestOpenHandler(IConquestTokenService conquest) : IComma
     public string Name => "开启征伐令";
     public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
     {
-        var (ok, reply) = await conquest.OpenAsync(ctx.Message.SenderWxId, ct);
+        var (ok, reply) = await conquest.OpenInChatAsync(ctx.Message.SenderWxId, ctx.Message.ChatId, ct);
         return CommandResult.Reply(reply);
     }
 }
@@ -108,6 +108,36 @@ public sealed class ConquestUseMercenaryHandler(IConquestTokenService conquest) 
     {
         var (ok, reply) = await conquest.UseMercenaryAsync(ctx.Message.SenderWxId, ct);
         return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class ConquestOpenMercenaryHandler(IConquestBeastParticipationService participation) : ICommandHandler
+{
+    public string Name => "开启雇佣令";
+    public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
+    {
+        var (ok, reply) = await participation.OpenMercenaryAsync(ctx.Message.SenderWxId, ctx.Message.ChatId, ct);
+        return CommandResult.Reply(reply);
+    }
+}
+
+public sealed class ConquestSweepMercenaryHandler(IConquestBeastParticipationService participation) : ICommandHandler
+{
+    public string Name => "扫荡雇佣令";
+    public IEnumerable<string> Aliases => ["扫荡雇佣令#次数"];
+    public async Task<CommandResult> HandleAsync(CommandContext ctx, CancellationToken ct)
+    {
+        if (!TryParseCount(ctx, out var n)) return CommandResult.Reply("用法：【扫荡雇佣令#次数】");
+        var (ok, reply) = await participation.SweepMercenaryAsync(ctx.Message.SenderWxId, n, ct);
+        return CommandResult.Reply(reply);
+    }
+
+    private static bool TryParseCount(CommandContext ctx, out int n)
+    {
+        n = 0;
+        if (ctx.Args.Count > 0 && int.TryParse(ctx.Args[0], out n)) return n > 0;
+        var hash = ctx.CommandName.IndexOf('#');
+        return hash >= 0 && int.TryParse(ctx.CommandName[(hash + 1)..], out n) && n > 0;
     }
 }
 

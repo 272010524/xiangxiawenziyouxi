@@ -19,6 +19,7 @@ public sealed class ConquestTokenRewardBonusExperienceDef
     public double FractionOfBeastLevelExp { get; set; } = 0.01;
     public string? ParticipantShare { get; set; }
     public string? LowLevelScaling { get; set; }
+    public ConquestBeastExpRatesDef? Rates { get; set; }
     public double OpenRewardMultiplierCandidate { get; set; } = 0.9;
     public string? Notes { get; set; }
 }

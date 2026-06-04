@@ -1173,6 +1173,12 @@
       "aliases": []
     },
     {
+      "name": "\u5F00\u542F\u96C7\u4F63\u4EE4",
+      "handler": "ConquestOpenMercenary",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5F00\u59CB\u6311\u6218",
       "handler": "StartDungeonChallenge",
       "help": "",
@@ -1383,6 +1389,14 @@
       "handler": "SweepTower",
       "help": "",
       "aliases": []
+    },
+    {
+      "name": "\u626B\u8361\u96C7\u4F63\u4EE4",
+      "handler": "ConquestSweepMercenary",
+      "help": "",
+      "aliases": [
+        "\u626B\u8361\u96C7\u4F63\u4EE4#\u6B21\u6570"
+      ]
     },
     {
       "name": "\u6279\u91CF\u70BC\u4E39",

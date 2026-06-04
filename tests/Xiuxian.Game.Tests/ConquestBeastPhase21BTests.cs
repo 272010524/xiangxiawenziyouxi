@@ -32,7 +32,9 @@ public sealed class ConquestBeastPhase21BTests : IAsyncLifetime
         Assert.True(_config.IsConquestBeastActive);
         var beastSvc = new ConquestBeastService(_db, _config);
         _beast = beastSvc;
-        _conquest = new ConquestTokenService(_db, _config, beastSvc, NullLogger<ConquestTokenService>.Instance);
+        var partStore = new ConquestBeastParticipationStore();
+        var participation = new ConquestBeastParticipationService(_db, _config, partStore);
+        _conquest = new ConquestTokenService(_db, _config, beastSvc, participation, NullLogger<ConquestTokenService>.Instance);
     }
 
     public async Task DisposeAsync()

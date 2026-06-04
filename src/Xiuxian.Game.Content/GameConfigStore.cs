@@ -98,6 +98,8 @@ public sealed class GameConfigStore
     public ConquestSweepRewardsConfigFile ConquestSweepRewards { get; private set; } = new();
     public ConquestTokenLevelingConfigFile ConquestTokenLeveling { get; private set; } = new();
     public ConquestBeastRulesConfigFile ConquestBeastRules { get; private set; } = new();
+    public ConquestBeastParticipationRulesConfigFile ConquestBeastParticipation { get; private set; } = new();
+    public ConquestTokenRewardBonusConfigFile ConquestTokenRewardBonus { get; private set; } = new();
     public ConquestAncestorSetRulesConfigFile ConquestAncestorSetRules { get; private set; } = new();
     public SpiritualRootsGameplayConfigFile SpiritualRootsGameplay { get; private set; } = new();
     public SpiritualRootSkillsConfigFile SpiritualRootSkills { get; private set; } = new();
@@ -277,6 +279,12 @@ public sealed class GameConfigStore
             ConquestBeastRules = await LoadActiveOptionalAsync<ConquestBeastRulesConfigFile>(
                                        "conquest_beast_rules.json", cancellationToken)
                                    ?? new ConquestBeastRulesConfigFile();
+            ConquestBeastParticipation = await LoadActiveOptionalAsync<ConquestBeastParticipationRulesConfigFile>(
+                                               "conquest_beast_participation_rules.json", cancellationToken)
+                                           ?? new ConquestBeastParticipationRulesConfigFile();
+            ConquestTokenRewardBonus = await LoadActiveOptionalAsync<ConquestTokenRewardBonusConfigFile>(
+                                           "conquest_token_reward_bonus.json", cancellationToken)
+                                       ?? new ConquestTokenRewardBonusConfigFile();
             ConquestAncestorSetRules = await LoadActiveOptionalAsync<ConquestAncestorSetRulesConfigFile>(
                                              "conquest_ancestor_set_rules.json", cancellationToken)
                                          ?? new ConquestAncestorSetRulesConfigFile();
