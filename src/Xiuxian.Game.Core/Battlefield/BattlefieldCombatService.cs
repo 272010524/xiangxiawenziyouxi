@@ -3,6 +3,8 @@ using Xiuxian.Game.Abstractions.Battlefield;
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Combat;
+using Xiuxian.Game.Core.Constitution;
+using Xiuxian.Game.Core.SpiritualRoot;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
 
@@ -366,13 +368,27 @@ public sealed class BattlefieldCombatService(
 
         CombatSkillHit? skill = null;
         double mult = CombatRules.BasicAttackMultiplier;
-        if (!isBasic && attacker.WxId is not null)
+        PlayerEntity? attackerPlayer = null;
+        PlayerEntity? targetPlayer = null;
+        if (attacker.WxId is not null)
+            attackerPlayer = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == attacker.WxId, ct);
+        if (target.WxId is not null)
+            targetPlayer = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == target.WxId, ct);
+
+        if (!isBasic && attackerPlayer is not null)
         {
-            var player = await db.Players.AsNoTracking().FirstOrDefaultAsync(x => x.WxId == attacker.WxId, ct);
-            if (player is not null)
+            skill = CombatSkillResolver.Resolve(attackerPlayer, action.SkillCommand!, config);
+            mult = config.IsSpiritualRootGameplayActive && skill is not null
+                ? skill.Multiplier
+                : ResolveSkillMultiplier(skill);
+            if (skill is not null)
             {
-                skill = CombatSkillResolver.Resolve(player, action.SkillCommand!, config);
-                mult = ResolveSkillMultiplier(skill);
+                var domainActive = attackerPlayer is not null
+                    && ConstitutionStateHelper.Load(attackerPlayer).DomainEnabled;
+                var (castOk, castErr) = SpiritualCombatResourceGate.ValidateSkillCast(
+                    skill, (int)attacker.Spirit, domainActive, config);
+                if (!castOk)
+                    return (true, castErr);
             }
         }
 
@@ -381,8 +397,14 @@ public sealed class BattlefieldCombatService(
         attacker.LastEffectiveAttackAt = now;
         attacker.InvincibleUntil = null;
 
-        var dmg = ComputeDamage(attacker, target, skill, mult);
+        var dmg = ComputeDamage(attacker, target, skill, mult, attackerPlayer, targetPlayer);
         ApplyDamage(combat, attacker, target, dmg, now);
+        if (skill is not null && config.IsSpiritualRootGameplayActive && skill.SpiritCost > 0)
+        {
+            var spirit = (int)attacker.Spirit;
+            SpiritualCombatResourceGate.ConsumeSpirit(ref spirit, skill);
+            attacker.Spirit = spirit;
+        }
         CheckAfkNoAttack(combat, attacker, now);
         combatStore.SaveCombat(combat);
         if (combat.Outcome != BattlefieldCombatOutcome.Pending)
@@ -405,13 +427,30 @@ public sealed class BattlefieldCombatService(
         BattlefieldCombatParticipant attacker,
         BattlefieldCombatParticipant target,
         CombatSkillHit? skill,
-        double mult)
+        double mult,
+        PlayerEntity? attackerPlayer,
+        PlayerEntity? targetPlayer)
     {
         if (target.InvincibleUntil is not null && clock.UtcNow < target.InvincibleUntil)
             return 0;
         var profile = CombatEngagementProfile.For(CombatMode.Arena);
-        var turn = CombatTurnResolver.Resolve(attacker.Attack, target.Attack, skill, profile);
-        return Math.Max(1, (long)(turn.DamageDealt * mult));
+        SpiritualCombatContext? spiritual = null;
+        if (config.IsSpiritualRootGameplayActive && attackerPlayer is not null)
+        {
+            var domainActive = ConstitutionStateHelper.Load(attackerPlayer).DomainEnabled;
+            var domainMult = domainActive
+                ? ConstitutionStateHelper.GetCombatPowerMultiplier(attackerPlayer, config)
+                : 1.0;
+            spiritual = new SpiritualCombatContext(
+                SpiritualCombatRootIds.Resolve(attackerPlayer),
+                targetPlayer is not null ? SpiritualCombatRootIds.Resolve(targetPlayer) : null,
+                domainMult);
+            mult = skill is null ? 1.0 : skill.Multiplier;
+        }
+
+        var turn = CombatTurnResolver.Resolve(
+            attacker.Attack, target.Attack, skill, profile, config, spiritual);
+        return Math.Max(1, (long)(turn.DamageDealt * (spiritual is null ? mult : 1.0)));
     }
 
     private void ApplyHit(
@@ -425,7 +464,7 @@ public sealed class BattlefieldCombatService(
         attacker.LastGlobalAttackAt = now;
         if (skill is null) attacker.LastBasicAttackAt = now;
         attacker.LastEffectiveAttackAt = now;
-        var dmg = ComputeDamage(attacker, target, skill, mult);
+        var dmg = ComputeDamage(attacker, target, skill, mult, attackerPlayer: null, targetPlayer: null);
         ApplyDamage(combat, attacker, target, dmg, now);
         combatStore.SaveCombat(combat);
     }

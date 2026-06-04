@@ -31,7 +31,7 @@ public sealed class SpiritualRootGameplayService(XiuxianDbContext db, GameConfig
             : null;
         var restraintLines = FormatRestraintSummary();
         var aptitudeMax = config.SpiritualSkillProgression.Aptitude.MaxPoints;
-        var aptitudeBonus = AptitudeBonusPercent(st.RootAptitude);
+        var aptitudeBonus = SpiritualCombatMath.AptitudeBonusPercent(config, st.RootAptitude);
         return $"""
             =====🧙灵根(27A)🧙=====
             当前：{(activeRoot?.DisplayName ?? "未选")} [{st.ActiveRootType switch { "variant" => "变异", "base" => "基础", _ => "—" }}]
@@ -39,7 +39,7 @@ public sealed class SpiritualRootGameplayService(XiuxianDbContext db, GameConfig
             变异灵根：{variantRoot?.DisplayName ?? "未觉醒"}
             灵根资质：{st.RootAptitude}/{aptitudeMax}（+{aptitudeBonus}% 技能增幅·展示）
             已学技能：{st.LearnedSkills.Count} 个
-            ---克制链(只读·未接战斗)---
+            ---克制链(战斗已接入)---
             {restraintLines}
             =================
             【选择基础灵根#金系】【选择变异灵根#雷系】
@@ -141,11 +141,10 @@ public sealed class SpiritualRootGameplayService(XiuxianDbContext db, GameConfig
         }
         if (lines.Count == 0)
             lines.Add("·暂无已学技能，发送【学习技能#技能名】");
-        var aptitudeBonus = AptitudeBonusPercent(st.RootAptitude);
+        var aptitudeBonus = SpiritualCombatMath.AptitudeBonusPercent(config, st.RootAptitude);
         return $"""
-            =====📜技能增幅(27A·展示)=====
-            公式：基础倍率 + 熟练度 + 资质（未接战斗结算）
-            ⚠️当前版本暂未接入实战伤害
+            =====📜技能增幅(27B)=====
+            公式：基础倍率 + 熟练度 + 资质（已接入 PVP/副本/战场/讨伐）
             灵根资质：{st.RootAptitude}（+{aptitudeBonus}%）
             {string.Join("\n", lines)}
             =================
@@ -200,37 +199,12 @@ public sealed class SpiritualRootGameplayService(XiuxianDbContext db, GameConfig
     {
         var lv = st.SkillLevels.GetValueOrDefault(sk.SkillKey, 1);
         var exp = st.SkillExp.GetValueOrDefault(sk.SkillKey);
-        var profBonus = ProficiencyBonusPercent(lv);
-        var aptBonus = AptitudeBonusPercent(st.RootAptitude);
+        var profBonus = SpiritualCombatMath.ProficiencyBonusPercent(config, lv);
+        var aptBonus = SpiritualCombatMath.AptitudeBonusPercent(config, st.RootAptitude);
         var total = sk.BaseDamagePercent + profBonus + aptBonus;
-        var cost = ResolveCost(sk.CostKey);
+        var cost = SpiritualCombatMath.ResolveSpiritCost(config, sk.CostKey);
         return $"·{sk.DisplayName} Lv.{lv} 经验{exp} | 基础{sk.BaseDamagePercent}%+熟练{profBonus}%+资质{aptBonus}%={total}% | 灵力{cost}(展示)";
     }
-
-    private int ProficiencyBonusPercent(int level)
-    {
-        var prof = config.SpiritualSkillProgression.Proficiency;
-        if (prof.MaxLevel <= 0) return 0;
-        var clamped = Math.Clamp(level, 0, prof.MaxLevel);
-        return clamped * prof.MaxBonusPercent / prof.MaxLevel;
-    }
-
-    private int AptitudeBonusPercent(int aptitude)
-    {
-        var apt = config.SpiritualSkillProgression.Aptitude;
-        var clamped = Math.Clamp(aptitude, 0, apt.MaxPoints);
-        return clamped / 10 * apt.BonusPer10PointsPercent;
-    }
-
-    private int ResolveCost(string costKey) => costKey switch
-    {
-        "elementBaseSkill" => config.SpiritualSkillCosts.SpiritPowerCost.ElementBaseSkill,
-        "variantPrimarySkill" => config.SpiritualSkillCosts.SpiritPowerCost.VariantPrimarySkill,
-        "divineLowTier" => config.SpiritualSkillCosts.SpiritPowerCost.DivineLowTier,
-        "divineMidTier" => config.SpiritualSkillCosts.SpiritPowerCost.DivineMidTier,
-        "divineHighTier" => config.SpiritualSkillCosts.SpiritPowerCost.DivineHighTier,
-        _ => 0
-    };
 
     private SpiritualRootSkillDef? FindSkill(string raw)
     {

@@ -88,4 +88,7 @@ Primary truth sources:
 - 运行链路与代码结构：`docs/ai/02-RUNTIME-ARCHITECTURE.md`
 - 域模型/数据/配置：`docs/ai/03-DOMAIN-DATA-CONFIG.md`
 - 修改流程/门禁/排障/回滚：`docs/ai/04-DEVELOPMENT-GOVERNANCE.md`
+- **文字游戏玩法现状（v2.19.73）**：`docs/75-文字游戏玩法现状收口-v2.19.73.md`
+- **玩家群内指令大全**：`docs/user/PLAYER-GUIDE.md`
+- 征伐/跑环/召唤兽阶段文档：`docs/37`–`docs/74`（21D 对账未实现运行时）
 

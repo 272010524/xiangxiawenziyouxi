@@ -11,15 +11,15 @@
     { "skillKey": "flame_strike", "rootId": "fire", "displayName": "烈焰冲击", "unlockLevel": 1, "baseDamagePercent": 110, "costKey": "elementBaseSkill" },
     { "skillKey": "dust_ion", "rootId": "earth", "displayName": "尘界离子", "unlockLevel": 1, "baseDamagePercent": 110, "costKey": "elementBaseSkill" },
     { "skillKey": "qilin", "rootId": "thunder", "displayName": "麒麟", "unlockLevel": 91, "baseDamagePercent": 120, "costKey": "variantPrimarySkill" },
-    { "skillKey": "recursive_erase", "rootId": "thunder", "displayName": "递归抹除", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "variantPrimarySkill" },
+    { "skillKey": "recursive_erase", "rootId": "thunder", "displayName": "递归抹除", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "divineLowTier" },
     { "skillKey": "spiral_orb", "rootId": "wind", "displayName": "螺旋丸", "unlockLevel": 91, "baseDamagePercent": 120, "costKey": "variantPrimarySkill" },
-    { "skillKey": "all_return_silence", "rootId": "wind", "displayName": "万象归寂", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "variantPrimarySkill" },
+    { "skillKey": "all_return_silence", "rootId": "wind", "displayName": "万象归寂", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "divineLowTier" },
     { "skillKey": "sleeve_white_snow", "rootId": "ice", "displayName": "袖白雪", "unlockLevel": 91, "baseDamagePercent": 120, "costKey": "variantPrimarySkill" },
-    { "skillKey": "absolute_zero", "rootId": "ice", "displayName": "绝对零度", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "variantPrimarySkill" },
+    { "skillKey": "absolute_zero", "rootId": "ice", "displayName": "绝对零度", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "divineLowTier" },
     { "skillKey": "divine_radiance", "rootId": "yang", "displayName": "神辉", "unlockLevel": 91, "baseDamagePercent": 120, "costKey": "variantPrimarySkill" },
-    { "skillKey": "reincarnation_ten_directions", "rootId": "yang", "displayName": "轮回十方", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "variantPrimarySkill" },
+    { "skillKey": "reincarnation_ten_directions", "rootId": "yang", "displayName": "轮回十方", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "divineLowTier" },
     { "skillKey": "shadow_kill", "rootId": "dark", "displayName": "影杀", "unlockLevel": 91, "baseDamagePercent": 120, "costKey": "variantPrimarySkill" },
-    { "skillKey": "demon_dragon_slash", "rootId": "dark", "displayName": "魔龙邪杀", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "variantPrimarySkill" }
+    { "skillKey": "demon_dragon_slash", "rootId": "dark", "displayName": "魔龙邪杀", "unlockLevel": 121, "baseDamagePercent": 130, "costKey": "divineLowTier" }
   ],
   "divineSkills": {
     "midTier": {

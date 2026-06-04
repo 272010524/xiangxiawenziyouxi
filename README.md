@@ -57,6 +57,7 @@ releases/
 |------|------|
 | AI / 开发代理入口 | `docs/ai/00-AI-ENTRY.md` |
 | 玩家说明 | `docs/user/PLAYER-GUIDE.md` |
+| 玩法现状收口（v2.19.73） | `docs/75-文字游戏玩法现状收口-v2.19.73.md` |
 | 客户介绍 | `docs/customer/PRODUCT-INTRO.md` |
 | 自动生成统计 | `docs/generated/` |
 | 版本变更记录 | `CHANGELOG.md` |

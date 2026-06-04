@@ -1,6 +1,7 @@
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Core.Specialization;
 using Xiuxian.Game.Core.SpiritRoot;
+using Xiuxian.Game.Core.SpiritualRoot;
 using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.Combat;
@@ -9,6 +10,9 @@ public static class CombatSkillResolver
 {
     public static CombatSkillHit? Resolve(PlayerEntity player, string cmd, GameConfigStore config)
     {
+        var spiritual = SpiritualCombatSkillResolver.TryResolve(player, cmd, config);
+        if (spiritual is not null) return spiritual;
+
         var rootSt = SpiritRootStateHelper.Load(player);
         if (rootSt.WuxingElement is not null)
         {

@@ -8,6 +8,7 @@ using Xiuxian.Game.Core.MapBoss;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Game.Core.Pvp;
 using Xiuxian.Game.Core.Constitution;
+using Xiuxian.Game.Core.SpiritualRoot;
 using Xiuxian.Game.Core.ExpeditionDungeons;
 using Xiuxian.Game.Core.RunRing;
 using Xiuxian.Game.Core.Team;
@@ -660,8 +661,22 @@ public sealed class RealtimeCombatService(
             session.SkillCooldowns[skill.Key] = now;
         }
 
+        var constState = ConstitutionStateHelper.Load(p);
+        var domainActive = constState.DomainEnabled;
+        var (castOk, castErr) = SpiritualCombatResourceGate.ValidateSkillCast(
+            skill, (int)session.PlayerMp, domainActive, config);
+        if (!castOk)
+            return castErr!;
+
+        PlayerEntity? defenderPlayer = null;
+        if (session.Mode == CombatMode.Duel && session.OpponentWxId is not null)
+            defenderPlayer = await db.Players.AsNoTracking()
+                .FirstOrDefaultAsync(x => x.WxId == session.OpponentWxId, cancellationToken);
+
         var stats = AttributeCalculator.CalcCombatStats(p, config);
-        var turn = CombatTurnResolver.Resolve(stats.Atk, session.EnemyAtk, skill, profile);
+        var spiritualCtx = BuildSpiritualContext(p, defenderPlayer, domainActive, config);
+        var turn = CombatTurnResolver.Resolve(
+            stats.Atk, session.EnemyAtk, skill, profile, config, spiritualCtx);
         var dmg = turn.DamageDealt;
         var isCrit = turn.IsCrit;
 
@@ -677,7 +692,16 @@ public sealed class RealtimeCombatService(
         if (session.Mode != CombatMode.Duel)
             session.PlayerHp = Math.Max(0, session.PlayerHp - turn.DamageTaken);
         if (skill is not null)
-            session.PlayerMp = Math.Max(0, session.PlayerMp - profile.SkillMpCost);
+        {
+            if (config.IsSpiritualRootGameplayActive && skill.SpiritCost > 0)
+            {
+                var mp = session.PlayerMp;
+                SpiritualCombatResourceGate.ConsumeSpirit(ref mp, skill);
+                session.PlayerMp = mp;
+            }
+            else
+                session.PlayerMp = Math.Max(0, session.PlayerMp - profile.SkillMpCost);
+        }
 
         if (session.Mode == CombatMode.Duel)
         {
@@ -746,17 +770,28 @@ public sealed class RealtimeCombatService(
             }
             else if (!isDefense)
             {
-                if (me.Mp < profile.SkillMpCost)
-                    return $"🧿灵力不足，释放【{skill.Name}】需要{profile.SkillMpCost}灵力";
-                var soulCost = Math.Max(10, profile.SkillMpCost / 2);
-                if (me.Soul < soulCost)
-                    return $"🔮魂力不足，释放【{skill.Name}】需要{soulCost}魂力";
                 if (me.SkillCooldowns.TryGetValue(skill.Key, out var last) &&
                     (now - last).TotalSeconds < profile.SkillCooldownSeconds)
                     return $"⌛【{skill.Name}】冷却{profile.SkillCooldownSeconds}秒";
                 me.SkillCooldowns[skill.Key] = now;
-                me.Mp = Math.Max(0, me.Mp - profile.SkillMpCost);
-                me.Soul = Math.Max(0, me.Soul - soulCost);
+
+                if (config.IsSpiritualRootGameplayActive)
+                {
+                    var (castOk, castErr) = SpiritualCombatResourceGate.ValidateSkillCast(
+                        skill, (int)me.Mp, me.DomainActive, config);
+                    if (!castOk)
+                        return castErr!;
+                }
+                else
+                {
+                    if (me.Mp < profile.SkillMpCost)
+                        return $"🧿灵力不足，释放【{skill.Name}】需要{profile.SkillMpCost}灵力";
+                    var soulCost = Math.Max(10, profile.SkillMpCost / 2);
+                    if (me.Soul < soulCost)
+                        return $"🔮魂力不足，释放【{skill.Name}】需要{soulCost}魂力";
+                    me.Mp = Math.Max(0, me.Mp - profile.SkillMpCost);
+                    me.Soul = Math.Max(0, me.Soul - soulCost);
+                }
             }
         }
 
@@ -785,8 +820,16 @@ public sealed class RealtimeCombatService(
         else
         {
             var stats = AttributeCalculator.CalcCombatStats(p, config);
-            var turn = CombatTurnResolver.Resolve(stats.Atk, session.EnemyAtk, skill, profile);
+            var spiritualCtx = BuildSpiritualContext(p, defenderPlayer: null, me.DomainActive, config);
+            var turn = CombatTurnResolver.Resolve(
+                stats.Atk, session.EnemyAtk, skill, profile, config, spiritualCtx);
             dealtDamage = turn.DamageDealt;
+            if (config.IsSpiritualRootGameplayActive && skill is not null && skill.SpiritCost > 0)
+            {
+                var mp = me.Mp;
+                SpiritualCombatResourceGate.ConsumeSpirit(ref mp, skill);
+                me.Mp = mp;
+            }
             crit = turn.IsCrit;
             session.EnemyHp = Math.Max(0, session.EnemyHp - dealtDamage);
             var actionName = skill?.Name ?? "普通攻击";
@@ -1454,6 +1497,22 @@ public sealed class RealtimeCombatService(
             return;
         }
         Sessions.TryRemove(session.WxId, out _);
+    }
+
+    private static SpiritualCombatContext? BuildSpiritualContext(
+        PlayerEntity attacker,
+        PlayerEntity? defenderPlayer,
+        bool domainActive,
+        GameConfigStore config)
+    {
+        if (!config.IsSpiritualRootGameplayActive) return null;
+        var domainMult = domainActive
+            ? ConstitutionStateHelper.GetCombatPowerMultiplier(attacker, config)
+            : 1.0;
+        return new SpiritualCombatContext(
+            SpiritualCombatRootIds.Resolve(attacker),
+            defenderPlayer is not null ? SpiritualCombatRootIds.Resolve(defenderPlayer) : null,
+            domainMult);
     }
 
     private interface ICombatFlowStrategy

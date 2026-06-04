@@ -2,6 +2,17 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.74] - 2026-06-03
+
+### Added
+- 阶段 27B：灵根战斗伤害管线接入（克制、技能倍率+熟练度+资质、灵力扣费、领域乘区）。
+- 覆盖：PVP/决斗、副本、征伐副本、战场、跑环讨伐等 `RealtimeCombatService` / `BattlefieldCombatService` 路径。
+- `SpiritualCombatMath` / `SpiritualCombatSkillResolver`；121 级变异二段技能灵力 1200（`divineLowTier`）。
+- 测试 `SpiritualCombatMathTests`。
+
+### Not in this release
+- 道果时间/空间被动（血&lt;50% 一次触发）；昆仑试炼技能战；召唤兽参与式战斗；祖神套装战效。
+
 ## [2.19.73] - 2026-06-03
 
 ### Added

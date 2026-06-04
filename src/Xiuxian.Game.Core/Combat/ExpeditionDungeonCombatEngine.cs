@@ -2,6 +2,7 @@ using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Constitution;
 using Xiuxian.Game.Core.ExpeditionDungeons;
+using Xiuxian.Game.Core.SpiritualRoot;
 using Xiuxian.Infrastructure.Data.Entities;
 
 namespace Xiuxian.Game.Core.Combat;
@@ -51,7 +52,7 @@ internal static class ExpeditionDungeonCombatEngine
             return string.Join("\n", lines);
         }
 
-        var soulLine = TryConsumeDomainSoul(me);
+        var soulLine = TryConsumeDomainSoul(me, config);
         if (soulLine is not null)
             lines.Add(soulLine);
 
@@ -86,11 +87,23 @@ internal static class ExpeditionDungeonCombatEngine
         }
 
         var stats = AttributeCalculator.CalcCombatStats(p, config);
-        var atk = stats.Atk;
-        if (me.DomainActive && !string.IsNullOrWhiteSpace(me.DomainName))
-            atk = (long)(atk * ConstitutionStateHelper.GetCombatPowerMultiplier(p, config, minDomainLevel: 2));
-
-        var turn = CombatTurnResolver.Resolve(atk, session.EnemyAtk, skill, profile);
+        var domainMult = me.DomainActive && !string.IsNullOrWhiteSpace(me.DomainName)
+            ? ConstitutionStateHelper.GetCombatPowerMultiplier(p, config, minDomainLevel: 2)
+            : 1.0;
+        var spiritualCtx = config.IsSpiritualRootGameplayActive
+            ? new SpiritualCombatContext(
+                SpiritualCombatRootIds.Resolve(p),
+                DefenderRootId: null,
+                domainMult)
+            : null;
+        var turn = CombatTurnResolver.Resolve(
+            stats.Atk, session.EnemyAtk, skill, profile, config, spiritualCtx);
+        if (config.IsSpiritualRootGameplayActive && skill is not null && skill.SpiritCost > 0)
+        {
+            var mp = me.Mp;
+            SpiritualCombatResourceGate.ConsumeSpirit(ref mp, skill);
+            me.Mp = mp;
+        }
         session.EnemyHp = Math.Max(0, session.EnemyHp - turn.DamageDealt);
         var actionName = skill?.Name ?? "普通攻击";
         var crit = turn.IsCrit;
@@ -348,14 +361,26 @@ internal static class ExpeditionDungeonCombatEngine
         session.PlannedBossSkill = dungeon.BossSkillRotation[session.BossSkillRotationIndex];
     }
 
-    private static string? TryConsumeDomainSoul(DungeonCombatant me)
+    private static string? TryConsumeDomainSoul(DungeonCombatant me, GameConfigStore? config = null)
     {
         if (!me.DomainActive) return null;
+        if (config?.IsSpiritualRootGameplayActive == true)
+        {
+            var soul = (int)me.Soul;
+            var active = me.DomainActive;
+            var line = SpiritualCombatResourceGate.TryConsumeDomainSoul(
+                ref soul, ref active, domainLevel: 2, config);
+            me.Soul = soul;
+            me.DomainActive = active;
+            return line;
+        }
+
         if (me.Soul < DomainSoulUpkeepPerRound)
         {
             me.DomainActive = false;
             return "🔮魂力不足，领域自动关闭";
         }
+
         me.Soul = Math.Max(0, me.Soul - DomainSoulUpkeepPerRound);
         return null;
     }
