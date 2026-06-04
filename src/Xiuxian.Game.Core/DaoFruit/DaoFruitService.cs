@@ -97,18 +97,20 @@ public sealed class DaoFruitService(XiuxianDbContext db, GameConfigStore config)
         switch (drop.GrantType)
         {
             case "soul":
-                var flags = PlayerFlagsHelper.Load(p);
-                flags.KunlunHeartMethods ??= new KunlunExtendedHeartMethodState();
-                return $"【{drop.TierLabel}魂果】魂力上限概念+{drop.SoulBonus}（养成接入中，已记录）";
+                DaoFruitRewardHelper.GrantSoulCap(p, drop.SoulBonus);
+                return $"【{drop.TierLabel}魂果】魂力上限+{drop.SoulBonus}";
             case "item" when !string.IsNullOrEmpty(drop.ItemKey):
                 InventoryHelper.Add(inv, drop.ItemKey, drop.ItemCount);
                 return $"{config.GetItemName(drop.ItemKey)}×{drop.ItemCount}";
             case "buff_double_exp_1h":
-                return $"{drop.DisplayName}（双倍经验加成待接入计时）";
+                DaoFruitRewardHelper.GrantDoubleExpHours(p, 1);
+                return $"{drop.DisplayName}（1小时内修为×2）";
             case "buff_double_exp_3h":
-                return $"{drop.DisplayName}（双倍经验加成待接入计时）";
+                DaoFruitRewardHelper.GrantDoubleExpHours(p, 3);
+                return $"{drop.DisplayName}（3小时内修为×2）";
             case "buff_double_exp_1d":
-                return $"{drop.DisplayName}（双倍经验加成待接入计时）";
+                DaoFruitRewardHelper.GrantDoubleExpHours(p, 24);
+                return $"{drop.DisplayName}（24小时内修为×2）";
             default:
                 return drop.DisplayName;
         }

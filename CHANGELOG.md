@@ -2,6 +2,15 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.78] - 2026-06-03
+
+### Added
+- 阶段 27G–27H：13 领域战斗效果接入（`domain_effects` active）：镜花水月反制、咒术回响咒印、魔神吸血、不动减伤、六道轮回叠攻等。
+- `DomainCombatResolver` + `CombatPriorityArbiter`：领域展开时抑制套装**战斗被动**（属性套装加成仍生效）。
+- 昆仑扩展心法：`kunlun_heart_method_extended` active；命令【升级源初经】【升级神魔经】【昆仑心法】；属性/魂力上限接入面板。
+- 道果：双倍经验 buff（1h/3h/1d）接入挂机/战斗修为；魂果永久 +魂力上限。
+- 回溯/神威：决斗、征伐副本 BOSS 反击全队线完整回合快照（含魂力/石化/致盲状态）。
+
 ## [2.19.77] - 2026-06-03
 
 ### Added

@@ -212,26 +212,6 @@ public sealed class KunlunTrialRankDef
     public int StarsPerStage { get; set; }
 }
 
-public sealed class DomainEffectsConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> Effects { get; set; } = [];
-    public object? ConstitutionNamingOnly { get; set; }
-}
-
-public sealed class KunlunHeartMethodExtendedConfigFile
-{
-    public int SchemaVersion { get; set; } = 1;
-    public string Status { get; set; } = "draft";
-    public int Version { get; set; } = 1;
-    public string Module { get; set; } = "";
-    public List<object> Methods { get; set; } = [];
-    public string? ExchangeDraft { get; set; }
-}
-
 public sealed class RunRingV2RulesDraftConfigFile
 {
     public int SchemaVersion { get; set; } = 1;

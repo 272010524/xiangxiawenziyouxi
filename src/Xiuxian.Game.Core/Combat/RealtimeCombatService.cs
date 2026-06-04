@@ -8,6 +8,8 @@ using Xiuxian.Game.Core.MapBoss;
 using Xiuxian.Game.Core.Players;
 using Xiuxian.Game.Core.Pvp;
 using Xiuxian.Game.Core.Constitution;
+using Xiuxian.Game.Core.Domain;
+using Xiuxian.Game.Core.DaoFruit;
 using Xiuxian.Game.Core.SpiritualRoot;
 using Xiuxian.Game.Core.ExpeditionDungeons;
 using Xiuxian.Game.Core.RunRing;
@@ -683,8 +685,19 @@ public sealed class RealtimeCombatService(
         var isChallengerSide = attackerWxId == session.WxId;
         if (session.Mode == CombatMode.Duel)
         {
-            if (isChallengerSide) session.EnemyHp = Math.Max(0, session.EnemyHp - dmg);
-            else session.PlayerHp = Math.Max(0, session.PlayerHp - dmg);
+            if (isChallengerSide)
+                session.EnemyHp = Math.Max(0, session.EnemyHp - dmg);
+            else
+            {
+                if (!TimeSpaceCombatPassives.ConsumePendingDodge(session))
+                {
+                    var passive = TimeSpaceCombatPassives.TryOnIncomingDamage(
+                        session, p.WxId, session.PlayerHp, dmg, session.PlayerMaxHp, p, config);
+                    if (passive is null)
+                        session.PlayerHp = Math.Max(0, session.PlayerHp - dmg);
+                }
+                TimeSpaceCombatPassives.SnapshotPlayer(session, p.WxId, session.PlayerHp, session.PlayerMp);
+            }
         }
         else
             session.EnemyHp = Math.Max(0, session.EnemyHp - dmg);
@@ -701,7 +714,7 @@ public sealed class RealtimeCombatService(
                 {
                     var earlyNarr = ZhengfaNarratives.AttackNarrative(session.EnemyName, skill?.Name, isCrit).TrimEnd()
                                     + (isCrit ? "暴击💥" : "🗡");
-                    TimeSpaceCombatPassives.SnapshotEndOfRound(session, p.WxId, session.PlayerHp, session.PlayerMp);
+                    TimeSpaceCombatPassives.SnapshotPlayer(session, p.WxId, session.PlayerHp, session.PlayerMp);
                     return $"""
                         {earlyNarr}{dmg}点伤害
                         {passiveLine}
@@ -713,7 +726,7 @@ public sealed class RealtimeCombatService(
                 session.PlayerHp = Math.Max(0, session.PlayerHp - turn.DamageTaken);
             }
         }
-        TimeSpaceCombatPassives.SnapshotEndOfRound(session, p.WxId, session.PlayerHp, session.PlayerMp);
+        TimeSpaceCombatPassives.SnapshotPlayer(session, p.WxId, session.PlayerHp, session.PlayerMp);
         CombatResourceRegen.TickMpSoul(session, config, now);
         if (skill is not null)
         {
@@ -996,10 +1009,32 @@ public sealed class RealtimeCombatService(
 
         var baseTaken = Math.Max(1, session.EnemyAtk / 2 + Random.Shared.Next(profile.CounterDamageMin, profile.CounterDamageMax + 1));
         var scaledTaken = Math.Max(1, (long)(baseTaken * powerScale));
+        scaledTaken += DomainCombatResolver.CurseMarkDamageBonus(target);
+        if (targetEntity is not null)
+        {
+            var domain = DomainCombatResolver.Resolve(targetEntity, config);
+            scaledTaken = DomainCombatResolver.ApplyIncomingDamage(scaledTaken, domain);
+        }
         if (target.DefendingThisRound)
             scaledTaken = Math.Max(1, scaledTaken * 2 / 3);
         var extra = powerScale > 1.2 ? Math.Max(0, scaledTaken / 10) : 0;
+        if (targetEntity is not null)
+        {
+            if (TimeSpaceCombatPassives.ConsumePendingDodge(session))
+                scaledTaken = 0;
+            else
+            {
+                var passive = TimeSpaceCombatPassives.TryOnTeamMemberDamage(session, target, scaledTaken + extra, targetEntity, config);
+                if (passive is not null)
+                {
+                    counterLines.Add(passive);
+                    TimeSpaceCombatPassives.SnapshotCombatant(session, target);
+                    return;
+                }
+            }
+        }
         target.Hp = Math.Max(0, target.Hp - scaledTaken - extra);
+        TimeSpaceCombatPassives.SnapshotCombatant(session, target);
         if (target.Hp <= 0) target.Dead = true;
         counterLines.Add($"【{session.EnemyName}】对【{target.Name}】使出{bossSkillName}造成🗡{scaledTaken}伤害{(extra > 0 ? $",💔额外伤害{extra}" : "")}");
     }
@@ -1132,7 +1167,7 @@ public sealed class RealtimeCombatService(
 
         if (session.Mode == CombatMode.Boss)
         {
-            p.Cultivation += session.RewardCult;
+            p.Cultivation += DaoFruitRewardHelper.ApplyCultivationMultiplier(p, session.RewardCult);
             p.SpiritStones += session.RewardStones;
             if (session.MapId >= p.MaxMapUnlocked)
             {
@@ -1189,7 +1224,7 @@ public sealed class RealtimeCombatService(
         if (session.Mode == CombatMode.Lundao)
         {
             var cult = (long)(config.Lundao.WinCultivationBase * (1 + p.Level * 0.05));
-            p.Cultivation += cult;
+            p.Cultivation += DaoFruitRewardHelper.ApplyCultivationMultiplier(p, cult);
             p.SpiritStones += config.Lundao.WinStonesBase;
             p.LundaoScore += Random.Shared.Next(15, 30);
             p.UpdatedAt = DateTimeOffset.UtcNow;
@@ -1530,9 +1565,8 @@ public sealed class RealtimeCombatService(
         GameConfigStore config)
     {
         if (!config.IsSpiritualRootGameplayActive) return null;
-        var domainMult = domainActive
-            ? ConstitutionStateHelper.GetCombatPowerMultiplier(attacker, config)
-            : 1.0;
+        var domain = DomainCombatResolver.Resolve(attacker, config);
+        var domainMult = domainActive ? DomainCombatResolver.DamageOutMultiplier(domain) : 1.0;
         return new SpiritualCombatContext(
             SpiritualCombatRootIds.Resolve(attacker),
             defenderPlayer is not null ? SpiritualCombatRootIds.Resolve(defenderPlayer) : null,

@@ -71,11 +71,14 @@ internal sealed class DungeonCombatant
     public bool HasActedThisRound { get; set; }
     public bool DefendingThisRound { get; set; }
     public string? LastPrepLabel { get; set; }
+    public string DomainKey { get; set; } = "";
     public string DomainName { get; set; } = "";
     public bool DomainActive { get; set; }
     public int PetrifyRoundsLeft { get; set; }
     public int BlindRoundsLeft { get; set; }
     public bool DodgeNextPlayerAttack { get; set; }
+    public int CurseMarkStacks { get; set; }
+    public int DomainAttackStacks { get; set; }
     public DateTimeOffset LastCommandAt { get; set; } = DateTimeOffset.MinValue;
     public DateTimeOffset LastBasicAttackAt { get; set; } = DateTimeOffset.MinValue;
     public Dictionary<string, DateTimeOffset> SkillCooldowns { get; } = new();

@@ -205,6 +205,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IFarmService, FarmService>();
         services.AddScoped<ISpecializationService, SpecializationService>();
         services.AddScoped<DomainGameplayService>();
+        services.AddScoped<KunlunHeartMethodService>();
         services.AddScoped<IConstitutionService, ConstitutionService>();
         services.AddScoped<ISpiritRootService, SpiritRootService>();
         services.AddScoped<ISpiritualRootGameplayService, SpiritualRoot.SpiritualRootGameplayService>();

@@ -114,6 +114,8 @@ public sealed class GameConfigStore
     public DaoFruitPoolsConfigFile DaoFruitPools { get; private set; } = new();
     public TimeSpacePowersConfigFile TimeSpacePowers { get; private set; } = new();
     public ResourceEnergyRulesConfigFile ResourceEnergyRules { get; private set; } = new();
+    public DomainEffectsConfigFile DomainEffects { get; private set; } = new();
+    public KunlunHeartMethodExtendedConfigFile KunlunHeartMethodExtended { get; private set; } = new();
 
     public bool IsDomainGameplayActive =>
         string.Equals(DomainDefinitions.Status, "active", StringComparison.OrdinalIgnoreCase)
@@ -128,6 +130,9 @@ public sealed class GameConfigStore
 
     public bool IsResourceEnergyActive =>
         string.Equals(ResourceEnergyRules.Status, "active", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsKunlunHeartMethodActive =>
+        string.Equals(KunlunHeartMethodExtended.Status, "active", StringComparison.OrdinalIgnoreCase);
 
     public bool IsSpiritualRootGameplayActive =>
         string.Equals(SpiritualRootsGameplay.Status, "active", StringComparison.OrdinalIgnoreCase)
@@ -344,6 +349,12 @@ public sealed class GameConfigStore
             ResourceEnergyRules = await LoadActiveOptionalAsync<ResourceEnergyRulesConfigFile>(
                                         "resource_energy_rules.json", cancellationToken)
                                     ?? new ResourceEnergyRulesConfigFile();
+            DomainEffects = await LoadActiveOptionalAsync<DomainEffectsConfigFile>(
+                                  "domain_effects.json", cancellationToken)
+                              ?? new DomainEffectsConfigFile();
+            KunlunHeartMethodExtended = await LoadActiveOptionalAsync<KunlunHeartMethodExtendedConfigFile>(
+                                              "kunlun_heart_method_extended.json", cancellationToken)
+                                          ?? new KunlunHeartMethodExtendedConfigFile();
             if (string.Equals(RealmExpCurve.Status, "active", StringComparison.OrdinalIgnoreCase))
                 RealmExpCurveBootstrap.EnsureAnchors(RealmExpCurve);
             _logger.LogInformation("玩法配置已全部加载（{Count} 个 JSON）", 80);

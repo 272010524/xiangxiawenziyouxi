@@ -122,6 +122,9 @@ public sealed class PlayerFlagsState
     [JsonPropertyName("timeSpace")]
     public TimeSpacePlayerState? TimeSpace { get; set; }
 
+    [JsonPropertyName("daoFruitBuffs")]
+    public DaoFruitBuffState? DaoFruitBuffs { get; set; }
+
     /// <summary>跑环宝盒开箱与鸿蒙仙气（阶段 28C）。</summary>
     [JsonPropertyName("runRingBox")]
     public RunRing.RunRingBoxStateHelper.RunRingBoxState? RunRingBox { get; set; }
@@ -142,6 +145,12 @@ public sealed class TimeSpacePlayerState
     public int SpaceFruitCount { get; set; }
     public bool HasHuisu { get; set; }
     public bool HasShenwei { get; set; }
+}
+
+public sealed class DaoFruitBuffState
+{
+    public long DoubleExpUntilUnix { get; set; }
+    public int SoulCapBonus { get; set; }
 }
 
 public sealed class SpiritualRootGameplayState

@@ -1,6 +1,7 @@
 using Xiuxian.Game.Content;
 using Xiuxian.Game.Content.Models;
 using Xiuxian.Game.Core.Constitution;
+using Xiuxian.Game.Core.Domain;
 using Xiuxian.Game.Core.ExpeditionDungeons;
 using Xiuxian.Game.Core.SpiritualRoot;
 using Xiuxian.Infrastructure.Data.Entities;
@@ -27,9 +28,9 @@ internal static class ExpeditionDungeonCombatEngine
     internal static void LoadCombatantDomain(DungeonCombatant c, PlayerEntity p, GameConfigStore config)
     {
         var state = ConstitutionStateHelper.Load(p);
-        c.DomainActive = state.DomainEnabled;
-        var def = ConstitutionStateHelper.GetActiveDef(p, config);
-        c.DomainName = def?.DomainName ?? "";
+        c.DomainActive = state.DomainEnabled && state.DomainLevel >= 1;
+        c.DomainKey = state.DomainKey ?? "";
+        c.DomainName = DomainCombatResolver.ResolveDisplayName(c.DomainKey, config);
     }
 
     /// <summary>玩家出手阶段（征伐副本）。</summary>
@@ -73,8 +74,12 @@ internal static class ExpeditionDungeonCombatEngine
             return string.Join("\n", lines);
         }
 
-        if (TryRollMirrorFlower(session, me))
-            lines.Add("🌀镜花水月领域生效，敌方本回合攻击无效化。");
+        var domain = DomainCombatResolver.Resolve(p, config);
+        if (DomainCombatResolver.ShouldNullifyBossCounter(domain))
+        {
+            session.MirrorFlowerBossNullifyThisRound = true;
+            lines.Add($"🌀【{domain.DisplayName}】领域生效，敌方本回合攻击无效化。");
+        }
 
         var isDefense = skill?.Key == "defend";
         if (isDefense)
@@ -87,9 +92,8 @@ internal static class ExpeditionDungeonCombatEngine
         }
 
         var stats = AttributeCalculator.CalcCombatStats(p, config);
-        var domainMult = me.DomainActive && !string.IsNullOrWhiteSpace(me.DomainName)
-            ? ConstitutionStateHelper.GetCombatPowerMultiplier(p, config, minDomainLevel: 2)
-            : 1.0;
+        var domainMult = DomainCombatResolver.DamageOutMultiplier(domain)
+                         * DomainCombatResolver.LiudaoGrowthMultiplier(me);
         var spiritualCtx = config.IsSpiritualRootGameplayActive
             ? new SpiritualCombatContext(
                 SpiritualCombatRootIds.Resolve(p),
@@ -98,17 +102,26 @@ internal static class ExpeditionDungeonCombatEngine
             : null;
         var turn = CombatTurnResolver.Resolve(
             stats.Atk, session.EnemyAtk, skill, profile, config, spiritualCtx);
+        var dealt = DomainCombatResolver.ApplyOutgoingDamage(turn.DamageDealt, domain);
+        DomainCombatResolver.OnPlayerAttack(me, domain);
+        var drain = DomainCombatResolver.DrainOnHit(domain, session.EnemyHp);
+        if (drain is > 0)
+        {
+            session.EnemyHp = Math.Max(0, session.EnemyHp - drain.Value);
+            lines.Add($"🌀【{domain.DisplayName}】吸取敌方当前生命{drain.Value}");
+        }
         if (config.IsSpiritualRootGameplayActive && skill is not null && skill.SpiritCost > 0)
         {
             var mp = me.Mp;
             SpiritualCombatResourceGate.ConsumeSpirit(ref mp, skill);
             me.Mp = mp;
         }
-        session.EnemyHp = Math.Max(0, session.EnemyHp - turn.DamageDealt);
+        session.EnemyHp = Math.Max(0, session.EnemyHp - dealt);
         var actionName = skill?.Name ?? "普通攻击";
         var crit = turn.IsCrit;
         me.LastPrepLabel = $"准备释放{actionName}";
-        lines.Add($"【{me.Name}】对【{session.EnemyName}】使出{actionName}造成{(crit ? "💥" : "🗡")}{turn.DamageDealt}伤害");
+        lines.Add($"【{me.Name}】对【{session.EnemyName}】使出{actionName}造成{(crit ? "💥" : "🗡")}{dealt}伤害");
+        TimeSpaceCombatPassives.SnapshotCombatant(session, me);
         me.HasActedThisRound = true;
         return string.Join("\n", lines);
     }
@@ -177,6 +190,11 @@ internal static class ExpeditionDungeonCombatEngine
 
         foreach (var m in session.Team.Values.Where(x => !x.Dead && x.Hp > 0))
             TickDebuffsEndOfRound(m);
+
+        var curseDomain = session.Team.Values
+            .FirstOrDefault(x => x.DomainActive && x.DomainKey == "zhouzhu_huixiang");
+        if (curseDomain is not null)
+            DomainCombatResolver.TickCurseMark(session, curseDomain.DomainKey);
 
         PlanNextBossTurn(session, dungeon, out nextWarn);
         return (counterLines, nextWarn);
@@ -383,15 +401,6 @@ internal static class ExpeditionDungeonCombatEngine
 
         me.Soul = Math.Max(0, me.Soul - DomainSoulUpkeepPerRound);
         return null;
-    }
-
-    private static bool TryRollMirrorFlower(CombatSession session, DungeonCombatant me)
-    {
-        if (!me.DomainActive || !string.Equals(me.DomainName, DomainMirrorFlower, StringComparison.Ordinal))
-            return false;
-        if (Random.Shared.NextDouble() >= 0.20) return false;
-        session.MirrorFlowerBossNullifyThisRound = true;
-        return true;
     }
 
     private static void TickDebuffsAtRoundStart(DungeonCombatant me) { }

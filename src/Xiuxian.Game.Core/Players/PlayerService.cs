@@ -243,7 +243,7 @@ public sealed class PlayerService(
             ? (long)(baseInsight * hours * insightMul * (1 + heartBonus))
             : 0;
 
-        p.Cultivation += cultGain;
+        p.Cultivation += DaoFruit.DaoFruitRewardHelper.ApplyCultivationMultiplier(p, cultGain);
         p.SpiritStones += stoneGain;
         if (insightGain > 0) p.Insight += insightGain;
         if (type == "打坐")

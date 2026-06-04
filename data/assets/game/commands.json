@@ -816,10 +816,24 @@
       "aliases": []
     },
     {
+      "name": "\u5347\u7EA7\u6E90\u521D\u7ECF",
+      "handler": "UpgradeYuanChu",
+      "help": "",
+      "aliases": []
+    },
+    {
       "name": "\u5347\u7EA7\u7075\u9635",
       "handler": "UpgradeSpiritArray",
       "help": "",
       "aliases": []
+    },
+    {
+      "name": "\u5347\u7EA7\u795E\u9B54\u7ECF",
+      "handler": "UpgradeShenMo",
+      "help": "",
+      "aliases": [
+        "\u5347\u7EA7\u795E\u9B54\u89C2\u60F3\u6CD5"
+      ]
     },
     {
       "name": "\u5347\u7EA7\u9886\u57DF",
@@ -1649,6 +1663,14 @@
       "handler": "KunlunEquipmentPage",
       "help": "",
       "aliases": []
+    },
+    {
+      "name": "\u6606\u4ED1\u5FC3\u6CD5",
+      "handler": "KunlunHeartMenu",
+      "help": "",
+      "aliases": [
+        "\u67E5\u770B\u6606\u4ED1\u5FC3\u6CD5"
+      ]
     },
     {
       "name": "\u6606\u4ED1\u8BD5\u70BC",

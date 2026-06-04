@@ -1,40 +1,45 @@
 {
-  "schemaVersion": 1,
-  "status": "draft",
-  "version": 1,
+  "schemaVersion": 2,
+  "status": "active",
+  "version": 2,
   "module": "kunlun-heart-method-extended",
   "phaseGate": "27E",
-  "note": "扩展昆仑心法；不接入现有 KunlunTrial 运行时。",
+  "customerConfirmed": "2026-06-03",
   "methods": [
     {
       "key": "yuan_chu_wu_shang",
       "displayName": "源初无上经",
       "maxLevel": 50,
       "unlocksDomainLevel": 1,
-      "perLevelSoulCapBonus": 20,
-      "level1Upgrade": { "insight": 100000, "tianjing": 20, "scrollFragments": 20, "zhenjie": 1 },
-      "zhenjieIncrementRule": "每升3级真解+1（1-3各1，3-6各2，7-9各3…）",
-      "cumulativeTo50": {
-        "scrollFragments": 10000,
-        "tianjing": 50000,
-        "insight": 200000000,
-        "totalStats": { "hp": 10000, "attack": 5000, "defense": 5000, "soulCapBonus": 3000, "combatPowerNote": "折算约4万战力" }
-      }
+      "level1Upgrade": { "toLevel": 1, "insight": 100000, "spiritCrystals": 20, "scrollFragments": 20, "zhenjie": 1 },
+      "levelCosts": [
+        { "toLevel": 1, "insight": 100000, "spiritCrystals": 20, "scrollFragments": 20, "zhenjie": 1 },
+        { "toLevel": 2, "insight": 5000000, "spiritCrystals": 1000, "scrollFragments": 200, "zhenjie": 1 },
+        { "toLevel": 3, "insight": 8000000, "spiritCrystals": 1200, "scrollFragments": 250, "zhenjie": 1 },
+        { "toLevel": 4, "insight": 12000000, "spiritCrystals": 1500, "scrollFragments": 300, "zhenjie": 2 },
+        { "toLevel": 5, "insight": 16000000, "spiritCrystals": 1800, "scrollFragments": 350, "zhenjie": 2 },
+        { "toLevel": 6, "insight": 20000000, "spiritCrystals": 2000, "scrollFragments": 400, "zhenjie": 2 },
+        { "toLevel": 7, "insight": 25000000, "spiritCrystals": 2500, "scrollFragments": 500, "zhenjie": 3 },
+        { "toLevel": 8, "insight": 30000000, "spiritCrystals": 3000, "scrollFragments": 600, "zhenjie": 3 },
+        { "toLevel": 9, "insight": 35000000, "spiritCrystals": 3500, "scrollFragments": 700, "zhenjie": 3 }
+      ],
+      "cumulativeTo50": { "hp": 10000, "attack": 5000, "defense": 5000, "soulCapBonus": 3000 }
     },
     {
       "key": "shen_mo_guan_xiang",
       "displayName": "神魔观想法",
       "maxLevel": 50,
       "unlocksDomainLevel": 2,
-      "level1Upgrade": { "insight": 1000000, "tianjing": 50, "scrollFragments": 50, "zhenjie": 1 },
-      "zhenjieIncrementRule": "每升2级真解递增（1-2各1，3-4各2，5-6各3…）",
-      "cumulativeTo50": {
-        "scrollFragments": 80000,
-        "tianjing": 100000,
-        "insight": 600000000,
-        "totalStats": { "hp": 20000, "attack": 10000, "defense": 10000, "hpPercent": 10, "combatPowerNote": "折算约8万战力" }
-      }
+      "level1Upgrade": { "toLevel": 1, "insight": 1000000, "spiritCrystals": 50, "scrollFragments": 50, "zhenjie": 1 },
+      "levelCosts": [
+        { "toLevel": 1, "insight": 1000000, "spiritCrystals": 50, "scrollFragments": 50, "zhenjie": 1 },
+        { "toLevel": 2, "insight": 8000000, "spiritCrystals": 2000, "scrollFragments": 400, "zhenjie": 1 },
+        { "toLevel": 3, "insight": 12000000, "spiritCrystals": 2500, "scrollFragments": 500, "zhenjie": 2 },
+        { "toLevel": 4, "insight": 16000000, "spiritCrystals": 3000, "scrollFragments": 600, "zhenjie": 2 },
+        { "toLevel": 5, "insight": 20000000, "spiritCrystals": 3500, "scrollFragments": 700, "zhenjie": 3 },
+        { "toLevel": 6, "insight": 25000000, "spiritCrystals": 4000, "scrollFragments": 800, "zhenjie": 3 }
+      ],
+      "cumulativeTo50": { "hp": 20000, "attack": 10000, "defense": 10000, "soulCapBonus": 0, "hpPercent": 10 }
     }
-  ],
-  "exchangeDraft": "10个长生经残卷兑换1昆仑心法真解"
+  ]
 }

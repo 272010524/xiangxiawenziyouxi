@@ -13,7 +13,31 @@ internal static class TimeSpaceCombatPassives
         long incomingDamage,
         long maxHp,
         PlayerEntity p,
-        GameConfigStore config)
+        GameConfigStore config) =>
+        TryOnIncomingDamageCore(session, wxId, currentHp, incomingDamage, maxHp, p, config,
+            hp => session.PlayerHp = hp,
+            mp => session.PlayerMp = mp);
+
+    public static string? TryOnTeamMemberDamage(
+        CombatSession session,
+        DungeonCombatant me,
+        long incomingDamage,
+        PlayerEntity p,
+        GameConfigStore config) =>
+        TryOnIncomingDamageCore(session, me.WxId, me.Hp, incomingDamage, me.MaxHp, p, config,
+            hp => me.Hp = hp,
+            mp => me.Mp = mp);
+
+    private static string? TryOnIncomingDamageCore(
+        CombatSession session,
+        string wxId,
+        long currentHp,
+        long incomingDamage,
+        long maxHp,
+        PlayerEntity p,
+        GameConfigStore config,
+        Action<long> setHp,
+        Action<long> setMp)
     {
         if (!config.IsTimeSpacePowersActive || maxHp <= 0 || incomingDamage <= 0) return null;
         var hpAfter = currentHp - incomingDamage;
@@ -29,12 +53,20 @@ internal static class TimeSpaceCombatPassives
         if (flags.TimeSpace.HasHuisu && huisu is not null && used.Huisu < huisu.MaxPerDuel
             && session.LastRoundSnapshot.TryGetValue(wxId, out var snap))
         {
-            session.PlayerHp = snap.Hp;
-            session.PlayerMp = snap.Mp;
+            setHp(snap.Hp);
+            setMp(snap.Mp);
+            if (session.Team.TryGetValue(wxId, out var c))
+            {
+                c.Hp = snap.Hp;
+                c.Mp = snap.Mp;
+                c.Soul = snap.Soul;
+                c.PetrifyRoundsLeft = snap.PetrifyRoundsLeft;
+                c.BlindRoundsLeft = snap.BlindRoundsLeft;
+            }
             used.Huisu++;
             session.PassiveUseCount[wxId] = used;
             session.PendingDodgeAttack = false;
-            return $"⏳【回溯】触发！回到上回合状态（{snap.Hp}/{maxHp}）";
+            return $"⏳【回溯】触发！回到上回合（{snap.Hp}/{maxHp}）";
         }
 
         if (flags.TimeSpace.HasShenwei && shenwei is not null && used.Shenwei < shenwei.MaxPerDuel)
@@ -55,10 +87,11 @@ internal static class TimeSpaceCombatPassives
         return true;
     }
 
-    public static void SnapshotEndOfRound(CombatSession session, string wxId, long hp, long mp)
-    {
-        session.LastRoundSnapshot[wxId] = new CombatRoundSnapshot(hp, mp);
-    }
+    public static void SnapshotPlayer(CombatSession session, string wxId, long hp, long mp) =>
+        session.LastRoundSnapshot[wxId] = new CombatRoundSnapshot(hp, mp, 0, 0, 0);
+
+    public static void SnapshotCombatant(CombatSession session, DungeonCombatant c) =>
+        session.LastRoundSnapshot[c.WxId] = new CombatRoundSnapshot(c.Hp, c.Mp, c.Soul, c.PetrifyRoundsLeft, c.BlindRoundsLeft);
 
     public static void AccumulateFruit(PlayerFlagsState flags, string itemKey, int count, GameConfigStore config)
     {
@@ -85,7 +118,12 @@ internal static class TimeSpaceCombatPassives
     }
 }
 
-internal readonly record struct CombatRoundSnapshot(long Hp, long Mp);
+internal readonly record struct CombatRoundSnapshot(
+    long Hp,
+    long Mp,
+    long Soul,
+    int PetrifyRoundsLeft,
+    int BlindRoundsLeft);
 
 internal sealed class CombatPassiveUseCount
 {

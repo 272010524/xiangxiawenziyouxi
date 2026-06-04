@@ -5,6 +5,7 @@ using Xiuxian.Game.Core.Combat;
 using Xiuxian.Game.Core.Constitution;
 using Xiuxian.Game.Core.Inventory;
 using Xiuxian.Game.Core.Players;
+using Xiuxian.Game.Core.DaoFruit;
 using Xiuxian.Game.Core.SpiritualRoot;
 using Xiuxian.Infrastructure.Data;
 using Xiuxian.Infrastructure.Data.Entities;
@@ -186,7 +187,9 @@ public sealed class DomainGameplayService(XiuxianDbContext db, GameConfigStore c
         else
             baseSoul = Math.Max(300, p.Insight / 10 + p.Level * 3L);
         var (_, _, _, _, soulCap) = config is not null ? DomainBonusCalculator.SumBonuses(p, config) : (0L, 0L, 0L, 0, 0);
-        return baseSoul + soulCap;
+        var kunlunSoul = config is not null ? KunlunHeartMethodService.SumBonuses(p, config).SoulCap : 0;
+        var fruitSoul = DaoFruit.DaoFruitRewardHelper.GetSoulCapBonus(p);
+        return baseSoul + soulCap + kunlunSoul + fruitSoul;
     }
 
     public static long ResolveSoulCap(PlayerEntity p, GameConfigStore? config = null) =>

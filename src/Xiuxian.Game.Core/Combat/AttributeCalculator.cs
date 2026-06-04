@@ -230,6 +230,11 @@ public static class AttributeCalculator
             atk += dAtk;
             def += dDef;
             if (dHpPct > 0) hp += (long)(hp * dHpPct / 100.0);
+            var (kHp, kAtk, kDef, _, kHpPct) = KunlunHeartMethodService.SumBonuses(p, config);
+            hp += kHp;
+            atk += kAtk;
+            def += kDef;
+            if (kHpPct > 0) hp += (long)(hp * kHpPct / 100.0);
         }
 
         ApplyGmAdjustments(p, ref hp, ref atk, ref def, ref hit, ref dodge, ref crit, ref res);
