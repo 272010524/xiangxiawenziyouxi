@@ -80,7 +80,7 @@ public sealed class SpiritualRootGameplayService(XiuxianDbContext db, GameConfig
         var skillName = skill?.DisplayName ?? "基础战诀";
         return (true, $"""
             🎉已选择{root.DisplayName}灵根！获得{root.DisplayName}灵根技能{skillName}！
-            🎉91级开启异灵根变异，发送【选择变异灵根#雷系】，获得更强大的仙力！
+            🎉91级发送【变异灵根#】可选风雷阳冰暗，获得更强大的仙力！
             """);
     }
 

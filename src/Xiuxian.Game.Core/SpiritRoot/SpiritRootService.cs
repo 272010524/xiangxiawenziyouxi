@@ -140,7 +140,7 @@ public sealed class SpiritRootService(XiuxianDbContext db, GameConfigStore confi
         var skillName = skill?.Name ?? "基础战诀";
         return (true, $"""
             🎉已选择{el.Name}系灵根！获得{el.Name}系灵根技能{skillName}！
-            🎉91级开启异灵根变异，发送【选择变异灵根#系列】，获得更强大的仙力！
+            🎉91级发送【变异灵根#】可选风雷阳冰暗，获得更强大的仙力！
             """);
     }
 
