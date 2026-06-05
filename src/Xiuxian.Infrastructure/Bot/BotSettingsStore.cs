@@ -208,6 +208,23 @@ public sealed class BotSettingsStore(DataPaths paths)
         }
     }
 
+    /// <summary>群是否在游戏绑定列表中；未配置任何绑定群时恒为 false。</summary>
+    public bool IsChatRoomBound(string chatId)
+    {
+        if (string.IsNullOrWhiteSpace(chatId) ||
+            !chatId.EndsWith("@chatroom", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        lock (_lock)
+        {
+            if (_data.BoundChatRooms.Count == 0)
+                return false;
+
+            return _data.BoundChatRooms.Any(b =>
+                string.Equals(b.Id, chatId, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
     public void NoteSeenChatRoom(string chatRoomId, string? displayName)
     {
         if (!chatRoomId.EndsWith("@chatroom", StringComparison.OrdinalIgnoreCase)) return;

@@ -2,6 +2,11 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.88] - 2026-06-05
+
+### Changed
+- **ping 连通回复**：改为 `@昵称` + `🍀我在线 [绑定]` / `🍀我在线 [非绑定]`（按当前群是否在绑定列表区分）；非绑定群也可发 ping 测试连通。
+
 ## [2.19.87] - 2026-06-04
 
 ### Fixed

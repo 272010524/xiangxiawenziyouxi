@@ -218,6 +218,7 @@ public sealed class HookInboundProcessor(
 
         var cmd = text.Split('#', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault() ?? "";
-        return cmd is "绑定本群" or "切换绑定" or "迁移绑定" or "换绑群";
+        return cmd is "绑定本群" or "切换绑定" or "迁移绑定" or "换绑群"
+            or "ping" or "测试" or "连通" or "PING";
     }
 }
