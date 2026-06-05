@@ -2,6 +2,11 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.90] - 2026-06-05
+
+### Changed
+- **人物属性**：`👫性别` 行改为符号展示（男 `👨🏻‍🦰`、女 `👩🏻`），不再显示「男/女」文字。
+
 ## [2.19.89] - 2026-06-05
 
 ### Changed

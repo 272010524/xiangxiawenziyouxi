@@ -542,8 +542,10 @@ public sealed class PlayerService(
     private static string ResolveGender(PlayerFlagsState flags) =>
         flags.Gender switch
         {
-            "男" => "男",
-            "女" => "女",
+            "男" => "👨🏻‍🦰",
+            "女" => "👩🏻",
+            _ when flags.Gender.Contains('男', StringComparison.Ordinal) => "👨🏻‍🦰",
+            _ when flags.Gender.Contains('女', StringComparison.Ordinal) => "👩🏻",
             _ => "未知"
         };
 
