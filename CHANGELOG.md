@@ -2,6 +2,11 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.89] - 2026-06-05
+
+### Changed
+- **ping 路由**：已绑群后，非绑定群不再响应 ping（从入站豁免列表移除）；仅绑定群、私聊，或未配置绑群时的群可连通测试。回复文案仍为 `🍀我在线 [绑定]` / `[非绑定]`。
+
 ## [2.19.88] - 2026-06-05
 
 ### Changed
