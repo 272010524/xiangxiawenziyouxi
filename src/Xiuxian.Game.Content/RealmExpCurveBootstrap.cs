@@ -6,7 +6,8 @@ public static class RealmExpCurveBootstrap
 {
     public static void EnsureAnchors(RealmExpCurveConfigFile curve)
     {
-        if (curve.Anchors.Count >= 15)
+        // Shipped realm_exp_curve.json carries full per-level anchors; do not overwrite.
+        if (curve.Anchors.Count > 0)
             return;
 
         var anchors = new List<ExpAnchor>();

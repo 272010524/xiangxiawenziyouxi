@@ -1,14 +1,1471 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "status": "active",
-  "version": 1,
+  "version": 2,
   "module": "realm-exp-curve",
-  "curveType": "anchor-linear",
-  "anchors": [],
-  "sourceMultipliers": [
-    { "source": "gather", "multiplier": 1.0, "unlockLevel": 1 },
-    { "source": "lilian", "multiplier": 2.0, "unlockLevel": 1 },
-    { "source": "xiulian", "multiplier": 4.0, "unlockLevel": 91 }
+  "curveType": "per-level-anchors",
+  "anchors": [
+    {
+      "level": 1,
+      "expToNext": 500
+    },
+    {
+      "level": 2,
+      "expToNext": 500
+    },
+    {
+      "level": 3,
+      "expToNext": 800
+    },
+    {
+      "level": 4,
+      "expToNext": 1000
+    },
+    {
+      "level": 5,
+      "expToNext": 1500
+    },
+    {
+      "level": 6,
+      "expToNext": 2000
+    },
+    {
+      "level": 7,
+      "expToNext": 3500
+    },
+    {
+      "level": 8,
+      "expToNext": 4000
+    },
+    {
+      "level": 9,
+      "expToNext": 4500
+    },
+    {
+      "level": 10,
+      "expToNext": 5000
+    },
+    {
+      "level": 11,
+      "expToNext": 5500
+    },
+    {
+      "level": 12,
+      "expToNext": 6000
+    },
+    {
+      "level": 13,
+      "expToNext": 6500
+    },
+    {
+      "level": 14,
+      "expToNext": 7000
+    },
+    {
+      "level": 15,
+      "expToNext": 7500
+    },
+    {
+      "level": 16,
+      "expToNext": 8000
+    },
+    {
+      "level": 17,
+      "expToNext": 8500
+    },
+    {
+      "level": 18,
+      "expToNext": 9000
+    },
+    {
+      "level": 19,
+      "expToNext": 9500
+    },
+    {
+      "level": 20,
+      "expToNext": 10000
+    },
+    {
+      "level": 21,
+      "expToNext": 10500
+    },
+    {
+      "level": 22,
+      "expToNext": 11000
+    },
+    {
+      "level": 23,
+      "expToNext": 11500
+    },
+    {
+      "level": 24,
+      "expToNext": 12000
+    },
+    {
+      "level": 25,
+      "expToNext": 12500
+    },
+    {
+      "level": 26,
+      "expToNext": 13000
+    },
+    {
+      "level": 27,
+      "expToNext": 13500
+    },
+    {
+      "level": 28,
+      "expToNext": 14000
+    },
+    {
+      "level": 29,
+      "expToNext": 15000
+    },
+    {
+      "level": 30,
+      "expToNext": 16000
+    },
+    {
+      "level": 31,
+      "expToNext": 18000
+    },
+    {
+      "level": 32,
+      "expToNext": 19500
+    },
+    {
+      "level": 33,
+      "expToNext": 21252
+    },
+    {
+      "level": 34,
+      "expToNext": 23319
+    },
+    {
+      "level": 35,
+      "expToNext": 25540
+    },
+    {
+      "level": 36,
+      "expToNext": 27550
+    },
+    {
+      "level": 37,
+      "expToNext": 30473
+    },
+    {
+      "level": 38,
+      "expToNext": 33200
+    },
+    {
+      "level": 39,
+      "expToNext": 35642
+    },
+    {
+      "level": 40,
+      "expToNext": 38546
+    },
+    {
+      "level": 41,
+      "expToNext": 42541
+    },
+    {
+      "level": 42,
+      "expToNext": 46040
+    },
+    {
+      "level": 43,
+      "expToNext": 49278
+    },
+    {
+      "level": 44,
+      "expToNext": 53695
+    },
+    {
+      "level": 45,
+      "expToNext": 57846
+    },
+    {
+      "level": 46,
+      "expToNext": 62548
+    },
+    {
+      "level": 47,
+      "expToNext": 67096
+    },
+    {
+      "level": 48,
+      "expToNext": 72069
+    },
+    {
+      "level": 49,
+      "expToNext": 75214
+    },
+    {
+      "level": 50,
+      "expToNext": 82856
+    },
+    {
+      "level": 51,
+      "expToNext": 88693
+    },
+    {
+      "level": 52,
+      "expToNext": 92554
+    },
+    {
+      "level": 53,
+      "expToNext": 98546
+    },
+    {
+      "level": 54,
+      "expToNext": 106476
+    },
+    {
+      "level": 55,
+      "expToNext": 115246
+    },
+    {
+      "level": 56,
+      "expToNext": 122586
+    },
+    {
+      "level": 57,
+      "expToNext": 130611
+    },
+    {
+      "level": 58,
+      "expToNext": 138289
+    },
+    {
+      "level": 59,
+      "expToNext": 147498
+    },
+    {
+      "level": 60,
+      "expToNext": 156544
+    },
+    {
+      "level": 61,
+      "expToNext": 166544
+    },
+    {
+      "level": 62,
+      "expToNext": 175908
+    },
+    {
+      "level": 63,
+      "expToNext": 186254
+    },
+    {
+      "level": 64,
+      "expToNext": 195654
+    },
+    {
+      "level": 65,
+      "expToNext": 210254
+    },
+    {
+      "level": 66,
+      "expToNext": 219654
+    },
+    {
+      "level": 67,
+      "expToNext": 232382
+    },
+    {
+      "level": 68,
+      "expToNext": 245175
+    },
+    {
+      "level": 69,
+      "expToNext": 258503
+    },
+    {
+      "level": 70,
+      "expToNext": 272382
+    },
+    {
+      "level": 71,
+      "expToNext": 287382
+    },
+    {
+      "level": 72,
+      "expToNext": 305322
+    },
+    {
+      "level": 73,
+      "expToNext": 318187
+    },
+    {
+      "level": 74,
+      "expToNext": 323455
+    },
+    {
+      "level": 75,
+      "expToNext": 333722
+    },
+    {
+      "level": 76,
+      "expToNext": 358957
+    },
+    {
+      "level": 77,
+      "expToNext": 390458
+    },
+    {
+      "level": 78,
+      "expToNext": 407562
+    },
+    {
+      "level": 79,
+      "expToNext": 424780
+    },
+    {
+      "level": 80,
+      "expToNext": 445087
+    },
+    {
+      "level": 81,
+      "expToNext": 466136
+    },
+    {
+      "level": 82,
+      "expToNext": 487946
+    },
+    {
+      "level": 83,
+      "expToNext": 504585
+    },
+    {
+      "level": 84,
+      "expToNext": 524178
+    },
+    {
+      "level": 85,
+      "expToNext": 548203
+    },
+    {
+      "level": 86,
+      "expToNext": 575650
+    },
+    {
+      "level": 87,
+      "expToNext": 604585
+    },
+    {
+      "level": 88,
+      "expToNext": 635903
+    },
+    {
+      "level": 89,
+      "expToNext": 663605
+    },
+    {
+      "level": 90,
+      "expToNext": 692234
+    },
+    {
+      "level": 91,
+      "expToNext": 722234
+    },
+    {
+      "level": 92,
+      "expToNext": 752358
+    },
+    {
+      "level": 93,
+      "expToNext": 784407
+    },
+    {
+      "level": 94,
+      "expToNext": 816456
+    },
+    {
+      "level": 95,
+      "expToNext": 850054
+    },
+    {
+      "level": 96,
+      "expToNext": 884716
+    },
+    {
+      "level": 97,
+      "expToNext": 915680
+    },
+    {
+      "level": 98,
+      "expToNext": 947232
+    },
+    {
+      "level": 99,
+      "expToNext": 974812
+    },
+    {
+      "level": 100,
+      "expToNext": 1034491
+    },
+    {
+      "level": 101,
+      "expToNext": 1074541
+    },
+    {
+      "level": 102,
+      "expToNext": 1109745
+    },
+    {
+      "level": 103,
+      "expToNext": 1159212
+    },
+    {
+      "level": 104,
+      "expToNext": 1198469
+    },
+    {
+      "level": 105,
+      "expToNext": 1248651
+    },
+    {
+      "level": 106,
+      "expToNext": 1284249
+    },
+    {
+      "level": 107,
+      "expToNext": 1358761
+    },
+    {
+      "level": 108,
+      "expToNext": 1386547
+    },
+    {
+      "level": 109,
+      "expToNext": 1443610
+    },
+    {
+      "level": 110,
+      "expToNext": 1492160
+    },
+    {
+      "level": 111,
+      "expToNext": 1549583
+    },
+    {
+      "level": 112,
+      "expToNext": 1599426
+    },
+    {
+      "level": 113,
+      "expToNext": 1678563
+    },
+    {
+      "level": 114,
+      "expToNext": 1719820
+    },
+    {
+      "level": 115,
+      "expToNext": 1779694
+    },
+    {
+      "level": 116,
+      "expToNext": 1824658
+    },
+    {
+      "level": 117,
+      "expToNext": 1885723
+    },
+    {
+      "level": 118,
+      "expToNext": 1934782
+    },
+    {
+      "level": 119,
+      "expToNext": 2035664
+    },
+    {
+      "level": 120,
+      "expToNext": 2103937
+    },
+    {
+      "level": 121,
+      "expToNext": 2173987
+    },
+    {
+      "level": 122,
+      "expToNext": 2224865
+    },
+    {
+      "level": 123,
+      "expToNext": 2313987
+    },
+    {
+      "level": 124,
+      "expToNext": 2395141
+    },
+    {
+      "level": 125,
+      "expToNext": 2424568
+    },
+    {
+      "level": 126,
+      "expToNext": 2552091
+    },
+    {
+      "level": 127,
+      "expToNext": 2715821
+    },
+    {
+      "level": 128,
+      "expToNext": 2708091
+    },
+    {
+      "level": 129,
+      "expToNext": 2814586
+    },
+    {
+      "level": 130,
+      "expToNext": 2890105
+    },
+    {
+      "level": 131,
+      "expToNext": 2979845
+    },
+    {
+      "level": 132,
+      "expToNext": 3071755
+    },
+    {
+      "level": 133,
+      "expToNext": 3161563
+    },
+    {
+      "level": 134,
+      "expToNext": 3262238
+    },
+    {
+      "level": 135,
+      "expToNext": 3305987
+    },
+    {
+      "level": 136,
+      "expToNext": 3409546
+    },
+    {
+      "level": 137,
+      "expToNext": 3565204
+    },
+    {
+      "level": 138,
+      "expToNext": 3670950
+    },
+    {
+      "level": 139,
+      "expToNext": 3751258
+    },
+    {
+      "level": 140,
+      "expToNext": 3894613
+    },
+    {
+      "level": 141,
+      "expToNext": 4056791
+    },
+    {
+      "level": 142,
+      "expToNext": 4217546
+    },
+    {
+      "level": 143,
+      "expToNext": 4391139
+    },
+    {
+      "level": 144,
+      "expToNext": 4563399
+    },
+    {
+      "level": 145,
+      "expToNext": 4758465
+    },
+    {
+      "level": 146,
+      "expToNext": 4918318
+    },
+    {
+      "level": 147,
+      "expToNext": 5101069
+    },
+    {
+      "level": 148,
+      "expToNext": 5295425
+    },
+    {
+      "level": 149,
+      "expToNext": 5477383
+    },
+    {
+      "level": 150,
+      "expToNext": 5671040
+    },
+    {
+      "level": 151,
+      "expToNext": 5981256
+    },
+    {
+      "level": 152,
+      "expToNext": 6158655
+    },
+    {
+      "level": 153,
+      "expToNext": 6452505
+    },
+    {
+      "level": 154,
+      "expToNext": 6705896
+    },
+    {
+      "level": 155,
+      "expToNext": 6998684
+    },
+    {
+      "level": 156,
+      "expToNext": 7279525
+    },
+    {
+      "level": 157,
+      "expToNext": 7565621
+    },
+    {
+      "level": 158,
+      "expToNext": 7857036
+    },
+    {
+      "level": 159,
+      "expToNext": 8145398
+    },
+    {
+      "level": 160,
+      "expToNext": 8456087
+    },
+    {
+      "level": 161,
+      "expToNext": 8834276
+    },
+    {
+      "level": 162,
+      "expToNext": 9219364
+    },
+    {
+      "level": 163,
+      "expToNext": 9611433
+    },
+    {
+      "level": 164,
+      "expToNext": 10010568
+    },
+    {
+      "level": 165,
+      "expToNext": 10416853
+    },
+    {
+      "level": 166,
+      "expToNext": 10796751
+    },
+    {
+      "level": 167,
+      "expToNext": 11454867
+    },
+    {
+      "level": 168,
+      "expToNext": 11816547
+    },
+    {
+      "level": 169,
+      "expToNext": 12115197
+    },
+    {
+      "level": 170,
+      "expToNext": 12558511
+    },
+    {
+      "level": 171,
+      "expToNext": 12558511
+    },
+    {
+      "level": 172,
+      "expToNext": 13258785
+    },
+    {
+      "level": 173,
+      "expToNext": 14547045
+    },
+    {
+      "level": 174,
+      "expToNext": 15274878
+    },
+    {
+      "level": 175,
+      "expToNext": 16024598
+    },
+    {
+      "level": 176,
+      "expToNext": 16812498
+    },
+    {
+      "level": 177,
+      "expToNext": 17248669
+    },
+    {
+      "level": 178,
+      "expToNext": 18180957
+    },
+    {
+      "level": 179,
+      "expToNext": 18938127
+    },
+    {
+      "level": 180,
+      "expToNext": 19707830
+    },
+    {
+      "level": 181,
+      "expToNext": 20740012
+    },
+    {
+      "level": 182,
+      "expToNext": 21440978
+    },
+    {
+      "level": 183,
+      "expToNext": 22578965
+    },
+    {
+      "level": 184,
+      "expToNext": 23939038
+    },
+    {
+      "level": 185,
+      "expToNext": 25040158
+    },
+    {
+      "level": 186,
+      "expToNext": 26158979
+    },
+    {
+      "level": 187,
+      "expToNext": 27302589
+    },
+    {
+      "level": 188,
+      "expToNext": 28450480
+    },
+    {
+      "level": 189,
+      "expToNext": 29985528
+    },
+    {
+      "level": 190,
+      "expToNext": 32915758
+    },
+    {
+      "level": 191,
+      "expToNext": 35065696
+    },
+    {
+      "level": 192,
+      "expToNext": 37274568
+    },
+    {
+      "level": 193,
+      "expToNext": 39057896
+    },
+    {
+      "level": 194,
+      "expToNext": 41974569
+    },
+    {
+      "level": 195,
+      "expToNext": 44265696
+    },
+    {
+      "level": 196,
+      "expToNext": 46845698
+    },
+    {
+      "level": 197,
+      "expToNext": 49547654
+    },
+    {
+      "level": 198,
+      "expToNext": 52106301
+    },
+    {
+      "level": 199,
+      "expToNext": 54106604
+    },
+    {
+      "level": 200,
+      "expToNext": 57533033
+    },
+    {
+      "level": 201,
+      "expToNext": 67923139
+    },
+    {
+      "level": 202,
+      "expToNext": 75923139
+    },
+    {
+      "level": 203,
+      "expToNext": 82629923
+    },
+    {
+      "level": 204,
+      "expToNext": 90624561
+    },
+    {
+      "level": 205,
+      "expToNext": 102629978
+    },
+    {
+      "level": 206,
+      "expToNext": 108629249
+    },
+    {
+      "level": 207,
+      "expToNext": 117854693
+    },
+    {
+      "level": 208,
+      "expToNext": 126983813
+    },
+    {
+      "level": 209,
+      "expToNext": 130583456
+    },
+    {
+      "level": 210,
+      "expToNext": 140715769
+    },
+    {
+      "level": 211,
+      "expToNext": 150000000
+    },
+    {
+      "level": 212,
+      "expToNext": 150000000
+    },
+    {
+      "level": 213,
+      "expToNext": 150000000
+    },
+    {
+      "level": 214,
+      "expToNext": 150000000
+    },
+    {
+      "level": 215,
+      "expToNext": 150000000
+    },
+    {
+      "level": 216,
+      "expToNext": 150000000
+    },
+    {
+      "level": 217,
+      "expToNext": 150000000
+    },
+    {
+      "level": 218,
+      "expToNext": 150000000
+    },
+    {
+      "level": 219,
+      "expToNext": 150000000
+    },
+    {
+      "level": 220,
+      "expToNext": 150000000
+    },
+    {
+      "level": 221,
+      "expToNext": 150000000
+    },
+    {
+      "level": 222,
+      "expToNext": 150000000
+    },
+    {
+      "level": 223,
+      "expToNext": 150000000
+    },
+    {
+      "level": 224,
+      "expToNext": 150000000
+    },
+    {
+      "level": 225,
+      "expToNext": 150000000
+    },
+    {
+      "level": 226,
+      "expToNext": 150000000
+    },
+    {
+      "level": 227,
+      "expToNext": 150000000
+    },
+    {
+      "level": 228,
+      "expToNext": 150000000
+    },
+    {
+      "level": 229,
+      "expToNext": 150000000
+    },
+    {
+      "level": 230,
+      "expToNext": 150000000
+    },
+    {
+      "level": 231,
+      "expToNext": 150000000
+    },
+    {
+      "level": 232,
+      "expToNext": 150000000
+    },
+    {
+      "level": 233,
+      "expToNext": 150000000
+    },
+    {
+      "level": 234,
+      "expToNext": 150000000
+    },
+    {
+      "level": 235,
+      "expToNext": 150000000
+    },
+    {
+      "level": 236,
+      "expToNext": 150000000
+    },
+    {
+      "level": 237,
+      "expToNext": 150000000
+    },
+    {
+      "level": 238,
+      "expToNext": 150000000
+    },
+    {
+      "level": 239,
+      "expToNext": 150000000
+    },
+    {
+      "level": 240,
+      "expToNext": 150000000
+    },
+    {
+      "level": 241,
+      "expToNext": 150000000
+    },
+    {
+      "level": 242,
+      "expToNext": 150000000
+    },
+    {
+      "level": 243,
+      "expToNext": 150000000
+    },
+    {
+      "level": 244,
+      "expToNext": 150000000
+    },
+    {
+      "level": 245,
+      "expToNext": 150000000
+    },
+    {
+      "level": 246,
+      "expToNext": 150000000
+    },
+    {
+      "level": 247,
+      "expToNext": 150000000
+    },
+    {
+      "level": 248,
+      "expToNext": 150000000
+    },
+    {
+      "level": 249,
+      "expToNext": 150000000
+    },
+    {
+      "level": 250,
+      "expToNext": 150000000
+    },
+    {
+      "level": 251,
+      "expToNext": 200000000
+    },
+    {
+      "level": 252,
+      "expToNext": 200000000
+    },
+    {
+      "level": 253,
+      "expToNext": 200000000
+    },
+    {
+      "level": 254,
+      "expToNext": 200000000
+    },
+    {
+      "level": 255,
+      "expToNext": 200000000
+    },
+    {
+      "level": 256,
+      "expToNext": 200000000
+    },
+    {
+      "level": 257,
+      "expToNext": 200000000
+    },
+    {
+      "level": 258,
+      "expToNext": 200000000
+    },
+    {
+      "level": 259,
+      "expToNext": 200000000
+    },
+    {
+      "level": 260,
+      "expToNext": 200000000
+    },
+    {
+      "level": 261,
+      "expToNext": 200000000
+    },
+    {
+      "level": 262,
+      "expToNext": 200000000
+    },
+    {
+      "level": 263,
+      "expToNext": 200000000
+    },
+    {
+      "level": 264,
+      "expToNext": 200000000
+    },
+    {
+      "level": 265,
+      "expToNext": 200000000
+    },
+    {
+      "level": 266,
+      "expToNext": 200000000
+    },
+    {
+      "level": 267,
+      "expToNext": 200000000
+    },
+    {
+      "level": 268,
+      "expToNext": 200000000
+    },
+    {
+      "level": 269,
+      "expToNext": 200000000
+    },
+    {
+      "level": 270,
+      "expToNext": 200000000
+    },
+    {
+      "level": 271,
+      "expToNext": 200000000
+    },
+    {
+      "level": 272,
+      "expToNext": 200000000
+    },
+    {
+      "level": 273,
+      "expToNext": 200000000
+    },
+    {
+      "level": 274,
+      "expToNext": 200000000
+    },
+    {
+      "level": 275,
+      "expToNext": 200000000
+    },
+    {
+      "level": 276,
+      "expToNext": 200000000
+    },
+    {
+      "level": 277,
+      "expToNext": 200000000
+    },
+    {
+      "level": 278,
+      "expToNext": 200000000
+    },
+    {
+      "level": 279,
+      "expToNext": 200000000
+    },
+    {
+      "level": 280,
+      "expToNext": 200000000
+    },
+    {
+      "level": 281,
+      "expToNext": 250000000
+    },
+    {
+      "level": 282,
+      "expToNext": 250000000
+    },
+    {
+      "level": 283,
+      "expToNext": 250000000
+    },
+    {
+      "level": 284,
+      "expToNext": 250000000
+    },
+    {
+      "level": 285,
+      "expToNext": 250000000
+    },
+    {
+      "level": 286,
+      "expToNext": 250000000
+    },
+    {
+      "level": 287,
+      "expToNext": 250000000
+    },
+    {
+      "level": 288,
+      "expToNext": 250000000
+    },
+    {
+      "level": 289,
+      "expToNext": 250000000
+    },
+    {
+      "level": 290,
+      "expToNext": 250000000
+    },
+    {
+      "level": 291,
+      "expToNext": 250000000
+    },
+    {
+      "level": 292,
+      "expToNext": 250000000
+    },
+    {
+      "level": 293,
+      "expToNext": 250000000
+    },
+    {
+      "level": 294,
+      "expToNext": 250000000
+    },
+    {
+      "level": 295,
+      "expToNext": 250000000
+    },
+    {
+      "level": 296,
+      "expToNext": 250000000
+    },
+    {
+      "level": 297,
+      "expToNext": 250000000
+    },
+    {
+      "level": 298,
+      "expToNext": 250000000
+    },
+    {
+      "level": 299,
+      "expToNext": 250000000
+    },
+    {
+      "level": 300,
+      "expToNext": 250000000
+    },
+    {
+      "level": 301,
+      "expToNext": 250000000
+    },
+    {
+      "level": 302,
+      "expToNext": 250000000
+    },
+    {
+      "level": 303,
+      "expToNext": 250000000
+    },
+    {
+      "level": 304,
+      "expToNext": 250000000
+    },
+    {
+      "level": 305,
+      "expToNext": 250000000
+    },
+    {
+      "level": 306,
+      "expToNext": 250000000
+    },
+    {
+      "level": 307,
+      "expToNext": 250000000
+    },
+    {
+      "level": 308,
+      "expToNext": 250000000
+    },
+    {
+      "level": 309,
+      "expToNext": 250000000
+    },
+    {
+      "level": 310,
+      "expToNext": 250000000
+    },
+    {
+      "level": 311,
+      "expToNext": 250000000
+    },
+    {
+      "level": 312,
+      "expToNext": 250000000
+    },
+    {
+      "level": 313,
+      "expToNext": 250000000
+    },
+    {
+      "level": 314,
+      "expToNext": 250000000
+    },
+    {
+      "level": 315,
+      "expToNext": 250000000
+    },
+    {
+      "level": 316,
+      "expToNext": 250000000
+    },
+    {
+      "level": 317,
+      "expToNext": 250000000
+    },
+    {
+      "level": 318,
+      "expToNext": 250000000
+    },
+    {
+      "level": 319,
+      "expToNext": 250000000
+    },
+    {
+      "level": 320,
+      "expToNext": 250000000
+    },
+    {
+      "level": 321,
+      "expToNext": 250000000
+    },
+    {
+      "level": 322,
+      "expToNext": 250000000
+    },
+    {
+      "level": 323,
+      "expToNext": 250000000
+    },
+    {
+      "level": 324,
+      "expToNext": 250000000
+    },
+    {
+      "level": 325,
+      "expToNext": 250000000
+    },
+    {
+      "level": 326,
+      "expToNext": 250000000
+    },
+    {
+      "level": 327,
+      "expToNext": 250000000
+    },
+    {
+      "level": 328,
+      "expToNext": 250000000
+    },
+    {
+      "level": 329,
+      "expToNext": 250000000
+    },
+    {
+      "level": 330,
+      "expToNext": 250000000
+    },
+    {
+      "level": 331,
+      "expToNext": 350000000
+    },
+    {
+      "level": 332,
+      "expToNext": 350000000
+    },
+    {
+      "level": 333,
+      "expToNext": 350000000
+    },
+    {
+      "level": 334,
+      "expToNext": 350000000
+    },
+    {
+      "level": 335,
+      "expToNext": 350000000
+    },
+    {
+      "level": 336,
+      "expToNext": 350000000
+    },
+    {
+      "level": 337,
+      "expToNext": 350000000
+    },
+    {
+      "level": 338,
+      "expToNext": 350000000
+    },
+    {
+      "level": 339,
+      "expToNext": 350000000
+    },
+    {
+      "level": 340,
+      "expToNext": 350000000
+    },
+    {
+      "level": 341,
+      "expToNext": 350000000
+    },
+    {
+      "level": 342,
+      "expToNext": 350000000
+    },
+    {
+      "level": 343,
+      "expToNext": 350000000
+    },
+    {
+      "level": 344,
+      "expToNext": 350000000
+    },
+    {
+      "level": 345,
+      "expToNext": 350000000
+    },
+    {
+      "level": 346,
+      "expToNext": 350000000
+    },
+    {
+      "level": 347,
+      "expToNext": 350000000
+    },
+    {
+      "level": 348,
+      "expToNext": 350000000
+    },
+    {
+      "level": 349,
+      "expToNext": 350000000
+    },
+    {
+      "level": 350,
+      "expToNext": 350000000
+    },
+    {
+      "level": 351,
+      "expToNext": 350000000
+    },
+    {
+      "level": 352,
+      "expToNext": 350000000
+    },
+    {
+      "level": 353,
+      "expToNext": 350000000
+    },
+    {
+      "level": 354,
+      "expToNext": 350000000
+    },
+    {
+      "level": 355,
+      "expToNext": 350000000
+    },
+    {
+      "level": 356,
+      "expToNext": 350000000
+    },
+    {
+      "level": 357,
+      "expToNext": 350000000
+    },
+    {
+      "level": 358,
+      "expToNext": 350000000
+    },
+    {
+      "level": 359,
+      "expToNext": 350000000
+    },
+    {
+      "level": 360,
+      "expToNext": 350000000
+    },
+    {
+      "level": 361,
+      "expToNext": 500000000
+    }
   ],
-  "notes": "1-210 锚点由 RealmExpCurveBootstrap 在加载时生成；211+ 固定锚点同客户确认"
+  "sourceMultipliers": [
+    {
+      "source": "gather",
+      "multiplier": 1.0,
+      "unlockLevel": 1
+    },
+    {
+      "source": "lilian",
+      "multiplier": 2.0,
+      "unlockLevel": 1
+    },
+    {
+      "source": "xiulian",
+      "multiplier": 4.0,
+      "unlockLevel": 91
+    }
+  ],
+  "notes": "1-210 客户逐级参考；93 在 92/94 间插值；170-173 修正 OCR 多零；211+ 固定档"
 }

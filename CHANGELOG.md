@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.19.92] - 2026-06-05
+
+### Changed
+- **升级修为曲线**：`realm_exp_curve.json` 写入客户参考的 1–210 逐级所需修为 + 211+ 固定档（1.5亿/2亿/2.5亿/3.5亿/5亿）；停用运行时 Bootstrap 覆盖。
+- **等级成长**：`level_growth_rules.json` 已按客户 10 档区间（生命/攻防/四维/潜能）配置，升级回复沿用 `LevelGrowthService` 明细。
+- **文档**：`docs/等级经验表.csv` 与 `scripts/generate-realm-exp-curve.py` 同步新曲线。
+
 ## [2.19.91] - 2026-06-05
 
 ### Changed

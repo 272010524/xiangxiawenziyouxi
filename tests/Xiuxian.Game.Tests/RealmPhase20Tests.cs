@@ -73,16 +73,17 @@ public sealed class RealmPhase20Tests : IAsyncLifetime
         Assert.Equal(1.0, RealmBonusCalculator.GetTotalBonusPercent(_config, 290), 2);
     }
 
-    [Fact]
-    public void Exp_Level211_Is150M()
+    [Theory]
+    [InlineData(1, 500)]
+    [InlineData(50, 82_856)]
+    [InlineData(120, 2_103_937)]
+    [InlineData(210, 140_715_769)]
+    [InlineData(211, 150_000_000)]
+    [InlineData(281, 250_000_000)]
+    [InlineData(361, 500_000_000)]
+    public void Exp_CustomerReferenceLevels(int level, long expected)
     {
-        Assert.Equal(150_000_000, _config.GetExpToNext(211));
-    }
-
-    [Fact]
-    public void Exp_Level361_Is500M()
-    {
-        Assert.Equal(500_000_000, _config.GetExpToNext(361));
+        Assert.Equal(expected, _config.GetExpToNext(level));
     }
 
     [Fact]
