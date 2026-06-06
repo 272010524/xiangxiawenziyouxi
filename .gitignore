@@ -21,6 +21,9 @@ data/runtime/
 .specstory/
 .cursorindexingignore
 
+# CodeGraph local index (machine-specific)
+.codegraph/
+
 # OS
 Thumbs.db
 Desktop.ini
